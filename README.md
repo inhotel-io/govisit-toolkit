@@ -50,6 +50,7 @@
 [![Tested on mcptest.io](https://mcptest.io/badge/server/govisit.svg)](https://mcptest.io/servers/govisit/)
 [![ProtocolProbe](https://protocolprobe.com/api/v1/badge/ai.govisit/govisit-tools)](https://protocolprobe.com/mcp/servers/ai.govisit/govisit-tools)
 [![SkillMD](https://skillmd.com/badge/janpopovic/govisit-search-places.svg)](https://skillmd.com/skills/janpopovic/govisit-search-places)
+[![SkillMD](https://skillmd.com/badge/janpopovic/govisit-search-availability.svg)](https://skillmd.com/skills/janpopovic/govisit-search-availability)
 [![Skills Playground](https://skillsplayground.com/badges/author/inhotel-io.svg)](https://skillsplayground.com/skills/by/inhotel-io/)
 [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/inhotel-io-govisit-search-places/badge)](https://www.skillsdirectory.com/skills/inhotel-io-govisit-search-places)
 [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/inhotel-io-govisit-search-availability/badge)](https://www.skillsdirectory.com/skills/inhotel-io-govisit-search-availability)
