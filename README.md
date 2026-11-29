@@ -1,20 +1,19 @@
 # GoVisit Toolkit
-[![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
-[![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-places.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-places/)
-[![SkillPass](https://api.skillpass.dev/skills/govisit-search-places/badge.svg)](https://skillpass.dev/skills/govisit-search-places)
-[![MCPpedia Score](https://mcppedia.org/api/badge/ai-govisit-govisit-tools)](https://mcppedia.org/s/ai-govisit-govisit-tools)
-
-[![GoVisit Tools MCP connector](https://glama.ai/mcp/connectors/ai.govisit/tools/badges/score.svg)](https://glama.ai/mcp/connectors/ai.govisit/tools)
-[![Claude & Codex plugin](https://claudecodexplugins.com/badge/inhotel-io/govisit-toolkit)](https://claudecodexplugins.com/plugins/inhotel-io/govisit-toolkit/govisit)
 
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
+[![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-places.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-places/)
 [![GoVisit Tools on AI SEO Gazette](https://aiseogazette.com/badge.svg)](https://aiseogazette.com/tools/govisit-tools/?ref=badge)
 [![Listed on AgentScout](https://agentscouthq.com/badges/listed-light.svg)](https://agentscouthq.com/tools/govisit-mcp-server.html)
 [![GoVisit Tools on Muse Directory](https://musedirectory.ai/badge/govisit-tools.svg)](https://musedirectory.ai/connector/govisit-tools)
 [![Listed on AgentSkillsHub](https://agentskillshub.dev/badges/listed-on-agentskillshub.svg)](https://agentskillshub.dev/skills/govisit-toolkit/)
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
 
+[![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
+[![GoVisit Tools MCP connector](https://glama.ai/mcp/connectors/ai.govisit/tools/badges/score.svg)](https://glama.ai/mcp/connectors/ai.govisit/tools)
+[![Claude & Codex plugin](https://claudecodexplugins.com/badge/inhotel-io/govisit-toolkit)](https://claudecodexplugins.com/plugins/inhotel-io/govisit-toolkit/govisit)
+[![SkillPass](https://api.skillpass.dev/skills/govisit-search-places/badge.svg)](https://skillpass.dev/skills/govisit-search-places)
+[![MCPpedia Score](https://mcppedia.org/api/badge/ai-govisit-govisit-tools)](https://mcppedia.org/s/ai-govisit-govisit-tools)
 [![MCP handshake](https://www.influzer.ai/api/v1/probe/badge?slug=govisit-tools)](https://www.influzer.ai/mcp/probe?url=https%3A%2F%2Fgovisit.ai%2Fmcp)
 [![MCP status](https://mcp.aianytime.net/badge/govisit-tools.svg)](https://mcp.aianytime.net/s/govisit-tools/)
 [![MCP status](https://mcpi.app/servers/govisit-tools/badge.svg)](https://mcpi.app/servers/govisit-tools)
@@ -61,8 +60,8 @@
 [![Agent Readability](https://index.percall.dev/badge.svg?slug=govisit-agent-skills&show=score)](https://index.percall.dev/l/govisit-agent-skills.html)
 [![Skillstore security assessment](https://skillstore.io/badges/skills/inhotel-io-govisit-search-places/security.svg)](https://skillstore.io/skills/inhotel-io-govisit-search-places?utm_source=security_passport_badge)
 [![Listed on AgentShare MCP Registry](https://img.shields.io/badge/AgentShare-MCP%20Registry-0ea5e9?style=flat-square)](https://agentshare.dev/registry/215)
-
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-search-availability/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-search-availability)
+
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
 published destination and business profiles so travelers can explore what places
