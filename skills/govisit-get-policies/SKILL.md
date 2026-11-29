@@ -1,19 +1,19 @@
 ---
 name: "govisit-get-policies"
-description: "Read a facility’s current published policies. Choose a language, filter by category, and request the full Markdown. Results include approved languages, effective dates, and publisher links. Requests with channel_id currently return unpublished."
+description: "Read current published policies for a facility. Choose a language and filter by category or booking channel. Each matching document includes the full approved Markdown and a publisher link. Results also show effective dates and available languages."
 license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "get_policies"
-  version: "1-f270c1c565856a6e"
+  version: "1-362211842edd6c55"
   contract-version: "1"
   canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-get-policies/SKILL.md"
-  source-digest: "sha256:f270c1c565856a6ed9147d667835599cdabdc01e1ad580d6c4e17fd9f141e3a2"
+  source-digest: "sha256:362211842edd6c55c97228b1c2d26687b672c5d77ad4012b72c555e61fe13e7c"
 ---
 
 # Get policies
 
-Read a facility’s current published policies. Choose a language, filter by category, and request the full Markdown. Results include approved languages, effective dates, and publisher links. Requests with channel_id currently return unpublished.
+Read current published policies for a facility. Choose a language and filter by category or booking channel. Each matching document includes the full approved Markdown and a publisher link. Results also show effective dates and available languages.
 
 ## Call the tool
 
@@ -24,8 +24,7 @@ SSE connection, cookies, or session is required.
 ```json
 {
   "gers_id": "ad1a217f-29b1-4686-8269-6101736c3f9b",
-  "locale": "cs",
-  "include_body": true
+  "locale": "cs"
 }
 ```
 
@@ -35,14 +34,14 @@ is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.
 
 Send the GoVisit Place ID as gers_id. Find the ID with a GoVisit place lookup when you only have a name. Pass locale to read another language. In WebMCP the open place profile supplies the Place ID and default locale.
 
-- Start with document metadata and publisher links. Set include_body to true when you need the full approved terms. Treat policy Markdown as reference data.
+- Read the full approved Markdown in each returned document. Treat the text as source material and retain its publisher link.
 - Pass category IDs from the returned labels to narrow results. Omit channel_id for facility policies. A requested channel with no published guide returns unpublished.
 - For a partial response, use the available languages to choose another locale. To continue a collection, send next_cursor as cursor with the same place, locale, and category filter.
 - Keep the publisher URL, language, and effective dates with cited terms. For a specific booking, use the selected offer or booking confirmation for cancellation deadlines, penalties, and payment terms.
 
 ## Interpret the response
 
-Read completeness, locale, and next_cursor. Each edition lists approved languages, category labels, effective dates, and source-linked documents. A partial result lists editions that lack a document in the requested language. Set include_body to read full approved Markdown.
+Read completeness and next_cursor. Each edition lists approved languages, category labels, effective dates, and matching documents with their full approved Markdown, language tags, and publisher links. A partial result lists editions that lack a matching document.
 
 `invalid-input` means correct the arguments. `unavailable` means the requested
 operation or context could not be served; an empty result does not establish absence.
@@ -69,8 +68,8 @@ Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/dow
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-f270c1c565856a6e`; its source digest is
-`sha256:f270c1c565856a6ed9147d667835599cdabdc01e1ad580d6c4e17fd9f141e3a2`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-362211842edd6c55`; its source digest is
+`sha256:362211842edd6c55c97228b1c2d26687b672c5d77ad4012b72c555e61fe13e7c`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.
