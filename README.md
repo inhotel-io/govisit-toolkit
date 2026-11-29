@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
 [![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-places.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-places/)
 [![SkillPass](https://api.skillpass.dev/skills/govisit-search-places/badge.svg)](https://skillpass.dev/skills/govisit-search-places)
 [![MCPpedia Score](https://mcppedia.org/api/badge/ai-govisit-govisit-tools)](https://mcppedia.org/s/ai-govisit-govisit-tools)
