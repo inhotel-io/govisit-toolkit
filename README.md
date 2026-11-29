@@ -97,7 +97,7 @@ native plugins below are installed separately from these applications.
 
 Use `govisit-search-availability` for dates, rates, and a checkout link where a hotel has an eligible provider connection. Provider support varies by property and itinerary. The hotel handles reservations and payments.
 
-Use `govisit-get-policies` to read published property rules or guidance for an explicit booking channel. Each policy links to its source. Use the selected offer or booking confirmation for the final terms.
+Use `govisit-get-policies` to read a facility’s current published policies by GoVisit Place ID. Choose a language and request the full approved wording when needed. Each document links to its publisher. A channel-specific request returns unpublished when that channel has no published guidance. Use the selected offer or booking confirmation for the final terms.
 
 ## Choose a package
 

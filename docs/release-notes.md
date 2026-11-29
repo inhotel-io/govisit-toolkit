@@ -1,6 +1,6 @@
 # GoVisit Toolkit v0.2.4
 
-Adds `govisit-get-policies` to All and Travel Planner. Read published property rules and channel guidance by GoVisit Place ID. Each record includes its source and a verification date.
+Adds `govisit-get-policies` to All and Travel Planner. Read current policy editions by GoVisit Place ID, with approved languages, effective dates, publisher links, and optional full Markdown. Channel-specific requests currently return unpublished.
 
 Packs contain 26 All, 22 Travel Planner, 13 Destination, and 10 Local Business skills.
 
