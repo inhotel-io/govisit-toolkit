@@ -5,176 +5,183 @@
       "name": "govisit-get-blog-post",
       "description": "Read the current GoVisit blog article or a selected section. Use it to extract the article's published content and context, including available FAQs and related posts. Returns structured content with source and coverage information.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-blog-post.tar.gz",
-      "digest": "sha256:66e21b5b922921f15178f5eba5d5be9e73b14639859c03fc33c275c068a94bc9"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-blog-post.tar.gz",
+      "digest": "sha256:ee5da977dddf5ca44c0ce3d12209c9ffc27b6926f25b10d0168101bf48e63aba"
     },
     {
       "name": "govisit-get-category-overview",
       "description": "Identify a place category on a GoVisit destination page. Use it to confirm the category and its destination before browsing the places listed under it. Returns the published label and code, with a parent category and count where available.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-category-overview.tar.gz",
-      "digest": "sha256:1e59b1647aa56d77a27455d9151ea3cc196ece98953d6d7b0e0123e6f0dae3cb"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-category-overview.tar.gz",
+      "digest": "sha256:62f9b2796648686b6b5b0f158068e813047c352adc8b69160f0a23f4924f5feb"
     },
     {
       "name": "govisit-get-category-section",
       "description": "Read a section of a GoVisit destination category page. Use it to understand the category or inspect the place cards the page presents. Returns the selected overview or places section with its source page and freshness.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-category-section.tar.gz",
-      "digest": "sha256:5df40726de225670cc5d7ec712f9370f627dc435efeb4b38ab6367a34eb592ae"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-category-section.tar.gz",
+      "digest": "sha256:b4829548f003233d77aca9f5cc21b8663d68cba346c6c9242afd0b715f29db45"
     },
     {
       "name": "govisit-get-collection-overview",
       "description": "Read the published introduction to a GoVisit destination collection. Use it to understand the collection's theme, confirm which destination it belongs to, and decide whether to explore its entries. Returns the title, description, and published count where available.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-collection-overview.tar.gz",
-      "digest": "sha256:fc968aea21e876d83823a70f268ddc37d5f919a6bff6ce39dd916a5673036592"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-collection-overview.tar.gz",
+      "digest": "sha256:bd71a22e9b23edcb9e583602c6296a870e9a5be70e3ccdab438115e4e17c8f4e"
     },
     {
       "name": "govisit-get-collection-section",
       "description": "Read one section of a GoVisit destination collection. Use it to inspect the collection introduction or the place cards gathered under its theme. Returns the selected section as published, with its canonical source page and freshness.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-collection-section.tar.gz",
-      "digest": "sha256:91cb1ac3086d2bd03f36d7e90d565b7f4db650a62883973b4613ffc40d75afaf"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-collection-section.tar.gz",
+      "digest": "sha256:0c04f2efde3efabd456a76c587c81fe9db0cb55303381f981cce31ab1e71293b"
     },
     {
       "name": "govisit-get-destination-overview",
       "description": "Read the published overview of a GoVisit destination. Use it to identify the destination, understand its geographic context, and get an introduction before exploring its places or activities. Returns the overview with its canonical page and freshness.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-destination-overview.tar.gz",
-      "digest": "sha256:3ede53449073b4468d80bad729e5bc2aea45194132a3c6944fc6c239f53b7699"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-destination-overview.tar.gz",
+      "digest": "sha256:0a22d35461d7887e47f2e4611f6b135b271d10060a7c79097cfda9d31ab89c4a"
     },
     {
       "name": "govisit-get-destination-section",
       "description": "Read one published section of a GoVisit destination page. Use it to explore the part that matches the traveler's question, such as highlights, collections, activities, or recent updates. Returns the selected section as published on that page.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-destination-section.tar.gz",
-      "digest": "sha256:e52c2446cb37e2ee780f7183e48aaf379f2078ece41ae5617a3c0fd144066bc9"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-destination-section.tar.gz",
+      "digest": "sha256:bb9b0109a0aa6a1ca2b33c4470bcec094970669f66d40febf37237900e2cf8e9"
     },
     {
       "name": "govisit-get-documentation-page",
       "description": "Read a specific GoVisit documentation article or one of its sections. Use it to retrieve instructions or reference material after identifying the right page. Returns structured published content, its canonical URL, and any truncation information.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-documentation-page.tar.gz",
-      "digest": "sha256:0747ea2388be506825e63c2211bd055ed8bb73f347b281e41e48758040890a17"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-documentation-page.tar.gz",
+      "digest": "sha256:cbf84855e9e53f7de630abac3e75f64b8846769f666f2d731bbad40ecb3a3bca"
     },
     {
       "name": "govisit-get-page-faq",
       "description": "Read the published questions and answers on the current GoVisit blog or documentation page. Use it to find an answer already provided by that page. An optional search narrows the returned entries, which include links back to their source.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-page-faq.tar.gz",
-      "digest": "sha256:b5f51625c28115289f82039de2299b134ddfeb1420a93fe5354013a7f41afbc5"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-page-faq.tar.gz",
+      "digest": "sha256:ededcc2ade0aed6eb0f421d32784c6b30d58e13838812f7deae4b2aec9255475"
     },
     {
       "name": "govisit-get-place-overview",
       "description": "Read the published profile for a GoVisit place. Use it to understand what the place is, where it is, and what the profile says about it. Returns the main description and identifying details, with the canonical page and freshness information.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-place-overview.tar.gz",
-      "digest": "sha256:91598f55076b5125b2a324e956cf2bb294716d1570d9fd8bc1a4db205dfab269"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-place-overview.tar.gz",
+      "digest": "sha256:a24e4d555ae61045cc858f2ffb96b9a60751dce984771804e482bd2fd53454b2"
     },
     {
       "name": "govisit-get-place-section",
       "description": "Read one section of a published GoVisit place profile. Use it when a traveler needs detail on a particular part of the profile, such as location, experiences, accessibility, or nearby places. Returns the selected section and its source page.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-place-section.tar.gz",
-      "digest": "sha256:172f877699a14549c21b3473d51dbd90dca441cf1f1ed8cf14b4e861de064f1b"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-place-section.tar.gz",
+      "digest": "sha256:62e4e51d2e4176f5c0b218514579c1ea39da4963f7a4ea7b5f469fc42c4402df"
     },
     {
       "name": "govisit-get-place-visit-facts",
       "description": "Read the practical facts GoVisit publishes for a visit to this place. Use it to plan a visit or answer logistics questions about getting there, making contact, and what to expect. Returns compact facts with the source page and its freshness.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-place-visit-facts.tar.gz",
-      "digest": "sha256:2748557bd6534f11d1013053a6798c74888be78783a97dfc45daa791b86ea30b"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-place-visit-facts.tar.gz",
+      "digest": "sha256:fd1d3e6598472d7a7aaf70fd8d0131258c5e93dd0d370f2307dbae57a42f07a6"
+    },
+    {
+      "name": "govisit-get-policies",
+      "description": "Read a facility’s published policies on access, arrival, cancellation, payment, and other guest rules. Request specific topics or all published policies. Select a channel for its published guidance and see which requested topics are unpublished.",
+      "type": "archive",
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-policies.tar.gz",
+      "digest": "sha256:ea80f820fce99fe6693086295ebf34a57b000aa2e572e9f30caec4e7aa2595d3"
     },
     {
       "name": "govisit-get-statistics",
       "description": "Read published GoVisit catalog coverage counts for the world or the destination in scope. Use it to answer how much of the catalog is covered and when it was measured. Results include observation metadata and distinguish missing counts from measured zeroes.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-get-statistics.tar.gz",
-      "digest": "sha256:d1fc2f0cbf9f3dc3718b78b26ee2b99e55f928238ef94043c79920d7d92e8c33"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-get-statistics.tar.gz",
+      "digest": "sha256:0b49259988aae486a4633124bc7d88dd82f0a925e075212410fb00e94739df8d"
     },
     {
       "name": "govisit-list-category-places",
       "description": "Browse or filter the place cards shown for one category within a GoVisit destination. Use it to shortlist places from that category page and follow their profiles. Results cover the page's published selection.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-category-places.tar.gz",
-      "digest": "sha256:20af93d9a1fdfaea1276e43405dc8878b993a091c9b17ff4bc3138a6f78e64c8"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-category-places.tar.gz",
+      "digest": "sha256:faff4837ae274722095774f1bfe9e5c55b32a06cf56f8e2e818b53900a0cce11"
     },
     {
       "name": "govisit-list-collection-places",
       "description": "Browse or filter the published place cards in a named GoVisit destination collection. Use it to pick entries that fit the traveler's needs and open their profiles. The results reflect the collection's published selection.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-collection-places.tar.gz",
-      "digest": "sha256:e101025cf4bc82569d62ff8fc46cba1aa808fe49c6cd65a370118b9fa41f0bff"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-collection-places.tar.gz",
+      "digest": "sha256:8fb0946dbdfa511cc0d3d06a99e2ee6c7bfdb48e0d2ea95d0efb59df4a39170d"
     },
     {
       "name": "govisit-list-destination-activities",
       "description": "Browse the activities featured on a GoVisit destination page. Use it to discover experiences the destination presents and follow their links for more detail. Results reflect the activities published on the selected page.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-destination-activities.tar.gz",
-      "digest": "sha256:b8bf15738f2ffb8c4986920275a53865999ae88f3530998cd53cddbe1b387964"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-destination-activities.tar.gz",
+      "digest": "sha256:7022be9f38e17d69f8a279508b666a6da81805a2801a0977cda17c0cb53a9df2"
     },
     {
       "name": "govisit-list-destination-categories",
       "description": "List the categories shown on a GoVisit destination page. Use it to see how that destination organizes its places and choose a category to explore next. Returns published labels and codes with parent relationships and counts where available.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-destination-categories.tar.gz",
-      "digest": "sha256:0ab6e584b97e31f9c23b2088e2907624fa5556ff84a487565356d5129eb6e9cd"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-destination-categories.tar.gz",
+      "digest": "sha256:7a056049215338c603e6c798afbc57d5acba4fecf3dd6247eb297e465c47300b"
     },
     {
       "name": "govisit-list-destination-highlights",
       "description": "Read the highlights featured on a GoVisit destination page. Use it to get a quick orientation or start a shortlist of notable places to explore. Returns the published highlight cards and links for the selected destination.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-destination-highlights.tar.gz",
-      "digest": "sha256:91b5b9342d03885ebf8160c749cb5e4a58c6bc5c0fe343ec621952695afaa1a9"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-destination-highlights.tar.gz",
+      "digest": "sha256:d81f4d2b9135e034c0e09d25ae080c0dac73c7efc0348c2b53259247f2805f46"
     },
     {
       "name": "govisit-list-destination-places",
       "description": "Browse or filter the place cards shown on a GoVisit destination page. Use it to build a shortlist from the places featured on that page and follow their profile links. Results cover the published page selection.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-destination-places.tar.gz",
-      "digest": "sha256:7b43e4e65453f8c072fbc3d189ce310421ae031a5438e168e5648e47727aad47"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-destination-places.tar.gz",
+      "digest": "sha256:e61d270666b62306e0b2d160befdf9b2b45b70fcc0f7f139ecaf5ce14f9faa28"
     },
     {
       "name": "govisit-list-related-places",
       "description": "Browse or filter the related place cards shown on a GoVisit place profile. Use it to discover published nearby suggestions around the selected place and follow their profile links. Results cover the related places featured on that page.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-list-related-places.tar.gz",
-      "digest": "sha256:68876ffc228d99d892debbd509bb67ff9949b4dd991097bb2bc28f2921b0ded1"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-related-places.tar.gz",
+      "digest": "sha256:b054beb57a11af404643500603832ea017afd8439cea3be65c11589fdb5dce39"
     },
     {
       "name": "govisit-search-availability",
       "description": "Find bookable options for supported hotels, restaurants, tours, activities and experiences, and transport services. Search using the requested dates or time and party size. Returns matching options, rates or prices when supplied, and a prefilled booking URL where available.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-search-availability.tar.gz",
-      "digest": "sha256:4c2a4e042be270e39b5ce4216763f32e4b29cf635ee5011b92cdd92a1a3fba7e"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-search-availability.tar.gz",
+      "digest": "sha256:ed5989845708102a8b7829cc63ca771972010b50ff43ca484bb4b4f1df259825"
     },
     {
       "name": "govisit-search-blog-posts",
       "description": "Find articles among the posts shown on the current GoVisit blog index. Use it to identify relevant articles by topic, title, or author. Returns matching summaries and links, with coverage information for the index page searched.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-search-blog-posts.tar.gz",
-      "digest": "sha256:60097c6f044f2be06afd4c8df2d3406326818c725c9287c3f89e2c5ff74a8793"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-search-blog-posts.tar.gz",
+      "digest": "sha256:48bffbe9a8215bc5d1e3c773107c17bbb1432412775736685d61b85dd43d10eb"
     },
     {
       "name": "govisit-search-destinations",
       "description": "Find GoVisit destinations by name or travel intent. Use it to identify the right geographic area before exploring its places, activities, or collections. Returns matching destinations with stable codes, canonical links, and the scope searched.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-search-destinations.tar.gz",
-      "digest": "sha256:d5d2763d11cf91df64767d7199113fa1372eb7d54aebfa392773330462e1ecad"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-search-destinations.tar.gz",
+      "digest": "sha256:b3084267d187082421d70dc2f0b362dc206b2e8d5350800c96375ed07340a422"
     },
     {
       "name": "govisit-search-documentation",
       "description": "Find relevant published documentation linked from the current GoVisit documentation index. Use it to locate a guide or reference before reading its content. Returns matching document titles and canonical links from that index.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-search-documentation.tar.gz",
-      "digest": "sha256:a32ccfac79405fc72bc81242bd980521973e0da413f58ac84804725f0f0d6adc"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-search-documentation.tar.gz",
+      "digest": "sha256:96b7959558b29025b45c8f0f57434e8a5e4d416db6e9c3bf9a2902b4430be3e2"
     },
     {
       "name": "govisit-search-places",
       "description": "Find GoVisit places by name or by what the traveler wants to do. Use it to identify a specific place or build a shortlist within the requested geography. Returns matching places with profile links, the search scope, and any coverage limits.",
       "type": "archive",
-      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.3/govisit-skill-search-places.tar.gz",
-      "digest": "sha256:f728bc7a1e0c1002c3f137ea0eb0256ef040eb8877a58cac6d1173df1052d077"
+      "url": "https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-search-places.tar.gz",
+      "digest": "sha256:18aae524239216d85db42944af2918aae9cd8e2eeeb4461811b92beea9648436"
     }
   ]
 }

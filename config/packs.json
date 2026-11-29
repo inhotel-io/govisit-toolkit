@@ -5,7 +5,7 @@
     "icon": "govisit.svg",
     "description": "AI agent tools and skills for travel and hospitality. Discover destinations, places, and experiences, answer visitor questions, and find booking options where supported.",
     "shortDescription": "GoVisit travel and hospitality",
-    "longDescription": "Discover destinations and places, inspect published profiles and visit facts, and read GoVisit articles, documentation, and statistics. Check hotel availability and rates or follow a provider checkout link where supported. Includes all 25 read skills.",
+    "longDescription": "Discover destinations and places, inspect published profiles and visit facts, and read GoVisit articles, documentation, and statistics. Check hotel availability and rates or follow a provider checkout link where supported. Read published property and channel policies. Includes all 26 read skills.",
     "include": "all",
     "exclude": [],
     "requires": []
@@ -16,7 +16,7 @@
     "icon": "travel-planner.svg",
     "description": "Discover destinations and research places, categories, collections, and activities using GoVisit.",
     "shortDescription": "Research trips with GoVisit",
-    "longDescription": "Research destinations, places, collections, activities, and published blog articles. Check availability and rates for eligible hotels and continue at their checkout. Includes 21 public read skills for travel planning.",
+    "longDescription": "Research destinations, places, collections, activities, and published blog articles. Check availability and rates for eligible hotels and continue at their checkout. Find published property and channel policies. Includes 22 public read skills for travel planning.",
     "include": "all",
     "exclude": [
       "govisit-get-statistics",

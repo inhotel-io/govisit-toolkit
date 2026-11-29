@@ -1,0 +1,194 @@
+{
+  "tool": "get_policies",
+  "contractVersion": "1",
+  "method": "POST",
+  "endpoint": "https://govisit.ai/api/tools/v1/get_policies",
+  "contentType": "application/json",
+  "context": "place",
+  "defaults": {
+    "language": "en",
+    "scope": "place-published"
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "gers_id": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "GoVisit Place ID in UUID form. Use the ID returned by a GoVisit place lookup."
+      },
+      "topics": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "check_in_out",
+            "cancellation",
+            "payment",
+            "children",
+            "pets",
+            "smoking",
+            "parking",
+            "accessibility"
+          ]
+        },
+        "description": "Optional policy topics to read. Omit to return all published policies in the selected scope."
+      },
+      "channel_id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "description": "Use direct for hotel-direct guidance, or a registered platform code such as booking_com. Omit for property rules."
+      }
+    },
+    "required": [
+      "gers_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "const": "1"
+      },
+      "completeness": {
+        "enum": [
+          "published",
+          "partial",
+          "unpublished"
+        ]
+      },
+      "gers_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "channel_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "description": "Use direct for hotel-direct guidance, or a registered platform code such as booking_com. Omit for property rules."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "policies": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "enum": [
+                "check_in_out",
+                "cancellation",
+                "payment",
+                "children",
+                "pets",
+                "smoking",
+                "parking",
+                "accessibility"
+              ]
+            },
+            "channel_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "description": "Use direct for hotel-direct guidance, or a registered platform code such as booking_com. Omit for property rules."
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "source_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://",
+              "maxLength": 2048
+            },
+            "source_language": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 35
+            },
+            "verified_on": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "topic",
+            "summary",
+            "source_url",
+            "source_language",
+            "verified_on"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "unpublished_topics": {
+        "type": "array",
+        "maxItems": 8,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "check_in_out",
+            "cancellation",
+            "payment",
+            "children",
+            "pets",
+            "smoking",
+            "parking",
+            "accessibility"
+          ]
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "completeness",
+      "gers_id",
+      "channel_id",
+      "policies",
+      "unpublished_topics"
+    ],
+    "additionalProperties": false
+  },
+  "errorSchema": {
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "const": "1"
+      },
+      "completeness": {
+        "enum": [
+          "invalid-input",
+          "not-found",
+          "unavailable"
+        ]
+      },
+      "error": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "completeness",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true
+  },
+  "sourceDigest": "sha256:2846edc49f69b7f73e494d9ef1a81849abdba726cfb88a0ab841afa5232f82b0",
+  "version": "1-2846edc49f69b7f7"
+}

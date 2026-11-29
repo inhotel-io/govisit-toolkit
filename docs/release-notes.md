@@ -1,3 +1,9 @@
+# GoVisit Toolkit v0.3.0
+
+Adds `govisit-get-policies` to All and Travel Planner. Read published property rules and channel guidance by GoVisit Place ID. Each record includes its source and a verification date.
+
+Packs contain 26 All, 22 Travel Planner, 13 Destination, and 10 Local Business skills.
+
 # GoVisit Toolkit v0.2.3
 
 Adds `govisit-search-availability` to All and Travel Planner. It reads provider-reported rates and availability for eligible one-room stays and can return a link to the hotel’s checkout. The underlying HTTP API stays on v1.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "govisit-travel-planner",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Discover destinations and research places, categories, collections, and activities using GoVisit.",
   "author": {
     "name": "inHotel Sàrl"
@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "GoVisit — Travel Planner",
         "shortDescription": "Research trips with GoVisit",
-        "longDescription": "Research destinations, places, collections, activities, and published blog articles. Check availability and rates for eligible hotels and continue at their checkout. Includes 21 public read skills for travel planning.",
+        "longDescription": "Research destinations, places, collections, activities, and published blog articles. Check availability and rates for eligible hotels and continue at their checkout. Find published property and channel policies. Includes 22 public read skills for travel planning.",
         "developerName": "inHotel Sàrl",
         "category": "Travel",
         "capabilities": [
