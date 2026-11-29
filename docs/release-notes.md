@@ -1,4 +1,4 @@
-# GoVisit Toolkit v0.3.0
+# GoVisit Toolkit v0.2.4
 
 Adds `govisit-get-policies` to All and Travel Planner. Read published property rules and channel guidance by GoVisit Place ID. Each record includes its source and a verification date.
 

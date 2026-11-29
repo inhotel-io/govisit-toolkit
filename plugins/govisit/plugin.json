@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "govisit",
-  "version": "0.3.0",
+  "version": "0.2.4",
   "description": "AI agent tools and skills for travel and hospitality. Discover destinations, places, and experiences, answer visitor questions, and find booking options where supported.",
   "author": {
     "name": "inHotel Sàrl"

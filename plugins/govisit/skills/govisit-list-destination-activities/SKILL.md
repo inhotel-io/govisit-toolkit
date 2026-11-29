@@ -5,10 +5,10 @@ license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "list_destination_activities"
-  version: "1-2846edc49f69b7f7"
+  version: "1-d55884c09c5c8d1d"
   contract-version: "1"
-  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.3.0/skills/govisit-list-destination-activities/SKILL.md"
-  source-digest: "sha256:2846edc49f69b7f73e494d9ef1a81849abdba726cfb88a0ab841afa5232f82b0"
+  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-list-destination-activities/SKILL.md"
+  source-digest: "sha256:d55884c09c5c8d1d7c800a2f4dd61012298e0b9a5d15c59499c8bb84f83661e5"
 ---
 
 # Get destination activities
@@ -29,7 +29,7 @@ SSE connection, cookies, or session is required.
 
 Read [references/contract.json](references/contract.json) for the exact input and
 output JSON schemas, supported fields, and defaults. On the website this reference
-is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.3.0/skills/govisit-list-destination-activities/references/contract.json.
+is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-list-destination-activities/references/contract.json.
 
 The HTTP body requires pagePath plus the tool arguments. Use a canonical GoVisit pathname with no origin, query or fragment. Language and scope come from that public page. Browser WebMCP obtains this context from the loaded page and does not take pagePath. No inferred traveler location or browser session is used.
 
@@ -60,15 +60,15 @@ defaults above. Browser WebMCP uses `document.modelContext`, not an SSE server.
 
 ## Source and updates
 
-Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.3.0/skills/govisit-list-destination-activities/SKILL.md
+Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-list-destination-activities/SKILL.md
 
-Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.3.0/govisit-skill-list-destination-activities.tar.gz
+Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.4/govisit-skill-list-destination-activities.tar.gz
 
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-2846edc49f69b7f7`; its source digest is
-`sha256:2846edc49f69b7f73e494d9ef1a81849abdba726cfb88a0ab841afa5232f82b0`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-d55884c09c5c8d1d`; its source digest is
+`sha256:d55884c09c5c8d1d7c800a2f4dd61012298e0b9a5d15c59499c8bb84f83661e5`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.
