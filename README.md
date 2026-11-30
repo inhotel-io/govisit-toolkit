@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?claim=a43b29dc25d1e6a8cf472b4c4008de05)](https://aiagentslisting.com/mcp/govisit-toolkit)
 
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
@@ -38,7 +39,6 @@
 [![Listed on PickAPlugin](https://pickaplugin.com/badge/govisit-toolkit.svg)](https://pickaplugin.com/p/govisit-toolkit)
 [![Listed on mcp.site](https://mcp.site/badge/govisit-tools)](https://mcp.site/servers/govisit-tools)
 [![mdr](https://markdownregistry.com/badge/art_mmm7uzzeoar7kmm2.svg)](https://markdownregistry.com/a/art_mmm7uzzeoar7kmm2)
-[![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![GoVisit MCP Server on AI-Powered](https://ai-powered.com/badge/govisit-mcp-server.svg)](https://ai-powered.com/mcp/govisit-mcp-server/status)
 [![Lowdown](https://lowdown.art2meta.com/servers/ai.govisit/govisit-tools/badge.svg)](https://lowdown.art2meta.com/servers/ai.govisit/govisit-tools?ref=badge)
 [![Listed on MCPIndex.ai](https://mcpindex.ai/api/v1/badge/ai-govisit-govisit-tools)](https://mcpindex.ai/server/ai-govisit-govisit-tools)
