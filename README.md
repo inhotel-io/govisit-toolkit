@@ -13,6 +13,7 @@
 [![GoVisit Tools MCP connector](https://glama.ai/mcp/connectors/ai.govisit/tools/badges/score.svg)](https://glama.ai/mcp/connectors/ai.govisit/tools)
 [![Claude & Codex plugin](https://claudecodexplugins.com/badge/inhotel-io/govisit-toolkit)](https://claudecodexplugins.com/plugins/inhotel-io/govisit-toolkit/govisit)
 [![SkillPass](https://api.skillpass.dev/skills/govisit-search-places/badge.svg)](https://skillpass.dev/skills/govisit-search-places)
+[![SkillPass](https://api.skillpass.dev/skills/govisit-get-policies/badge.svg)](https://skillpass.dev/skills/govisit-get-policies)
 [![MCPpedia Score](https://mcppedia.org/api/badge/ai-govisit-govisit-tools)](https://mcppedia.org/s/ai-govisit-govisit-tools)
 [![MCP handshake](https://www.influzer.ai/api/v1/probe/badge?slug=govisit-tools)](https://www.influzer.ai/mcp/probe?url=https%3A%2F%2Fgovisit.ai%2Fmcp)
 [![MCP status](https://mcp.aianytime.net/badge/govisit-tools.svg)](https://mcp.aianytime.net/s/govisit-tools/)
