@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?claim=a43b29dc25d1e6a8cf472b4c4008de05)](https://aiagentslisting.com/mcp/govisit-toolkit)
 
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
