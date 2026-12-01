@@ -1,7 +1,5 @@
 # GoVisit Toolkit
-[![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
-[![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?claim=a43b29dc25d1e6a8cf472b4c4008de05)](https://aiagentslisting.com/mcp/govisit-toolkit)
-
+[![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
 [![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-places.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-places/)
@@ -11,6 +9,7 @@
 [![Listed on AgentSkillsHub](https://agentskillshub.dev/badges/listed-on-agentskillshub.svg)](https://agentskillshub.dev/skills/govisit-toolkit/)
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
 
+[![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
 [![GoVisit Tools MCP connector](https://glama.ai/mcp/connectors/ai.govisit/tools/badges/score.svg)](https://glama.ai/mcp/connectors/ai.govisit/tools)
 [![Claude & Codex plugin](https://claudecodexplugins.com/badge/inhotel-io/govisit-toolkit)](https://claudecodexplugins.com/plugins/inhotel-io/govisit-toolkit/govisit)
