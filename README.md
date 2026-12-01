@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![GoVisit MCP - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-mcp.svg)](https://fastdrop.dev/p/govisit-mcp)
 [![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
