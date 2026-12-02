@@ -1,4 +1,6 @@
-# GoVisit Toolkit\n[![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)\n[![GoVisit Toolkit MCP score on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?variant=score)](https://aiagentslisting.com/mcp/govisit-toolkit)
+# GoVisit Toolkit
+[![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
+[![GoVisit Toolkit MCP score on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?variant=score)](https://aiagentslisting.com/mcp/govisit-toolkit)
 [![GoVisit MCP - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-mcp.svg)](https://fastdrop.dev/p/govisit-mcp)
 [![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
