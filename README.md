@@ -14,6 +14,7 @@
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-mcp)](https://index.percall.dev/l/govisit-mcp.html)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-agent-skills)](https://index.percall.dev/l/govisit-agent-skills.html)
+[![GoVisit Tools - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-tools.svg)](https://fastdrop.dev/p/govisit-tools)
 
 [![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
