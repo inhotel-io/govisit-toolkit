@@ -1,20 +1,17 @@
 # GoVisit Toolkit
-[![GoVisit on WhatAreYouBuilding.AI](https://whatareyoubuilding.ai/api/badge/4H14xHHnK8bPStZLxPH8.svg)](https://whatareyoubuilding.ai/product/4H14xHHnK8bPStZLxPH8)
-[![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
-[![GoVisit Toolkit MCP score on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?variant=score)](https://aiagentslisting.com/mcp/govisit-toolkit)
-[![GoVisit MCP - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-mcp.svg)](https://fastdrop.dev/p/govisit-mcp)
 [![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
-[![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-places.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-places/)
 [![GoVisit Tools on AI SEO Gazette](https://aiseogazette.com/badge.svg)](https://aiseogazette.com/tools/govisit-tools/?ref=badge)
+[![GoVisit on WhatAreYouBuilding.AI](https://whatareyoubuilding.ai/api/badge/4H14xHHnK8bPStZLxPH8.svg)](https://whatareyoubuilding.ai/product/4H14xHHnK8bPStZLxPH8)
+[![GoVisit MCP - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-mcp.svg)](https://fastdrop.dev/p/govisit-mcp)
+[![GoVisit Tools - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-tools.svg)](https://fastdrop.dev/p/govisit-tools)
 [![Listed on AgentScout](https://agentscouthq.com/badges/listed-light.svg)](https://agentscouthq.com/tools/govisit-mcp-server.html)
 [![GoVisit Tools on Muse Directory](https://musedirectory.ai/badge/govisit-tools.svg)](https://musedirectory.ai/connector/govisit-tools)
 [![Listed on AgentSkillsHub](https://agentskillshub.dev/badges/listed-on-agentskillshub.svg)](https://agentskillshub.dev/skills/govisit-toolkit/)
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-mcp)](https://index.percall.dev/l/govisit-mcp.html)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-agent-skills)](https://index.percall.dev/l/govisit-agent-skills.html)
-[![GoVisit Tools - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-tools.svg)](https://fastdrop.dev/p/govisit-tools)
 
 [![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
@@ -61,7 +58,6 @@
 [![ProtocolProbe](https://protocolprobe.com/api/v1/badge/ai.govisit/govisit-tools)](https://protocolprobe.com/mcp/servers/ai.govisit/govisit-tools)
 [![SkillMD](https://skillmd.com/badge/janpopovic/govisit-search-places.svg)](https://skillmd.com/skills/janpopovic/govisit-search-places)
 [![SkillMD](https://skillmd.com/badge/janpopovic/govisit-search-availability.svg)](https://skillmd.com/skills/janpopovic/govisit-search-availability)
-[![Skills Playground](https://skillsplayground.com/badges/author/inhotel-io.svg)](https://skillsplayground.com/skills/by/inhotel-io/)
 [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/inhotel-io-govisit-search-places/badge)](https://www.skillsdirectory.com/skills/inhotel-io-govisit-search-places)
 [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/inhotel-io-govisit-get-policies/badge)](https://www.skillsdirectory.com/skills/inhotel-io-govisit-get-policies)
 [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/inhotel-io-govisit-search-availability/badge)](https://www.skillsdirectory.com/skills/inhotel-io-govisit-search-availability)
@@ -70,6 +66,8 @@
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-search-availability/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-search-availability)
 [![protogrid quality](https://protogrid.dev/badge/ai.govisit/govisit-tools.svg)](https://protogrid.dev/servers/ai.govisit/govisit-tools)
 [![mcpindex](https://mcpindex.ai/api/v1/badge/ai-govisit-govisit-mcp)](https://mcpindex.ai/server/ai-govisit-govisit-mcp)
+[![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
+[![GoVisit Toolkit MCP score on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?variant=score)](https://aiagentslisting.com/mcp/govisit-toolkit)
 
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
