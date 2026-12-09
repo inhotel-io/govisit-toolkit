@@ -73,6 +73,8 @@
 
 [![SkillShield: get place visit facts](https://skillshield.io/api/v1/badge/0634f74698ef1937.svg)](https://skillshield.io/report/0634f74698ef1937)
 
+[![Skill repository on skilld.dev](https://skilld.dev/b/inhotel-io/govisit-toolkit?theme=light)](https://skilld.dev/gh/inhotel-io/govisit-toolkit)
+
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
 published destination and business profiles so travelers can explore what places
