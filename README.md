@@ -71,6 +71,8 @@
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
 [![GoVisit Toolkit MCP score on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg?variant=score)](https://aiagentslisting.com/mcp/govisit-toolkit)
 
+[![SkillShield: get place visit facts](https://skillshield.io/api/v1/badge/0634f74698ef1937.svg)](https://skillshield.io/report/0634f74698ef1937)
+
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
 published destination and business profiles so travelers can explore what places
