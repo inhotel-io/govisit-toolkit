@@ -76,6 +76,7 @@
 
 [![Skill repository on skilld.dev](https://skilld.dev/b/inhotel-io/govisit-toolkit?theme=light)](https://skilld.dev/gh/inhotel-io/govisit-toolkit)
 [![Featured on Plug and Ship](https://plugandship.dev/badge/govisit-mcp.svg)](https://plugandship.dev/p/govisit-mcp)
+[![Listed on MCP Hunter](https://mcp-hunter.com/server/govisit-tools/badge.svg?style=pill)](https://mcp-hunter.com/server/govisit-tools)
 
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
