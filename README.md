@@ -10,12 +10,15 @@
 [![GoVisit Tools - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-tools.svg)](https://fastdrop.dev/p/govisit-tools)
 [![Listed on AgentScout](https://agentscouthq.com/badges/listed-light.svg)](https://agentscouthq.com/tools/govisit-mcp-server.html)
 [![GoVisit Tools on Muse Directory](https://musedirectory.ai/badge/govisit-tools.svg)](https://musedirectory.ai/connector/govisit-tools)
+<a href="https://origintech.live/products/govisit-toolkit" target="_blank"><img src="https://origintech.live/badge.svg" alt="GoVisit Toolkit — featured on Origin Tech" width="200" height="44"></a>
+[![Featured on Plug and Ship](https://plugandship.dev/badge/govisit-mcp.svg)](https://plugandship.dev/p/govisit-mcp)
+[![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg)](https://aiagentslisting.com/mcp/govisit-toolkit)
+
 [![Listed on AgentSkillsHub](https://agentskillshub.dev/badges/listed-on-agentskillshub.svg)](https://agentskillshub.dev/skills/govisit-toolkit/)
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-mcp)](https://index.percall.dev/l/govisit-mcp.html)
 [![Agent Readability](https://index.percall.dev/badge.svg?slug=govisit-mcp&show=score)](https://index.percall.dev/l/govisit-mcp.html)
 [![AI Agent Ready](https://index.percall.dev/badge.svg?slug=govisit-agent-skills)](https://index.percall.dev/l/govisit-agent-skills.html)
-
 [![Security status by Agent Skills Hub](https://agentskillshub.top/badge/inhotel-io/govisit-toolkit.svg)](https://agentskillshub.top/skill/inhotel-io/govisit-toolkit/)
 [![AptLynx](https://aptlynx.net/badge/ai.govisit/govisit-mcp.svg)](https://aptlynx.net/servers/ai.govisit/govisit-mcp)
 [![GoVisit Tools MCP connector](https://glama.ai/mcp/connectors/ai.govisit/tools/badges/score.svg)](https://glama.ai/mcp/connectors/ai.govisit/tools)
@@ -70,12 +73,8 @@
 [![protogrid quality](https://protogrid.dev/badge/ai.govisit/govisit-tools.svg)](https://protogrid.dev/servers/ai.govisit/govisit-tools)
 [![mcpindex](https://mcpindex.ai/api/v1/badge/ai-govisit-govisit-mcp)](https://mcpindex.ai/server/ai-govisit-govisit-mcp)
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
-[![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg)](https://aiagentslisting.com/mcp/govisit-toolkit)
-
 [![SkillShield: get place visit facts](https://skillshield.io/api/v1/badge/0634f74698ef1937.svg)](https://skillshield.io/report/0634f74698ef1937)
-
 [![Skill repository on skilld.dev](https://skilld.dev/b/inhotel-io/govisit-toolkit?theme=light)](https://skilld.dev/gh/inhotel-io/govisit-toolkit)
-[![Featured on Plug and Ship](https://plugandship.dev/badge/govisit-mcp.svg)](https://plugandship.dev/p/govisit-mcp)
 [![Listed on MCP Hunter](https://mcp-hunter.com/server/govisit-tools/badge.svg?style=pill)](https://mcp-hunter.com/server/govisit-tools)
 
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
