@@ -9,7 +9,7 @@
 [![Featured on TrustedMCP](https://trustedmcp.io/badge/s/1uptkm3dzjkssdoindn7.svg)](https://trustedmcp.io/l/1uptkm3dzjkssdoindn7)
 [![TrustedMCP grade C](https://trustedmcp.io/badge/govisit-tools-mcp.svg)](https://trustedmcp.io/servers/govisit-tools-mcp)
 [![GoVisit Tools on AI SEO Gazette](https://aiseogazette.com/badge.svg)](https://aiseogazette.com/tools/govisit-tools/?ref=badge)
-[![GoVisit on WhatAreYouBuilding.AI](https://whatareyoubuilding.ai/api/badge/4H14xHHnK8bPStZLxPH8.svg)](https://whatareyoubuilding.ai/product/4H14xHHnK8bPStZLxPH8)
+[![GoVisit on WhatAreYouBuilding.AI](https://whatareyoubuilding.ai/api/badge/4H14xHHnK8bPStZLxPH8.svg)](https://whatareyoubuilding.ai/product/govisit)
 [![GoVisit MCP - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-mcp.svg)](https://fastdrop.dev/p/govisit-mcp)
 [![GoVisit Tools - MCP verified on FastDrop](https://fastdrop.dev/badge/govisit-tools.svg)](https://fastdrop.dev/p/govisit-tools)
 [![Listed on AgentScout](https://agentscouthq.com/badges/listed-light.svg)](https://agentscouthq.com/tools/govisit-mcp-server.html)
