@@ -72,6 +72,7 @@
 [![Listed on AgentShare MCP Registry](https://img.shields.io/badge/AgentShare-MCP%20Registry-0ea5e9?style=flat-square)](https://agentshare.dev/registry/215)
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-search-availability/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-search-availability)
 [![protogrid quality](https://protogrid.dev/badge/ai.govisit/govisit-tools.svg)](https://protogrid.dev/servers/ai.govisit/govisit-tools)
+[![protogrid quality](https://protogrid.dev/badge/ai.govisit/tools.svg)](https://protogrid.dev/servers/ai.govisit/tools)
 [![mcpindex](https://mcpindex.ai/api/v1/badge/ai-govisit-govisit-mcp)](https://mcpindex.ai/server/ai-govisit-govisit-mcp)
 [![skills.pub health check](https://skills.pub/api/skills/inhotel-io-govisit-toolkit-govisit-get-policies/badge)](https://skills.pub/en/skills/inhotel-io-govisit-toolkit-govisit-get-policies)
 [![SkillShield: get place visit facts](https://skillshield.io/api/v1/badge/0634f74698ef1937.svg)](https://skillshield.io/report/0634f74698ef1937)
