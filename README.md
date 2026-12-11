@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![GoVisit Tools Remote MCP](https://remotemcp.net/api/badge/card/govisit-tools.svg)](https://remotemcp.net/servers/govisit-tools)
 [![Listed on Agents Index](https://agentsindex.org/badge/ai-govisit-tools.svg)](https://agentsindex.org/agents/ai-govisit-tools/)
 [![Référencé sur L’Atlas](https://latlas.dev/badge/fiche/ai.govisit/tools.svg)](https://latlas.dev/mcp/ai.govisit/tools)
 [![MCP Security grade](https://andraxpentester.in/api/v1/mcp/badge/ai.govisit%2Ftools)](https://andraxpentester.in/mcp-servers/ai-govisit-tools)
