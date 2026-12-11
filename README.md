@@ -1,4 +1,5 @@
 # GoVisit Toolkit
+[![Référencé sur L’Atlas](https://latlas.dev/badge/fiche/ai.govisit/tools.svg)](https://latlas.dev/mcp/ai.govisit/tools)
 [![GoVisit AI (InHotel) Kin Score — API readiness rating by API Evangelist](https://apis.io/badge/govisit-ai.svg)](https://apis.io/providers/govisit-ai/)
 [![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
