@@ -1,8 +1,5 @@
 # GoVisit Toolkit
 [![GoVisit Tools Remote MCP](https://remotemcp.net/api/badge/card/govisit-tools.svg)](https://remotemcp.net/servers/govisit-tools)
-[![Listed on Agents Index](https://agentsindex.org/badge/ai-govisit-tools.svg)](https://agentsindex.org/agents/ai-govisit-tools/)
-[![Référencé sur L’Atlas](https://latlas.dev/badge/fiche/ai.govisit/tools.svg)](https://latlas.dev/mcp/ai.govisit/tools)
-[![MCP Security grade](https://andraxpentester.in/api/v1/mcp/badge/ai.govisit%2Ftools)](https://andraxpentester.in/mcp-servers/ai-govisit-tools)
 [![GoVisit AI (InHotel) Kin Score — API readiness rating by API Evangelist](https://apis.io/badge/govisit-ai.svg)](https://apis.io/providers/govisit-ai/)
 [![Featured in Suede Skills Directory](https://suedeai.directory/badges/featured.svg)](https://suedeai.directory/featured/#kling-global)
 [![Listed in the Wever Labs Agent Directory](https://weverlabs.com/directory/badge.svg?name=GoVisit%20Tools%20MCP)](https://weverlabs.com/directory/verify?name=GoVisit%20Tools%20MCP)
@@ -83,6 +80,9 @@
 [![SkillShield: get place visit facts](https://skillshield.io/api/v1/badge/0634f74698ef1937.svg)](https://skillshield.io/report/0634f74698ef1937)
 [![Skill repository on skilld.dev](https://skilld.dev/b/inhotel-io/govisit-toolkit?theme=light)](https://skilld.dev/gh/inhotel-io/govisit-toolkit)
 [![Listed on MCP Hunter](https://mcp-hunter.com/server/govisit-tools/badge.svg?style=pill)](https://mcp-hunter.com/server/govisit-tools)
+[![Listed on Agents Index](https://agentsindex.org/badge/ai-govisit-tools.svg)](https://agentsindex.org/agents/ai-govisit-tools/)
+[![Référencé sur L’Atlas](https://latlas.dev/badge/fiche/ai.govisit/tools.svg)](https://latlas.dev/mcp/ai.govisit/tools)
+[![MCP Security grade](https://andraxpentester.in/api/v1/mcp/badge/ai.govisit%2Ftools)](https://andraxpentester.in/mcp-servers/ai-govisit-tools)
 
 [GoVisit](https://govisit.ai) is a travel and hospitality platform that helps people and AI agents
 discover destinations, local businesses, and experiences. It brings together
