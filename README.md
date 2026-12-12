@@ -18,6 +18,7 @@
 [![Featured on Plug and Ship](https://plugandship.dev/badge/govisit-mcp.svg)](https://plugandship.dev/p/govisit-mcp)
 [![GoVisit Toolkit on AI Agents Listing](https://aiagentslisting.com/govisit-toolkit/badge.svg)](https://aiagentslisting.com/mcp/govisit-toolkit)
 [![GoVisit Tools MCP tested by AgentTested. Grade B, score 7 of 10.](https://agenttested.ai/badge/govisit.svg)](https://agenttested.ai/tools/govisit)
+[![Listed on Skills Playground](https://skillsplayground.com/badges/plaque/inhotel-io-govisit-toolkit-govisit-search-availability.svg)](https://skillsplayground.com/skills/inhotel-io-govisit-toolkit-govisit-search-availability/)
 
 [![Listed on AgentSkillsHub](https://agentskillshub.dev/badges/listed-on-agentskillshub.svg)](https://agentskillshub.dev/skills/govisit-toolkit/)
 [![Listed on HookMCP](https://hookmcp.com/badge.svg)](https://hookmcp.com)
