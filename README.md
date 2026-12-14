@@ -47,9 +47,9 @@ native plugins below are installed separately from these applications.
 
 | Audience | Available package | Contents |
 | --- | --- | --- |
-| All | `govisit` | All 22 public read skills, including documentation and catalog statistics |
-| Travel Planner | `govisit-travel-planner` | 18 destination, place, category, collection, and activity readers/searches |
-| Destination | `govisit-destination` | 13 skills to find and inspect destination profiles and their published inventory; Update destination is planned |
+| All | `govisit` | All 28 public read skills, including discussions, documentation and catalog statistics |
+| Travel Planner | `govisit-travel-planner` | 24 skills for destination and place research, discussion and activity discovery, availability, and facility policies |
+| Destination | `govisit-destination` | 15 skills to read destination profiles, published inventory, and discussions; Update destination is planned |
 | Local Business | `govisit-local-business` | 10 skills to find and inspect place profiles and their local context; Update place is planned |
 
 Audience packages overlap: the same canonical reader can be useful to a travel planner, a destination manager, and a local business. Choose All or any audience package you need. The current release reads public

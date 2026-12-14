@@ -1,3 +1,9 @@
+# GoVisit Toolkit v0.2.5
+
+Adds `govisit-search-discussions` and `govisit-get-discussion` to All, Travel Planner, and Destination. Search the public posts on one localized GoVisit Discussions page, then read a selected post with its sources, author bylines, public vote score, and visible replies.
+
+Packs contain 28 All, 24 Travel Planner, 15 Destination, and 10 Local Business skills.
+
 # GoVisit Toolkit v0.2.4
 
 Adds `govisit-get-policies` to All and Travel Planner. Read current policy editions by GoVisit Place ID, with approved languages, effective dates, publisher links, and full Markdown for each matching document. Channel-specific requests currently return unpublished.
