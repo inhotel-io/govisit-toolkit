@@ -1,6 +1,6 @@
 {
   "name": "govisit-toolkit",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Connect Gemini CLI to GoVisit's hosted travel MCP server and 26 reusable Agent Skills.",
   "mcpServers": {
     "govisit": {

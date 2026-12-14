@@ -24,7 +24,7 @@ test("owner audience packs ship overlapping readers before update skills are ava
 test("blog readers ship in All and Travel Planner while owner selections retain their scope", async () => {
   const output = await buildToolkit({ root });
   const manifest = JSON.parse(output.assets["release-manifest.json"]);
-  for (const [name, count, includesBlogs] of [["govisit", 26, true], ["govisit-travel-planner", 22, true], ["govisit-destination", 13, false], ["govisit-local-business", 10, false]]) {
+  for (const [name, count, includesBlogs] of [["govisit", 28, true], ["govisit-travel-planner", 24, true], ["govisit-destination", 15, false], ["govisit-local-business", 10, false]]) {
     const pack = manifest.plugins.find(pack => pack.name === name);
     assert.equal(pack.skills.length, count, name);
     for (const skill of ["govisit-get-blog-post", "govisit-search-blog-posts"]) {
@@ -35,6 +35,27 @@ test("blog readers ship in All and Travel Planner while owner selections retain 
         assert.equal(contract.annotations.readOnlyHint, true);
         assert.equal(contract.endpoint, `https://govisit.ai/api/tools/v1/${contract.tool}`);
       }
+    }
+  }
+});
+
+test("read-only discussion tools ship in All, Travel Planner, and Destination", async () => {
+  const output = await buildToolkit({ root });
+  const manifest = JSON.parse(output.assets["release-manifest.json"]);
+  for (const pack of manifest.plugins) {
+    for (const tool of ["search_discussions", "get_discussion"]) {
+      const skill = "govisit-" + tool.replaceAll("_", "-");
+      const key = `plugins/${pack.name}/skills/${skill}/references/contract.json`;
+      if (pack.name === "govisit-local-business") {
+        assert.ok(!pack.skills.includes(skill));
+        assert.equal(output.generated[key], undefined);
+        continue;
+      }
+      assert.ok(pack.skills.includes(skill));
+      const contract = JSON.parse(output.generated[key]);
+      assert.deepEqual(contract.inputSchema.required, ["pagePath"]);
+      assert.equal(contract.annotations.readOnlyHint, true);
+      assert.equal(contract.endpoint, `https://govisit.ai/api/tools/v1/${tool}`);
     }
   }
 });

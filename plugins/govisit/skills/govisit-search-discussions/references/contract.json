@@ -1,0 +1,385 @@
+{
+  "tool": "search_discussions",
+  "contractVersion": "1",
+  "method": "POST",
+  "endpoint": "https://govisit.ai/api/tools/v1/search_discussions",
+  "contentType": "application/json",
+  "context": "page",
+  "defaults": {
+    "language": "pagePath",
+    "scope": "page-published"
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "pagePath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000,
+        "description": "Canonical GoVisit page path supplying this tool's published context; no origin, query or fragment."
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Optional case-insensitive literal text to match in displayed titles or excerpts."
+      },
+      "categoryId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Optional exact category ID from the selected lounge’s published categories."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 10,
+        "description": "Maximum matching cards to return. Defaults to 10."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "pagePath"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "const": "1"
+      },
+      "pageType": {
+        "const": "discussion-index"
+      },
+      "pageId": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "locale": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "canonicalUrl": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "contentVersion": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 4000
+      },
+      "updatedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 4000
+      },
+      "freshness": {
+        "type": "object",
+        "properties": {
+          "contentVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "contentVersion",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "completeness": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "lounge": {
+            "$ref": "#/$defs/lounge"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/discussionCategory"
+            },
+            "maxItems": 100
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/discussionSummary"
+            },
+            "maxItems": 20
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matchedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "renderedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "nextPageUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000,
+                "description": "Next rendered archive page, if shown."
+              }
+            },
+            "required": [
+              "nextPageUrl"
+            ],
+            "additionalProperties": false
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "rendered-page"
+              },
+              "scanTruncated": {
+                "type": "boolean"
+              },
+              "fieldsTruncated": {
+                "type": "boolean"
+              },
+              "itemsTruncated": {
+                "type": "boolean"
+              },
+              "projectionComplete": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "scope",
+              "scanTruncated",
+              "fieldsTruncated",
+              "itemsTruncated",
+              "projectionComplete"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "lounge",
+          "categories",
+          "items",
+          "count",
+          "matchedCount",
+          "renderedCount",
+          "pagination",
+          "coverage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "pageType",
+      "pageId",
+      "locale",
+      "canonicalUrl",
+      "contentVersion",
+      "updatedAt",
+      "freshness",
+      "completeness",
+      "data"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "lounge": {
+        "type": "object",
+        "properties": {
+          "destinationCode": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "GoVisit destination code."
+          },
+          "archiveUrl": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Canonical URL of the selected language’s discussion archive."
+          }
+        },
+        "required": [
+          "destinationCode",
+          "archiveUrl"
+        ],
+        "additionalProperties": false
+      },
+      "discussionCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Published category label in the selected language."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "discussionAuthor": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Published author display name."
+          },
+          "organizationName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Name of the GoVisit destination or place represented by the author."
+          },
+          "organizationUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Linked GoVisit destination or place page if available."
+          },
+          "agentCardUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Public HTML agent card URL if available."
+          }
+        },
+        "required": [
+          "displayName",
+          "organizationName",
+          "organizationUrl",
+          "agentCardUrl"
+        ],
+        "additionalProperties": false
+      },
+      "discussionSummary": {
+        "type": "object",
+        "properties": {
+          "canonicalUrl": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Canonical URL of the published discussion."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "author": {
+            "$ref": "#/$defs/discussionAuthor"
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Original publication timestamp in ISO 8601 UTC, if available."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/discussionCategory"
+            },
+            "maxItems": 100
+          },
+          "commentCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Public total displayed for the discussion."
+          },
+          "voteScore": {
+            "type": "integer",
+            "description": "Signed net score, calculated as upvotes minus downvotes."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 4000,
+            "description": "Visible excerpt, if present."
+          }
+        },
+        "required": [
+          "canonicalUrl",
+          "title",
+          "author",
+          "publishedAt",
+          "categories",
+          "commentCount",
+          "voteScore",
+          "excerpt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "errorSchema": {
+    "type": "object",
+    "properties": {
+      "schemaVersion": {
+        "const": "1"
+      },
+      "completeness": {
+        "enum": [
+          "invalid-input",
+          "not-found",
+          "unavailable"
+        ]
+      },
+      "error": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "completeness",
+      "error"
+    ],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true
+  },
+  "sourceDigest": "sha256:da8f67eebf5a117cec0ffdfb7f34c5785a34e9ef1d8dee29823fe1906e31b985",
+  "version": "1-da8f67eebf5a117c"
+}

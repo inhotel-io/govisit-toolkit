@@ -5,10 +5,10 @@ license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "get_policies"
-  version: "1-362211842edd6c55"
+  version: "1-da8f67eebf5a117c"
   contract-version: "1"
-  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-get-policies/SKILL.md"
-  source-digest: "sha256:362211842edd6c55c97228b1c2d26687b672c5d77ad4012b72c555e61fe13e7c"
+  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-policies/SKILL.md"
+  source-digest: "sha256:da8f67eebf5a117cec0ffdfb7f34c5785a34e9ef1d8dee29823fe1906e31b985"
 ---
 
 # Get policies
@@ -30,7 +30,7 @@ SSE connection, cookies, or session is required.
 
 Read [references/contract.json](references/contract.json) for the exact input and
 output JSON schemas, supported fields, and defaults. On the website this reference
-is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-get-policies/references/contract.json.
+is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-policies/references/contract.json.
 
 Send the GoVisit Place ID as gers_id. Find the ID with a GoVisit place lookup when you only have a name. Pass locale to read another language. In WebMCP the open place profile supplies the Place ID and default locale.
 
@@ -61,15 +61,15 @@ defaults above. Browser WebMCP uses `document.modelContext`, not an SSE server.
 
 ## Source and updates
 
-Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.4/skills/govisit-get-policies/SKILL.md
+Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-policies/SKILL.md
 
-Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.4/govisit-skill-get-policies.tar.gz
+Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.5/govisit-skill-get-policies.tar.gz
 
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-362211842edd6c55`; its source digest is
-`sha256:362211842edd6c55c97228b1c2d26687b672c5d77ad4012b72c555e61fe13e7c`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-da8f67eebf5a117c`; its source digest is
+`sha256:da8f67eebf5a117cec0ffdfb7f34c5785a34e9ef1d8dee29823fe1906e31b985`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.
