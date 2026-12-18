@@ -7,6 +7,8 @@
  * conversation so far in the message, and inHotel's own metadata.
  */
 
+import {newId} from './utils';
+
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -31,12 +33,6 @@ export type SendOptions = {
   // reply is given up as an error. `SILENCE_MS` unless given.
   silenceMs?: number;
 };
-
-const newId = (prefix: string) =>
-  typeof crypto !== 'undefined' &&
-  typeof (crypto as any).randomUUID === 'function'
-    ? (crypto as any).randomUUID()
-    : `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 // A plain A2A 0.3 message: what any agent takes.
 function buildA2aPayload(request: ChatRequest, streaming: boolean): object {
@@ -66,21 +62,13 @@ function buildJsonRpcPayload(
   if (options.dialect === 'a2a')
     return buildA2aPayload(request, options.streaming !== false);
 
-  const messageId =
-    typeof crypto !== 'undefined' &&
-    typeof (crypto as any).randomUUID === 'function'
-      ? (crypto as any).randomUUID()
-      : `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const messageId = newId('msg');
 
   const rpcId = String(Date.now());
 
   // Convert history to A2A format
-  const sessionHistory = (request.history || []).map((m, idx) => ({
-    messageId:
-      typeof crypto !== 'undefined' &&
-      typeof (crypto as any).randomUUID === 'function'
-        ? (crypto as any).randomUUID()
-        : `h-${Date.now()}-${idx}-${Math.random().toString(16).slice(2)}`,
+  const sessionHistory = (request.history || []).map((m) => ({
+    messageId: newId('history'),
     role: m.role === 'assistant' ? 'agent' : 'user',
     parts: [{kind: 'text', text: m.content}],
   }));
@@ -215,14 +203,25 @@ function extractAssistantText(data: any): string {
   return '';
 }
 
-// The error a JSON-RPC answer carries, if it carries one.
+// An explicit JSON-RPC or terminal task failure must enter the retry state.
 function errorOf(data: any): Error | null {
-  if (!data || typeof data !== 'object' || !data.error) return null;
-  const message =
-    typeof data.error.message === 'string' && data.error.message
-      ? data.error.message
-      : 'The agent answered with an error';
-  return new Error(message);
+  if (!data || typeof data !== 'object') return null;
+  if (data.error) {
+    const message =
+      typeof data.error.message === 'string' && data.error.message
+        ? data.error.message
+        : 'The agent answered with an error';
+    return new Error(message);
+  }
+  const kind = data.result?.kind || data.kind;
+  const state = data.result?.status?.state || data.status?.state;
+  if (
+    ['task', 'status-update'].includes(kind) &&
+    ['failed', 'rejected', 'canceled'].includes(state)
+  ) {
+    return new Error(`The agent's task was ${state}`);
+  }
+  return null;
 }
 
 export type StreamCallback = (text: string) => void;
@@ -286,14 +285,7 @@ function inhotelReply(onToken: StreamCallback): Reply {
 }
 
 // A task's states in which the agent has had its last word, for now.
-const LAST_WORD_STATES = [
-  'completed',
-  'input-required',
-  'auth-required',
-  'failed',
-  'rejected',
-  'canceled',
-];
+const LAST_WORD_STATES = ['completed', 'input-required', 'auth-required'];
 
 // What any A2A agent streams. Its answer is its artifacts, else its last word
 // (the message of its final state), else what it said as it worked.
@@ -439,7 +431,7 @@ export async function streamMessage(
       const error = errorOf(json);
       if (error) throw error;
       const result = extractAssistantText(json);
-      if (isA2a && !result) throw new Error('The agent gave no answer');
+      if (!result.trim()) throw new Error('The agent gave no answer');
       onToken(result);
       onComplete(result, json?.result?.contextId || undefined);
       return;
@@ -504,7 +496,7 @@ export async function streamMessage(
       reader.cancel().catch(() => {});
 
     const answer = reply.text();
-    if (isA2a && !answer) throw new Error('The agent gave no answer');
+    if (!answer.trim()) throw new Error('The agent gave no answer');
     onComplete(answer, extractedContextId);
   } catch (error) {
     onError(error instanceof Error ? error : new Error(String(error)));

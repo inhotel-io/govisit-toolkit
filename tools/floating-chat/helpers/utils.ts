@@ -1,5 +1,14 @@
 import configData from '../avatar-config.json';
 
+let idSequence = 0;
+export const newId = (prefix: string) =>
+  typeof crypto !== 'undefined' &&
+  typeof (crypto as any).randomUUID === 'function'
+    ? (crypto as any).randomUUID()
+    : `${prefix}-${Date.now()}-${++idSequence}-${Math.random()
+        .toString(16)
+        .slice(2)}`;
+
 // Returns the words (or whatever substrings based on the `separator`)
 // in a string up until the point of meeting the`max` character limit
 export function shorten(str: string | null, max: number, separator = ' ') {

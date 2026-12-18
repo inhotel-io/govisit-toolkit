@@ -23,7 +23,7 @@ import ChatHeader from './ChatHeader';
 import ChatMessages from './ChatMessages';
 import ChatFooter from './ChatFooter';
 import InhotelBranding from './InhotelBranding';
-import {shorten, setupPostMessageHandlers} from '../helpers/utils';
+import {shorten, setupPostMessageHandlers, newId} from '../helpers/utils';
 import {
   Message,
   CustomerMetadata,
@@ -160,7 +160,6 @@ class ChatWindow extends React.Component<Props, State> {
   // Whether the page has the contact form and has not yet said what came of
   // it.
   contactRequestId: string | null = null;
-  contactAttempt = 0;
 
   constructor(props: Props) {
     super(props);
@@ -604,7 +603,7 @@ class ChatWindow extends React.Component<Props, State> {
 
     // A2A mode - send via streaming API
     const userMessage: Message = {
-      id: retryId || `user-${Date.now()}`,
+      id: retryId || newId('user'),
       body: body,
       customer_id: 'customer',
       user_id: null,
@@ -675,7 +674,7 @@ class ChatWindow extends React.Component<Props, State> {
           }
 
           const assistantMessage: Message = {
-            id: `assistant-${Date.now()}`,
+            id: newId('assistant'),
             body: finalText,
             customer_id: undefined,
             user_id: 1, // Agent user (number type)
@@ -888,7 +887,12 @@ class ChatWindow extends React.Component<Props, State> {
   handleChangeCF = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    if (this.state.isLoading || this.state.isContactFormSubmitted) return;
     const {name, value} = e.target;
+    // A timed-out request can still succeed, but only for the values it sent.
+    if (this.contactRequestId && this.state[name] !== value) {
+      this.contactRequestId = null;
+    }
     const updatedValue: unknown = {[name]: value};
     this.setState(updatedValue as Pick<State, keyof State>);
   };
@@ -928,7 +932,7 @@ class ChatWindow extends React.Component<Props, State> {
         isLoading: true,
         statusMessageCF: null,
       });
-      this.contactRequestId = `contact-${Date.now()}-${++this.contactAttempt}`;
+      this.contactRequestId = newId('contact');
       this.emit('contact:submit', {
         firstName,
         lastName,
@@ -1152,6 +1156,9 @@ class ChatWindow extends React.Component<Props, State> {
                 email={this.state.email}
                 message={this.state.message}
                 clickedSubmit={this.state.clickedSubmit}
+                readOnly={
+                  this.state.isLoading || this.state.isContactFormSubmitted
+                }
                 form={form}
               />
             </Box>

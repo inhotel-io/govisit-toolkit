@@ -12,6 +12,7 @@ type Props = {
   email: string;
   message: string;
   clickedSubmit: boolean;
+  readOnly: boolean;
   // What the look gives the form: its heading and the fields it has.
   form: ContactFormAppearance;
 };
@@ -23,6 +24,7 @@ const ContactForm = ({
   email,
   message,
   clickedSubmit,
+  readOnly,
   form,
 }: Props) => {
   // A field is marked once the guest tries to send the form without what it
@@ -87,6 +89,7 @@ const ContactForm = ({
               }}
               value={firstName}
               placeholder={form.firstName.label}
+              readOnly={readOnly}
               onChange={handleChange}
             />
           )}
@@ -110,6 +113,7 @@ const ContactForm = ({
               mb={3}
               value={lastName}
               placeholder={form.lastName.label}
+              readOnly={readOnly}
               onChange={handleChange}
             />
           )}
@@ -134,6 +138,7 @@ const ContactForm = ({
           type="email"
           value={email}
           placeholder={form.email.label}
+          readOnly={readOnly}
           onChange={handleChange}
         />
       )}
@@ -160,6 +165,7 @@ const ContactForm = ({
             mb={0}
             value={message}
             placeholder={form.message.label}
+            readOnly={readOnly}
             onChange={handleChange}
           />
         </Box>
