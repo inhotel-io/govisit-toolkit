@@ -653,6 +653,37 @@ test('empty replies and terminal task failures are errors for both dialects', as
   }
 });
 
+test('a terminal SSE failure closes the request before retry is offered', async () => {
+  const failure = statusEvent('failed', null, {final: true});
+  let signal;
+  let completed = false;
+  let failureMessage;
+  await withFetch(
+    async (url, options) => {
+      signal = options.signal;
+      return openStream([failure]);
+    },
+    async () => {
+      await streamMessage(
+        'https://agent.example/a2a',
+        {message: 'Hello', assistant_id: ''},
+        () => {},
+        () => {
+          completed = true;
+        },
+        (error) => {
+          failureMessage = error.message;
+          assert.equal(signal.aborted, true);
+        },
+        undefined,
+        {dialect: 'a2a', streaming: true}
+      );
+    }
+  );
+  assert.equal(completed, false);
+  assert.match(failureMessage, /failed/);
+});
+
 test('a plain A2A reply is the agent’s answer, not its progress', async () => {
   const reply = async (events) =>
     (await send(sse(events), {dialect: 'a2a', streaming: true})).text;

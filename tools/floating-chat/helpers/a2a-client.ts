@@ -499,6 +499,7 @@ export async function streamMessage(
     if (!answer.trim()) throw new Error('The agent gave no answer');
     onComplete(answer, extractedContextId);
   } catch (error) {
+    stop();
     onError(error instanceof Error ? error : new Error(String(error)));
   } finally {
     if (signal) signal.removeEventListener('abort', stop);
