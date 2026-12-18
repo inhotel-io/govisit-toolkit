@@ -1,10 +1,7 @@
 import {SizingData} from './getSizingData';
 import forceHiddenStyles from './forceHiddenStyles';
 
-// TODO: use labelled tuples once they are avaiable:
-//   export type CalculatedNodeHeights = [height: number, rowHeight: number];
-// https://github.com/microsoft/TypeScript/issues/28259
-export type CalculatedNodeHeights = number[];
+export type CalculatedNodeHeights = [number, number, boolean];
 
 let hiddenTextarea: HTMLTextAreaElement | null = null;
 
@@ -60,11 +57,15 @@ export default function calculateNodeHeight(
   }
   height = Math.max(minHeight, height);
 
-  let maxHeight = rowHeight * maxRows;
+  // scrollHeight rounds a single row to whole pixels, so use the computed
+  // line height to avoid letting that rounding accumulate over multiple rows.
+  const lineHeight = parseFloat(sizingStyle.lineHeight) || rowHeight;
+  let maxHeight = lineHeight * maxRows;
   if (boxSizing === 'border-box') {
     maxHeight = maxHeight + paddingSize + borderSize;
   }
-  height = Math.min(maxHeight, height);
+  maxHeight = Math.ceil(maxHeight);
+  const isOverflowing = height > maxHeight;
 
-  return [height, rowHeight];
+  return [Math.min(maxHeight, height), rowHeight, isOverflowing];
 }

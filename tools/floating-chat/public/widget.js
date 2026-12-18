@@ -21305,6 +21305,12 @@ OD =
           height: 'calc(100% - 120px)',
           borderRadius: 16,
           overflow: 'hidden',
+          '@media screen and (max-height: 370px)': {
+            bottom: '8px',
+            minHeight: 0,
+            maxHeight: 'calc(100% - 16px)',
+            height: 'calc(100% - 16px)',
+          },
           notifications: {
             background: 'transparent',
             margin: 0,
@@ -22877,6 +22883,8 @@ OD =
             (n.handleContactSubmit = function (e) {
               var t = n.props.onContactFormSubmit,
                 r = function (a) {
+                  if (e && 'string' == typeof e.requestId)
+                    a.requestId = e.requestId;
                   n.send('contact:result', a);
                 },
                 i = function (a) {
@@ -23559,7 +23567,16 @@ OD =
                     initial: !1,
                     style: xT,
                     animate: n ? 'open' : 'closed',
-                    sx: {variant: 'styles.WidgetToggleContainer'},
+                    sx: {
+                      variant: 'styles.WidgetToggleContainer',
+                      ...(n
+                        ? {
+                            '@media screen and (max-height: 370px)': {
+                              display: 'none',
+                            },
+                          }
+                        : {}),
+                    },
                   },
                   d && 'function' == typeof d
                     ? d({isOpen: n, onToggleOpen: u, isDisabled: a})

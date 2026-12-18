@@ -28,6 +28,7 @@ body {
 
 #__next {
   flex: 1;
+  min-width: 0;
   max-height: 100%;
 }
 

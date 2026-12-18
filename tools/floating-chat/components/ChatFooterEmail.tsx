@@ -85,8 +85,7 @@ const ChatFooterEmail = ({
           <Flex
             sx={{
               alignItems: 'center',
-              justifyContent:
-                statusMessageCF === null ? 'space-between' : 'left',
+              justifyContent: 'space-between',
               flexDirection: 'row',
             }}
             py={2}
@@ -103,6 +102,7 @@ const ChatFooterEmail = ({
                 delay={100}
               >
                 <Button
+                  disabled={isLoading}
                   onClick={() => {
                     onClickMailIcon();
                     useHoverStylesOnLeave();
@@ -170,6 +170,7 @@ const ChatFooterEmail = ({
                   delay={100}
                 >
                   <Button
+                    disabled={isLoading}
                     onClick={handleSubmitCF}
                     sx={{
                       display: 'flex',
@@ -214,7 +215,7 @@ const ChatFooterEmail = ({
                 </Tippy>
               </Box>
             )}
-            {isSubmittedCF && statusMessageCF == null && (
+            {isSubmittedCF && !statusMessageCF && (
               <Box
                 sx={{
                   fontSize: '0.85em',
@@ -225,19 +226,20 @@ const ChatFooterEmail = ({
                 {form && form.confirmation}
               </Box>
             )}
-
-            {statusMessageCF != null && (
-              <Box
-                sx={{
-                  fontSize: '0.85em',
-                  display: 'flex',
-                  marginLeft: '8px', // Ensure some space between the button and text, adjust as needed
-                }}
-              >
-                {statusMessageCF}
-              </Box>
-            )}
           </Flex>
+          {statusMessageCF && (
+            <Box
+              role="alert"
+              sx={{
+                fontSize: '14px',
+                color: '#a52222',
+                pb: 2,
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {statusMessageCF}
+            </Box>
+          )}
         </Box>
       )}
 
@@ -254,7 +256,9 @@ const ChatFooterEmail = ({
           sx={{
             flex: 1,
             alignItems: 'stretch',
+            flexWrap: 'wrap',
             justifyContent: 'space-between',
+            columnGap: isPhoneShown ? '32px' : 0,
             borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
             minHeight: '40px',
           }}
@@ -263,21 +267,27 @@ const ChatFooterEmail = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
+              flexShrink: 0,
+              maxWidth: '100%',
+              minHeight: isPhoneShown ? '40px' : 0,
+              '& > svg': {flexShrink: 0},
             }}
           >
             {isPhoneShown && <PhoneIcon />}
             {isPhoneShown && (
               <Box
                 p={1}
+                pr={0}
                 sx={{
                   mr: 0,
-                  wordWrap: 'break-word',
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
                   fontSize: '14px',
                 }}
               >
                 <Tippy content={hintText(phoneHint)}>
                   <Text
-                    sx={{ml: 0, whiteSpace: 'nowrap', cursor: 'pointer'}}
+                    sx={{ml: 0, cursor: 'pointer'}}
                     onClick={() => copyToClipboard(hotelPhone, setPhoneHint)}
                   >
                     {hotelPhone}
@@ -286,59 +296,68 @@ const ChatFooterEmail = ({
               </Box>
             )}
           </Box>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
+          {(hotelEmail || shouldShowContactForm) && (
             <Box
               sx={{
-                wordWrap: 'break-word',
-                mr: 2,
-                fontSize: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                minWidth: 0,
+                minHeight: '40px',
+                flex: hotelEmail
+                  ? shouldShowContactForm
+                    ? '1 1 72px'
+                    : '1 1 36px'
+                  : '1 1 28px',
               }}
             >
-              <Tippy content={hintText(emailHint)}>
-                <Text
-                  sx={{
-                    ml: 2,
-                    mr: 0,
-                    maxWidth: '122px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => copyToClipboard(hotelEmail, setEmailHint)}
-                >
-                  {hotelEmail}
-                </Text>
-              </Tippy>
-            </Box>
-            <Tippy
-              content={form ? form.openHint : ''}
-              disabled={!form}
-              interactive={true}
-              interactiveBorder={20}
-              delay={100}
-            >
               <Box
-                data-contact-form-control={
-                  shouldShowContactForm ? 'true' : undefined
-                }
-                onClick={() => {
-                  onClickMailIcon();
-                }}
                 sx={{
-                  cursor: 'pointer',
-                  visibility: isMailIconClicked ? 'hidden' : 'visible',
+                  minWidth: 0,
+                  mr: 2,
+                  fontSize: '14px',
                 }}
               >
-                {shouldShowContactForm && <MailIcon />}
+                <Tippy content={hintText(emailHint)}>
+                  <Text
+                    sx={{
+                      display: 'block',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => copyToClipboard(hotelEmail, setEmailHint)}
+                  >
+                    {hotelEmail}
+                  </Text>
+                </Tippy>
               </Box>
-            </Tippy>
-          </Box>
+              <Tippy
+                content={form ? form.openHint : ''}
+                disabled={!form}
+                interactive={true}
+                interactiveBorder={20}
+                delay={100}
+              >
+                <Box
+                  data-contact-form-control={
+                    shouldShowContactForm ? 'true' : undefined
+                  }
+                  onClick={() => {
+                    onClickMailIcon();
+                  }}
+                  sx={{
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    visibility: isMailIconClicked ? 'hidden' : 'visible',
+                  }}
+                >
+                  {shouldShowContactForm && <MailIcon />}
+                </Box>
+              </Tippy>
+            </Box>
+          )}
         </Flex>
       </Flex>
     </Box>

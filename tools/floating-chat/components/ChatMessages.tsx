@@ -22,6 +22,8 @@ type Props = {
   // writes: `Suggestions` in the UI's library.
   isSuggestions?: boolean;
   onSelectReply: (reply: QuickReply) => void;
+  onRetryMessage: (id: string) => void;
+  canRetry: boolean;
   scrollRef: (el: HTMLDivElement | null) => void;
   // The `Messages` values of the UI's library.
   look: MessagesAppearance;
@@ -40,6 +42,8 @@ const ChatMessages = ({
   replies,
   isSuggestions,
   onSelectReply,
+  onRetryMessage,
+  canRetry,
   scrollRef,
   look,
 }: Props) => {
@@ -47,7 +51,6 @@ const ChatMessages = ({
     assistantBubbleColor: look.assistantBubbleColor,
     guestBubbleColor: look.guestBubbleColor,
     hasAvatar: look.hasAvatars,
-    hasFeedback: look.hasFeedback,
   };
 
   return (
@@ -98,7 +101,7 @@ const ChatMessages = ({
         ) : null;
 
         return (
-          <React.Fragment key={key}>
+          <React.Fragment key={msg.id || key}>
             <motion.div
               initial={{opacity: 0, x: isMe ? 2 : -2}}
               animate={{opacity: 1, x: 0}}
@@ -113,6 +116,8 @@ const ChatMessages = ({
                 shouldShowLoader={false}
                 avatarURL={avatarURL}
                 isAvatarLoading={isAvatarLoading}
+                onRetryMessage={onRetryMessage}
+                canRetry={canRetry}
                 {...bubbles}
               />
             </motion.div>

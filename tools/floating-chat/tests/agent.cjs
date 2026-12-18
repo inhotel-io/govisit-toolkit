@@ -615,6 +615,75 @@ const artifactEvent = (artifactId, parts, append) => ({
   result: {kind: 'artifact-update', append, artifact: {artifactId, parts}},
 });
 
+test('empty replies and terminal task failures are errors for both dialects', async () => {
+  for (const options of [undefined, {dialect: 'a2a', streaming: true}]) {
+    for (const reply of [sse([]), json({result: {}}), json('   ')]) {
+      assert.match((await send(reply, options)).error, /gave no answer/);
+    }
+    for (const state of ['failed', 'rejected', 'canceled']) {
+      const failure = statusEvent(state, [textPart('Could not complete')], {
+        final: true,
+      });
+      const task = {
+        result: {
+          kind: 'task',
+          status: {state, message: {parts: [textPart('Could not complete')]}},
+        },
+      };
+      assert.match(
+        (
+          await send(
+            sse([artifactEvent('r', [textPart('Partial reply')]), failure]),
+            options
+          )
+        ).error,
+        new RegExp(state)
+      );
+      assert.match((await send(json(task), options)).error, new RegExp(state));
+    }
+    const plainText = {
+      ok: true,
+      headers: {get: () => 'text/plain'},
+      text: async () => 'A legacy plain-text reply',
+    };
+    assert.equal(
+      (await send(plainText, options)).text,
+      'A legacy plain-text reply'
+    );
+  }
+});
+
+test('a terminal SSE failure closes the request before retry is offered', async () => {
+  const failure = statusEvent('failed', null, {final: true});
+  let signal;
+  let completed = false;
+  let failureMessage;
+  await withFetch(
+    async (url, options) => {
+      signal = options.signal;
+      return openStream([failure]);
+    },
+    async () => {
+      await streamMessage(
+        'https://agent.example/a2a',
+        {message: 'Hello', assistant_id: ''},
+        () => {},
+        () => {
+          completed = true;
+        },
+        (error) => {
+          failureMessage = error.message;
+          assert.equal(signal.aborted, true);
+        },
+        undefined,
+        {dialect: 'a2a', streaming: true}
+      );
+    }
+  );
+  assert.equal(completed, false);
+  assert.match(failureMessage, /failed/);
+});
+
 test('a plain A2A reply is the agent’s answer, not its progress', async () => {
   const reply = async (events) =>
     (await send(sse(events), {dialect: 'a2a', streaming: true})).text;
@@ -898,6 +967,105 @@ test('with no address to send to, nothing is sent', async () => {
   });
 });
 
+test('unsent drafts survive contact and launcher toggles', () => {
+  const instance = chat(
+    {},
+    {draftMessage: 'My question', draftEmail: 'guest@example.com'}
+  );
+  instance.handleClickMailIcon();
+  instance.handleChangeCF({target: {name: 'firstName', value: 'Ada'}});
+  instance.handleClickMailIcon();
+  instance.handleToggleDisplay({isOpen: false});
+  instance.handleToggleDisplay({isOpen: true});
+  assert.equal(instance.state.draftMessage, 'My question');
+  assert.equal(instance.state.draftEmail, 'guest@example.com');
+  assert.equal(instance.state.firstName, null);
+  assert.match(html(instance), /My question/);
+});
+
+test('a failed message is saved as failed and can be retried without duplication', async () => {
+  let failing = true;
+  await withFetch(
+    async () => {
+      if (failing) throw new Error('Connection lost');
+      return answering('Yes')();
+    },
+    async (calls) => {
+      const instance = chat({}, {draftMessage: 'My question'});
+      await quietly(() =>
+        instance.handleSendMessage({body: 'My question'}, {clearDraft: true})
+      );
+      const failed = instance.state.messages[0];
+      assert.equal(failed.deliveryStatus, 'failed');
+      assert.equal(instance.state.draftMessage, '');
+      assert.match(html(instance), /Not delivered/);
+      assert.match(html(instance), />Retry<\/button>/);
+      const stored = JSON.parse(
+        localStorage.getItem('inhotel_chat_history_card:' + CARD_URL)
+      );
+      assert.equal(stored.messages[0].deliveryStatus, 'failed');
+      failing = false;
+      instance.state.draftMessage = 'Keep this draft';
+      await quietly(() => instance.handleRetryMessage(failed.id));
+      assert.deepEqual(
+        instance.state.messages.map((m) => m.body),
+        ['My question', 'Yes']
+      );
+      assert.equal(instance.state.messages[0].id, failed.id);
+      assert.equal(instance.state.messages[0].deliveryStatus, undefined);
+      assert.equal(instance.state.draftMessage, 'Keep this draft');
+      assert.equal(calls.length, 2);
+    }
+  );
+});
+
+test('retrying one of two inHotel failures at the same time preserves the other', async () => {
+  let succeed = false;
+  const now = Date.now;
+  Date.now = () => 12345;
+  try {
+    await withFetch(
+      async () =>
+        succeed ? sse([artifactEvent('r', [textPart('Yes')])]) : sse([]),
+      async (calls) => {
+        const instance = chat({inboxId: 'test-profile'});
+        await quietly(() =>
+          instance.handleSendMessage({body: 'First question'})
+        );
+        await quietly(() =>
+          instance.handleSendMessage({body: 'Second question'})
+        );
+        const [first, second] = instance.state.messages;
+        assert.equal(first.deliveryStatus, 'failed');
+        assert.equal(second.deliveryStatus, 'failed');
+        assert.notEqual(first.id, second.id);
+        succeed = true;
+        await quietly(() => instance.handleRetryMessage(first.id));
+        assert.deepEqual(
+          instance.state.messages.map((m) => [m.body, m.deliveryStatus]),
+          [
+            ['Second question', 'failed'],
+            ['First question', undefined],
+            ['Yes', undefined],
+          ]
+        );
+        assert.equal(instance.state.messages[1].id, first.id);
+        assert.equal(instance.state.messages[0].id, second.id);
+        assert.deepEqual(
+          JSON.parse(calls[2].options.body).params.message.history,
+          []
+        );
+        assert.equal(
+          JSON.parse(calls[2].options.body).params.message.parts[0].text,
+          'First question'
+        );
+      }
+    );
+  } finally {
+    Date.now = now;
+  }
+});
+
 test('each agent keeps its own conversation, and its context', async () => {
   await withFetch(answering('Yes'), async (calls) => {
     const first = chat();
@@ -1045,6 +1213,7 @@ test('a card’s contact form is offered when the page takes it, and sent to the
           lastName: '',
           email: 'ada@guest.example',
           message: 'Hello',
+          requestId: instance.contactRequestId,
         },
       ],
     ]);
@@ -1064,6 +1233,11 @@ test('a card’s contact form is offered when the page takes it, and sent to the
     refused.handleContactResult({ok: false, message: 'Our inbox is full.'});
     assert.equal(refused.state.isContactFormSubmitted, false);
     assert.match(html(refused), /Our inbox is full\./);
+    assert.match(html(refused), />Send</);
+    refused.handleSubmitCF();
+    assert.equal(refused.events.length, 2);
+    refused.handleContactResult({ok: true});
+    assert.equal(refused.state.isContactFormSubmitted, true);
 
     // A form the page has not taken is not sent anywhere.
     const nowhere = chat(
@@ -1160,6 +1334,56 @@ test('the page’s contact form is sent once, and a late answer still counts', (
   instance.handleContactResult({ok: true});
   assert.equal(instance.state.isContactFormSubmitted, true);
   if (instance.contactTimeout) clearTimeout(instance.contactTimeout);
+});
+
+test('a late contact rejection cannot replace the result of a newer retry', () => {
+  const instance = chat(
+    {appearance: lookOf(formLook()), hasContactHandler: true},
+    {isMailIconClicked: true, email: 'ada@guest.example', message: 'Hello'}
+  );
+  instance.handleSubmitCF();
+  const firstId = instance.contactRequestId;
+  clearTimeout(instance.contactTimeout);
+  instance.handleContactTimeout();
+  instance.handleSubmitCF();
+  const secondId = instance.contactRequestId;
+  assert.notEqual(firstId, secondId);
+  instance.handleContactResult({ok: false, requestId: firstId});
+  assert.equal(instance.state.isLoading, true);
+  instance.handleContactResult({ok: true, requestId: secondId});
+  assert.equal(instance.state.isContactFormSubmitted, true);
+});
+
+test('editing a timed-out contact request invalidates its late confirmation', () => {
+  const instance = chat(
+    {appearance: lookOf(formLook()), hasContactHandler: true},
+    {
+      isMailIconClicked: true,
+      email: 'ada@guest.example',
+      message: 'Original message',
+    }
+  );
+  instance.handleSubmitCF();
+  const oldId = instance.contactRequestId;
+  assert.match(html(instance), /readonly/i);
+  instance.handleChangeCF({
+    target: {name: 'message', value: 'Should not edit while sending'},
+  });
+  assert.equal(instance.state.message, 'Original message');
+  instance.handleContactTimeout();
+  assert.doesNotMatch(html(instance), /readonly/i);
+  instance.handleChangeCF({target: {name: 'message', value: 'Edited message'}});
+  instance.handleContactResult({ok: true, requestId: oldId});
+  assert.equal(instance.state.isContactFormSubmitted, false);
+  assert.equal(instance.state.message, 'Edited message');
+  instance.handleSubmitCF();
+  const newId = instance.contactRequestId;
+  assert.notEqual(oldId, newId);
+  instance.handleContactResult({ok: true, requestId: oldId});
+  assert.equal(instance.state.isLoading, true);
+  instance.handleContactResult({ok: true, requestId: newId});
+  assert.equal(instance.state.isContactFormSubmitted, true);
+  assert.match(html(instance), /readonly/i);
 });
 
 test('the card’s example questions are offered until the guest writes', async () => {
@@ -1828,6 +2052,15 @@ test('the page takes the contact form when it gives a handler, and its answer go
     },
   ]);
   assert.deepEqual(taken.sent, [['contact:result', {ok: true}]]);
+  const correlated = await answered(async () => undefined, {
+    firstName: 'Ada',
+    requestId: 'contact-123',
+  });
+  assert.deepEqual(correlated.sent, [
+    ['contact:result', {ok: true, requestId: 'contact-123'}],
+  ]);
+  assert.equal('requestId' in correlated.fields[0], false);
+
   // The page is handed text, whatever the frame sent.
   const odd = await answered(async () => undefined, {
     firstName: ['Ada'],

@@ -203,6 +203,8 @@ below against it.
 | `Branding` | The "Powered by" line at the bottom. | `texts`, `name`, `link_url` |
 <!-- library:end -->
 
+The `has_feedback` value is reserved for a future feedback integration. The floating widget hides rating controls until votes can be delivered.
+
 A profile starts at the element named `root`, a `FloatingChat`. A prop that
 takes a component is a slot: its value is the name of another element. The
 contact form is a `ContactForm` in the `form` slot of the `Contact` line, and

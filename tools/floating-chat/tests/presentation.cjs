@@ -109,7 +109,7 @@ async function runPresentationChecks() {
   );
   const tests = [];
   const test = (name, run) => tests.push({name, run});
-  test('only agent replies have feedback controls', () => {
+  test('messages do not offer ratings without a feedback delivery integration', () => {
     for (const type of ['bot', 'customer', 'agent']) {
       const html = renderToStaticMarkup(
         React.createElement(ChatMessage, {
@@ -121,17 +121,14 @@ async function runPresentationChecks() {
           isMe: type === 'customer',
         })
       );
-      assert.equal(
-        (html.match(/class="btn_up_down"/g) || []).length,
-        type === 'agent' ? 2 : 0
-      );
+      assert.equal((html.match(/class="btn_up_down"/g) || []).length, 0);
     }
   });
   test('history distinguishes welcome messages from agent replies', async () => {
-    for (const [type, content, count] of [
-      [undefined, 'Welcome to our hotel', 0],
-      ['bot', 'An older welcome', 0],
-      ['agent', 'Welcome to our hotel', 2],
+    for (const [type, content, expectedType] of [
+      [undefined, 'Welcome to our hotel', 'bot'],
+      ['bot', 'An older welcome', 'bot'],
+      ['agent', 'Welcome to our hotel', 'agent'],
     ]) {
       const f = fixture(async () => response({}));
       const messages = [
@@ -146,8 +143,12 @@ async function runPresentationChecks() {
       try {
         await f.chat.componentDidMount();
         await nextTick();
-        const html = renderToStaticMarkup(welcome(f.chat, 'restored-0'));
-        assert.equal((html.match(/class="btn_up_down"/g) || []).length, count);
+        const message = welcome(f.chat, 'restored-0');
+        assert.equal(message.props.message.type, expectedType);
+        assert.doesNotMatch(
+          renderToStaticMarkup(message),
+          /class="btn_up_down"/
+        );
       } finally {
         f.chat.componentWillUnmount();
         delete global.localStorage;

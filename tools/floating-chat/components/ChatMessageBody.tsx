@@ -154,8 +154,6 @@ type ChatMessageBodyProps = {
   content: string;
   sx?: object;
   attachments?: Array<Attachment>;
-  thumbsup?: object;
-  thumbsdown?: object;
   timestamp?: React.ReactNode;
   tail?: boolean;
 };
@@ -165,8 +163,6 @@ const ChatMessageBody = ({
   content,
   sx,
   attachments = [],
-  thumbsup,
-  thumbsdown,
   timestamp,
   tail,
 }: ChatMessageBodyProps) => {
@@ -220,22 +216,15 @@ const ChatMessageBody = ({
           })}
         </Box>
       )}
-      {(thumbsup || thumbsdown || timestamp) && (
+      {timestamp && (
         <Flex
           data-chat-meta="true"
           sx={{
             alignItems: 'baseline',
-            justifyContent: 'space-between',
-            gap: 2,
-            mt: thumbsup || thumbsdown ? 0 : 1,
+            justifyContent: 'flex-end',
+            mt: 1,
           }}
         >
-          {(thumbsup || thumbsdown) && (
-            <Flex sx={{alignItems: 'baseline'}}>
-              {thumbsup}
-              {thumbsdown}
-            </Flex>
-          )}
           {timestamp}
         </Flex>
       )}
