@@ -255,7 +255,7 @@ const ChatFooterEmail = ({
             flex: 1,
             alignItems: 'stretch',
             justifyContent: 'space-between',
-            columnGap: isPhoneShown ? '48px' : 0,
+            columnGap: isPhoneShown ? '32px' : 0,
             borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
             minHeight: '40px',
           }}
