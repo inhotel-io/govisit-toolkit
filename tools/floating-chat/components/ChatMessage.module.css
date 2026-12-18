@@ -1,24 +1,28 @@
-.btn_up_down {
-  margin-top: 0.25rem;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  border-radius: 50%;
-  transition: border-radius 0.3s;
-}
-.btn_up_down:hover {
-  background-color: rgba(200, 200, 200, 0.2);
-  border-radius: 50%;
+/* Delivery state follows the guest bubble's foreground colour. */
+.delivery {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 14px;
 }
 
-.btn_up_down svg {
-  width: 20px;
-  height: 20px;
+.retry {
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
+
+.retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .timestamp {
   margin-left: auto;
   padding-left: 8px;

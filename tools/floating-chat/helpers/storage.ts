@@ -13,6 +13,7 @@ export interface StoredMessage {
   type?: 'bot' | 'agent' | 'customer';
   content: string;
   timestamp: string;
+  deliveryStatus?: 'failed';
 }
 
 interface StoredData {

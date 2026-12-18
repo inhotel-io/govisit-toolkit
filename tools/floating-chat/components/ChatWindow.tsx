@@ -57,6 +57,7 @@ import ChatFooterEmail from './ChatFooterEmail';
 
 // How long the chat waits for the page to say it took the contact form.
 const CONTACT_TIMEOUT_MS = 60000;
+const CONTACT_SEND_ERROR = 'Your message could not be sent. Please try again.';
 
 // Any agent that is not inHotel's, as its card describes it.
 export type CardAgent = {
@@ -120,6 +121,8 @@ type State = {
   availableAgents: Array<any>;
   settings: WidgetSettings;
   isSending: boolean;
+  draftMessage: string;
+  draftEmail: string;
   isOpen: boolean;
   isTransitioning: boolean;
   shouldDisplayNotifications: boolean;
@@ -153,9 +156,11 @@ class ChatWindow extends React.Component<Props, State> {
   shownFromProfile = false;
   // A2A mode - no legacy SDK instance
   contactTimeout: ReturnType<typeof setTimeout> | null = null;
+  contactRequest: AbortController | null = null;
   // Whether the page has the contact form and has not yet said what came of
   // it.
-  isAwaitingContact = false;
+  contactRequestId: string | null = null;
+  contactAttempt = 0;
 
   constructor(props: Props) {
     super(props);
@@ -189,6 +194,8 @@ class ChatWindow extends React.Component<Props, State> {
       settings: {} as WidgetSettings,
       conversationId: null,
       isSending: false,
+      draftMessage: '',
+      draftEmail: '',
       isOpen: false,
       isTransitioning: false,
       shouldDisplayNotifications: false,
@@ -229,6 +236,10 @@ class ChatWindow extends React.Component<Props, State> {
         customer_id: m.role === 'user' ? 'customer' : undefined,
         user_id: m.role === 'assistant' ? 1 : undefined, // Use number for user_id
         created_at: m.timestamp,
+        deliveryStatus:
+          m.role === 'user' && m.deliveryStatus === 'failed'
+            ? 'failed'
+            : undefined,
         type: (m.role === 'user'
           ? 'customer'
           : m.type === 'bot' || (!m.type && idx === 0 && m.content === greeting)
@@ -405,6 +416,10 @@ class ChatWindow extends React.Component<Props, State> {
     if (this.avatarRequest) this.avatarRequest.abort();
     if (this.avatarTimeout) clearTimeout(this.avatarTimeout);
     if (this.contactTimeout) clearTimeout(this.contactTimeout);
+    if (this.contactRequest) {
+      this.contactRequest.abort();
+      this.contactRequest = null;
+    }
     // A2A mode - no legacy SDK to disconnect
     this.subscriptions.forEach((unsubscribe) => {
       if (typeof unsubscribe === 'function') {
@@ -528,7 +543,6 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   emitCloseWindow = () => {
-    this.setState({statusMessageCF: null});
     this.emit('inhotel:close', {});
   };
 
@@ -549,7 +563,28 @@ class ChatWindow extends React.Component<Props, State> {
     this.emit('messages:seen', {});
   };
 
-  handleSendMessage = async (message: Partial<Message>) => {
+  saveMessages = (key: string, messages: Message[]) => {
+    const stored: StoredMessage[] = messages.map((m) => ({
+      role: isCustomerMessage(m) ? 'user' : 'assistant',
+      type: m.type,
+      content: m.body || '',
+      timestamp: m.created_at || new Date().toISOString(),
+      deliveryStatus: m.deliveryStatus === 'failed' ? 'failed' : undefined,
+    }));
+    saveChatHistory(key, stored);
+  };
+
+  handleRetryMessage = (id: string) => {
+    const message = this.state.messages.find(
+      (m) => m.id === id && m.deliveryStatus === 'failed'
+    );
+    if (message) return this.handleSendMessage(message, {retryId: id});
+  };
+
+  handleSendMessage = async (
+    message: Partial<Message>,
+    {retryId, clearDraft = false}: {retryId?: string; clearDraft?: boolean} = {}
+  ) => {
     if (this.state.isSending || this.messageRequest) {
       return;
     }
@@ -563,39 +598,62 @@ class ChatWindow extends React.Component<Props, State> {
       return;
     }
     const {messages, conversationId} = this.state;
+    const remainingMessages = retryId
+      ? messages.filter((m) => m.id !== retryId)
+      : messages;
 
     // A2A mode - send via streaming API
     const userMessage: Message = {
-      id: `user-${Date.now()}`,
+      id: retryId || `user-${Date.now()}`,
       body: body,
       customer_id: 'customer',
       user_id: null,
       created_at: new Date().toISOString(),
       type: 'customer',
+      deliveryStatus: 'sending',
     };
 
-    const updatedMessages = [...messages, userMessage];
+    const updatedMessages = [...remainingMessages, userMessage];
     this.setState(
-      {
+      (state) => ({
         messages: updatedMessages,
         isSending: true,
         shouldShowMessageLoading: true,
-      },
+        draftMessage: clearDraft ? '' : state.draftMessage,
+        draftEmail: clearDraft ? '' : state.draftEmail,
+      }),
       () => this.scrollIntoView()
     );
 
     // Convert to A2A history format
-    const a2aHistory = messages.map((m) => ({
-      role: (m.customer_id ? 'user' : 'assistant') as 'user' | 'assistant',
-      content: m.body || '',
-      timestamp: m.created_at || new Date().toISOString(),
-    }));
+    const a2aHistory = remainingMessages
+      .filter((m) => !m.deliveryStatus)
+      .map((m) => ({
+        role: (isCustomerMessage(m) ? 'user' : 'assistant') as
+          | 'user'
+          | 'assistant',
+        content: m.body || '',
+        timestamp: m.created_at || new Date().toISOString(),
+      }));
 
     // Get existing contextId for session continuity
     const existingContextId = getContextId(key);
 
     const controller = new AbortController();
     this.messageRequest = controller;
+    const markFailed = (error: unknown) => {
+      if (controller.signal.aborted) return;
+      console.error('Failed to send message:', error);
+      const failedMessages = updatedMessages.map((m) =>
+        m.id === userMessage.id ? {...m, deliveryStatus: 'failed' as const} : m
+      );
+      this.setState({
+        messages: failedMessages,
+        isSending: false,
+        shouldShowMessageLoading: false,
+      });
+      this.saveMessages(key, failedMessages);
+    };
     try {
       await streamMessage(
         endpoint,
@@ -632,36 +690,23 @@ class ChatWindow extends React.Component<Props, State> {
             },
           };
 
-          const newMessages = [...updatedMessages, assistantMessage];
+          const newMessages = [
+            ...remainingMessages,
+            {...userMessage, deliveryStatus: undefined},
+            assistantMessage,
+          ];
           this.setState({
             messages: newMessages,
             isSending: false,
             shouldShowMessageLoading: false,
           });
 
-          // Save to localStorage
-          const storedMessages: StoredMessage[] = newMessages.map((m) => ({
-            role: (m.customer_id ? 'user' : 'assistant') as
-              | 'user'
-              | 'assistant',
-            type: m.type,
-            content: m.body || '',
-            timestamp: m.created_at || new Date().toISOString(),
-          }));
-          saveChatHistory(key, storedMessages);
+          this.saveMessages(key, newMessages);
 
           this.emit('message:received', assistantMessage);
           this.scrollIntoView();
         },
-        // onError
-        (error) => {
-          if (controller.signal.aborted) return;
-          console.error('Failed to send message:', error);
-          this.setState({
-            isSending: false,
-            shouldShowMessageLoading: false,
-          });
-        },
+        markFailed,
         controller.signal,
         // An inHotel agent takes the conversation so far and inHotel's own
         // metadata; any other, a plain A2A message.
@@ -670,12 +715,7 @@ class ChatWindow extends React.Component<Props, State> {
           : {dialect: 'a2a', streaming: !!(agent && agent.streaming)}
       );
     } catch (error) {
-      if (controller.signal.aborted) return;
-      console.error('A2A message error:', error);
-      this.setState({
-        isSending: false,
-        shouldShowMessageLoading: false,
-      });
+      markFailed(error);
     } finally {
       this.messageRequest = null;
     }
@@ -775,19 +815,32 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   handleClickMailIcon = () => {
-    this.setState((prevState) => ({
-      isMailIconClicked: !prevState.isMailIconClicked,
+    if (this.state.isLoading) return;
+    if (this.state.isMailIconClicked) {
+      this.contactRequestId = null;
+    }
+    this.setState((state) => ({
+      isMailIconClicked: !state.isMailIconClicked,
+      isContactFormSubmitted: false,
+      statusMessageCF: null,
+      clickedSubmit: false,
+      firstName: null,
+      lastName: null,
+      email: null,
+      message: null,
     }));
-    this.setState({isContactFormSubmitted: false});
-    this.setState({statusMessageCF: null});
   };
   // What the page said of the contact form it was given: taken, or not, in
   // its own words. An answer after the chat stopped waiting still counts.
   handleContactResult = (payload: any = {}) => {
+    if (
+      !this.contactRequestId ||
+      (payload?.requestId && payload.requestId !== this.contactRequestId)
+    )
+      return;
     if (this.contactTimeout) clearTimeout(this.contactTimeout);
     this.contactTimeout = null;
-    if (!this.isAwaitingContact) return;
-    this.isAwaitingContact = false;
+    this.contactRequestId = null;
     if (payload && payload.ok === true) {
       this.setState({
         isContactFormSubmitted: true,
@@ -800,14 +853,22 @@ class ChatWindow extends React.Component<Props, State> {
     const said =
       payload && typeof payload.message === 'string' && payload.message.trim()
         ? payload.message.trim().slice(0, 255)
-        : null;
-    this.setState({isLoading: false, statusMessageCF: said});
+        : CONTACT_SEND_ERROR;
+    this.setState({
+      isContactFormSubmitted: false,
+      isLoading: false,
+      statusMessageCF: said,
+    });
   };
 
   // The page has not answered in time: the form can be sent again.
   handleContactTimeout = () => {
+    if (this.contactTimeout) clearTimeout(this.contactTimeout);
     this.contactTimeout = null;
-    this.setState({isLoading: false});
+    this.setState({
+      isLoading: false,
+      statusMessageCF: 'No confirmation was received. Please try again.',
+    });
   };
 
   // The card's questions, offered while the guest has not written.
@@ -834,8 +895,8 @@ class ChatWindow extends React.Component<Props, State> {
 
   handleSubmitCF = () => {
     // A form on its way is not sent again.
-    if (this.state.isLoading) return;
-    this.setState({clickedSubmit: true});
+    if (this.state.isLoading || this.state.isContactFormSubmitted) return;
+    this.setState({clickedSubmit: true, statusMessageCF: null});
     const contact = this.look().contact;
     const form = contact && contact.form;
     if (!form) return;
@@ -851,18 +912,30 @@ class ChatWindow extends React.Component<Props, State> {
       ([field, written]) => (field && written) || ''
     );
     if (
-      fields.some(([field, written]) => field && field.isRequired && !written)
+      fields.some(
+        ([field, written]) => field && field.isRequired && !written?.trim()
+      )
     ) {
-      console.log('Missing value');
+      this.setState({statusMessageCF: 'Please complete the required fields.'});
       return;
     }
 
     if (!this.props.inboxId) {
       // A card's chat: the page takes the form, when it said it would.
       if (!this.props.hasContactHandler) return;
-      this.setState({isContactFormSubmitted: false, isLoading: true});
-      this.isAwaitingContact = true;
-      this.emit('contact:submit', {firstName, lastName, email, message});
+      this.setState({
+        isContactFormSubmitted: false,
+        isLoading: true,
+        statusMessageCF: null,
+      });
+      this.contactRequestId = `contact-${Date.now()}-${++this.contactAttempt}`;
+      this.emit('contact:submit', {
+        firstName,
+        lastName,
+        email,
+        message,
+        requestId: this.contactRequestId,
+      });
       if (this.contactTimeout) clearTimeout(this.contactTimeout);
       this.contactTimeout = setTimeout(
         this.handleContactTimeout,
@@ -875,10 +948,16 @@ class ChatWindow extends React.Component<Props, State> {
       isContactFormSubmitted: false,
       isLoading: true,
     });
-    console.log('Submitting...');
+    const controller = new AbortController();
+    this.contactRequest = controller;
+    this.contactTimeout = setTimeout(
+      () => controller.abort(),
+      CONTACT_TIMEOUT_MS
+    );
 
     fetch('https://backend.inhotel.io/contact_form/send_email', {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -897,36 +976,39 @@ class ChatWindow extends React.Component<Props, State> {
         return response.json();
       })
       .then((data) => {
-        console.log('Success:', data);
-        this.setState({clickedSubmit: false});
-        // Update the state to reflect the success and stop loading
-        console.log('Response data:', data.message); // This will log the actual data object
-        if (data.status === -1) {
-          console.log('Error');
-          this.setState({statusMessageCF: data.message});
+        if (this.contactRequest !== controller) return;
+        if (!data || (data.status !== 1 && data.status !== '1')) {
           this.setState({
+            isContactFormSubmitted: false,
             isLoading: false,
+            statusMessageCF:
+              data && typeof data.message === 'string' && data.message.trim()
+                ? data.message
+                : CONTACT_SEND_ERROR,
           });
-        } else {
-          this.setState({
-            isContactFormSubmitted: true,
-            isLoading: false,
-          });
-          this.setState({statusMessageCF: null});
+          return;
         }
         this.setState({
           isContactFormSubmitted: true,
           isLoading: false,
+          clickedSubmit: false,
+          statusMessageCF: null,
         });
-        // Optionally, clear the form fields here if needed
       })
       .catch((error) => {
+        if (this.contactRequest !== controller) return;
         console.error('Error:', error);
-        // Update the state to stop loading and handle errors
         this.setState({
+          isContactFormSubmitted: false,
           isLoading: false,
+          statusMessageCF: CONTACT_SEND_ERROR,
         });
-        // Show an error message here if needed
+      })
+      .finally(() => {
+        if (this.contactRequest !== controller) return;
+        this.contactRequest = null;
+        if (this.contactTimeout) clearTimeout(this.contactTimeout);
+        this.contactTimeout = null;
       });
   };
 
@@ -1053,6 +1135,8 @@ class ChatWindow extends React.Component<Props, State> {
               replies={replies.length ? replies : offered}
               isSuggestions={!replies.length && offered.length > 0}
               onSelectReply={this.handleSelectQuickReply}
+              onRetryMessage={this.handleRetryMessage}
+              canRetry={!isSending && !!this.agentAddress()}
               scrollRef={(el) => (this.scrollToEl = el)}
               look={look.messages}
             />
@@ -1097,7 +1181,15 @@ class ChatWindow extends React.Component<Props, State> {
                 // written is lost.
                 isSending={isSending || !this.agentAddress()}
                 shouldRequireEmail={shouldAskForEmail}
-                onSendMessage={this.handleSendMessage}
+                message={this.state.draftMessage}
+                email={this.state.draftEmail}
+                onMessageChange={(draftMessage) =>
+                  this.setState({draftMessage})
+                }
+                onEmailChange={(draftEmail) => this.setState({draftEmail})}
+                onSendMessage={(message) =>
+                  this.handleSendMessage(message, {clearDraft: true})
+                }
               />
             </Box>
           )}

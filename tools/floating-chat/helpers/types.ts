@@ -34,6 +34,7 @@ export type Message = {
   id?: string;
   body: string;
   sent_at?: string;
+  deliveryStatus?: 'sending' | 'failed';
   seen_at?: string;
   created_at?: string;
   customer_id?: string;

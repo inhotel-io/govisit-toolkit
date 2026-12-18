@@ -1351,6 +1351,68 @@ async function sentForm(look, filled) {
   return body;
 }
 
+test('a rejected inHotel contact form stays editable and can be retried', async () => {
+  let reject = true;
+  await withFetch(
+    async () => ({
+      ok: true,
+      json: async () =>
+        reject ? {status: -1, message: 'Try again'} : {status: 1},
+    }),
+    async () => {
+      const instance = openForm(withForm(), {
+        firstName: 'Ada',
+        lastName: '',
+        email: 'ada@guest.example',
+        message: 'Hello',
+      });
+      quietly(() => instance.handleSubmitCF());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.equal(instance.state.isContactFormSubmitted, false);
+      assert.equal(instance.state.isLoading, false);
+      assert.match(html(instance), /Try again/);
+      assert.match(html(instance), />Send</);
+      assert.equal(instance.state.message, 'Hello');
+      reject = false;
+      quietly(() => instance.handleSubmitCF());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.equal(instance.state.isContactFormSubmitted, true);
+    }
+  );
+});
+
+test('a stalled inHotel contact submission can be retried', async () => {
+  let stalled = true;
+  await withFetch(
+    async (url, options) => {
+      if (!stalled) return {ok: true, json: async () => ({status: 1})};
+      return new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () =>
+          reject(new Error('Timeout'))
+        );
+      });
+    },
+    async () => {
+      const instance = openForm(withForm(), {
+        firstName: 'Ada',
+        email: 'ada@guest.example',
+        message: 'Hello',
+      });
+      quietly(() => instance.handleSubmitCF());
+      assert.equal(instance.state.isLoading, true);
+      instance.contactRequest.abort();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.equal(instance.state.isLoading, false);
+      assert.equal(instance.state.isContactFormSubmitted, false);
+      assert.match(html(instance), /Please try again/);
+      stalled = false;
+      quietly(() => instance.handleSubmitCF());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.equal(instance.state.isContactFormSubmitted, true);
+    }
+  );
+});
+
 test('the contact form is sent once the fields it requires are filled', async () => {
   const filled = {
     firstName: 'Ada',
@@ -1624,7 +1686,7 @@ test('the chat can still be closed when the header is left out', () => {
 test('the message list takes its colours and its parts from the look', () => {
   const plain = html(chat({appearance: whole()}, {messages: conversation()}));
   assert.match(plain, /data-avatar-state=/);
-  assert.equal(count(plain, /class="btn_up_down"/g), 2);
+  assert.equal(count(plain, /class="btn_up_down"/g), 0);
   assert.equal(count(plain, /<time/g), 1);
   assert.match(plain, /background-color:#F5F5F5/);
 

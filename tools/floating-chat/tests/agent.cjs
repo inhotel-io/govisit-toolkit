@@ -898,6 +898,58 @@ test('with no address to send to, nothing is sent', async () => {
   });
 });
 
+test('unsent drafts survive contact and launcher toggles', () => {
+  const instance = chat(
+    {},
+    {draftMessage: 'My question', draftEmail: 'guest@example.com'}
+  );
+  instance.handleClickMailIcon();
+  instance.handleChangeCF({target: {name: 'firstName', value: 'Ada'}});
+  instance.handleClickMailIcon();
+  instance.handleToggleDisplay({isOpen: false});
+  instance.handleToggleDisplay({isOpen: true});
+  assert.equal(instance.state.draftMessage, 'My question');
+  assert.equal(instance.state.draftEmail, 'guest@example.com');
+  assert.equal(instance.state.firstName, null);
+  assert.match(html(instance), /My question/);
+});
+
+test('a failed message is saved as failed and can be retried without duplication', async () => {
+  let failing = true;
+  await withFetch(
+    async () => {
+      if (failing) throw new Error('Connection lost');
+      return answering('Yes')();
+    },
+    async (calls) => {
+      const instance = chat({}, {draftMessage: 'My question'});
+      await quietly(() =>
+        instance.handleSendMessage({body: 'My question'}, {clearDraft: true})
+      );
+      const failed = instance.state.messages[0];
+      assert.equal(failed.deliveryStatus, 'failed');
+      assert.equal(instance.state.draftMessage, '');
+      assert.match(html(instance), /Not delivered/);
+      assert.match(html(instance), />Retry<\/button>/);
+      const stored = JSON.parse(
+        localStorage.getItem('inhotel_chat_history_card:' + CARD_URL)
+      );
+      assert.equal(stored.messages[0].deliveryStatus, 'failed');
+      failing = false;
+      instance.state.draftMessage = 'Keep this draft';
+      await quietly(() => instance.handleRetryMessage(failed.id));
+      assert.deepEqual(
+        instance.state.messages.map((m) => m.body),
+        ['My question', 'Yes']
+      );
+      assert.equal(instance.state.messages[0].id, failed.id);
+      assert.equal(instance.state.messages[0].deliveryStatus, undefined);
+      assert.equal(instance.state.draftMessage, 'Keep this draft');
+      assert.equal(calls.length, 2);
+    }
+  );
+});
+
 test('each agent keeps its own conversation, and its context', async () => {
   await withFetch(answering('Yes'), async (calls) => {
     const first = chat();
@@ -1045,6 +1097,7 @@ test('a card’s contact form is offered when the page takes it, and sent to the
           lastName: '',
           email: 'ada@guest.example',
           message: 'Hello',
+          requestId: instance.contactRequestId,
         },
       ],
     ]);
@@ -1064,6 +1117,11 @@ test('a card’s contact form is offered when the page takes it, and sent to the
     refused.handleContactResult({ok: false, message: 'Our inbox is full.'});
     assert.equal(refused.state.isContactFormSubmitted, false);
     assert.match(html(refused), /Our inbox is full\./);
+    assert.match(html(refused), />Send</);
+    refused.handleSubmitCF();
+    assert.equal(refused.events.length, 2);
+    refused.handleContactResult({ok: true});
+    assert.equal(refused.state.isContactFormSubmitted, true);
 
     // A form the page has not taken is not sent anywhere.
     const nowhere = chat(
@@ -1160,6 +1218,24 @@ test('the page’s contact form is sent once, and a late answer still counts', (
   instance.handleContactResult({ok: true});
   assert.equal(instance.state.isContactFormSubmitted, true);
   if (instance.contactTimeout) clearTimeout(instance.contactTimeout);
+});
+
+test('a late contact rejection cannot replace the result of a newer retry', () => {
+  const instance = chat(
+    {appearance: lookOf(formLook()), hasContactHandler: true},
+    {isMailIconClicked: true, email: 'ada@guest.example', message: 'Hello'}
+  );
+  instance.handleSubmitCF();
+  const firstId = instance.contactRequestId;
+  clearTimeout(instance.contactTimeout);
+  instance.handleContactTimeout();
+  instance.handleSubmitCF();
+  const secondId = instance.contactRequestId;
+  assert.notEqual(firstId, secondId);
+  instance.handleContactResult({ok: false, requestId: firstId});
+  assert.equal(instance.state.isLoading, true);
+  instance.handleContactResult({ok: true, requestId: secondId});
+  assert.equal(instance.state.isContactFormSubmitted, true);
 });
 
 test('the card’s example questions are offered until the guest writes', async () => {
@@ -1828,6 +1904,15 @@ test('the page takes the contact form when it gives a handler, and its answer go
     },
   ]);
   assert.deepEqual(taken.sent, [['contact:result', {ok: true}]]);
+  const correlated = await answered(async () => undefined, {
+    firstName: 'Ada',
+    requestId: 'contact-123',
+  });
+  assert.deepEqual(correlated.sent, [
+    ['contact:result', {ok: true, requestId: 'contact-123'}],
+  ]);
+  assert.equal('requestId' in correlated.fields[0], false);
+
   // The page is handed text, whatever the frame sent.
   const odd = await answered(async () => undefined, {
     firstName: ['Ada'],

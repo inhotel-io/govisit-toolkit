@@ -151,7 +151,7 @@
           "name": "has_feedback",
           "type": "boolean",
           "default": true,
-          "description": "Whether thumbs up and down stand under the assistant's replies."
+          "description": "Reserved for feedback integration; the floating widget hides feedback controls until votes can be delivered."
         },
         {
           "name": "has_timestamps",

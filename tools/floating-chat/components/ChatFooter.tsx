@@ -9,16 +9,22 @@ const ChatFooter = ({
   emailInputPlaceholder,
   isSending,
   shouldRequireEmail,
+  message,
+  email,
+  onMessageChange,
+  onEmailChange,
   onSendMessage,
 }: {
   placeholder?: string;
   emailInputPlaceholder?: string;
   isSending: boolean;
   shouldRequireEmail?: boolean;
+  message: string;
+  email: string;
+  onMessageChange: (message: string) => void;
+  onEmailChange: (email: string) => void;
   onSendMessage: (message: Partial<Message>, email?: string) => Promise<void>;
 }) => {
-  const [message, setMessage] = React.useState('');
-  const [email, setEmail] = React.useState('');
   const messageInput = React.useRef(null);
 
   const hasValidEmail = email && email.length > 5 && email.indexOf('@') !== -1;
@@ -27,10 +33,10 @@ const ChatFooter = ({
   const canSend = !isComposerDisabled && message.trim().length > 0;
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) =>
-    setMessage(e.target.value);
+    onMessageChange(e.target.value);
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) =>
-    setEmail(e.target.value);
+    onEmailChange(e.target.value);
 
   const handleSetEmail = (e?: React.FormEvent<HTMLFormElement>) => {
     e && e.preventDefault();
@@ -44,8 +50,6 @@ const ChatFooter = ({
     e && e.preventDefault();
     if (!canSend) return;
     onSendMessage({body: message}, email);
-    setMessage('');
-    setEmail('');
   };
 
   const handleKeyDown = (e: any) => {

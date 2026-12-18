@@ -30,7 +30,7 @@ const ContactForm = ({
   const isMissing = (
     field: ContactFormAppearance['email'],
     value: string
-  ): boolean => !!field && field.isRequired && !value && clickedSubmit;
+  ): boolean => !!field && field.isRequired && !value?.trim() && clickedSubmit;
 
   return (
     <Box
