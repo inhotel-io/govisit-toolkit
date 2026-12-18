@@ -1,7 +1,6 @@
 /**
- * This is all copied from https://github.com/Andarist/react-textarea-autosize
- *
- * The only difference is that we use theme-ui's `Textarea` here rather than the default `textarea`
+ * Adapted from https://github.com/Andarist/react-textarea-autosize
+ * for theme-ui's `Textarea` and the chat composer's scrolling behavior.
  */
 
 import * as React from 'react';
@@ -76,12 +75,16 @@ const TextareaAutosize: React.ForwardRefRenderFunction<
 
     measurementsCacheRef.current = nodeSizingData;
 
-    const [height, rowHeight] = calculateNodeHeight(
+    const [height, rowHeight, isOverflowing] = calculateNodeHeight(
       nodeSizingData,
       node.value || node.placeholder || 'x',
       minRows,
       maxRows
     );
+
+    // A scrollbar narrows the text area and can cause additional wrapping.
+    // Enable it only after the text exceeds the maximum number of rows.
+    node.style.overflowY = isOverflowing ? 'auto' : 'hidden';
 
     if (heightRef.current !== height) {
       heightRef.current = height;
