@@ -255,6 +255,7 @@ const ChatFooterEmail = ({
             flex: 1,
             alignItems: 'stretch',
             justifyContent: 'space-between',
+            columnGap: isPhoneShown ? '48px' : 0,
             borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
             minHeight: '40px',
           }}
@@ -263,12 +264,14 @@ const ChatFooterEmail = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
+              flexShrink: 0,
             }}
           >
             {isPhoneShown && <PhoneIcon />}
             {isPhoneShown && (
               <Box
                 p={1}
+                pr={0}
                 sx={{
                   mr: 0,
                   wordWrap: 'break-word',
@@ -290,11 +293,12 @@ const ChatFooterEmail = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
+              minWidth: 0,
             }}
           >
             <Box
               sx={{
-                wordWrap: 'break-word',
+                minWidth: 0,
                 mr: 2,
                 fontSize: '14px',
               }}
@@ -302,9 +306,7 @@ const ChatFooterEmail = ({
               <Tippy content={hintText(emailHint)}>
                 <Text
                   sx={{
-                    ml: 2,
-                    mr: 0,
-                    maxWidth: '122px',
+                    display: 'block',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -332,6 +334,7 @@ const ChatFooterEmail = ({
                 }}
                 sx={{
                   cursor: 'pointer',
+                  flexShrink: 0,
                   visibility: isMailIconClicked ? 'hidden' : 'visible',
                 }}
               >
