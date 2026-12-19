@@ -18,6 +18,72 @@ const launcher = require('node:fs').readFileSync(
   require('node:path').join(__dirname, '../public/widget.js'),
   'utf8'
 );
+test('the launcher delegates clipboard writes to the chat iframe', () => {
+  assert.match(launcher, /sandbox: i,\s*allow: 'clipboard-write',/);
+});
+
+test('contact copying falls back when the iframe Clipboard API is denied or unavailable', async () => {
+  for (const clipboard of [
+    {
+      writeText: async () => {
+        throw new Error('Permission denied');
+      },
+    },
+    undefined,
+  ]) {
+    for (const copied of [true, false]) {
+      const value = 'frontdesk@hotel.example';
+      let selected = false;
+      let removed = false;
+      let restored = false;
+      const textarea = {
+        style: {},
+        select() {
+          selected = true;
+        },
+        setSelectionRange() {},
+        remove() {
+          removed = true;
+        },
+      };
+      const document = {
+        activeElement: {
+          focus() {
+            restored = true;
+          },
+        },
+        createElement: (tag) => {
+          assert.equal(tag, 'textarea');
+          return textarea;
+        },
+        body: {appendChild() {}},
+        execCommand: (command) => {
+          assert.equal(command, 'copy');
+          assert.equal(textarea.value, value);
+          assert.equal(selected, true);
+          return copied;
+        },
+      };
+      const {copyContactText} = createRuntime({
+        navigator: {clipboard},
+        document,
+      }).load('helpers/clipboard.ts');
+      assert.equal(await copyContactText(value), copied);
+      assert.equal(removed, true);
+      assert.equal(restored, true);
+    }
+  }
+});
+
+test('contact copying uses the Clipboard API when available', async () => {
+  const phone = '+41 22 123 45 67';
+  const written = [];
+  const {copyContactText} = createRuntime({
+    navigator: {clipboard: {writeText: async (text) => written.push(text)}},
+  }).load('helpers/clipboard.ts');
+  assert.equal(await copyContactText(phone), true);
+  assert.deepEqual(written, [phone]);
+});
 const bootstrap = launcher.slice(
   launcher.indexOf('    var ye = function () {},'),
   launcher.indexOf('    var sr = document.createElement')
