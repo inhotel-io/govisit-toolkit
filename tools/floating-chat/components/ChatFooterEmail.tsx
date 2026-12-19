@@ -1,16 +1,101 @@
-import React, {useState} from 'react';
-import {Box, Button, Flex, Text} from 'theme-ui';
+import React, {useEffect, useRef, useState} from 'react';
+import {Box, Button, Flex} from 'theme-ui';
 import SendIcon from './SendIcon';
 import MailIcon from './MailIcon';
 import PhoneIcon from './PhoneIcon';
 import DiscardIcon from './DiscardIcon';
 import Tippy from '@tippyjs/react';
+import {Instance} from 'tippy.js';
 import {FadeLoader} from 'react-spinners';
 import {ContactAppearance} from '../helpers/appearance';
+import {copyContactText} from '../helpers/clipboard';
 
 // Where the hint of the phone, or of the e-mail, stands: before the first
 // copy, after one, or just after a copy that worked or failed.
 type CopyHint = 'first' | 'again' | 'copied' | 'failed';
+
+const CopyableContact = ({
+  value,
+  look,
+  truncate = false,
+}: {
+  value: string;
+  look: ContactAppearance;
+  truncate?: boolean;
+}) => {
+  const [hint, setHint] = useState<CopyHint>('first');
+  const tooltip = useRef<Instance>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const attempt = useRef(0);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      attempt.current++;
+    },
+    []
+  );
+
+  const handleCopy = async () => {
+    const currentAttempt = ++attempt.current;
+    clearTimeout(timer.current);
+    const copied = await copyContactText(value);
+    if (currentAttempt !== attempt.current || !tooltip.current) return;
+
+    setHint(copied ? 'copied' : 'failed');
+    tooltip.current.show();
+    timer.current = setTimeout(() => {
+      if (tooltip.current) tooltip.current.hide();
+      setHint('again');
+    }, 1000);
+  };
+
+  return (
+    <Tippy
+      content={
+        {
+          first: look.firstCopyHint,
+          again: look.copyHint,
+          copied: look.copiedNote,
+          failed: look.copyFailedNote,
+        }[hint]
+      }
+      onCreate={(instance) => {
+        tooltip.current = instance;
+      }}
+      onDestroy={() => {
+        tooltip.current = null;
+      }}
+      hideOnClick={false}
+      duration={[300, 0]}
+    >
+      <Button
+        variant="unstyled"
+        type="button"
+        sx={{
+          display: 'block',
+          maxWidth: '100%',
+          padding: 0,
+          border: 0,
+          borderRadius: 0,
+          background: 'transparent',
+          color: 'inherit',
+          font: 'inherit',
+          textAlign: 'left',
+          cursor: 'pointer',
+          ...(truncate && {
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }),
+        }}
+        onClick={handleCopy}
+      >
+        {value}
+      </Button>
+    </Tippy>
+  );
+};
 
 const ChatFooterEmail = ({
   onClickMailIcon,
@@ -42,34 +127,6 @@ const ChatFooterEmail = ({
   look: ContactAppearance;
 }) => {
   const {form} = look;
-  const [emailHint, setEmailHint] = useState<CopyHint>('first');
-  const [phoneHint, setPhoneHint] = useState<CopyHint>('first');
-  // The words are read from the look each time, so a look that arrives late
-  // is the one the hint speaks in.
-  const hintText = (hint: CopyHint): string =>
-    ({
-      first: look.firstCopyHint,
-      again: look.copyHint,
-      copied: look.copiedNote,
-      failed: look.copyFailedNote,
-    }[hint]);
-
-  const copyToClipboard = (
-    text: string,
-    setHint: React.Dispatch<React.SetStateAction<CopyHint>>
-  ) => {
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setHint('copied');
-        setTimeout(() => setHint('again'), 1500);
-      },
-      (err) => {
-        console.error('Failed to copy:', err);
-        setHint('failed');
-        setTimeout(() => setHint('again'), 1500);
-      }
-    );
-  };
   const [isDiscardFocused, setIsDiscardFocused] = useState(false);
   const useHoverStylesOnEnter = () => {
     setIsDiscardFocused(true);
@@ -285,14 +342,7 @@ const ChatFooterEmail = ({
                   fontSize: '14px',
                 }}
               >
-                <Tippy content={hintText(phoneHint)}>
-                  <Text
-                    sx={{ml: 0, cursor: 'pointer'}}
-                    onClick={() => copyToClipboard(hotelPhone, setPhoneHint)}
-                  >
-                    {hotelPhone}
-                  </Text>
-                </Tippy>
+                <CopyableContact value={hotelPhone} look={look} />
               </Box>
             )}
           </Box>
@@ -318,20 +368,9 @@ const ChatFooterEmail = ({
                   fontSize: '14px',
                 }}
               >
-                <Tippy content={hintText(emailHint)}>
-                  <Text
-                    sx={{
-                      display: 'block',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      cursor: 'pointer',
-                    }}
-                    onClick={() => copyToClipboard(hotelEmail, setEmailHint)}
-                  >
-                    {hotelEmail}
-                  </Text>
-                </Tippy>
+                {hotelEmail && (
+                  <CopyableContact value={hotelEmail} look={look} truncate />
+                )}
               </Box>
               <Tippy
                 content={form ? form.openHint : ''}

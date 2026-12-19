@@ -23536,6 +23536,7 @@ OD =
                   title: 'InhotelChatWindow Chat Widget Container',
                   className: 'Inhotel-chatWindowContainer',
                   sandbox: i,
+                  allow: 'clipboard-write',
                   animate: o ? 'open' : 'closed',
                   initial: 'closed',
                   variants: {
