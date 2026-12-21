@@ -85,7 +85,7 @@ test('contact copying uses the Clipboard API when available', async () => {
   assert.deepEqual(written, [phone]);
 });
 const bootstrap = launcher.slice(
-  launcher.indexOf('    var ye = function () {},'),
+  launcher.indexOf('    // shared-ui:start'),
   launcher.indexOf('    var sr = document.createElement')
 );
 assert.ok(bootstrap, 'Launcher bootstrap must be available for testing');
@@ -387,6 +387,18 @@ function chatFixture(inbox = firstProfile, respond = () => {}) {
   );
   return {...f, chat, requests, writes};
 }
+test('only the trusted parent can dismiss a header panel', () => {
+  const f = chatFixture();
+  f.chat.state.headerPanel = 'language';
+  const data = {event: 'chat:dismiss-header-panel', payload: {}};
+  f.chat.postMessageHandlers(f.event({}, {source: {}, data}));
+  assert.equal(f.chat.state.headerPanel, 'language');
+  f.chat.postMessageHandlers(f.event({}, {origin: 'https://ad.example', data}));
+  assert.equal(f.chat.state.headerPanel, 'language');
+  f.chat.postMessageHandlers(f.event({}, {data}));
+  assert.equal(f.chat.state.headerPanel, null);
+});
+
 test('the send boundary rejects a malicious profile without leaking history', async () => {
   const f = chatFixture('attacker.example/');
   f.chat.state.messages = [

@@ -3,7 +3,7 @@ import {Button, Flex} from 'theme-ui';
 import {motion} from 'framer-motion';
 import {bubbleShape} from './ChatMessageBody';
 import {QuickReply} from '../helpers/types';
-import {guestBubbleColors} from '../helpers/theme';
+import {UISettings, uiStyle} from '../helpers/shared-ui';
 
 type Props = {
   replies: Array<QuickReply>;
@@ -12,20 +12,31 @@ type Props = {
   component?: string;
   // The colour the look gives the guest's messages, when it gives one.
   guestBubbleColor?: string | null;
+  ui?: UISettings;
 };
 
-// What the guest can send with one click. A click makes each the guest's own
-// message, so each is drawn as that message is.
+// Suggested actions use an outline so they are distinct from sent messages.
 const QuickReplies = ({
   replies,
   onSelect,
   component,
   guestBubbleColor,
+  ui,
 }: Props) => {
   if (!replies || !replies.length) {
     return null;
   }
-  const colors = guestBubbleColors(guestBubbleColor).sx;
+  const colors = {
+    ...uiStyle(ui?.values, {
+      message_border_radius: 'borderRadius',
+      message_font_size: 'fontSize',
+      message_padding: 'padding',
+    }),
+    backgroundColor: 'transparent',
+    color: ui?.values.body_text_color || 'text',
+    border: '1px solid',
+    borderColor: guestBubbleColor || 'primary',
+  };
 
   return (
     <Flex pb={5} data-component={component} sx={{flexDirection: 'column'}}>

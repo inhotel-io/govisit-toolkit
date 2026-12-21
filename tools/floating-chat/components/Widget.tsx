@@ -4,6 +4,8 @@ import ChatWindow from './ChatWindow';
 import {CustomerMetadata} from '../helpers/types';
 import {loadAvatarConfig, setupPostMessageHandlers} from '../helpers/utils';
 import getThemeConfig from '../helpers/theme';
+import {uiConfig} from '../shared-ui/configuration';
+import {applySharedAppearance, legacyUiText} from '../helpers/shared-ui';
 import Logger from '../helpers/logger';
 import {
   APPEARANCE_LOAD_TIMEOUT_MS,
@@ -64,6 +66,7 @@ type Config = {
   assistantType?: string;
   // The page's language, for the texts of the appearance profile.
   locale?: string;
+  browserStorageMode?: string;
   // The code of the appearance profile the embed names, when it names one.
   appearanceProfile?: string;
   // Which of title, subtitle, greeting, newMessagePlaceholder and
@@ -124,6 +127,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'hotelEmail',
     'assistantType',
     'locale',
+    'browserStorageMode',
     'appearanceProfile',
     'embedKeys',
     'agentCard',
@@ -142,6 +146,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
 type Props = {config: Config};
 type State = {
   config: Config;
+  languageOverride: string | null;
   assistantRemount: boolean;
   // The appearance profile of the assistant in `config.inbox`, once read.
   profile: AppearanceProfile | null;
@@ -149,6 +154,10 @@ type State = {
   // is the page's, so it stands in front of the assistant's, whichever
   // assistant the page shows.
   embed: unknown;
+  sharedConfiguration: unknown;
+  hostSelection: unknown;
+  sharedMode: 'light' | 'dark' | null;
+  sharedAgent: any;
   // Whether the assistant's profile is being read right now.
   isReadingProfile: boolean;
   // The card of the agent the chat talks to, and the address it was read
@@ -163,6 +172,7 @@ class Wrapper extends React.Component<Props, State> {
   unsubscribe: () => void;
   parentOrigin: string | null;
   appearanceRequest: AbortController | null = null;
+  appearanceReadLocale: string | undefined;
   appearanceTimeout: ReturnType<typeof setTimeout> | null = null;
   cardRequest: AbortController | null = null;
   cardTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -178,9 +188,14 @@ class Wrapper extends React.Component<Props, State> {
     );
     this.state = {
       config: props.config,
+      languageOverride: null,
       assistantRemount: false,
       profile: null,
       embed: null,
+      sharedConfiguration: null,
+      hostSelection: null,
+      sharedMode: null,
+      sharedAgent: null,
       isReadingProfile: false,
       card: null,
       cardFor: null,
@@ -203,11 +218,20 @@ class Wrapper extends React.Component<Props, State> {
   componentDidUpdate(_: Props, previous: State) {
     const {inbox, appearanceProfile, locale} = this.state.config;
     const before = previous.config;
+    const sharedChanged =
+      previous.sharedConfiguration !== this.state.sharedConfiguration ||
+      previous.profile !== this.state.profile;
+    const resolvedUI = sharedChanged
+      ? this.resolveLook().appearance.ui
+      : undefined;
 
     if (
       before.inbox !== inbox ||
       before.appearanceProfile !== appearanceProfile ||
-      before.locale !== locale
+      before.locale !== locale ||
+      previous.languageOverride !== this.state.languageOverride ||
+      (resolvedUI?.supportedLocales &&
+        resolvedUI.locale !== this.appearanceReadLocale)
     ) {
       this.loadAppearance();
     }
@@ -239,7 +263,15 @@ class Wrapper extends React.Component<Props, State> {
   cardAddress = (look: Appearance | null): string | null => {
     const {inbox, agentCard} = this.state.config;
     if (isValidAssistantProfileId(inbox))
-      return look && look.suggestions ? inhotelCardUrl(inbox) : null;
+      return look &&
+        (look.suggestions ||
+          Object.values(look.ui?.values || {}).some((value) =>
+            /\{(?:assistant_name|assistant_role|organization_name)\b/.test(
+              value
+            )
+          ))
+        ? inhotelCardUrl(inbox)
+        : null;
     return this.isCardMode() ? webAddress(agentCard) : null;
   };
 
@@ -253,8 +285,12 @@ class Wrapper extends React.Component<Props, State> {
 
   // Read the card the chat needs, once. The chat waits for it a few seconds
   // at most, and takes it whenever it answers.
-  loadCard = () => {
-    const address = this.cardAddress(this.resolveLook().appearance);
+  loadCard = (forDetails = false) => {
+    const address =
+      this.cardAddress(this.resolveLook().appearance) ||
+      (forDetails && isValidAssistantProfileId(this.state.config.inbox)
+        ? inhotelCardUrl(this.state.config.inbox)
+        : null);
     if (
       !address ||
       address === this.state.cardFor ||
@@ -293,7 +329,12 @@ class Wrapper extends React.Component<Props, State> {
   // own needs no read.
   loadAppearance = () => {
     this.cancelAppearance();
-    const {inbox, appearanceProfile, locale} = this.state.config;
+    const {inbox, appearanceProfile} = this.state.config;
+    const resolvedUI = this.resolveLook().appearance.ui;
+    const locale = resolvedUI?.supportedLocales
+      ? resolvedUI.locale
+      : this.state.languageOverride || this.state.config.locale;
+    this.appearanceReadLocale = locale;
     const hasOwnProfile =
       !!Number(this.state.config.appearanceInline) ||
       !!embedProfile(this.state.embed, locale);
@@ -349,7 +390,7 @@ class Wrapper extends React.Component<Props, State> {
       hasEmbed &&
       !!embedProfile(
         payload.appearance,
-        {...this.state.config, ...updates}.locale
+        this.state.languageOverride || {...this.state.config, ...updates}.locale
       );
     this.logger.debug('Updating widget config:', updates);
 
@@ -358,6 +399,16 @@ class Wrapper extends React.Component<Props, State> {
     const next = {...config, ...updates};
     const isAnotherAssistant =
       config.inbox !== next.inbox || config.agentCard !== next.agentCard;
+    const hasShared = isRecord(payload) && 'sharedConfiguration' in payload;
+    const hasHostSelection = isRecord(payload) && 'hostSelection' in payload;
+    const hostSelection =
+      hasHostSelection && isRecord(payload.hostSelection)
+        ? payload.hostSelection
+        : {};
+    const sharedAgent =
+      isRecord(payload) && payload.sharedAgent
+        ? uiConfig.sanitize({agents: [payload.sharedAgent]}).agents?.[0]
+        : null;
     if (isAnotherAssistant) this.cancelCard();
     this.setState((state) => ({
       config: {...state.config, ...updates},
@@ -369,6 +420,26 @@ class Wrapper extends React.Component<Props, State> {
       cardFor: isAnotherAssistant ? null : state.cardFor,
       isReadingCard: isAnotherAssistant ? false : state.isReadingCard,
       embed: hasEmbed ? payload.appearance : state.embed,
+      sharedConfiguration: hasShared
+        ? uiConfig.sanitize(payload.sharedConfiguration, false)
+        : state.sharedConfiguration,
+      hostSelection: hasHostSelection
+        ? uiConfig.sanitize(
+            {
+              selection_background_color:
+                hostSelection.selection_background_color,
+              selection_text_color: hostSelection.selection_text_color,
+            },
+            false
+          )
+        : state.hostSelection,
+      sharedMode:
+        hasShared &&
+        (payload.sharedMode === 'light' || payload.sharedMode === 'dark')
+          ? payload.sharedMode
+          : state.sharedMode,
+      sharedAgent:
+        hasShared || isAnotherAssistant ? sharedAgent : state.sharedAgent,
       isReadingProfile: isOwnProfile ? false : state.isReadingProfile,
     }));
   };
@@ -378,7 +449,11 @@ class Wrapper extends React.Component<Props, State> {
   // or the look a card publishes), and otherwise the settings, as it has
   // always been drawn. A card's chat without a profile takes its name, its
   // description and its questions from the card.
-  resolveLook = (): {appearance: Appearance; card: AgentCard | null} => {
+  resolveLook = (): {
+    appearance: Appearance;
+    card: AgentCard | null;
+    supportedLocales: string[];
+  } => {
     const {config} = this.state;
     const isCardMode = this.isCardMode();
     const address = isCardMode
@@ -390,12 +465,48 @@ class Wrapper extends React.Component<Props, State> {
       this.state.card && this.state.cardFor === address
         ? this.state.card
         : null;
-    const profile =
-      embedProfile(this.state.embed, config.locale) ||
+    const profileLocale =
+      uiConfig.locale(this.state.languageOverride || config.locale) || 'en';
+    const profileFor = (locale: string) =>
+      embedProfile(this.state.embed, locale, !!this.state.languageOverride) ||
       (isCardMode
-        ? embedProfile(card && card.appearance, config.locale)
+        ? embedProfile(
+            card && card.appearance,
+            locale,
+            !!this.state.languageOverride
+          )
         : this.state.profile);
-    const appearance = resolveAppearance(
+    const initialProfile = profileFor(profileLocale);
+    const shared = uiConfig.overlay(
+      uiConfig.overlay(
+        uiConfig.sanitize(this.state.hostSelection, false),
+        uiConfig.sanitize(initialProfile?.configuration, false)
+      ),
+      uiConfig.sanitize(this.state.sharedConfiguration, false)
+    );
+    const selected =
+      this.state.sharedAgent?.agent_card_url === address
+        ? this.state.sharedAgent
+        : null;
+    const requested =
+      uiConfig.locale(
+        this.state.languageOverride || shared.locale || config.locale
+      ) || 'en';
+    const supported = shared.supported_locales as string[] | undefined;
+    const supportedLocales = uiConfig.runtimeLocales(
+      shared.locale || config.locale,
+      supported
+    );
+    const language =
+      supported?.length &&
+      !uiConfig
+        .languageCandidates(requested)
+        .some((tag: string) => supported.includes(tag))
+        ? supported[0]
+        : requested;
+    const profile =
+      language === profileLocale ? initialProfile : profileFor(language);
+    const baseAppearance = resolveAppearance(
       profile,
       {
         title: isCardMode ? config.title || undefined : config.title,
@@ -414,7 +525,47 @@ class Wrapper extends React.Component<Props, State> {
       },
       embedKeys(config.embedKeys)
     );
-    return {appearance, card};
+    const mode =
+      this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
+    const legacyTextKeys = [];
+    if (baseAppearance.source === 'settings') {
+      if (config.title !== undefined || (isCardMode && card?.name))
+        legacyTextKeys.push('header_title_text');
+      if (config.subtitle !== undefined || (isCardMode && card?.description))
+        legacyTextKeys.push('header_subtitle_text');
+      if (config.greeting !== undefined) legacyTextKeys.push('greeting_text');
+      if (config.newMessagePlaceholder !== undefined)
+        legacyTextKeys.push('input_message_placeholder_text');
+    }
+    const appearance = applySharedAppearance(
+      baseAppearance,
+      shared,
+      language,
+      mode,
+      {
+        name:
+          uiConfig.localized(selected?.name_text, language) ||
+          card?.name ||
+          config.title,
+        role: uiConfig.localized(selected?.role_text, language) || card?.role,
+        organization:
+          uiConfig.localized(selected?.organization_name_text, language) ||
+          card?.organization,
+        ...(card?.personName && !selected?.name_text
+          ? {name: card.personName}
+          : {}),
+      },
+      legacyTextKeys,
+      !!this.state.languageOverride
+    );
+    return {appearance, card, supportedLocales};
+  };
+
+  selectLocale = (language: string) => {
+    const locale = uiConfig.locale(language);
+    const {supportedLocales} = this.resolveLook();
+    if (!locale || !supportedLocales.includes(locale)) return;
+    this.setState({languageOverride: locale});
   };
 
   render() {
@@ -450,15 +601,63 @@ class Wrapper extends React.Component<Props, State> {
       assistantType,
     } = config;
 
-    const {appearance, card} = this.resolveLook();
-    const theme = getThemeConfig({primary: appearance.accentColor});
+    const {appearance, card, supportedLocales} = this.resolveLook();
+    const theme = getThemeConfig({
+      primary: appearance.accentColor,
+      ui: appearance.ui,
+    });
     const primaryColor = theme.colors.primary;
     const customer = parseCustomerMetadata(metadata);
     document.documentElement.style.setProperty('--primary-color', primaryColor);
     const avatarURL = loadAvatarConfig(assistantType || 'default');
+    const selected = this.state.sharedAgent;
+    const currentAddress = isCardMode
+      ? webAddress(config.agentCard)
+      : inhotelCardUrl(inbox);
+    const configuredAvatar =
+      selected?.agent_card_url === currentAddress
+        ? selected.avatar_url
+        : undefined;
+    const locale =
+      appearance.ui?.locale ||
+      this.state.languageOverride ||
+      uiConfig.locale(config.locale) ||
+      'en';
+    const identity =
+      selected?.agent_card_url === currentAddress ? selected : null;
+    const details = {
+      name:
+        uiConfig.localized(identity?.name_text, locale) ||
+        card?.personName ||
+        card?.name ||
+        appearance.ui?.variables?.assistant_name ||
+        appearance.header?.title,
+      role: uiConfig.localized(identity?.role_text, locale) || card?.role,
+      organization:
+        uiConfig.localized(identity?.organization_name_text, locale) ||
+        card?.organization,
+      description:
+        uiConfig.localized(identity?.description_text, locale) ||
+        card?.bio ||
+        card?.description ||
+        appearance.header?.subtitle,
+      backgroundImageUrl: card?.backgroundImageUrl,
+    };
+    // The host resolves privacy settings before the iframe initializes. A
+    // slower profile read must not override these initial storage choices.
+    const browserStorageMode =
+      config.browserStorageMode || appearance.ui?.values.browser_storage_mode;
+    if (locale) document.documentElement.lang = locale;
     return (
       <ThemeProvider theme={theme}>
         <ChatWindow
+          locale={locale}
+          browserStorageMode={browserStorageMode}
+          supportedLocales={supportedLocales}
+          onSelectLocale={this.selectLocale}
+          configuredAvatar={configuredAvatar}
+          assistantDetails={details.name ? details : undefined}
+          onReadAssistantDetails={() => this.loadCard(true)}
           key={isCardMode ? `card:${webAddress(config.agentCard)}` : inbox}
           assistantRemount={this.state.assistantRemount}
           parentOrigin={this.parentOrigin}
@@ -476,8 +675,11 @@ class Wrapper extends React.Component<Props, State> {
           }
           hasContactHandler={isCardMode && !!Number(config.contactHandler)}
           suggestions={
-            appearance.suggestions && card
-              ? card.examples.slice(0, appearance.suggestions.limit)
+            appearance.suggestions
+              ? (appearance.ui?.suggestionTexts || card?.examples || []).slice(
+                  0,
+                  appearance.suggestions.limit
+                )
               : []
           }
           appearance={appearance}
@@ -485,10 +687,28 @@ class Wrapper extends React.Component<Props, State> {
             isCardMode ? this.state.isReadingCard : this.state.isReadingProfile
           }
           companyName={companyName}
-          emailInputPlaceholder={emailInputPlaceholder}
-          newMessagesNotificationText={newMessagesNotificationText}
-          agentAvailableText={agentAvailableText}
-          agentUnavailableText={agentUnavailableText}
+          emailInputPlaceholder={legacyUiText(
+            appearance.ui,
+            'email_input_placeholder_text',
+            config.emailInputPlaceholder,
+            emailInputPlaceholder
+          )}
+          newMessagesNotificationText={legacyUiText(
+            appearance.ui,
+            'new_messages_notification_text',
+            config.newMessagesNotificationText,
+            newMessagesNotificationText
+          )}
+          agentAvailableText={legacyUiText(
+            appearance.ui,
+            'agent_available_text',
+            agentAvailableText
+          )}
+          agentUnavailableText={legacyUiText(
+            appearance.ui,
+            'agent_unavailable_text',
+            agentUnavailableText
+          )}
           showAgentAvailability={!!Number(showAgentAvailability)}
           shouldRequireEmail={!!Number(requireEmailUpfront)}
           isMobile={!!Number(mobile)}

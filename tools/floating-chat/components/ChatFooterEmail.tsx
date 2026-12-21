@@ -108,6 +108,7 @@ const ChatFooterEmail = ({
   shouldShowContactForm,
   isLoading,
   statusMessageCF,
+  dividerColor,
   look,
 }: {
   onClickMailIcon: () => void;
@@ -122,28 +123,24 @@ const ChatFooterEmail = ({
   shouldShowContactForm: boolean;
   isLoading: boolean;
   statusMessageCF: string;
+  dividerColor: string;
   // What the look gives the contact line: its hints, and the words of its
   // form when it has one.
   look: ContactAppearance;
 }) => {
   const {form} = look;
-  const [isDiscardFocused, setIsDiscardFocused] = useState(false);
-  const useHoverStylesOnEnter = () => {
-    setIsDiscardFocused(true);
-  };
-  const useHoverStylesOnLeave = () => {
-    setIsDiscardFocused(false);
-  };
 
   return (
     <Box sx={{}}>
       {isMailIconClicked && (
         <Box>
           <Flex
+            data-component="ContactFormActions"
             sx={{
               alignItems: 'center',
               justifyContent: 'space-between',
               flexDirection: 'row',
+              minHeight: '54px',
             }}
             py={2}
             mt={'2px'}
@@ -159,13 +156,11 @@ const ChatFooterEmail = ({
                 delay={100}
               >
                 <Button
+                  variant="unstyled"
+                  type="button"
+                  aria-label={form?.discardLabel}
                   disabled={isLoading}
-                  onClick={() => {
-                    onClickMailIcon();
-                    useHoverStylesOnLeave();
-                  }}
-                  onMouseEnter={useHoverStylesOnEnter}
-                  onMouseLeave={useHoverStylesOnLeave}
+                  onClick={onClickMailIcon}
                   sx={{
                     display: 'flex',
                     justifyContent: 'center',
@@ -173,14 +168,18 @@ const ChatFooterEmail = ({
                     borderRadius: '50%',
                     height: '36px',
                     width: '36px',
-                    padding: '2px',
-                    borderStyle: 'solid',
-                    borderColor: '#9a9b9b',
-                    borderWidth: '2px',
-                    bg: '#f5f5f5',
+                    padding: 0,
+                    border: 0,
+                    bg: 'mutedButton',
+                    color: 'text',
+                    cursor: 'pointer',
+                    transition: 'filter 0.2s',
+                    '&:hover:not(:disabled)': {filter: 'brightness(0.92)'},
+                    '&:focus-visible': {outline: '2px solid currentColor'},
+                    '&:disabled': {opacity: 0.6, cursor: 'default'},
                   }}
                 >
-                  <DiscardIcon fill={isDiscardFocused ? 'white' : '#9a9b9b'} />
+                  <DiscardIcon fill="currentColor" />
                 </Button>
               </Tippy>
               {!isSubmittedCF && (
@@ -196,7 +195,21 @@ const ChatFooterEmail = ({
               )}
             </Box>
 
-            {!isSubmittedCF && (
+            {isSubmittedCF ? (
+              <Box
+                role="status"
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: '14px',
+                  color: 'successText',
+                  textAlign: 'center',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {statusMessageCF || (form && form.confirmation)}
+              </Box>
+            ) : (
               <Box sx={{display: 'flex', alignItems: 'center', mb: '2px'}}>
                 {!isLoading && (
                   <Box
@@ -227,6 +240,10 @@ const ChatFooterEmail = ({
                   delay={100}
                 >
                   <Button
+                    type="button"
+                    aria-label={
+                      isLoading ? form?.sendingLabel : form?.sendLabel
+                    }
                     disabled={isLoading}
                     onClick={handleSubmitCF}
                     sx={{
@@ -273,18 +290,18 @@ const ChatFooterEmail = ({
               </Box>
             )}
           </Flex>
-          {(isSubmittedCF || statusMessageCF) && (
+          {!isSubmittedCF && statusMessageCF && (
             <Box
-              role={isSubmittedCF ? 'status' : 'alert'}
+              role="alert"
               sx={{
                 fontSize: '14px',
-                color: isSubmittedCF ? '#397959' : '#a52222',
+                color: '#a52222',
                 textAlign: 'center',
                 pb: 2,
                 overflowWrap: 'anywhere',
               }}
             >
-              {statusMessageCF || (form && form.confirmation)}
+              {statusMessageCF}
             </Box>
           )}
         </Box>
@@ -305,8 +322,8 @@ const ChatFooterEmail = ({
             alignItems: 'stretch',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
-            columnGap: isPhoneShown ? '32px' : 0,
-            borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
+            columnGap: isPhoneShown ? '12px' : 0,
+            borderTop: isMailIconClicked ? `1px solid ${dividerColor}` : '',
             minHeight: '40px',
           }}
         >
@@ -362,29 +379,44 @@ const ChatFooterEmail = ({
                   <CopyableContact value={hotelEmail} look={look} truncate />
                 )}
               </Box>
-              <Tippy
-                content={form ? form.openHint : ''}
-                disabled={!form}
-                interactive={true}
-                interactiveBorder={20}
-                delay={100}
-              >
-                <Box
-                  data-contact-form-control={
-                    shouldShowContactForm ? 'true' : undefined
-                  }
-                  onClick={() => {
-                    onClickMailIcon();
-                  }}
-                  sx={{
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                    visibility: isMailIconClicked ? 'hidden' : 'visible',
-                  }}
+              {shouldShowContactForm && (
+                <Tippy
+                  content={form ? form.openHint : ''}
+                  disabled={!form}
+                  delay={300}
                 >
-                  {shouldShowContactForm && <MailIcon />}
-                </Box>
-              </Tippy>
+                  <Button
+                    variant="unstyled"
+                    type="button"
+                    aria-label={form?.openHint}
+                    data-contact-form-control="true"
+                    onClick={onClickMailIcon}
+                    sx={{
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                      visibility: isMailIconClicked ? 'hidden' : 'visible',
+                      bg: 'transparent',
+                      color: 'gray',
+                      width: '32px',
+                      height: '32px',
+                      border: 0,
+                      borderRadius: '50%',
+                      display: 'grid',
+                      placeItems: 'center',
+                      p: 0,
+                      lineHeight: 0,
+                      '& > svg': {transition: 'transform 0.2s'},
+                      '&:hover > svg': {transform: 'scale(1.1)'},
+                      '&:focus-visible': {outline: '2px solid currentColor'},
+                      '@media (prefers-reduced-motion: reduce)': {
+                        '& > svg': {transition: 'none'},
+                      },
+                    }}
+                  >
+                    <MailIcon />
+                  </Button>
+                </Tippy>
+              )}
             </Box>
           )}
         </Flex>

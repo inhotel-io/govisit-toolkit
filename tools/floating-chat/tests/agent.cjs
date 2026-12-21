@@ -142,6 +142,26 @@ test('a card gives the agent’s address, name, picture, streaming and example q
   });
 });
 
+test('agent details use the card biography and safe background image', () => {
+  const given = card();
+  given.capabilities.extensions = [
+    {
+      uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+      params: {
+        displayName: 'Alex',
+        bio: 'Profile biography',
+        background_image_url: 'https://agent.example/cover.webp',
+      },
+    },
+  ];
+  const read = parseAgentCard(given, CARD_URL);
+  assert.equal(read.bio, 'Profile biography');
+  assert.equal(read.backgroundImageUrl, 'https://agent.example/cover.webp');
+  given.capabilities.extensions[0].params.background_image_url =
+    'https://192.168.1.10/cover.webp';
+  assert.equal(parseAgentCard(given, CARD_URL).backgroundImageUrl, undefined);
+});
+
 test('the agent is reached over JSON-RPC, at the card’s own address or another interface it names', () => {
   const endpoint = (change) => {
     const given = card();
@@ -469,6 +489,19 @@ test('an inHotel agent is still sent what it always was', async () => {
   assert.equal(sent.request.params.stream, true);
   assert.equal(sent.request.params.metadata.flowProfile, 'papercups');
   assert.equal(sent.request.params.message.history.length, 1);
+});
+
+test('the UI locale is sent in A2A metadata without changing the user message', async () => {
+  for (const options of [
+    {dialect: 'a2a', streaming: true},
+    {dialect: 'inhotel'},
+  ]) {
+    const sent = await send(sse([]), options, {locale: 'cs-CZ'});
+    assert.equal(sent.request.params.metadata.locale, 'cs-CZ');
+    assert.deepEqual(sent.request.params.message.parts, [
+      {kind: 'text', text: 'Hello'},
+    ]);
+  }
 });
 
 test('the reply is read from every shape an A2A agent gives it', async () => {
@@ -1066,6 +1099,35 @@ test('retrying one of two inHotel failures at the same time preserves the other'
   }
 });
 
+test('memory-only conversations do not access browser history or context storage', async () => {
+  await withFetch(answering('Yes'), async (calls) => {
+    const instance = chat({browserStorageMode: 'memory'});
+    const operations = [];
+    for (const storage of [localStorage, sessionStorage]) {
+      for (const method of ['getItem', 'setItem', 'removeItem']) {
+        storage[method] = (...args) => {
+          operations.push([method, ...args]);
+          throw new Error('Unexpected browser storage access');
+        };
+      }
+    }
+    await quietly(() => instance.componentDidMount());
+    await quietly(() => instance.handleSendMessage({body: 'Hi'}));
+    await quietly(() => instance.handleSendMessage({body: 'And then?'}));
+    await settle();
+    assert.deepEqual(operations, []);
+    assert.equal(
+      JSON.parse(calls[1].options.body).params.message.contextId,
+      'ctx-Yes'
+    );
+    assert.deepEqual(
+      instance.state.messages.map((message) => message.body),
+      ['Hi', 'Yes', 'And then?', 'Yes']
+    );
+    instance.componentWillUnmount();
+  });
+});
+
 test('each agent keeps its own conversation, and its context', async () => {
   await withFetch(answering('Yes'), async (calls) => {
     const first = chat();
@@ -1386,6 +1448,141 @@ test('editing a timed-out contact request invalidates its late confirmation', ()
   assert.match(html(instance), /readonly/i);
 });
 
+test('feedback records the completed inHotel response ID and toggles the current selection', async () => {
+  const serverId = 'flowise-message-123';
+  await withFetch(
+    async () =>
+      sse([
+        {
+          result: {
+            kind: 'status-update',
+            contextId: 'ctx',
+            status: {
+              state: 'completed',
+              message: {
+                role: 'agent',
+                messageId: serverId,
+                parts: [{kind: 'text', text: 'Answer'}],
+              },
+            },
+          },
+        },
+      ]),
+    async () => {
+      let received;
+      await streamMessage(
+        'https://agent.example/a2a',
+        {message: 'Hi', assistant_id: ''},
+        () => {},
+        (text, context, id) => {
+          received = {text, context, id};
+        },
+        (error) => {
+          throw error;
+        },
+        undefined,
+        {dialect: 'inhotel'}
+      );
+      assert.deepEqual(received, {
+        text: 'Answer',
+        context: 'ctx',
+        id: serverId,
+      });
+    }
+  );
+  await withFetch(
+    async () => ({ok: true, json: async () => ({status_code: 0})}),
+    async (calls) => {
+      const instance = chat(
+        {inboxId: 'f1a4e101-533a-8355-80f0-f448ed950b76'},
+        {
+          messages: [
+            {
+              id: 'local',
+              type: 'agent',
+              body: 'Answer',
+              feedbackMessageId: serverId,
+            },
+          ],
+        }
+      );
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_UP');
+      instance.handleMessageFeedback('local', 'THUMBS_DOWN');
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_DOWN');
+      instance.handleMessageFeedback('local', 'THUMBS_DOWN');
+      assert.equal(instance.state.messages[0].feedbackRating, undefined);
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
+      assert.equal(instance.state.messages[0].feedbackRating, undefined);
+      assert.equal(calls.length, 0);
+      assert.deepEqual(
+        instance.events
+          .filter(([name]) => name === 'message:feedback')
+          .map(([, event]) => event),
+        ['THUMBS_UP', 'THUMBS_DOWN', null, 'THUMBS_UP', null].map((rating) => ({
+          messageId: serverId,
+          rating,
+        }))
+      );
+    }
+  );
+});
+
+test('a local reply offers feedback without making an unsupported backend request', async () => {
+  await withFetch(
+    async () => {
+      throw new Error('Unexpected network request');
+    },
+    async (calls) => {
+      const instance = chat(
+        {},
+        {messages: [{id: 'a', type: 'agent', body: 'Answer'}]}
+      );
+      await instance.handleMessageFeedback('a', 'THUMBS_DOWN');
+      assert.equal(calls.length, 0);
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_DOWN');
+      assert.deepEqual(
+        instance.events.find(([name]) => name === 'message:feedback')[1],
+        {messageId: 'a', rating: 'THUMBS_DOWN'}
+      );
+    }
+  );
+});
+
+test('a new agent question can reuse a reply label from a previous question', () => {
+  const oldReply = {text: 'Yes', action: 'confirm-first'};
+  const currentReply = {text: 'Yes', action: 'confirm-second'};
+  const messages = [
+    {
+      id: 'first',
+      type: 'agent',
+      body: 'First question?',
+      quick_replies: [oldReply],
+    },
+    {id: 'answer', type: 'customer', body: 'Yes'},
+    {
+      id: 'second',
+      type: 'agent',
+      body: 'Second question?',
+      quick_replies: [currentReply, {text: 'No', action: 'decline-second'}],
+    },
+  ];
+  const instance = chat({}, {messages});
+  const sent = [];
+  instance.handleSendMessage = (message) => sent.push(message);
+  assert.deepEqual(
+    instance.getQuickReplies(messages),
+    messages[2].quick_replies
+  );
+  instance.handleSelectQuickReply(oldReply);
+  assert.equal(sent.length, 0);
+  instance.handleSelectQuickReply(currentReply);
+  assert.deepEqual(sent, [
+    {body: 'Yes', metadata: {reply_action: 'confirm-second'}},
+  ]);
+});
+
 test('the card’s example questions are offered until the guest writes', async () => {
   const offered = (instance) =>
     [...html(instance).matchAll(/<button[^>]*>([^<]*)<\/button>/g)]
@@ -1431,6 +1628,13 @@ test('the card’s example questions are offered until the guest writes', async 
     assert.deepEqual(JSON.parse(calls[0].options.body).params.message.parts, [
       {kind: 'text', text: 'When is breakfast?'},
     ]);
+    instance.handleSelectQuickReply({
+      text: 'When is breakfast?',
+      action: 'suggestion:0',
+    });
+    await settle();
+    assert.equal(calls.length, 1);
+    assert.doesNotMatch(html(instance), /data-component="Suggestions"/);
   });
 });
 
@@ -1849,7 +2053,7 @@ const lineOf = (pattern) => {
 const piece = (from, to, last = 0) =>
   launcherLines.slice(lineOf(from), lineOf(to) + last).join('\n');
 const bootstrap = launcher.slice(
-  launcher.indexOf('    var ye = function () {},'),
+  launcher.indexOf('    // shared-ui:start'),
   launcher.indexOf('    var sr = document.createElement')
 );
 // What the launcher's bootstrap takes from the page.
@@ -1908,6 +2112,7 @@ const settingsRead = () =>
   piece(/^    var Nq =$/, /cd\.updateWidgetSettingsMetadata = Qq;/, 1);
 const launcherWorld = ({legacy, answers, queries = [], reads = []}) => ({
   cd: {},
+  sharedUI: require('../shared-ui/configuration').uiConfig,
   Mq: 'https://backend.inhotel.io',
   za: (module) => ({d: module}),
   Jj: {
@@ -1934,6 +2139,59 @@ const readSettings = async (world, query) => {
   vm.runInNewContext(settingsRead() + '\n;this.Pq = Pq;', context);
   return JSON.parse(JSON.stringify(await context.Pq(query)));
 };
+
+test('public card appearance cannot send the guest to private-network ad images', async () => {
+  const look = {
+    elements: [{name: 'root', component: 'FloatingChat', values: {}}],
+    configuration: {
+      third_party_offers: [
+        {
+          code: 'reward',
+          text: 'Reward',
+          target_url: 'https://offer.example/claim',
+          icon_image_url: 'https://192.168.1.1/pixel',
+          background_image_url: {
+            light: 'https://offer.example/banner.webp',
+            dark: 'https://192.168.1.1/banner.webp',
+          },
+          badge_image_url: {
+            light: 'https://offer.example/badge.png',
+            dark: 'https://192.168.1.1/pixel',
+          },
+        },
+        {
+          code: 'private_offer',
+          text: 'Local',
+          target_url: 'http://localhost:8080/',
+        },
+      ],
+    },
+  };
+  const given = card();
+  given.capabilities.extensions = [{uri: APPEARANCE_EXTENSION, params: look}];
+  const parsed = parseAgentCard(given, CARD_URL).appearance.configuration.ads;
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].icon_image_url, undefined);
+  assert.deepEqual(parsed[0].background_image_url, {
+    light: 'https://offer.example/banner.webp',
+  });
+  assert.deepEqual(parsed[0].badge_image_url, {
+    light: 'https://offer.example/badge.png',
+  });
+  const hosted = await readSettings(
+    {answers: {[CARD_URL]: given}},
+    {account_id: -1, inbox_id: '', agent_card: CARD_URL}
+  );
+  assert.deepEqual(
+    hosted.sharedConfiguration.ads,
+    JSON.parse(JSON.stringify(parsed))
+  );
+  assert.equal(
+    parseAgentCard(given, 'http://localhost:3300/card.json').appearance
+      .configuration.ads.length,
+    2
+  );
+});
 
 test('for any agent the launcher reads nothing of inHotel’s, and takes its look from the card', async () => {
   const look = [
@@ -2105,6 +2363,41 @@ test('the page takes the contact form when it gives a handler, and its answer go
   assert.equal(submitted.length, 0);
   handler({source: iframeWindow, origin: 'https://chat.example', data});
   assert.deepEqual(submitted, [{email: 'ada@guest.example'}]);
+});
+
+test('the launcher follows the selected language only through its trusted iframe', () => {
+  const iframeWindow = {};
+  const updates = [];
+  const handler = bundledLauncherHandler('postMessageHandlers', {
+    iframeRef: {contentWindow: iframeWindow},
+    getIframeUrl: () => 'https://chat.example/',
+    logger: {debug() {}, warn() {}},
+    hasValidPayloadIdentity: () => true,
+    setState: (update) => updates.push(JSON.parse(JSON.stringify(update))),
+  });
+  const data = {
+    event: 'chat:locale',
+    payload: {
+      locale: 'de',
+      openLabel: 'Chat öffnen',
+      closeLabel: 'Chat schließen',
+    },
+  };
+  handler({source: {}, origin: 'https://chat.example', data});
+  handler({source: iframeWindow, origin: 'https://attacker.example', data});
+  handler({
+    source: iframeWindow,
+    origin: 'https://chat.example',
+    data: {...data, payload: {...data.payload, locale: 'invalid'}},
+  });
+  assert.deepEqual(updates, []);
+  handler({source: iframeWindow, origin: 'https://chat.example', data});
+  assert.deepEqual(updates, [
+    {
+      languageOverride: 'de',
+      languageLabels: {openLabel: 'Chat öffnen', closeLabel: 'Chat schließen'},
+    },
+  ]);
 });
 
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {

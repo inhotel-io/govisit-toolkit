@@ -3,6 +3,8 @@
  * localStorage-based conversation persistence
  */
 
+import type {FeedbackRating} from './types';
+
 const HISTORY_KEY = 'inhotel_chat_history';
 const CONTEXT_KEY = 'inhotel_context_id';
 const MAX_MESSAGES = 50;
@@ -14,6 +16,8 @@ export interface StoredMessage {
   content: string;
   timestamp: string;
   deliveryStatus?: 'failed';
+  feedbackMessageId?: string;
+  feedbackRating?: FeedbackRating;
 }
 
 interface StoredData {

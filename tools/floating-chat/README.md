@@ -95,6 +95,13 @@ both the launcher and iframe. Valid customer colors take precedence.
 
 ## Embed on a website
 
+The [shared chat UI configuration](docs/shared-configuration.md) defines the
+portable settings, localization, light/dark/system/host themes, styling, and
+multi-agent definitions. Use a named managed profile for a concise hosted
+installation or specify the same settings directly in a community embed. The
+[configuration reference](docs/configuration-reference.md) lists every shared
+option, accepted aliases, types, and default behavior.
+
 Set `data-agent-card-url` on the launcher script to the address of any A2A
 agent's card. This example opens the inHotel Solutions Specialist.
 
@@ -200,10 +207,16 @@ below against it.
 | `Contact` | The line under the composer with the phone, the e-mail and the contact form. | `phone`, `email`, `form`, `copy_hints`, `copied_notes`, `copy_failed_notes` |
 | `ContactForm` | The form a guest sends a message with, opened from the contact line. | `titles`, `first_name`, `last_name`, `email`, `message`, `send_labels`, `sending_labels`, `discard_labels`, `confirmations` |
 | `FormField` | One field of the contact form. | `labels`, `is_required` |
-| `Branding` | The "Powered by" line at the bottom. | `texts`, `name`, `link_url` |
+| `Branding` | The "Powered by" line in the chat information panel. | `texts`, `name`, `link_url` |
 <!-- library:end -->
 
-The `has_feedback` value is reserved for a future feedback integration. The floating widget hides rating controls until votes can be delivered.
+The `has_feedback` value controls thumbs-up/down buttons on completed assistant replies.
+Feedback is a mutually exclusive toggle. Selecting the same thumb again clears it.
+The widget records the selection and notifies the embedding page through the
+optional `onMessageFeedback({messageId, rating})` callback. The rating is
+`THUMBS_UP`, `THUMBS_DOWN`, or `null` when cleared. The message ID is the
+server ID when available. The inHotel create-only feedback endpoint requires
+replace and clear support before these changes can be synchronized with it.
 
 A profile starts at the element named `root`, a `FloatingChat`. A prop that
 takes a component is a slot: its value is the name of another element. The

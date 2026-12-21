@@ -21,6 +21,7 @@ export interface ChatRequest {
   session_id?: string;
   context_id?: string; // A2A contextId for session continuity
   history?: ChatMessage[];
+  locale?: string;
 }
 
 export type Dialect = 'inhotel' | 'a2a';
@@ -48,6 +49,7 @@ function buildA2aPayload(request: ChatRequest, streaming: boolean): object {
         parts: [{kind: 'text', text: request.message}],
         ...(request.context_id ? {contextId: request.context_id} : {}),
       },
+      ...(request.locale ? {metadata: {locale: request.locale}} : {}),
     },
   };
 }
@@ -91,6 +93,7 @@ function buildJsonRpcPayload(
         sourceTrigger: 'chat_window',
         sessionId: request.session_id,
         flowProfile: 'papercups',
+        ...(request.locale ? {locale: request.locale} : {}),
       },
     },
   };
@@ -225,7 +228,30 @@ function errorOf(data: any): Error | null {
 }
 
 export type StreamCallback = (text: string) => void;
-export type CompleteCallback = (fullText: string, contextId?: string) => void;
+export type CompleteCallback = (
+  fullText: string,
+  contextId?: string,
+  messageId?: string
+) => void;
+
+// inHotel supplies the backend message ID on the completed agent message.
+// Progress and task identifiers must never be used as feedback identifiers.
+function completedMessageId(json: any): string | undefined {
+  const result = json?.result || json;
+  const message =
+    result?.kind === 'message'
+      ? result
+      : result?.status?.state === 'completed'
+      ? result.status.message
+      : undefined;
+  const id = message?.messageId;
+  return message?.role === 'agent' &&
+    typeof id === 'string' &&
+    id.length > 0 &&
+    id.length <= 255
+    ? id
+    : undefined;
+}
 export type ErrorCallback = (error: Error) => void;
 
 // How long a plain A2A agent may stay silent before its reply is given up.
@@ -433,7 +459,11 @@ export async function streamMessage(
       const result = extractAssistantText(json);
       if (!result.trim()) throw new Error('The agent gave no answer');
       onToken(result);
-      onComplete(result, json?.result?.contextId || undefined);
+      onComplete(
+        result,
+        json?.result?.contextId || undefined,
+        completedMessageId(json)
+      );
       return;
     }
 
@@ -446,6 +476,7 @@ export async function streamMessage(
     const decoder = new TextDecoder();
     let buffer = '';
     let extractedContextId: string | undefined;
+    let extractedMessageId: string | undefined;
     const reply = isA2a ? a2aReply(onToken) : inhotelReply(onToken);
     let hasEnded = false;
 
@@ -488,6 +519,7 @@ export async function streamMessage(
           extractedContextId = json.result.contextId;
         }
 
+        extractedMessageId = completedMessageId(json) || extractedMessageId;
         hasEnded = reply.take(json);
       }
     }
@@ -497,7 +529,7 @@ export async function streamMessage(
 
     const answer = reply.text();
     if (!answer.trim()) throw new Error('The agent gave no answer');
-    onComplete(answer, extractedContextId);
+    onComplete(answer, extractedContextId, extractedMessageId);
   } catch (error) {
     stop();
     onError(error instanceof Error ? error : new Error(String(error)));

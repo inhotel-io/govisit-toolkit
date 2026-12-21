@@ -1,9 +1,10 @@
 import tinycolor from 'tinycolor2';
+import type {UISettings} from './shared-ui';
 
 // GoVisit brand token: blue-600.
 export const GOVISIT_BLUE_600 = '#465ea4';
 
-type ThemeSettings = {primary?: string};
+type ThemeSettings = {primary?: string; ui?: UISettings};
 
 // Whether dark text reads on this colour. A bubble of a colour the look sets is
 // written on in whichever of the two reads.
@@ -24,18 +25,23 @@ export const getThemeConfig = (settings: ThemeSettings) => {
   const baseColor = tinycolor(settings.primary);
   const base = baseColor.isValid() ? baseColor : tinycolor(GOVISIT_BLUE_600);
   const overrides = {
-    primary: base.toString(),
+    primary: settings.ui?.values.accent_color || base.toString(),
     light: base.lighten().toString(),
     dark: base.darken().toString(),
   };
+
+  const dark = settings.ui?.mode === 'dark';
+  const values = settings.ui?.values || {};
 
   return {
     useBodyStyles: false,
     space: [0, 4, 8, 16, 32, 64, 128, 256, 512],
     fonts: {
       body:
+        values.font_family ||
         '-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Oxygen","Ubuntu","Cantarell","Fira Sans","Droid Sans","Helvetica Neue",sans-serif;',
       heading:
+        values.font_family ||
         '-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Oxygen","Ubuntu","Cantarell","Fira Sans","Droid Sans","Helvetica Neue",sans-serif;',
       monospace: '"Roboto Mono", monospace',
     },
@@ -50,18 +56,20 @@ export const getThemeConfig = (settings: ThemeSettings) => {
       heading: 1.125,
     },
     colors: {
-      text: '#141414',
-      background: '#fff',
+      text: values.body_text_color || (dark ? '#e5e7eb' : '#141414'),
+      background: values.body_background_color || (dark ? '#111827' : '#fff'),
       primary: overrides.primary,
       darker: overrides.dark,
       lighter: overrides.light,
       secondary: '#722ed1',
       green: '#52c41a',
+      successText: dark ? '#a1d6b6' : '#397959',
       red: '#ff4d4f',
-      muted: '#f0f0f0',
-      gray: 'rgba(0, 0, 0, 0.45)',
+      muted: dark ? '#263244' : '#f0f0f0',
+      mutedButton: dark ? '#475569' : '#ebebeb',
+      gray: dark ? '#a6adbb' : 'rgba(0, 0, 0, 0.45)',
       // TODO: come up with better names!
-      input: 'rgba(0, 0, 0, 0.65)',
+      input: dark ? '#e5e7eb' : 'rgba(0, 0, 0, 0.65)',
       offset: 'rgba(255, 255, 255, 0.8)',
     },
     text: {

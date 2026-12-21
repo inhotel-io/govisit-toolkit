@@ -1,22 +1,33 @@
-import React, {useEffect, useState} from 'react';
-import {Box, Flex, Image} from 'theme-ui';
+import React from 'react';
+import {Box, Flex} from 'theme-ui';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import BotIcon from './BotIcon';
+import SenderAvatar from './SenderAvatar';
 import ChatMessageBody from './ChatMessageBody';
-import {Message, User} from '../helpers/types';
+import {FeedbackRating, Message, User} from '../helpers/types';
+import MessageFeedback from './MessageFeedback';
 import styles from './ChatMessage.module.css';
-import {AVATAR_LOAD_TIMEOUT_MS} from '../helpers/agent-card';
 import {guestBubbleColors, isLightColor} from '../helpers/theme';
+import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 
 dayjs.extend(utc);
 
-const formatRelativeTime = (date: dayjs.Dayjs) => {
+const formatRelativeTime = (date: dayjs.Dayjs, locale?: string) => {
   const localDate = date.local();
   const now = dayjs();
   const diff = now.diff(localDate, 'hour');
   const isSameDay = now.isSame(localDate, 'day');
 
+  if (locale) {
+    try {
+      return new Intl.DateTimeFormat(
+        locale,
+        diff < 24 && isSameDay
+          ? {hour: 'numeric', minute: '2-digit'}
+          : {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}
+      ).format(localDate.toDate());
+    } catch (_) {}
+  }
   if (diff < 24 && isSameDay) {
     return localDate.format('hh:mm A');
   } else {
@@ -35,80 +46,9 @@ const getAgentIdentifier = (user?: User) => {
   return display_name || full_name || username || 'Agent';
 };
 
-const SenderAvatar = ({
-  name,
-  user,
-  isBot,
-  avatarURL,
-  isAvatarLoading,
-}: {
-  name: string;
-  user?: User;
-  isBot?: boolean;
-  avatarURL?: string | null;
-  isAvatarLoading?: boolean;
-}) => {
-  const url =
-    avatarURL === null ? null : avatarURL || (user && user.profile_photo_url);
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const [timedOutUrl, setTimedOutUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!url || isAvatarLoading || loadedUrl === url || timedOutUrl === url)
-      return;
-    const timer = setTimeout(() => setTimedOutUrl(url), AVATAR_LOAD_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [url, isAvatarLoading, loadedUrl, timedOutUrl]);
-
-  const size = {
-    height: 32,
-    width: 32,
-    flexShrink: 0,
-    alignSelf: 'flex-end',
-    borderRadius: '50%',
-  };
-  if (isAvatarLoading) {
-    return (
-      <Box mr={2} sx={size} data-avatar-state="loading" aria-hidden="true" />
-    );
-  }
-  if (url && timedOutUrl !== url) {
-    return (
-      <Image
-        mr={2}
-        src={url}
-        alt={name}
-        data-avatar-state={loadedUrl === url ? 'ready' : 'loading'}
-        onLoad={() => setLoadedUrl(url)}
-        sx={{
-          ...size,
-          objectFit: 'cover',
-          objectPosition: 'top',
-          opacity: loadedUrl === url ? 1 : 0,
-        }}
-      />
-    );
-  }
-  return (
-    <Flex
-      mr={2}
-      role="img"
-      aria-label={name}
-      data-avatar-state="fallback"
-      sx={{
-        ...size,
-        bg: isBot ? 'lighter' : 'primary',
-        justifyContent: 'center',
-        alignItems: 'center',
-        color: '#fff',
-      }}
-    >
-      <BotIcon fill="background" height={16} width={16} />
-    </Flex>
-  );
-};
-
 type Props = {
   message: Message;
+  ui?: UISettings;
   isMe?: boolean;
   isLastInGroup?: boolean;
   companyName?: string;
@@ -121,12 +61,15 @@ type Props = {
   assistantBubbleColor?: string;
   guestBubbleColor?: string | null;
   hasAvatar?: boolean;
+  hasFeedback?: boolean;
+  onFeedback?: (id: string, rating: FeedbackRating) => void;
   onRetryMessage?: (id: string) => void;
   canRetry?: boolean;
 };
 
 const ChatMessage = ({
   message,
+  ui,
   isMe,
   companyName,
   isLastInGroup,
@@ -138,6 +81,8 @@ const ChatMessage = ({
   assistantBubbleColor = 'rgb(245, 245, 245)',
   guestBubbleColor,
   hasAvatar = true,
+  hasFeedback = false,
+  onFeedback,
   onRetryMessage,
   canRetry = false,
 }: Props) => {
@@ -150,7 +95,21 @@ const ChatMessage = ({
     deliveryStatus,
   } = message;
   const created = created_at ? dayjs.utc(created_at) : null;
-  const timestamp = created ? formatRelativeTime(created) : null;
+  const timestamp = created ? formatRelativeTime(created, ui?.locale) : null;
+  const values = ui?.values;
+  const generalStyle = uiStyle(values, {
+    message_font_size: 'fontSize',
+    message_border_radius: 'borderRadius',
+    message_padding: 'padding',
+  });
+  const assistantStyle = uiStyle(values, {
+    assistant_message_text_color: 'color',
+    assistant_message_background_gradient: 'backgroundImage',
+  });
+  const guestStyle = uiStyle(values, {
+    user_message_text_color: 'color',
+    user_message_background_gradient: 'backgroundImage',
+  });
   // White on the accent colour and dark on the grey, as ever. On a colour the
   // look sets, the text and the time are whichever of the two reads.
   const guestBubble = guestBubbleColors(guestBubbleColor);
@@ -172,7 +131,11 @@ const ChatMessage = ({
       data-on={timeOn}
       dateTime={created ? created.toISOString() : undefined}
     >
-      {isMe ? (timestamp ? `Sent ${timestamp}` : 'Sending...') : timestamp}
+      {isMe
+        ? timestamp
+          ? uiText(ui, 'message_sent_text', `Sent ${timestamp}`, {timestamp})
+          : uiText(ui, 'message_sending_text', 'Sending...')
+        : timestamp}
     </time>
   ) : null;
   const isBot = type === 'bot';
@@ -182,7 +145,9 @@ const ChatMessage = ({
     isMe && deliveryStatus ? (
       <Flex data-message-delivery={deliveryStatus} className={styles.delivery}>
         <span role="status">
-          {deliveryStatus === 'sending' ? 'Sending…' : 'Not delivered'}
+          {deliveryStatus === 'sending'
+            ? uiText(ui, 'message_sending_text', 'Sending…')
+            : uiText(ui, 'message_failed_text', 'Not delivered')}
         </span>
         {deliveryStatus === 'failed' && onRetryMessage && (
           <button
@@ -191,7 +156,7 @@ const ChatMessage = ({
             disabled={!canRetry}
             onClick={() => onRetryMessage(message.id)}
           >
-            Retry
+            {uiText(ui, 'message_retry_text', 'Retry')}
           </button>
         )}
       </Flex>
@@ -202,10 +167,23 @@ const ChatMessage = ({
       <Box pr={0} pl={4} pb={isLastInGroup ? 3 : 2}>
         <Flex sx={{justifyContent: 'flex-end'}}>
           <ChatMessageBody
-            className={isGuestBubbleDark ? 'Text--white' : undefined}
-            sx={{...guestBubble.sx, whiteSpace: 'pre-wrap'}}
+            className={
+              !values?.user_message_text_color && isGuestBubbleDark
+                ? 'Text--white'
+                : undefined
+            }
+            sx={{
+              ...guestBubble.sx,
+              ...(ui?.mode === 'dark'
+                ? {color: isGuestBubbleDark ? '#fff' : '#141414'}
+                : {}),
+              ...generalStyle,
+              ...guestStyle,
+              whiteSpace: 'pre-wrap',
+            }}
             content={body}
             attachments={attachments}
+            interactiveLinks={false}
             timestamp={deliveryNode || timestampNode}
           />
         </Flex>
@@ -229,15 +207,33 @@ const ChatMessage = ({
         )}
         {!shouldShowLoader && (
           <ChatMessageBody
-            className={isDarkBubble ? 'Text--white' : undefined}
+            className={
+              !values?.assistant_message_text_color && isDarkBubble
+                ? 'Text--white'
+                : undefined
+            }
             sx={{
               color: isDarkBubble ? 'background' : 'text',
               bg: assistantBubbleColor,
+              ...(ui?.mode === 'dark'
+                ? {color: isDarkBubble ? '#fff' : '#141414'}
+                : {}),
+              ...generalStyle,
+              ...assistantStyle,
               whiteSpace: 'pre-wrap',
             }}
             content={body}
             attachments={attachments}
             timestamp={timestampNode}
+            feedback={
+              hasFeedback && !isBot && message.id && onFeedback && body ? (
+                <MessageFeedback
+                  message={message}
+                  onFeedback={onFeedback}
+                  ui={ui}
+                />
+              ) : undefined
+            }
             tail
           />
         )}

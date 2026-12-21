@@ -4,8 +4,9 @@ import {motion} from 'framer-motion';
 import {PulseLoader} from 'react-spinners';
 import ChatMessage from './ChatMessage';
 import QuickReplies from './QuickReplies';
-import {Message, QuickReply} from '../helpers/types';
+import {FeedbackRating, Message, QuickReply} from '../helpers/types';
 import {MessagesAppearance} from '../helpers/appearance';
+import type {UISettings} from '../helpers/shared-ui';
 
 type Props = {
   messages: Array<Message>;
@@ -24,9 +25,11 @@ type Props = {
   onSelectReply: (reply: QuickReply) => void;
   onRetryMessage: (id: string) => void;
   canRetry: boolean;
+  onFeedback?: (id: string, rating: FeedbackRating) => void;
   scrollRef: (el: HTMLDivElement | null) => void;
   // The `Messages` values of the UI's library.
   look: MessagesAppearance;
+  ui?: UISettings;
 };
 
 // The list of messages. The chat always has one, so the library holds no block
@@ -44,13 +47,18 @@ const ChatMessages = ({
   onSelectReply,
   onRetryMessage,
   canRetry,
+  onFeedback,
   scrollRef,
   look,
+  ui,
 }: Props) => {
   const bubbles = {
     assistantBubbleColor: look.assistantBubbleColor,
     guestBubbleColor: look.guestBubbleColor,
     hasAvatar: look.hasAvatars,
+    hasFeedback: look.hasFeedback,
+    onFeedback,
+    ui,
   };
 
   return (
@@ -59,8 +67,10 @@ const ChatMessages = ({
       px={'20px'}
       sx={{
         flex: 1,
+        minHeight: 0,
+        overscrollBehavior: 'contain',
         boxShadow: 'rgba(0, 0, 0, 0.2) 0px 21px 4px -20px inset',
-        overflowY: 'scroll',
+        overflowY: 'auto',
       }}
       data-component="Messages"
     >
@@ -147,6 +157,7 @@ const ChatMessages = ({
           onSelect={onSelectReply}
           component={isSuggestions ? 'Suggestions' : undefined}
           guestBubbleColor={look.guestBubbleColor}
+          ui={ui}
         />
       ) : null}
 

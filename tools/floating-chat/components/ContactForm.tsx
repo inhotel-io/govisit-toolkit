@@ -89,6 +89,7 @@ const ContactForm = ({
               }}
               value={firstName}
               placeholder={form.firstName.label}
+              aria-label={form.firstName.label}
               readOnly={readOnly}
               onChange={handleChange}
             />
@@ -113,6 +114,7 @@ const ContactForm = ({
               mb={3}
               value={lastName}
               placeholder={form.lastName.label}
+              aria-label={form.lastName.label}
               readOnly={readOnly}
               onChange={handleChange}
             />
@@ -138,13 +140,17 @@ const ContactForm = ({
           type="email"
           value={email}
           placeholder={form.email.label}
+          aria-label={form.email.label}
           readOnly={readOnly}
           onChange={handleChange}
         />
       )}
 
       {form.message && (
-        <Box sx={{position: 'relative', display: 'flex', flex: '1 0 40px'}}>
+        <Box
+          mb={3}
+          sx={{position: 'relative', display: 'flex', flex: '1 0 40px'}}
+        >
           <Textarea
             className="on-focus"
             sx={{
@@ -165,6 +171,7 @@ const ContactForm = ({
             mb={0}
             value={message}
             placeholder={form.message.label}
+            aria-label={form.message.label}
             readOnly={readOnly}
             onChange={handleChange}
           />

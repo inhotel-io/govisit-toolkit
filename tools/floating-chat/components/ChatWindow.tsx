@@ -1,5 +1,6 @@
 import React from 'react';
-import {Box, Flex} from 'theme-ui';
+import tinycolor from 'tinycolor2';
+import {Box, Flex, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -19,13 +20,13 @@ const isCustomerMessage = (msg: any): boolean => {
 const isAgentMessage = (msg: any): boolean => {
   return !!(msg?.user_id || msg?.type === 'agent' || msg?.type === 'bot');
 };
-import ChatHeader from './ChatHeader';
+import ChatHeader, {HeaderPanel} from './ChatHeader';
 import ChatMessages from './ChatMessages';
 import ChatFooter from './ChatFooter';
-import InhotelBranding from './InhotelBranding';
 import {shorten, setupPostMessageHandlers, newId} from '../helpers/utils';
 import {
   Message,
+  FeedbackRating,
   CustomerMetadata,
   WidgetSettings,
   QuickReply,
@@ -54,6 +55,10 @@ import analytics from '../helpers/analytics';
 import UnreadMessages from './UnreadMessages';
 import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
+import SupplementalContent from './SupplementalContent';
+import ChatInformation, {AssistantDetails} from './ChatInformation';
+import {uiText, uiStyle} from '../helpers/shared-ui';
+import {uiConfig} from '../shared-ui/configuration';
 
 // How long the chat waits for the page to say it took the contact form.
 const CONTACT_TIMEOUT_MS = 60000;
@@ -74,6 +79,13 @@ export type CardAgent = {
 type Props = {
   // An inHotel assistant's ID. It stands in front of `agent`.
   inboxId?: string;
+  locale?: string;
+  configuredAvatar?: string;
+  assistantDetails?: AssistantDetails;
+  onReadAssistantDetails?: () => void;
+  browserStorageMode?: string;
+  supportedLocales?: string[];
+  onSelectLocale?: (locale: string) => void;
   // Any other agent, by its card.
   agent?: CardAgent | null;
   // Whether the page takes the contact form itself, for a card's chat.
@@ -129,6 +141,7 @@ type State = {
   popUpInitialMessage?: boolean;
   shouldDisplayBranding: boolean;
   isMailIconClicked: boolean;
+  headerPanel: HeaderPanel;
   isContactFormSubmitted: boolean;
   firstName: string;
   lastName: string;
@@ -136,7 +149,7 @@ type State = {
   message: string;
   clickedSubmit: boolean;
   isLoading: boolean;
-  statusMessageCF: string;
+  statusMessageCF: string | {key: string; fallback: string};
   shouldShowMessageLoading: boolean;
   avatarURL: string;
   agentCardAvatarURL: string | null | undefined;
@@ -153,13 +166,15 @@ class ChatWindow extends React.Component<Props, State> {
   // The greeting the conversation was last opened with, and whether it was
   // an appearance profile's.
   shownGreeting: string | undefined = undefined;
-  shownFromProfile = false;
+  shownFromConfiguration = false;
   // A2A mode - no legacy SDK instance
   contactTimeout: ReturnType<typeof setTimeout> | null = null;
   contactRequest: AbortController | null = null;
   // Whether the page has the contact form and has not yet said what came of
   // it.
   contactRequestId: string | null = null;
+  private memoryContextId: string | null = null;
+  private usesBrowserStorage = () => this.props.browserStorageMode !== 'memory';
 
   constructor(props: Props) {
     super(props);
@@ -201,6 +216,7 @@ class ChatWindow extends React.Component<Props, State> {
       popUpInitialMessage: false,
       shouldDisplayBranding: false,
       isMailIconClicked: false,
+      headerPanel: null,
       isContactFormSubmitted: false,
       firstName: null,
       lastName: null,
@@ -223,10 +239,15 @@ class ChatWindow extends React.Component<Props, State> {
     const key = this.conversationKey();
     const greeting = this.greetingText();
     this.shownGreeting = greeting;
-    this.shownFromProfile = this.look().source === 'profile';
+    this.shownFromConfiguration = this.hasConfiguredGreeting();
     if (key || this.props.inboxId) {
-      const savedHistory = key ? getChatHistory(key) : [];
-      const savedSessionId = key ? getSessionId(key) : null;
+      const savedHistory =
+        key && this.usesBrowserStorage() ? getChatHistory(key) : [];
+      const savedSessionId = !this.usesBrowserStorage()
+        ? newId('session')
+        : key
+        ? getSessionId(key)
+        : null;
 
       // Convert StoredMessage to Message format
       const restoredMessages: Message[] = savedHistory.map((m, idx) => ({
@@ -235,6 +256,14 @@ class ChatWindow extends React.Component<Props, State> {
         customer_id: m.role === 'user' ? 'customer' : undefined,
         user_id: m.role === 'assistant' ? 1 : undefined, // Use number for user_id
         created_at: m.timestamp,
+        ...(typeof m.feedbackMessageId === 'string' &&
+        m.feedbackMessageId.length <= 255
+          ? {feedbackMessageId: m.feedbackMessageId}
+          : {}),
+        ...(m.feedbackRating === 'THUMBS_UP' ||
+        m.feedbackRating === 'THUMBS_DOWN'
+          ? {feedbackRating: m.feedbackRating}
+          : {}),
         deliveryStatus:
           m.role === 'user' && m.deliveryStatus === 'failed'
             ? 'failed'
@@ -270,6 +299,7 @@ class ChatWindow extends React.Component<Props, State> {
 
     this.loadAgentAvatar();
     this.emit('chat:loaded', {assistantRemount: this.props.assistantRemount});
+    this.publishLanguage();
 
     if (this.isOnDeprecatedVersion()) {
       console.warn(
@@ -280,8 +310,13 @@ class ChatWindow extends React.Component<Props, State> {
   }
 
   componentDidUpdate(previous: Props) {
+    this.publishLanguage(previous);
     if (previous.inboxId !== this.props.inboxId) {
-      this.setState({agentCardAvatarURL: undefined, isAvatarLoading: true});
+      this.setState({
+        agentCardAvatarURL: undefined,
+        isAvatarLoading: true,
+      });
+      this.setState({headerPanel: null});
       this.loadAgentAvatar();
     }
     const followed = this.followGreeting();
@@ -344,13 +379,21 @@ class ChatWindow extends React.Component<Props, State> {
   // not written. A conversation under way is left as it is, and so is a
   // greeting that changes in the settings alone, as it always was.
   // Whether the conversation was asked to follow a greeting that changed.
+  hasConfiguredGreeting = (): boolean => {
+    const look = this.look();
+    return (
+      look.source === 'profile' || look.ui?.values.greeting_text !== undefined
+    );
+  };
+
   followGreeting = (): boolean => {
     const greeting = this.greetingText();
-    const fromProfile = this.look().source === 'profile';
+    const fromConfiguration = this.hasConfiguredGreeting();
     const follows =
-      greeting !== this.shownGreeting && (fromProfile || this.shownFromProfile);
+      greeting !== this.shownGreeting &&
+      (fromConfiguration || this.shownFromConfiguration);
     this.shownGreeting = greeting;
-    this.shownFromProfile = fromProfile;
+    this.shownFromConfiguration = fromConfiguration;
     if (!follows) return false;
 
     this.setState(({messages}) => {
@@ -452,6 +495,8 @@ class ChatWindow extends React.Component<Props, State> {
         return this.logger.debug('Pong!');
       case 'contact:result':
         return this.handleContactResult(payload);
+      case 'chat:dismiss-header-panel':
+        return this.dismissHeaderPanel();
       default:
         return null;
     }
@@ -524,14 +569,20 @@ class ChatWindow extends React.Component<Props, State> {
 
   handleToggleDisplay = (payload: any = {}) => {
     const isOpen = !!payload.isOpen;
+    this.setState(
+      {
+        isOpen,
+        isTransitioning: false,
+        headerPanel: isOpen ? this.state.headerPanel : null,
+      },
+      () => {
+        this.handleVisibilityChange();
 
-    this.setState({isOpen, isTransitioning: false}, () => {
-      this.handleVisibilityChange();
-
-      if (isOpen) {
-        this.scrollIntoView();
+        if (isOpen) {
+          this.scrollIntoView();
+        }
       }
-    });
+    );
   };
 
   emitOpenWindow = () => {
@@ -569,8 +620,42 @@ class ChatWindow extends React.Component<Props, State> {
       content: m.body || '',
       timestamp: m.created_at || new Date().toISOString(),
       deliveryStatus: m.deliveryStatus === 'failed' ? 'failed' : undefined,
+      ...(m.feedbackMessageId ? {feedbackMessageId: m.feedbackMessageId} : {}),
+      ...(m.feedbackRating ? {feedbackRating: m.feedbackRating} : {}),
     }));
-    saveChatHistory(key, stored);
+    if (this.usesBrowserStorage()) saveChatHistory(key, stored);
+  };
+
+  handleMessageFeedback = (id: string, rating: FeedbackRating) => {
+    const message = this.state.messages.find((entry) => entry.id === id);
+    if (
+      !message ||
+      isCustomerMessage(message) ||
+      message.type === 'bot' ||
+      !this.look().messages.hasFeedback ||
+      (rating !== 'THUMBS_UP' && rating !== 'THUMBS_DOWN')
+    )
+      return;
+
+    const key = this.conversationKey();
+    const selection = message.feedbackRating === rating ? null : rating;
+    this.setState(
+      (state) => ({
+        messages: state.messages.map((entry) =>
+          entry.id === id
+            ? {...entry, feedbackRating: selection || undefined}
+            : entry
+        ),
+      }),
+      () => {
+        if (key && !this.state.isSending)
+          this.saveMessages(key, this.state.messages);
+        this.emit('message:feedback', {
+          messageId: message.feedbackMessageId || id,
+          rating: selection,
+        });
+      }
+    );
   };
 
   handleRetryMessage = (id: string) => {
@@ -636,14 +721,16 @@ class ChatWindow extends React.Component<Props, State> {
       }));
 
     // Get existing contextId for session continuity
-    const existingContextId = getContextId(key);
+    const existingContextId = this.usesBrowserStorage()
+      ? getContextId(key)
+      : this.memoryContextId;
 
     const controller = new AbortController();
     this.messageRequest = controller;
     const markFailed = (error: unknown) => {
       if (controller.signal.aborted) return;
       console.error('Failed to send message:', error);
-      const failedMessages = updatedMessages.map((m) =>
+      const failedMessages = this.state.messages.map((m) =>
         m.id === userMessage.id ? {...m, deliveryStatus: 'failed' as const} : m
       );
       this.setState({
@@ -662,19 +749,24 @@ class ChatWindow extends React.Component<Props, State> {
           session_id: conversationId || undefined,
           context_id: existingContextId || undefined, // Include contextId for session continuity
           history: a2aHistory,
+          ...(uiConfig.locale(this.props.locale)
+            ? {locale: uiConfig.locale(this.props.locale)}
+            : {}),
         },
         // The message bubble renders the completed response.
         () => {},
         // onComplete
-        (finalText, contextId) => {
+        (finalText, contextId, feedbackMessageId) => {
           if (controller.signal.aborted) return;
           // Store contextId for future messages
           if (contextId) {
-            setContextId(key, contextId);
+            if (this.usesBrowserStorage()) setContextId(key, contextId);
+            else this.memoryContextId = contextId;
           }
 
           const assistantMessage: Message = {
             id: newId('assistant'),
+            ...(feedbackMessageId ? {feedbackMessageId} : {}),
             body: finalText,
             customer_id: undefined,
             user_id: 1, // Agent user (number type)
@@ -690,8 +782,11 @@ class ChatWindow extends React.Component<Props, State> {
           };
 
           const newMessages = [
-            ...remainingMessages,
-            {...userMessage, deliveryStatus: undefined},
+            ...this.state.messages.map((message) =>
+              message.id === userMessage.id
+                ? {...message, deliveryStatus: undefined}
+                : message
+            ),
             assistantMessage,
           ];
           this.setState({
@@ -750,6 +845,12 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   handleSelectQuickReply = ({text, action}: QuickReply) => {
+    const replies = this.getQuickReplies(this.state.messages);
+    const available = replies.length ? replies : this.suggestionReplies();
+    if (
+      !available.some((reply) => reply.action === action && reply.text === text)
+    )
+      return;
     this.handleSendMessage({
       body: text,
       metadata: {
@@ -774,7 +875,7 @@ class ChatWindow extends React.Component<Props, State> {
       message.quick_replies || message.metadata?.quick_replies || [];
 
     return replies.filter(
-      (reply: any): reply is QuickReply => !!reply.text && !!reply.action
+      (reply: any): reply is QuickReply => !!reply?.text && !!reply?.action
     );
   };
 
@@ -813,8 +914,59 @@ class ChatWindow extends React.Component<Props, State> {
       });
   };
 
+  // Let the host's launcher follow the guest's choice without reloading the
+  // iframe or changing the language of the surrounding website.
+  publishLanguage = (previous?: Props) => {
+    const ui = this.props.appearance?.ui;
+    if (!ui?.languageSelected) return;
+    const previousUI = previous?.appearance?.ui;
+    const openLabel = uiText(ui, 'open_chat_text', 'Open chat widget');
+    const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
+    if (
+      previousUI?.languageSelected &&
+      previous.locale === this.props.locale &&
+      uiText(previousUI, 'open_chat_text', 'Open chat widget') === openLabel &&
+      uiText(previousUI, 'close_chat_text', 'Close chat widget') === closeLabel
+    )
+      return;
+    this.emit('chat:locale', {
+      locale: this.props.locale,
+      openLabel,
+      closeLabel,
+    });
+  };
+
+  toggleHeaderPanel = (panel: HeaderPanel) => {
+    const next = this.state.headerPanel === panel ? null : panel;
+    this.setState({headerPanel: next});
+    if (next === 'information') this.props.onReadAssistantDetails?.();
+  };
+
+  dismissHeaderPanel = () => {
+    if (this.state.headerPanel) this.setState({headerPanel: null});
+  };
+
+  handleHeaderPanelOutsideClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (!this.state.headerPanel) return;
+    const target = event.target as Element;
+    // The header controls handle their own toggles, and panel contents remain interactive.
+    if (
+      target.closest?.(
+        '#chatInformationPanel, #chatLanguagePanel, [aria-controls="chatInformationPanel"], [aria-controls="chatLanguagePanel"]'
+      )
+    )
+      return;
+    this.dismissHeaderPanel();
+  };
+
+  selectLocale = (locale: string) => {
+    this.props.onSelectLocale?.(locale);
+    this.setState({headerPanel: null});
+  };
+
   handleClickMailIcon = () => {
     if (this.state.isLoading) return;
+    this.setState({headerPanel: null});
     if (this.state.isMailIconClicked) {
       this.contactRequestId = null;
     }
@@ -852,7 +1004,7 @@ class ChatWindow extends React.Component<Props, State> {
     const said =
       payload && typeof payload.message === 'string' && payload.message.trim()
         ? payload.message.trim().slice(0, 255)
-        : CONTACT_SEND_ERROR;
+        : {key: 'contact_form_error_text', fallback: CONTACT_SEND_ERROR};
     this.setState({
       isContactFormSubmitted: false,
       isLoading: false,
@@ -866,7 +1018,10 @@ class ChatWindow extends React.Component<Props, State> {
     this.contactTimeout = null;
     this.setState({
       isLoading: false,
-      statusMessageCF: 'No confirmation was received. Please try again.',
+      statusMessageCF: {
+        key: 'contact_form_timeout_text',
+        fallback: 'No confirmation was received. Please try again.',
+      },
     });
   };
 
@@ -920,7 +1075,12 @@ class ChatWindow extends React.Component<Props, State> {
         ([field, written]) => field && field.isRequired && !written?.trim()
       )
     ) {
-      this.setState({statusMessageCF: 'Please complete the required fields.'});
+      this.setState({
+        statusMessageCF: {
+          key: 'contact_form_required_fields_text',
+          fallback: 'Please complete the required fields.',
+        },
+      });
       return;
     }
 
@@ -989,7 +1149,10 @@ class ChatWindow extends React.Component<Props, State> {
             statusMessageCF:
               data && typeof data.message === 'string' && data.message.trim()
                 ? data.message
-                : CONTACT_SEND_ERROR,
+                : {
+                    key: 'contact_form_error_text',
+                    fallback: CONTACT_SEND_ERROR,
+                  },
           });
           return;
         }
@@ -999,7 +1162,11 @@ class ChatWindow extends React.Component<Props, State> {
           clickedSubmit: false,
           statusMessageCF:
             data.confirmation_sent === false
-              ? 'Your message was sent, but we could not email you a confirmation.'
+              ? {
+                  key: 'contact_form_confirmation_email_failed_text',
+                  fallback:
+                    'Your message was sent, but we could not email you a confirmation.',
+                }
               : null,
         });
       })
@@ -1009,7 +1176,10 @@ class ChatWindow extends React.Component<Props, State> {
         this.setState({
           isContactFormSubmitted: false,
           isLoading: false,
-          statusMessageCF: CONTACT_SEND_ERROR,
+          statusMessageCF: {
+            key: 'contact_form_error_text',
+            fallback: CONTACT_SEND_ERROR,
+          },
         });
       })
       .finally(() => {
@@ -1064,6 +1234,12 @@ class ChatWindow extends React.Component<Props, State> {
     // Each block below is one component of the UI's library. The look lists
     // the blocks the chat has; one it leaves out is not drawn.
     const look = this.look();
+    const ui = look.ui;
+    const values = ui?.values;
+    const locale = uiConfig.locale(this.props.locale) || 'en';
+    const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
+      ? 'rtl'
+      : 'ltr';
     const shouldAskForEmail = this.askForEmailUpfront();
     const hasAvailableAgents = availableAgents.length > 0;
     const replies = this.getQuickReplies(messages);
@@ -1087,6 +1263,22 @@ class ChatWindow extends React.Component<Props, State> {
     const hasContactLine =
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
+    const status = this.state.statusMessageCF;
+    const contactStatus =
+      typeof status === 'string' || !status
+        ? (status as string | null)
+        : uiText(ui, status.key, status.fallback);
+    const contactBackground =
+      values?.contact_background_color ||
+      (ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)');
+    const contactTint = tinycolor(contactBackground);
+    const darkContactBackground = contactTint.isValid()
+      ? contactTint.isDark()
+      : ui?.mode === 'dark';
+    // The translucent divider blends with the actual contact background.
+    const contactDividerColor = darkContactBackground
+      ? 'rgba(255, 255, 255, 0.1)'
+      : 'rgba(0, 0, 0, 0.1)';
     const isFormOpen =
       this.state.isMailIconClicked &&
       (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
@@ -1097,145 +1289,241 @@ class ChatWindow extends React.Component<Props, State> {
     const hasBranding =
       !!look.branding && (look.source === 'profile' || shouldDisplayBranding);
 
+    const assistantDetails = this.props.assistantDetails;
+    const assistantAvatarURL =
+      this.props.configuredAvatar ||
+      (inboxId || !agent ? this.state.agentCardAvatarURL : agent.iconUrl);
+    const assistantAvatarLoading =
+      !this.props.configuredAvatar &&
+      (inboxId || !agent ? this.state.isAvatarLoading : agent.isReading);
+    const information =
+      assistantDetails ||
+      hasBranding ||
+      values?.govisit_place_url ||
+      values?.privacy_policy_url ? (
+        <ChatInformation
+          details={assistantDetails}
+          avatarURL={assistantAvatarURL}
+          branding={hasBranding ? look.branding : undefined}
+          ui={ui}
+        />
+      ) : null;
+
     return (
       <Box
         id="widgetContainer"
-        sx={{
-          height: '100%',
-          width: '100%',
+        onClickCapture={this.handleHeaderPanelOutsideClick}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          if (this.state.headerPanel) {
+            this.dismissHeaderPanel();
+          } else if (isCloseable) {
+            event.preventDefault();
+            this.emitCloseWindow();
+          }
         }}
+        lang={locale}
+        dir={direction}
+        data-color-scheme={ui?.mode || 'light'}
+        sx={{
+          height: '100vh',
+          width: '100%',
+          overflow: 'hidden',
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+        }}
+        style={
+          {
+            ...uiStyle(values, {
+              font_family: 'fontFamily',
+            }),
+            colorScheme: ui?.mode || 'light',
+            '--floating-chat-selection-background':
+              values?.selection_background_color,
+            '--floating-chat-selection-text': values?.selection_text_color,
+          } as React.CSSProperties
+        }
       >
         <Flex
+          data-component="ChatPane"
           className={isMobile ? 'Mobile' : ''}
           sx={{
-            bg: isFormOpen ? 'rgb(239, 239, 239)' : 'background',
+            bg:
+              isFormOpen && ui?.mode !== 'dark'
+                ? 'rgb(239, 239, 239)'
+                : 'background',
+            color: 'text',
+            ...(!isFormOpen
+              ? uiStyle(values, {body_background_gradient: 'backgroundImage'})
+              : {}),
             flexDirection: 'column',
             height: '100%',
             width: '100%',
             flex: 1,
+            minHeight: 0,
+            overflow: 'hidden',
           }}
         >
-          <ChatHeader
-            header={look.header}
-            canClose={isCloseable && !this.isOnDeprecatedVersion()}
-            onClose={this.emitCloseWindow}
-            showAgentAvailability={showAgentAvailability}
-            hasAvailableAgents={hasAvailableAgents}
-            agentAvailableText={agentAvailableText}
-            agentUnavailableText={agentUnavailableText}
-          />
-
-          {!isFormOpen && (
-            <ChatMessages
-              messages={messages}
-              isMine={(msg) => isCustomerMessage(msg)}
-              companyName={companyName}
-              isReplying={this.state.shouldShowMessageLoading}
-              avatarURL={
-                inboxId || !agent
-                  ? this.state.agentCardAvatarURL
-                  : agent.iconUrl
+          <Box sx={{flexShrink: 0, position: 'relative', zIndex: 2}}>
+            <ChatHeader
+              header={look.header}
+              panel={this.state.headerPanel}
+              information={information}
+              locales={this.props.supportedLocales}
+              locale={locale}
+              onTogglePanel={this.toggleHeaderPanel}
+              onSelectLocale={
+                this.props.onSelectLocale ? this.selectLocale : undefined
               }
-              isAvatarLoading={
-                inboxId || !agent ? this.state.isAvatarLoading : agent.isReading
-              }
-              replyingAvatarURL={this.state.avatarURL}
-              replies={replies.length ? replies : offered}
-              isSuggestions={!replies.length && offered.length > 0}
-              onSelectReply={this.handleSelectQuickReply}
-              onRetryMessage={this.handleRetryMessage}
-              canRetry={!isSending && !!this.agentAddress()}
-              scrollRef={(el) => (this.scrollToEl = el)}
-              look={look.messages}
+              ui={ui}
+              canClose={isCloseable && !this.isOnDeprecatedVersion()}
+              onClose={this.emitCloseWindow}
+              showAgentAvailability={showAgentAvailability}
+              hasAvailableAgents={hasAvailableAgents}
+              agentAvailableText={agentAvailableText}
+              agentUnavailableText={agentUnavailableText}
             />
-          )}
-
-          {isFormOpen && (
-            <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
-              <ContactForm
-                handleChange={this.handleChangeCF}
-                handleSubmit={this.handleSubmitCF}
-                firstName={this.state.firstName}
-                lastName={this.state.lastName}
-                email={this.state.email}
-                message={this.state.message}
-                clickedSubmit={this.state.clickedSubmit}
-                readOnly={
-                  this.state.isLoading || this.state.isContactFormSubmitted
-                }
-                form={form}
-              />
-            </Box>
-          )}
-
-          {!isFormOpen && look.composer && (
-            <Box
-              px={'20px'}
-              sx={{
-                bg: 'background',
-                borderTop: '1px solid rgb(230, 230, 230)',
-                // TODO: only show shadow on focus TextArea below
-                boxShadow: 'rgba(0, 0, 0, 0.1) 0px 0px 100px 0px',
-                marginTop: '2px',
-              }}
-              data-component="Composer"
-            >
-              {/*
-              NB: we use a `key` prop here to force re-render on open so
-              that the input will auto-focus appropriately
-            */}
-              <ChatFooter
-                key={isOpen ? 1 : 0}
-                placeholder={look.composer.placeholder}
-                emailInputPlaceholder={emailInputPlaceholder}
-                // With nowhere to send, the guest cannot write: nothing
-                // written is lost.
-                isSending={isSending || !this.agentAddress()}
-                shouldRequireEmail={shouldAskForEmail}
-                message={this.state.draftMessage}
-                email={this.state.draftEmail}
-                onMessageChange={(draftMessage) =>
-                  this.setState({draftMessage})
-                }
-                onEmailChange={(draftEmail) => this.setState({draftEmail})}
-                onSendMessage={(message) =>
-                  this.handleSendMessage(message, {clearDraft: true})
-                }
-              />
-            </Box>
-          )}
-
-          {look.contact && hasContactLine && (
-            <Box
-              px={'20px'}
-              sx={{
-                bg: 'rgb(239, 239, 239)',
-                marginTop: '2px',
-              }}
-              data-component="Contact"
-            >
-              <ChatFooterEmail
-                onClickMailIcon={this.handleClickMailIcon}
-                isMailIconClicked={isFormOpen}
-                handleSubmitCF={this.handleSubmitCF}
-                isSubmittedCF={this.state.isContactFormSubmitted}
-                hotelEmail={contactEmail}
-                hotelPhone={contactPhone}
-                isPhoneShown={isSettingsLine || !!contactPhone}
-                shouldShowContactForm={hasContactForm}
-                isLoading={this.state.isLoading}
-                statusMessageCF={this.state.statusMessageCF}
-                look={look.contact}
-              />
-            </Box>
-          )}
+          </Box>
 
           <Box
             sx={{
-              bg: 'rgb(239, 239, 239)',
+              display: 'flex',
+              flex: 1,
+              minHeight: 0,
+              flexDirection: 'column',
+              overflow: 'hidden',
             }}
           >
-            {hasBranding && <InhotelBranding {...look.branding} />}
+            {!isFormOpen && (
+              <ChatMessages
+                messages={messages}
+                isMine={(msg) => isCustomerMessage(msg)}
+                companyName={companyName}
+                isReplying={this.state.shouldShowMessageLoading}
+                avatarURL={assistantAvatarURL}
+                isAvatarLoading={assistantAvatarLoading}
+                replyingAvatarURL={this.state.avatarURL}
+                replies={replies.length ? replies : offered}
+                isSuggestions={!replies.length && offered.length > 0}
+                onSelectReply={this.handleSelectQuickReply}
+                onRetryMessage={this.handleRetryMessage}
+                onFeedback={this.handleMessageFeedback}
+                canRetry={!isSending && !!this.agentAddress()}
+                scrollRef={(el) => (this.scrollToEl = el)}
+                look={look.messages}
+                ui={ui}
+              />
+            )}
+
+            {isFormOpen && (
+              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
+                <ContactForm
+                  handleChange={this.handleChangeCF}
+                  handleSubmit={this.handleSubmitCF}
+                  firstName={this.state.firstName}
+                  lastName={this.state.lastName}
+                  email={this.state.email}
+                  message={this.state.message}
+                  clickedSubmit={this.state.clickedSubmit}
+                  readOnly={
+                    this.state.isLoading || this.state.isContactFormSubmitted
+                  }
+                  form={form}
+                />
+              </Box>
+            )}
+
+            {values?.privacy_notice_text && (
+              <Box
+                data-component="PrivacyNotice"
+                sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
+              >
+                <Text>
+                  {uiText(
+                    ui,
+                    'privacy_notice_text',
+                    values.privacy_notice_text
+                  )}
+                </Text>
+              </Box>
+            )}
+
+            {!isFormOpen && look.composer && (
+              <Box
+                px={'20px'}
+                sx={{
+                  bg: values?.composer_background_color || 'background',
+                  flexShrink: 0,
+                  borderTop:
+                    ui?.mode === 'dark'
+                      ? '1px solid #334155'
+                      : '1px solid rgb(230, 230, 230)',
+                }}
+                data-component="Composer"
+              >
+                {/*
+              NB: we use a `key` prop here to force re-render on open so
+              that the input will auto-focus appropriately
+            */}
+                <ChatFooter
+                  key={isOpen ? 1 : 0}
+                  placeholder={look.composer.placeholder}
+                  ui={ui}
+                  emailInputPlaceholder={emailInputPlaceholder}
+                  // With nowhere to send, the guest cannot write: nothing
+                  // written is lost.
+                  isSending={isSending || !this.agentAddress()}
+                  shouldRequireEmail={shouldAskForEmail}
+                  message={this.state.draftMessage}
+                  email={this.state.draftEmail}
+                  onMessageChange={(draftMessage) =>
+                    this.setState({draftMessage})
+                  }
+                  onEmailChange={(draftEmail) => this.setState({draftEmail})}
+                  onSendMessage={(message) =>
+                    this.handleSendMessage(message, {clearDraft: true})
+                  }
+                />
+              </Box>
+            )}
+
+            {!isFormOpen && (
+              <SupplementalContent
+                ui={ui}
+                direction={direction}
+                contactBackground={
+                  hasContactLine ? contactBackground : undefined
+                }
+              />
+            )}
+
+            {look.contact && hasContactLine && (
+              <Box
+                px={'20px'}
+                sx={{
+                  bg: contactBackground,
+                  flexShrink: 0,
+                }}
+                data-component="Contact"
+              >
+                <ChatFooterEmail
+                  onClickMailIcon={this.handleClickMailIcon}
+                  isMailIconClicked={isFormOpen}
+                  handleSubmitCF={this.handleSubmitCF}
+                  isSubmittedCF={this.state.isContactFormSubmitted}
+                  hotelEmail={contactEmail}
+                  hotelPhone={contactPhone}
+                  isPhoneShown={isSettingsLine || !!contactPhone}
+                  shouldShowContactForm={hasContactForm}
+                  isLoading={this.state.isLoading}
+                  statusMessageCF={contactStatus}
+                  dividerColor={contactDividerColor}
+                  look={look.contact}
+                />
+              </Box>
+            )}
           </Box>
 
           <img

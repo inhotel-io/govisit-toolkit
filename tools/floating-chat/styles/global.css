@@ -1,5 +1,11 @@
 @import '~antd/dist/antd.css';
 
+/* Restore native selection styling, with optional host or profile colors. */
+::selection {
+  background-color: var(--floating-chat-selection-background, revert);
+  color: var(--floating-chat-selection-text, revert);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -228,6 +234,11 @@ body {
   transition: opacity 0.2s;
 }
 
+button > .CloseIcon {
+  position: static;
+  display: block;
+}
+
 .CloseIcon:hover {
   opacity: 1;
 }
@@ -308,29 +319,45 @@ textarea::placeholder {
   border-color: rgba(148, 148, 156, 0.8) !important;
 }
 
-/* Targeting the scrollbar track (part the actual scrollbar moves along) */
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 50%;
+:root {
+  --floating-chat-scrollbar-thumb: darkgrey;
+  --floating-chat-scrollbar-track: #f1f1f1;
 }
 
-/* Targeting the scrollbar handle */
+[data-color-scheme='dark'] {
+  --floating-chat-scrollbar-thumb: rgba(255, 255, 255, 0.3);
+  --floating-chat-scrollbar-track: transparent;
+}
+
+/* WebKit and older Chromium */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--floating-chat-scrollbar-track);
+}
+
 ::-webkit-scrollbar-thumb {
-  background-color: darkgrey;
-  border-radius: 50%;
-  border: 3px solid #f1f1f1;
+  background-color: var(--floating-chat-scrollbar-thumb);
+  background-clip: padding-box;
+  border-radius: 999px;
+  border: 2px solid var(--floating-chat-scrollbar-track);
 }
 
-/* Targeting the scrollbar itself (including size) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
+  background: var(--floating-chat-scrollbar-track);
   scroll-snap-type: x mandatory;
   scroll-snap-align: start;
 }
 
-/* Firefox */
+/* Standard scrollbar styling */
 * {
   scrollbar-width: thin;
-  scrollbar-color: darkgrey #f1f1f1;
+  scrollbar-color: var(--floating-chat-scrollbar-thumb)
+    var(--floating-chat-scrollbar-track);
+}
+
+[data-color-scheme='dark'] .on-focus {
+  color: #e5e7eb;
+  background-color: #293548;
 }

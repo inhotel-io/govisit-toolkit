@@ -39,6 +39,9 @@ require.cache[tooltip] = {
   },
 };
 const appearanceModel = require('../helpers/appearance.ts');
+const {applySharedAppearance, uiText} = require('../helpers/shared-ui.ts');
+const {uiConfig} = require('../shared-ui/configuration');
+const schema = require('../shared-ui/configuration-schema.json');
 const {
   settingsAppearance,
   profileAppearance,
@@ -1116,7 +1119,7 @@ function chat(props = {}, state = {}) {
 }
 const html = (instance) =>
   quietly(() => renderToStaticMarkup(instance.render()));
-const BLOCKS = ['Header', 'Messages', 'Composer', 'Contact', 'Branding'];
+const BLOCKS = ['Header', 'Messages', 'Composer', 'Contact'];
 const blocksIn = (markup) =>
   BLOCKS.filter((name) => markup.includes(`data-component="${name}"`));
 const count = (markup, pattern) => (markup.match(pattern) || []).length;
@@ -1153,7 +1156,7 @@ test('the chat draws the blocks its look lists, and only those', () => {
   );
   assert.deepEqual(
     blocksIn(html(chat({...phone, appearance: {...whole(), header: null}}))),
-    ['Messages', 'Composer', 'Contact', 'Branding']
+    ['Messages', 'Composer', 'Contact']
   );
   assert.deepEqual(
     blocksIn(
@@ -1177,7 +1180,6 @@ test('the chat draws the blocks its look lists, and only those', () => {
     'Header',
     'Messages',
     'Composer',
-    'Branding',
   ]);
 });
 
@@ -1217,7 +1219,19 @@ test('each block says what the look gives it', () => {
   );
   assert.match(sent, />We will answer today\.</);
   assert.match(sent, /role="status"[^>]*>We will answer today\./);
-  assert.match(sent, /color:#397959;text-align:center/);
+  assert.match(sent, /color:successText;text-align:center/);
+  for (const markup of [form, sent]) {
+    const actions = declared(
+      markup,
+      /<div data-component="ContactFormActions"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(actions['min-height'], '54px');
+  }
+  const confirmation = declared(sent, /<div role="status"[^>]*class="([^"]+)"/)
+    .values;
+  assert.equal(confirmation.flex, '1');
+  assert.equal(confirmation['min-width'], '0');
+  assert.equal(confirmation['padding-bottom'], undefined);
   assert.doesNotMatch(sent, /Thank you for your message/);
 });
 
@@ -1512,7 +1526,10 @@ test('the branding line says what its look gives it', () => {
   // The words of the line, without the styles the markup carries beside them.
   const branding = (look) =>
     /<div[^>]*data-component="Branding"[^>]*>(.*?)<\/div>/.exec(
-      html(chat({appearance: look})).replace(/<style[^>]*>[^<]*<\/style>/g, '')
+      html(chat({appearance: look}, {headerPanel: 'information'})).replace(
+        /<style[^>]*>[^<]*<\/style>/g,
+        ''
+      )
     )[1];
   assert.match(
     branding(whole()),
@@ -1563,19 +1580,32 @@ test('a profile’s branding line is drawn as the profile has it, with no wait f
   // The page's own profile leaves the line out: it is not drawn, whatever
   // the subscription plan says.
   assert.doesNotMatch(
-    html(chat({appearance: own(null)}, {shouldDisplayBranding: true})),
+    html(
+      chat(
+        {appearance: own(null)},
+        {shouldDisplayBranding: true, headerPanel: 'information'}
+      )
+    ),
     /data-component="Branding"/
   );
   // It names the line, in its own words: drawn at once.
-  const named = html(chat({appearance: own({name: 'Example Chat'})}));
+  const named = html(
+    chat(
+      {appearance: own({name: 'Example Chat'})},
+      {headerPanel: 'information'}
+    )
+  );
   assert.match(named, /data-component="Branding"/);
   assert.match(named, />Example Chat</);
   // The assistant's own profile does the same.
-  assert.match(html(chat({appearance: whole()})), /data-component="Branding"/);
+  assert.match(
+    html(chat({appearance: whole()}, {headerPanel: 'information'})),
+    /data-component="Branding"/
+  );
   // Without a profile the plan decides, as it always has.
   assert.doesNotMatch(html(chat()), /data-component="Branding"/);
   assert.match(
-    html(chat({}, {shouldDisplayBranding: true})),
+    html(chat({}, {shouldDisplayBranding: true, headerPanel: 'information'})),
     /data-component="Branding"/
   );
 });
@@ -1646,12 +1676,7 @@ test('the contact form cannot stay open once the look has no contact line', () =
   const markup = html(
     chat({appearance: {...whole(), contact: null}}, {isMailIconClicked: true})
   );
-  assert.deepEqual(blocksIn(markup), [
-    'Header',
-    'Messages',
-    'Composer',
-    'Branding',
-  ]);
+  assert.deepEqual(blocksIn(markup), ['Header', 'Messages', 'Composer']);
   assert.doesNotMatch(markup, /name="firstName"/);
 });
 
@@ -1685,7 +1710,9 @@ test('without a profile the chat looks as it always has', () => {
 });
 
 test('a profile shows its branding without waiting for the plan', () => {
-  const markup = html(chat({appearance: whole()}));
+  const markup = html(
+    chat({appearance: whole()}, {headerPanel: 'information'})
+  );
   assert.match(markup, /data-component="Branding"/);
   assert.match(markup, /Powered by/);
 });
@@ -1695,20 +1722,24 @@ test('the chat can still be closed when the header is left out', () => {
   // the only way out, so it stays without the header around it.
   const look = {...whole(), header: null};
   const closeable = html(chat({appearance: look, isCloseable: true}));
-  assert.match(closeable, /class="CloseIcon"/);
+  assert.match(closeable, /aria-label="Close chat widget"/);
+  assert.match(closeable, /top:8px/);
+  assert.doesNotMatch(closeable, /top:512px/);
   assert.doesNotMatch(closeable, /<h2/);
   assert.doesNotMatch(closeable, /data-component="Header"/);
 
   assert.doesNotMatch(
     html(chat({appearance: look, isCloseable: false})),
-    /class="CloseIcon"/
+    /aria-label="Close chat widget"/
   );
 });
 
 test('the message list takes its colours and its parts from the look', () => {
   const plain = html(chat({appearance: whole()}, {messages: conversation()}));
   assert.match(plain, /data-avatar-state=/);
-  assert.equal(count(plain, /class="btn_up_down"/g), 0);
+  assert.equal(count(plain, /data-message-feedback="true"/g), 1);
+  assert.match(plain, /aria-label="Thumbs up"/);
+  assert.match(plain, /aria-label="Thumbs down"/);
   assert.equal(count(plain, /<time/g), 1);
   assert.match(plain, /background-color:#F5F5F5/);
 
@@ -1730,7 +1761,7 @@ test('the message list takes its colours and its parts from the look', () => {
     )
   );
   assert.doesNotMatch(styled, /data-avatar-state=/);
-  assert.equal(count(styled, /class="btn_up_down"/g), 0);
+  assert.doesNotMatch(styled, /data-message-feedback="true"/);
   assert.equal(count(styled, /<time/g), 0);
   assert.match(styled, /background-color:#EEF2FF/);
   assert.match(styled, /background-color:#0B6E4F/);
@@ -1850,28 +1881,23 @@ const offering = (messages = {}) => {
   };
 };
 
-test('a question the chat offers is drawn as the guest’s own message', () => {
+test('suggested questions are distinct from static sent guest messages', () => {
   const {before, after} = offering();
   const question = bubbleLook(declared(before, QUESTION_BUTTON));
-  assert.deepEqual(question, bubbleLook(declared(after, GUEST_BUBBLE)));
-  // As the guest's messages are: white on the accent colour, round, at most
-  // four fifths of the list wide.
-  assert.equal(colour(question.fill), ACCENT);
-  assert.equal(colour(question.text), '#fff');
+  const message = bubbleLook(declared(after, GUEST_BUBBLE));
+  assert.equal(question.fill, 'transparent');
+  assert.equal(colour(message.fill), ACCENT);
   assert.equal(question.corners, '16px');
   assert.equal(question.width, '80%');
+  assert.doesNotMatch(after, QUESTION_BUTTON);
 });
 
-test('a question follows the colour the look gives the guest’s messages', () => {
-  for (const [guestBubbleColor, text] of [
-    ['#FFF4CC', '#141414'],
-    ['#1F2937', '#fff'],
-  ]) {
-    const {before, after} = offering({guestBubbleColor});
-    const question = bubbleLook(declared(before, QUESTION_BUTTON));
-    assert.deepEqual(question, bubbleLook(declared(after, GUEST_BUBBLE)));
-    assert.equal(colour(question.fill), guestBubbleColor);
-    assert.equal(colour(question.text), text);
+test('a suggested question uses the guest message color as its outline', () => {
+  for (const guestBubbleColor of ['#FFF4CC', '#1F2937']) {
+    const {before} = offering({guestBubbleColor});
+    const {values} = declared(before, QUESTION_BUTTON);
+    assert.equal(colour(values['border-color']), guestBubbleColor);
+    assert.equal(values['background-color'], 'transparent');
   }
 });
 
@@ -1880,7 +1906,7 @@ test('a question is still a button: in the chat’s own type, and it answers the
   const {name, values} = declared(before, QUESTION_BUTTON);
   // A button has a frame, a type and a centred text of its own; the question
   // takes the chat's.
-  assert.equal(values.border, '0');
+  assert.equal(values.border, '1px solid');
   assert.equal(values['font-family'], 'inherit');
   assert.equal(values['line-height'], 'inherit');
   assert.equal(values['text-align'], 'left');
@@ -1906,9 +1932,13 @@ test('a reply the assistant offers is drawn the same way', () => {
       }
     )
   );
-  assert.deepEqual(
-    bubbleLook(declared(markup, buttonSaying('Book a table'))),
-    bubbleLook(declared(markup, GUEST_BUBBLE))
+  assert.equal(
+    bubbleLook(declared(markup, buttonSaying('Book a table'))).fill,
+    'transparent'
+  );
+  assert.notEqual(
+    bubbleLook(declared(markup, GUEST_BUBBLE)).fill,
+    'transparent'
   );
 });
 
@@ -1988,6 +2018,135 @@ test('a greeting changed in the settings alone leaves the conversation as it was
         assert.deepEqual(
           instance.state.messages.map((m) => m.body),
           ['First']
+        );
+      } finally {
+        instance.componentWillUnmount();
+      }
+    }
+  );
+});
+
+test('legacy scalar embed texts and older iframe query settings remain literal and keep their precedence', () => {
+  const old = {
+    title: 'Welcome!',
+    subtitle: '',
+    greeting: 'Hello {assistant_name}',
+    newMessagePlaceholder: 'Ask {anything}',
+    emailInputPlaceholder: 'Email for your invoice',
+    newMessagesNotificationText: 'See our latest messages',
+    agentAvailableText: 'Reception is online',
+  };
+  const selection = uiConfig.select({...old, primaryColor: '#112233'});
+  assert.deepEqual(selection.configuration, {});
+  const wrapper = widget({inbox: 'hotel-paris', locale: 'cs', ...old});
+  const props = quietly(() => wrapper.render()).props.children.props;
+  assert.deepEqual(props.appearance.header, {title: 'Welcome!', subtitle: ''});
+  assert.equal(props.appearance.greeting.text, old.greeting);
+  assert.equal(
+    props.appearance.composer.placeholder,
+    old.newMessagePlaceholder
+  );
+  assert.equal(props.emailInputPlaceholder, old.emailInputPlaceholder);
+  assert.equal(
+    props.newMessagesNotificationText,
+    old.newMessagesNotificationText
+  );
+  assert.equal(props.agentAvailableText, old.agentAvailableText);
+  // Explicit canonical text is still translated and interpolated.
+  wrapper.logger = {debug() {}};
+  wrapper.handleConfigUpdate({
+    sharedConfiguration: {
+      header_title_text: {cs: 'Nový titul'},
+      email_input_placeholder_text: {cs: 'E-mail'},
+    },
+    sharedMode: 'light',
+  });
+  const upgraded = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(upgraded.appearance.header.title, 'Nový titul');
+  assert.equal(upgraded.emailInputPlaceholder, 'E-mail');
+  // Defaults still localize when no legacy value is supplied.
+  const bare = widget({inbox: 'hotel-paris', locale: 'cs'});
+  assert.equal(shown(bare).header.title, 'Vítejte!');
+  assert.equal(shown(bare).contact.firstCopyHint, 'Kliknutím zkopírujte');
+  assert.equal(shown(bare).contact.form.sendHint, 'Odeslat');
+  assert.equal(
+    quietly(() => bare.render()).props.children.props.emailInputPlaceholder,
+    'Zadejte svůj e-mail'
+  );
+});
+
+test('an existing profile keeps explicitly resolved text even when it equals an English UI default', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'cs'});
+  wrapper.state.profile = page().items[0];
+  wrapper.state.profile.elements.find(
+    (element) => element.component === 'Header'
+  ).values.titles = 'Welcome!';
+  const appearance = shown(wrapper);
+  assert.equal(appearance.header.title, 'Welcome!');
+  assert.equal(appearance.branding.text, 'Powered by');
+});
+
+test('initial storage choice stays authoritative if the managed profile later arrives', () => {
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    browserStorageMode: 'memory',
+    disableAnalyticsTracking: '1',
+  });
+  wrapper.state.profile = {
+    ...page().items[0],
+    configuration: {
+      browser_storage_mode: 'persistent',
+      analytics_tracking_enabled: true,
+    },
+  };
+  const props = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(props.browserStorageMode, 'memory');
+  assert.equal(props.disableAnalyticsTracking, true);
+});
+
+test('a canonical community greeting received after the iframe loads appears before the guest writes', async () => {
+  await withFetch(
+    async () => ({ok: false}),
+    async () => {
+      const instance = chat({appearance: settingsAppearance({})});
+      try {
+        await instance.componentDidMount();
+        assert.deepEqual(instance.state.messages, []);
+        const previous = instance.props;
+        instance.props = {
+          ...previous,
+          appearance: applySharedAppearance(
+            settingsAppearance({}),
+            {greeting_text: {en: 'Hello {assistant_name}'}},
+            'en',
+            'light',
+            {name: 'Alice'}
+          ),
+        };
+        instance.componentDidUpdate(previous);
+        assert.deepEqual(
+          instance.state.messages.map((m) => m.body),
+          ['Hello Alice']
+        );
+        const next = instance.props;
+        instance.state.messages.push({
+          id: 'visitor',
+          body: 'Hello',
+          type: 'customer',
+        });
+        instance.props = {
+          ...next,
+          appearance: applySharedAppearance(
+            settingsAppearance({}),
+            {greeting_text: 'Another greeting'},
+            'en',
+            'light'
+          ),
+        };
+        instance.componentDidUpdate(next);
+        assert.deepEqual(
+          instance.state.messages.map((m) => m.body),
+          ['Hello Alice', 'Hello']
         );
       } finally {
         instance.componentWillUnmount();
@@ -2909,7 +3068,11 @@ test('the launcher reads the profile for an Assistant ID only, and waits three s
 });
 
 test('the launcher tells the iframe the page language and what the embed set itself', () => {
-  const language = bundledLauncherHandler('pageLanguage', {});
+  const language = bundledLauncherHandler(
+    'pageLanguage',
+    {},
+    {sharedUI: require('../shared-ui/configuration').uiConfig}
+  );
   assert.equal(
     language({documentElement: {lang: 'cs'}}, {language: 'en-US'}),
     'cs'
@@ -2918,8 +3081,8 @@ test('the launcher tells the iframe the page language and what the embed set its
     language({documentElement: {lang: ''}}, {language: 'en-US'}),
     'en-US'
   );
-  assert.equal(language({}, {}), '');
-  assert.equal(language({documentElement: {lang: '"><script>'}}, {}), '');
+  assert.equal(language({}, {}), 'en');
+  assert.equal(language({documentElement: {lang: '"><script>'}}, {}), 'en');
   // A tag the read cannot take gives way to the browser's language.
   assert.equal(
     language({documentElement: {lang: '"><script>'}}, {language: 'en-US'}),
@@ -2928,7 +3091,7 @@ test('the launcher tells the iframe the page language and what the embed set its
   assert.equal(language({documentElement: {lang: 'cs_CZ'}}, {}), 'cs-CZ');
   assert.equal(
     language({documentElement: {lang: 'de-Latn-DE-1996'}}, {}),
-    'de-Latn-DE'
+    'de-Latn-DE-1996'
   );
 
   const keys = bundledLauncherHandler('embedKeysOf', {});
@@ -2969,6 +3132,7 @@ const settingsRead = () =>
 // A legacy settings service and a profile read, as the launcher sees them.
 const launcherWorld = ({legacy, profiles, queries = [], reads = []}) => ({
   cd: {},
+  sharedUI: require('../shared-ui/configuration').uiConfig,
   Mq: 'https://backend.inhotel.io',
   za: (module) => ({d: module}),
   Jj: {
@@ -3126,7 +3290,7 @@ test('the launcher hands the iframe the colour, the side and what it needs to re
     ';';
   const mount = piece(
     /\(t\.prototype\.componentDidMount = function \(\) \{/,
-    /\(t\.prototype\.componentWillUnmount = function \(\) \{/
+    /\(t\.prototype\.watchSharedTheme = function \(language\) \{/
   )
     .replace(/^\s*\(t\.prototype\.componentDidMount = /, 'componentDidMount = ')
     .replace(/\),\s*$/, ';');
@@ -3143,6 +3307,7 @@ test('the launcher hands the iframe the colour, the side and what it needs to re
     profiles,
     lang = '',
     queries = [],
+    privacy = false,
   }) => {
     const state = {};
     const context = {
@@ -3225,10 +3390,59 @@ test('the launcher hands the iframe the colour, the side and what it needs to re
         inbox: state.config.inbox || undefined,
         agentCard: state.config.agentCard,
         contactHandler: state.config.contactHandler,
+        ...(privacy
+          ? {
+              disableAnalyticsTracking: state.config.disableAnalyticsTracking,
+              browserStorageMode: state.config.browserStorageMode,
+            }
+          : {}),
       })
     );
   };
   const legacy = {title: 'Legacy title', color: '#111111', position: 'left'};
+
+  // The existing iframe wire flag retains its negative wire semantics, while
+  // the public configuration is affirmative and its aliases invert correctly.
+  for (const [config, expected] of [
+    [{}, 0],
+    [{analytics_tracking_enabled: false}, 1],
+    [{analytics_tracking_enabled: true}, 0],
+    [{disableAnalyticsTracking: true}, 1],
+    [{disableAnalyticsTracking: false}, 0],
+    [{disable_analytics_tracking: true}, 1],
+    [{disable_analytics_tracking: false}, 0],
+    [{analytics_tracking_enabled: true, disableAnalyticsTracking: true}, 0],
+    [{analytics_tracking_enabled: false, disableAnalyticsTracking: false}, 1],
+    [{disableAnalyticsTracking: 'true'}, 1],
+  ]) {
+    const result = await handed({
+      legacy,
+      profiles: null,
+      privacy: true,
+      props: {
+        sharedConfig: uiConfig.select(config).configuration,
+        disableAnalyticsTracking: config.disableAnalyticsTracking,
+      },
+    });
+    assert.equal(
+      result.disableAnalyticsTracking,
+      expected,
+      JSON.stringify(config)
+    );
+  }
+  const managedPrivacy = twoProfiles();
+  managedPrivacy.items[0].configuration = {
+    analytics_tracking_enabled: false,
+    browser_storage_mode: 'memory',
+  };
+  const privacyResult = await handed({
+    legacy,
+    profiles: managedPrivacy,
+    privacy: true,
+  });
+  assert.equal(privacyResult.disableAnalyticsTracking, 1);
+  assert.equal(privacyResult.browserStorageMode, 'memory');
+  assert.deepEqual(uiConfig.sanitize({}), {});
 
   // Without a profile: the legacy settings, as before, and the page language.
   assert.deepEqual(await handed({legacy, profiles: null, lang: 'cs'}), {
@@ -3390,7 +3604,7 @@ test('once the chat has loaded it is sent the page’s own profile, and the gree
 
 test('the embed can name the profile to draw', () => {
   const bootstrap = launcher.slice(
-    launcher.indexOf('    var ye = function () {},'),
+    launcher.indexOf('    // shared-ui:start'),
     launcher.indexOf('    var sr = document.createElement')
   );
   const named = ({attribute, config} = {}) =>
@@ -3410,6 +3624,7 @@ test('the embed can name the profile to draw', () => {
         },
       },
       ACCOUNT_ID: -1,
+      URL,
     }).code;
   assert.equal(named({attribute: 'govisit'}), 'govisit');
   assert.equal(named({config: {appearance_profile: 'summer'}}), 'summer');
@@ -3436,6 +3651,1142 @@ test('the embed can name the profile to draw', () => {
   assert.equal(given, own);
 });
 
+test('the shared registry resolves locale-specific text, modes and safe styling with legacy aliases', () => {
+  const config = {
+    color_scheme: 'system',
+    greeting_text: {en: 'Hello', 'cs-CZ': 'Dobrý den', cs: 'Ahoj'},
+    title: 'Legacy title',
+    header_title_text: {en: 'New title'},
+    header_background_color: {light: '#465ea4', dark: '#1f2937'},
+    header_background_gradient: {
+      light: 'linear-gradient(90deg, #465ea4, #7e91c8)',
+      dark: 'linear-gradient(90deg, #111827, #334155)',
+    },
+    user_message_background_color: 'var(--hotel-accent)',
+    input_font_size: 16,
+    assistant_message_background_gradient: 'url(https://evil.example/pixel)',
+    send_button_background_color: '#12345',
+  };
+  assert.equal(schema.version, 1);
+  const dark = uiConfig.resolve(config, 'cs-CZ', 'dark', (key) =>
+    key === '--hotel-accent' ? '#123456' : undefined
+  );
+  assert.equal(dark.greeting_text, 'Dobrý den');
+  assert.equal(dark.header_title_text, 'New title');
+  assert.equal(dark.header_background_color, '#1f2937');
+  assert.equal(dark.user_message_background_color, '#123456');
+  assert.equal(
+    uiConfig.resolve(
+      {
+        header_background_gradient:
+          'linear-gradient(90deg, var(--hotel-accent), var(--fallback, #ffffff))',
+      },
+      'en',
+      'light',
+      (key) => (key === '--hotel-accent' ? '#123456' : undefined)
+    ).header_background_gradient,
+    'linear-gradient(90deg, #123456, #ffffff)'
+  );
+  assert.equal(dark.input_font_size, '16px');
+  assert.equal(dark.assistant_message_background_gradient, undefined);
+  assert.equal(dark.send_button_background_color, undefined);
+  assert.equal(
+    uiConfig.resolve(config, 'cs-SK', 'light').greeting_text,
+    'Ahoj'
+  );
+  assert.equal(uiConfig.resolve(config, 'de', 'light').greeting_text, 'Hello');
+  assert.equal(
+    uiConfig.resolve(config, 'en', 'light').header_background_gradient,
+    config.header_background_gradient.light
+  );
+  assert.equal(uiConfig.mode('system', true), 'dark');
+  assert.equal(uiConfig.mode('host', true, 'light'), 'light');
+  assert.equal(uiConfig.mode('dark', false), 'dark');
+  assert.equal(uiConfig.mode('light', true), 'light');
+});
+
+test('the host resolves theme variants and passes localized configuration through the bridge', () => {
+  let dark = true;
+  const sharedLook = bundledLauncherHandler(
+    'sharedLook',
+    {},
+    {
+      sharedUI: uiConfig,
+      document: {documentElement: {getAttribute: () => null}},
+      window: {matchMedia: () => ({matches: dark})},
+      getComputedStyle: () => ({
+        colorScheme: 'light dark',
+        getPropertyValue: () => '#123456',
+      }),
+    }
+  );
+  const configuration = {
+    color_scheme: 'system',
+    header_background_color: {light: '#ffffff', dark: 'var(--brand)'},
+    greeting_text: {en: 'Hello', cs: 'Ahoj'},
+  };
+  const first = sharedLook(configuration, 'cs');
+  assert.equal(first.mode, 'dark');
+  assert.equal(first.values.header_background_color, '#123456');
+  assert.equal(first.configuration.header_background_color, '#123456');
+  assert.deepEqual(
+    first.configuration.greeting_text,
+    configuration.greeting_text
+  );
+  dark = false;
+  assert.equal(
+    sharedLook(configuration, 'cs').values.header_background_color,
+    '#ffffff'
+  );
+});
+
+test('text selection uses host colors unless a profile or embed overrides them', () => {
+  const doc = {body: {}};
+  let selection = {
+    backgroundColor: 'rgba(0, 0, 0, 0)',
+    color: 'rgb(10, 20, 30)',
+  };
+  const hostSelection = bundledLauncherHandler(
+    'hostSelection',
+    {},
+    {
+      sharedUI: uiConfig,
+      getComputedStyle: (_, pseudo) =>
+        pseudo ? selection : {color: 'rgb(10, 20, 30)'},
+    }
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(hostSelection(doc))), {});
+  selection.backgroundColor = 'rgb(25, 50, 75)';
+  assert.equal(hostSelection(doc).selection_text_color, 'rgb(10, 20, 30)');
+  selection = {backgroundColor: 'rgb(25, 50, 75)', color: 'rgb(220, 230, 240)'};
+  const host = JSON.parse(JSON.stringify(hostSelection(doc)));
+  assert.deepEqual(host, {
+    selection_background_color: 'rgb(25, 50, 75)',
+    selection_text_color: 'rgb(220, 230, 240)',
+  });
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+  wrapper.logger = {debug() {}};
+  wrapper.handleConfigUpdate({
+    hostSelection: {...host, body_text_color: '#123456'},
+  });
+  const values = () => wrapper.resolveLook().appearance.ui.values;
+  assert.equal(
+    values().selection_background_color,
+    host.selection_background_color
+  );
+  assert.equal(values().selection_text_color, host.selection_text_color);
+  assert.equal(values().body_text_color, undefined);
+  wrapper.state.profile = {
+    ...profile(),
+    configuration: {
+      selection_background_color: {light: '#345678', dark: '#123456'},
+    },
+  };
+  assert.equal(values().selection_background_color, '#345678');
+  wrapper.handleConfigUpdate({
+    sharedConfiguration: {selection_background_color: '#456789'},
+    sharedMode: 'dark',
+  });
+  const appearance = wrapper.resolveLook().appearance;
+  assert.equal(appearance.ui.values.selection_background_color, '#456789');
+  const markup = html(chat({appearance}));
+  assert.match(markup, /--floating-chat-selection-background:#456789/);
+  assert.match(markup, /--floating-chat-selection-text:rgb\(220, 230, 240\)/);
+  wrapper.handleConfigUpdate({hostSelection: {}});
+  assert.equal(values().selection_text_color, undefined);
+  assert.equal(values().selection_background_color, '#456789');
+});
+
+test('the shared configuration selects a stable agent and merges localized and themed overrides', () => {
+  const first = 'https://example.com/concierge.json';
+  const second = 'https://example.com/reservations.json';
+  const config = {
+    greeting_text: {en: 'Hello', cs: 'Dobrý den'},
+    default_agent: 'reservations',
+    header_background_color: {light: '#ffffff', dark: '#222222'},
+    agents: [
+      {
+        code: 'concierge',
+        agent_card_url: first,
+        avatar_url: 'https://example.com/concierge.png',
+      },
+      {
+        code: 'reservations',
+        agent_card_url: second,
+        avatar_url: 'https://example.com/reservations.png',
+        role_text: {en: 'Reservations', cs: 'Rezervace'},
+        configuration: {
+          greeting_text: {cs: 'Rezervace'},
+          header_background_color: {dark: '#111111'},
+        },
+        appearance_profile: 'reservations',
+      },
+      {code: 'invalid', agent_card_url: 'javascript:alert(1)'},
+      {code: 'reservations', agent_card_url: first},
+    ],
+  };
+  const selected = uiConfig.select(config);
+  assert.equal(selected.agents.length, 2);
+  assert.equal(selected.agent_card_url, second);
+  assert.equal(
+    selected.agent.avatar_url,
+    'https://example.com/reservations.png'
+  );
+  assert.equal(selected.configuration.appearance_profile, 'reservations');
+  assert.deepEqual(selected.configuration.greeting_text, {
+    en: 'Hello',
+    cs: 'Rezervace',
+  });
+  assert.deepEqual(selected.configuration.header_background_color, {
+    light: '#ffffff',
+    dark: '#111111',
+  });
+  assert.equal(uiConfig.select(config, first).agent.code, 'concierge');
+  assert.equal(
+    uiConfig.select({...config, agent_card_url: first}).agent.code,
+    'concierge'
+  );
+  assert.equal(
+    uiConfig.select({...config, default_agent: 'unknown'}).agent.code,
+    'concierge'
+  );
+  const bootstrap = launcher.slice(
+    launcher.indexOf('    // shared-ui:start'),
+    launcher.indexOf('    var sr = document.createElement')
+  );
+  const actual = vm.runInNewContext(
+    bootstrap +
+      '\n({url: agentCardUrl, agentCode: sharedSelection.agent.code, code: appearanceProfile});',
+    {
+      URL,
+      ACCOUNT_ID: -1,
+      window: {FloatingChatWindow: {config}},
+      document: {currentScript: null},
+    }
+  );
+  assert.equal(actual.url, second);
+  assert.equal(actual.agentCode, 'reservations');
+  assert.equal(actual.code, 'reservations');
+});
+
+test('agent definitions use the registry limit', () => {
+  const schema = require('../shared-ui/configuration-schema.json');
+  const limit = schema.properties.agents.max_items;
+  const agents = Array.from({length: limit + 1}, (_, index) => ({
+    code: `agent_${index}`,
+    agent_card_url: `https://example.com/${index}/agent-card.json`,
+  }));
+  assert.equal(limit, 50);
+  assert.equal(uiConfig.sanitize({agents}).agents.length, limit);
+});
+
+test('host locale uses an explicit language, the document language or its self-referencing hreflang', () => {
+  const page = {
+    documentElement: {lang: ''},
+    location: {href: 'https://hotel.example/de/rooms'},
+    querySelectorAll: () => [
+      {href: 'https://hotel.example/cs/rooms', getAttribute: () => 'cs'},
+      {href: 'https://hotel.example/de/rooms', getAttribute: () => 'de'},
+    ],
+  };
+  assert.equal(uiConfig.pageLanguage(page, {language: 'en-US'}), 'de');
+  assert.equal(uiConfig.pageLanguage(page, {language: 'en-US'}, 'fr'), 'fr');
+  page.documentElement.lang = 'cs-CZ';
+  assert.equal(uiConfig.pageLanguage(page, {language: 'en-US'}), 'cs-CZ');
+});
+
+test('a named managed profile and the page use the same shared styles against the real iframe', () => {
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    locale: 'cs',
+    appearanceProfile: 'hotel',
+  });
+  const agentUrl = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  wrapper.state.profile = {
+    ...profile(),
+    configuration: {
+      header_background_color: {light: '#ffffff', dark: '#223344'},
+      header_background_gradient: {
+        dark: 'linear-gradient(90deg, #223344, #334455)',
+      },
+      greeting_text: {cs: 'Vítejte: {assistant_name} ({assistant_role})'},
+      header_text_color: '#fefefe',
+      assistant_message_background_color: '#665544',
+    },
+  };
+  wrapper.logger = {debug() {}};
+  wrapper.handleConfigUpdate({
+    sharedConfiguration: {
+      header_background_color: {dark: '#334455'},
+      input_message_placeholder_text: {cs: 'Napište dotaz'},
+      input_message_placeholder_color: '#8a8a8a',
+    },
+    sharedMode: 'dark',
+    sharedAgent: {
+      code: 'concierge',
+      agent_card_url: agentUrl,
+      name_text: {cs: 'Alice'},
+      role_text: {cs: 'Recepce'},
+      avatar_url: 'https://example.com/alice.png',
+    },
+  });
+  const element = quietly(() => wrapper.render());
+  const look = element.props.children.props.appearance;
+  assert.equal(look.greeting.text, 'Vítejte: Alice (Recepce)');
+  assert.equal(look.ui.values.header_background_color, '#334455');
+  assert.equal(
+    look.ui.values.header_background_gradient,
+    'linear-gradient(90deg, #223344, #334455)'
+  );
+  assert.equal(look.messages.assistantBubbleColor, '#665544');
+  assert.equal(look.composer.placeholder, 'Napište dotaz');
+  assert.equal(
+    element.props.children.props.configuredAvatar,
+    'https://example.com/alice.png'
+  );
+  assert.equal(element.props.theme.colors.background, '#111827');
+  const markup = quietly(() =>
+    renderToStaticMarkup(
+      React.createElement(
+        ThemeProvider,
+        {theme: element.props.theme},
+        chat({appearance: look, locale: 'cs'}).render()
+      )
+    )
+  );
+  assert.match(markup, /data-color-scheme="dark"/);
+  assert.match(
+    markup,
+    /linear-gradient\(90deg, #223344, #334455\)|linear-gradient\(90deg,#223344,#334455\)/
+  );
+  assert.match(markup, /aria-label="Zavřít chat"/);
+  assert.match(markup, /placeholder="Napište dotaz"/);
+  assert.match(markup, /#8a8a8a/);
+  assert.equal(uiText(look.ui, 'message_retry_text', 'Retry'), 'Zkusit znovu');
+  const localized = applySharedAppearance(
+    settingsAppearance({}),
+    {
+      header_title_text: {
+        en:
+          '{assistant_name} has {count, plural, one {# message} other {# messages}}',
+      },
+    },
+    'en',
+    'light',
+    {name: 'Alice'}
+  );
+  assert.equal(
+    uiText(localized.ui, 'header_title_text', '', {count: '2'}),
+    'Alice has 2 messages'
+  );
+});
+
+test('privacy notices and ads render as localized click-out links', () => {
+  const appearance = applySharedAppearance(
+    settingsAppearance({}),
+    {
+      privacy_notice_text: {
+        en: 'We process the conversation.',
+        cs: 'Zpracováváme konverzaci.',
+      },
+      privacy_policy_url: 'https://hotel.example/privacy',
+      browser_storage_mode: 'memory',
+      analytics_tracking_enabled: false,
+      ads: [
+        {
+          code: 'reward',
+          text: {en: 'Claim reward', cs: 'Získejte odměnu'},
+          tooltip_text: {cs: 'Podmínky nabídky'},
+          icon_image_url: 'https://hotel.example/icon.svg',
+          badge_image_url: 'https://hotel.example/badge.png',
+          target_url: 'https://partner.example/activate',
+        },
+        {
+          code: 'bad_offer',
+          text: {en: 'Invalid'},
+          target_url: 'javascript:alert(1)',
+        },
+      ],
+    },
+    'cs',
+    'light'
+  );
+  assert.equal(appearance.ui.values.browser_storage_mode, 'memory');
+  assert.equal(appearance.ui.ads.length, 1);
+  const markup = html(chat({appearance}, {headerPanel: 'information'}));
+  assert.match(markup, /Zpracováváme konverzaci/);
+  assert.match(markup, /Zásady ochrany osobních údajů/);
+  assert.ok(
+    markup.indexOf('data-component="PrivacyPolicy"') <
+      markup.indexOf('data-component="Ads"')
+  );
+  const branded = html(
+    chat(
+      {appearance},
+      {shouldDisplayBranding: true, headerPanel: 'information'}
+    )
+  );
+  assert.ok(
+    branded.indexOf('data-component="Branding"') <
+      branded.indexOf('data-component="PrivacyPolicy"')
+  );
+  assert.match(markup, /Reklama/);
+  assert.doesNotMatch(markup, /Nabídka partnera/);
+  assert.match(markup, /Získejte odměnu/);
+  assert.match(markup, /title="Podmínky nabídky"/);
+  assert.match(markup, /href="https:\/\/partner.example\/activate"/);
+  assert.match(markup, /rel="sponsored noopener noreferrer"/);
+  assert.match(markup, /referrer[Pp]olicy="no-referrer"/i);
+  assert.doesNotMatch(markup, /javascript:alert/);
+  assert.deepEqual(uiConfig.sanitize({third_party_offers: []}), {
+    ads: [],
+  });
+  assert.deepEqual(
+    uiConfig.sanitize({offers: [{price: 120, currency: 'EUR'}]}),
+    {}
+  );
+});
+
+test('ads resolve independent theme colors and image variants', () => {
+  const configuration = {
+    ads: [
+      {
+        code: 'reward',
+        text: 'Claim reward',
+        target_url: 'https://hotel.example/offer',
+        icon_image_url: {
+          light: 'https://hotel.example/light.svg',
+          dark: 'https://hotel.example/dark.svg',
+        },
+        badge_image_url: {
+          light: 'https://hotel.example/badge-light.svg',
+          dark: 'https://hotel.example/badge-dark.svg',
+        },
+        background_image_url: {
+          light: 'https://hotel.example/banner-light.webp',
+          dark: 'https://hotel.example/banner-dark.webp',
+        },
+      },
+      {
+        code: 'breakfast',
+        text: 'Breakfast',
+        target_url: 'https://hotel.example/breakfast',
+        badge_image_url: {dark: 'https://hotel.example/breakfast-badge.svg'},
+      },
+    ],
+    ad_background_color: {light: '#ffffff', dark: '#123456'},
+    composer_background_color: {light: '#fafafa', dark: '#142536'},
+  };
+  const light = applySharedAppearance(
+    settingsAppearance({}),
+    configuration,
+    'en',
+    'light'
+  );
+  const dark = applySharedAppearance(
+    settingsAppearance({}),
+    configuration,
+    'en',
+    'dark'
+  );
+  assert.equal(
+    light.ui.ads[0].icon_image_url,
+    'https://hotel.example/light.svg'
+  );
+  assert.equal(dark.ui.ads[0].icon_image_url, 'https://hotel.example/dark.svg');
+  assert.equal(
+    light.ui.ads[0].badge_image_url,
+    'https://hotel.example/badge-light.svg'
+  );
+  assert.equal(
+    dark.ui.ads[0].badge_image_url,
+    'https://hotel.example/badge-dark.svg'
+  );
+  assert.equal(
+    light.ui.ads[1].badge_image_url,
+    'https://hotel.example/breakfast-badge.svg'
+  );
+  assert.equal(dark.ui.ads[1].badge_image_url, light.ui.ads[1].badge_image_url);
+  assert.equal(
+    light.ui.ads[0].background_image_url,
+    'https://hotel.example/banner-light.webp'
+  );
+  assert.equal(
+    dark.ui.ads[0].background_image_url,
+    'https://hotel.example/banner-dark.webp'
+  );
+  assert.equal(dark.ui.values.ad_background_color, '#123456');
+  assert.equal(dark.ui.values.composer_background_color, '#142536');
+  const markup = html(chat({appearance: dark}));
+  assert.match(markup, /Ad 1 of 2/);
+  assert.match(markup, /aria-label="Ad 1 of 2" aria-pressed="true"/);
+  assert.match(markup, /aria-label="Ad 2 of 2" aria-pressed="false"/);
+  assert.doesNotMatch(markup, />1\/2</);
+  assert.doesNotMatch(markup, /Pause ads/);
+  assert.match(markup, /aria-hidden="true" tabindex="-1"/i);
+  assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
+  assert.match(
+    markup,
+    /data-component="AdBackgroundImage" src="https:\/\/hotel.example\/banner-dark.webp"/
+  );
+  assert.match(markup, /object-fit:cover/);
+  assert.match(markup, /background-image:linear-gradient/);
+  const slot = declared(
+    markup,
+    /<div data-component="AdSlot"[^>]*class="([^"]+)"/
+  ).values;
+  assert.equal(slot.width, '100%');
+  assert.equal(slot.flex, '1 1 0%');
+  assert.match(markup, /data-component="AdBackgroundBleed"/);
+  assert.match(markup, /width:320px;max-width:100%/);
+  assert.match(markup, /mask-image:linear-gradient/);
+  assert.equal(slot.height, '100px');
+  assert.equal(slot['min-width'], '0');
+});
+
+test('ads and contact share a background and balance vertical spacing', () => {
+  const configuration = {
+    contact_background_color: {light: '#e2eae4', dark: '#273931'},
+    ads_background_color: '#b2bba3',
+    ads: [
+      {
+        code: 'reward',
+        text: 'Direct booking reward',
+        target_url: 'https://example.com/reward',
+      },
+    ],
+  };
+  for (const [mode, color] of [
+    ['light', '#e2eae4'],
+    ['dark', '#273931'],
+  ]) {
+    const appearance = applySharedAppearance(
+      settingsAppearance({}),
+      configuration,
+      'en',
+      mode
+    );
+    const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
+    const ads = declared(
+      markup,
+      /<div data-component="Ads"[^>]*class="([^"]+)"/
+    ).values;
+    const contact = declared(
+      markup,
+      /<div data-component="Contact"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(ads['background-color'], color);
+    assert.equal(contact['background-color'], color);
+    assert.equal(ads['padding-top'], '20px');
+    assert.equal(ads['padding-bottom'], '8px');
+    const standalone = declared(
+      html(chat({appearance: {...appearance, contact: null}})),
+      /<div data-component="Ads"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(standalone['background-color'], '#b2bba3');
+    assert.equal(standalone['padding-top'], '8px');
+  }
+});
+
+test('the contact form back button shares the theme’s muted send color', () => {
+  for (const [mode, color] of [
+    ['light', '#ebebeb'],
+    ['dark', '#475569'],
+  ]) {
+    const appearance = applySharedAppearance(
+      withForm({discardLabel: 'Back to chat'}),
+      {},
+      'en',
+      mode
+    );
+    const theme = getThemeConfig({ui: appearance.ui});
+    const markup = quietly(() =>
+      renderToStaticMarkup(
+        React.createElement(
+          ThemeProvider,
+          {theme},
+          openForm(appearance).render()
+        )
+      )
+    );
+    const back = declared(
+      markup,
+      /<button[^>]*aria-label="Back to chat"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(colour(back['background-color']), color);
+    assert.equal(back.border, '0');
+    assert.equal(back['border-radius'], '50%');
+  }
+});
+
+test('the open contact form divider adapts to its background brightness', () => {
+  for (const [mode, background, divider] of [
+    ['light', undefined, 'rgba(0, 0, 0, 0.1)'],
+    ['dark', undefined, 'rgba(255, 255, 255, 0.1)'],
+    ['light', '#273931', 'rgba(255, 255, 255, 0.1)'],
+    ['dark', '#e2eae4', 'rgba(0, 0, 0, 0.1)'],
+  ]) {
+    const appearance = applySharedAppearance(
+      withForm(),
+      {contact_background_color: background},
+      'en',
+      mode
+    );
+    const border = `border-top:1px solid ${divider}`.replace(/\s/g, '');
+    const openMarkup = html(openForm(appearance)).replace(/\s/g, '');
+    const closedMarkup = html(
+      chat({appearance, hotelEmail: HOTEL_EMAIL})
+    ).replace(/\s/g, '');
+    assert.ok(
+      openMarkup.includes(border),
+      `${mode} ${background}: ${openMarkup.match(/border-top:[^;}]*/g)}`
+    );
+    assert.ok(!closedMarkup.includes(border));
+  }
+});
+
+test('ad dot selectors appear only for multiple ads, capped at five', () => {
+  const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
+    code: 'offer_' + number,
+    text: 'Offer ' + number,
+    target_url: 'https://hotel.example/offer/' + number,
+  }));
+  const render = (count) =>
+    html(
+      chat({
+        appearance: applySharedAppearance(
+          settingsAppearance({}),
+          {
+            ads: ads.slice(0, count),
+          },
+          'en',
+          'light'
+        ),
+      })
+    );
+  assert.doesNotMatch(render(1), /aria-label="Ad 1 of 1"/);
+  const two = render(2);
+  assert.match(two, /aria-label="Ad 1 of 2" aria-pressed="true"/);
+  assert.match(two, /aria-label="Ad 2 of 2" aria-pressed="false"/);
+  const three = render(3);
+  assert.match(three, /aria-label="Ad 1 of 3" aria-pressed="true"/);
+  assert.match(three, /aria-label="Ad 2 of 3" aria-pressed="false"/);
+  assert.match(three, /aria-label="Ad 3 of 3" aria-pressed="false"/);
+  assert.equal(uiConfig.sanitize({ads}).ads.length, 5);
+  const capped = render(7);
+  assert.equal(count(capped, /aria-label="Ad [1-5] of 5"/g), 5);
+  assert.doesNotMatch(capped, /Ad 6 of|Offer 6|Offer 7/);
+  assert.match(capped, /width:7px;height:7px;border-radius:50%/);
+});
+
+test('the information panel reveals localized identity, GoVisit link, branding and privacy', () => {
+  const appearance = applySharedAppearance(
+    whole(),
+    {
+      govisit_place_url: {
+        en: 'https://govisit.ai/en/places/example',
+        cs: 'https://govisit.ai/cs/places/example',
+      },
+      privacy_policy_url: 'https://hotel.example/privacy',
+    },
+    'cs',
+    'dark'
+  );
+  let reads = 0;
+  const instance = chat(
+    {
+      appearance,
+      locale: 'cs',
+      assistantDetails: {
+        name: 'Anna',
+        role: 'Concierge',
+        organization: 'Linden House',
+        description: 'Hotelové služby',
+      },
+      onReadAssistantDetails: () => reads++,
+    },
+    {messages: conversation()}
+  );
+  assert.match(html(instance), /Zobrazit informace o chatu/);
+  assert.doesNotMatch(
+    html(instance),
+    /data-component="ChatInformation"|data-component="Branding"|data-component="PrivacyPolicy"/
+  );
+  instance.toggleHeaderPanel('information');
+  const opened = html(instance);
+  assert.match(opened, /data-component="ChatInformation"/);
+  assert.match(opened, /Hotelové služby/);
+  assert.match(opened, /https:\/\/govisit.ai\/cs\/places\/example/);
+  assert.match(opened, /data-component="Branding"/);
+  assert.match(opened, /data-component="PrivacyPolicy"/);
+  assert.match(opened, /Skrýt informace o chatu/);
+  assert.equal(reads, 1);
+  instance.toggleHeaderPanel('information');
+  assert.doesNotMatch(html(instance), /data-component="ChatInformation"/);
+});
+
+test('a guest can override the page locale and resolve the selected GoVisit URL', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+  wrapper.state.sharedConfiguration = {
+    locale: 'en',
+    supported_locales: ['en', 'cs'],
+    header_title_text: {en: 'Welcome', cs: 'Vítejte'},
+    govisit_place_url: {
+      en: 'https://govisit.ai/en/places/example',
+      cs: 'https://govisit.ai/cs/places/example',
+    },
+  };
+  assert.equal(shown(wrapper).header.title, 'Welcome');
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    'https://govisit.ai/en/places/example'
+  );
+  wrapper.selectLocale('cs');
+  assert.equal(shown(wrapper).ui.locale, 'cs');
+  assert.equal(shown(wrapper).header.title, 'Vítejte');
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    'https://govisit.ai/cs/places/example'
+  );
+  wrapper.selectLocale('fr');
+  assert.equal(shown(wrapper).ui.locale, 'cs');
+  assert.deepEqual(
+    uiConfig.sanitize({
+      supported_locales: ['EN', 'cs', 'en', 'not a locale'],
+      govisit_place_url: {
+        en: 'https://govisit.ai/en/places/example',
+        cs: 'javascript:alert(1)',
+      },
+    }),
+    {
+      supported_locales: ['en', 'cs'],
+      govisit_place_url: {en: 'https://govisit.ai/en/places/example'},
+    }
+  );
+});
+
+test('manual language changes refresh default and localized profile labels, placeholders and tooltips', () => {
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    locale: 'en',
+    emailInputPlaceholder: 'Enter your email',
+    agentAvailableText: "We're online right now!",
+    newMessagesNotificationText: 'View new messages',
+  });
+  wrapper.state.embed = {
+    elements: [
+      {
+        name: 'root',
+        component: 'FloatingChat',
+        values: {
+          header: 'header',
+          composer: 'composer',
+          contact: 'contact',
+          branding: 'branding',
+          suggestions: 'suggestions',
+        },
+      },
+      {
+        name: 'header',
+        component: 'Header',
+        values: {
+          titles: {en: 'Our hotel', de: 'Unser Hotel'},
+          subtitles: {en: 'How can we help you?'},
+        },
+      },
+      {
+        name: 'composer',
+        component: 'Composer',
+        values: {input_placeholders: {en: 'Ask us anything'}},
+      },
+      {
+        name: 'contact',
+        component: 'Contact',
+        values: {email: 'stay@hotel.example', form: 'form'},
+      },
+      {
+        name: 'form',
+        component: 'ContactForm',
+        values: {
+          titles: {en: 'Contact reception'},
+          email: 'email',
+          message: 'message',
+          send_labels: {en: 'Send'},
+          discard_labels: {en: 'Back to chat'},
+        },
+      },
+      {
+        name: 'email',
+        component: 'FormField',
+        values: {labels: {en: 'Email address'}},
+      },
+      {name: 'message', component: 'FormField', values: {}},
+      {name: 'branding', component: 'Branding', values: {}},
+      {name: 'suggestions', component: 'Suggestions', values: {limit: 2}},
+    ],
+  };
+  wrapper.state.sharedConfiguration = {
+    supported_locales: ['en', 'de'],
+    privacy_policy_url: 'https://hotel.example/privacy',
+    input_message_placeholder_text: {en: 'Write here'},
+    suggestion_texts: [
+      {en: 'What can you do?', de: 'Was können Sie tun?'},
+      {en: 'Tell me more'},
+    ],
+    ads: [
+      {
+        code: 'reward',
+        text: {en: 'Claim reward', de: 'Prämie sichern'},
+        tooltip_text: {en: 'Read the conditions'},
+        disclosure_text: {en: 'Hotel promotion'},
+        target_url: 'https://example.com',
+      },
+    ],
+  };
+  const before = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(before.appearance.header.title, 'Our hotel');
+  assert.equal(before.appearance.contact.form.title, 'Contact reception');
+  assert.equal(before.appearance.composer.placeholder, 'Write here');
+  assert.deepEqual(before.suggestions, ['What can you do?', 'Tell me more']);
+  wrapper.selectLocale('de');
+  const after = quietly(() => wrapper.render()).props.children.props;
+  assert.deepEqual(after.appearance.header, {
+    title: 'Unser Hotel',
+    subtitle: 'Wie können wir Ihnen helfen?',
+  });
+  assert.equal(after.appearance.composer.placeholder, 'Nachricht schreiben…');
+  assert.equal(after.appearance.contact.form.title, 'Kontaktieren Sie uns');
+  assert.equal(after.appearance.contact.form.openHint, 'Kontaktieren Sie uns');
+  assert.equal(after.appearance.contact.form.email.label, 'E-Mail');
+  assert.equal(after.appearance.contact.form.sendHint, 'Senden');
+  assert.equal(after.appearance.contact.form.discardHint, 'Verwerfen');
+  assert.equal(after.appearance.contact.firstCopyHint, 'Zum Kopieren klicken');
+  assert.equal(after.emailInputPlaceholder, 'E-Mail-Adresse eingeben');
+  assert.equal(after.newMessagesNotificationText, 'Neue Nachrichten anzeigen');
+  assert.equal(after.appearance.ui.ads[0].text, 'Prämie sichern');
+  assert.equal(after.appearance.ui.ads[0].tooltip_text, undefined);
+  assert.equal(after.appearance.ui.ads[0].disclosure_text, undefined);
+  assert.equal(after.appearance.branding.text, 'Bereitgestellt von');
+  assert.deepEqual(after.suggestions, ['Was können Sie tun?']);
+  const status = {
+    key: 'contact_form_timeout_text',
+    fallback: 'No confirmation was received. Please try again.',
+  };
+  const instance = chat(
+    {...after, inboxId: ASSISTANT, hotelEmail: 'stay@hotel.example'},
+    {isMailIconClicked: true, statusMessageCF: status}
+  );
+  assert.match(html(instance), /Keine Bestätigung erhalten/);
+});
+
+test('the runtime selector accepts at most eight distinct two-letter languages', () => {
+  const configured = [
+    'EN',
+    'en',
+    'en-US',
+    'cs',
+    'jpn',
+    'de',
+    'fr',
+    'es',
+    'it',
+    'pl',
+    'ja',
+    'ar',
+    'ru',
+  ];
+  const expected = ['en', 'cs', 'de', 'fr', 'es', 'it', 'pl', 'ja'];
+  assert.deepEqual(
+    uiConfig.sanitize({supported_locales: configured}).supported_locales,
+    expected
+  );
+  assert.deepEqual(uiConfig.runtimeLocales('ar-EG', configured), expected);
+  assert.deepEqual(uiConfig.runtimeLocales('it-IT'), [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  assert.deepEqual(uiConfig.runtimeLocales('en', ['ja']), ['ja']);
+  const wrapper = widget({inbox: ASSISTANT, locale: 'it-IT'});
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  wrapper.selectLocale('en');
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  wrapper.selectLocale('it');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+  wrapper.state.sharedConfiguration = {supported_locales: configured};
+  wrapper.selectLocale('ar');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+  wrapper.selectLocale('ja');
+  assert.equal(shown(wrapper).ui.locale, 'ja');
+  assert.equal(
+    uiText(shown(wrapper).ui, 'language_selector_text', ''),
+    '言語を変更'
+  );
+});
+
+test('a supported primary language preserves regional page locale overrides', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en-GB'});
+  wrapper.state.sharedConfiguration = {
+    supported_locales: ['en', 'cs'],
+    header_title_text: {'en-GB': 'British English', en: 'English'},
+    govisit_place_url: {
+      'en-GB': 'https://example.com/en-gb/place',
+      en: 'https://example.com/en/place',
+    },
+  };
+  let appearance = shown(wrapper);
+  assert.equal(appearance.ui.locale, 'en-GB');
+  assert.equal(appearance.header.title, 'British English');
+  assert.equal(
+    appearance.ui.values.govisit_place_url,
+    'https://example.com/en-gb/place'
+  );
+  wrapper.selectLocale('cs');
+  assert.equal(shown(wrapper).ui.locale, 'cs');
+});
+
+test('bundled language translations cover every UI label and preserve template variables', () => {
+  const catalog = require('../shared-ui/translations.json');
+  const english = catalog.en;
+  for (const [language, translations] of Object.entries(catalog)) {
+    assert.match(language, /^[a-z]{2}$/);
+    assert.deepEqual(
+      Object.keys(translations).sort(),
+      Object.keys(english).sort()
+    );
+    for (const [key, value] of Object.entries(translations)) {
+      assert.ok(value.trim());
+      assert.deepEqual(
+        (value.match(/\{\w+\}/g) || []).sort(),
+        (english[key].match(/\{\w+\}/g) || []).sort(),
+        `${language}: ${key}`
+      );
+    }
+  }
+  assert.ok(Object.keys(catalog).length >= 18);
+});
+
+test('the language pull-down inherits panel colors and supports themed overrides', () => {
+  const configuration = {
+    information_background_color: {light: '#fafbf5', dark: '#253a34'},
+    information_text_color: {light: '#254238', dark: '#e9f2e8'},
+  };
+  const render = (mode) => {
+    const appearance = applySharedAppearance(
+      settingsAppearance({}),
+      mode === 'dark'
+        ? {
+            ...configuration,
+            language_selector_background_color: '#182b25',
+            language_selector_text_color: '#d1eadf',
+            language_selector_hover_background_color: '#30473d',
+          }
+        : configuration,
+      'en',
+      mode
+    );
+    return html(
+      chat(
+        {
+          appearance,
+          locale: 'en',
+          supportedLocales: ['en', 'cs'],
+          onSelectLocale() {},
+        },
+        {headerPanel: 'language'}
+      )
+    );
+  };
+  const light = render('light');
+  const dark = render('dark');
+  assert.match(light, /background-color:#fafbf5/);
+  assert.match(light, /color:#254238/);
+  assert.match(light, /background-color:rgba\(37,\s*66,\s*56,\s*0.08\)/);
+  assert.match(dark, /background-color:#182b25/);
+  assert.match(dark, /color:#d1eadf/);
+  assert.match(dark, /background-color:#30473d/);
+  for (const markup of [light, dark]) {
+    assert.match(markup, /top:100%/);
+    assert.match(markup, /border-radius:0 0 14px 14px/);
+  }
+});
+
+test('language selection is accessible and independent of the information panel', () => {
+  const selections = [];
+  const instance = chat(
+    {
+      locale: 'en',
+      supportedLocales: ['fr', 'en', 'cs', 'es', 'de'],
+      onSelectLocale: (locale) => selections.push(locale),
+    },
+    {messages: conversation()}
+  );
+  assert.match(html(instance), /aria-label="Change language"/);
+  instance.toggleHeaderPanel('language');
+  const menu = html(instance);
+  assert.match(menu, /id="chatLanguagePanel"/);
+  assert.match(menu, /aria-pressed="true" lang="en"/);
+  assert.match(menu, /aria-pressed="false" lang="cs"/);
+  for (const lang of ['en', 'cs']) {
+    const row = declared(
+      menu,
+      new RegExp(`<button[^>]*lang="${lang}"[^>]*class="([^"]+)"`)
+    ).values;
+    assert.equal(row['font-weight'], '400');
+  }
+  assert.match(menu, /margin-inline-end:8px/);
+  assert.equal(count(menu, /data-component="LanguageSelectionMark"/g), 1);
+  assert.match(
+    menu,
+    /<button[^>]*aria-pressed="true" lang="en"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+  );
+  const languages = [
+    ...menu.matchAll(
+      /<button[^>]*aria-pressed="(?:true|false)" lang="([a-z]+)"/g
+    ),
+  ].map((match) => match[1]);
+  assert.deepEqual(languages, ['cs', 'de', 'en', 'es', 'fr']);
+  for (const flag of ['🇨🇿', '🇩🇪', '🇬🇧', '🇪🇸', '🇫🇷'])
+    assert.ok(menu.includes(flag));
+  assert.match(menu, /background-color:transparent/);
+
+  instance.selectLocale('cs');
+  assert.deepEqual(selections, ['cs']);
+  assert.doesNotMatch(html(instance), /id="chatLanguagePanel"/);
+  const changed = html(
+    chat({...instance.props, locale: 'cs'}, {headerPanel: 'language'})
+  );
+  assert.equal(count(changed, /data-component="LanguageSelectionMark"/g), 1);
+  assert.match(
+    changed,
+    /<button[^>]*aria-pressed="true" lang="cs"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+  );
+});
+
+test('header panels dismiss on outside clicks and keep their own controls interactive', () => {
+  const instance = chat();
+  const click = (inside) =>
+    instance.handleHeaderPanelOutsideClick({
+      target: {closest: () => (inside ? {} : null)},
+    });
+  for (const panel of ['language', 'information']) {
+    instance.toggleHeaderPanel(panel);
+    click(true);
+    assert.equal(instance.state.headerPanel, panel);
+    // Clicking the toggle itself still closes it through its own handler.
+    instance.toggleHeaderPanel(panel);
+    assert.equal(instance.state.headerPanel, null);
+    instance.toggleHeaderPanel(panel);
+    click(false);
+    assert.equal(instance.state.headerPanel, null);
+    instance.toggleHeaderPanel(panel);
+    instance.dismissHeaderPanel();
+    assert.equal(instance.state.headerPanel, null);
+  }
+});
+
+test('the launcher forwards outside clicks only to its open, loaded iframe and removes the listener', () => {
+  const sent = [];
+  const listeners = {};
+  const frame = {};
+  const bridge = {
+    iframeRef: frame,
+    state: {isLoaded: true, isOpen: true},
+    send: (...args) => sent.push(args),
+  };
+  const watch = bundledLauncherHandler('watchOutsideChatClick', bridge, {
+    document: {
+      addEventListener(name, callback, capture) {
+        assert.equal(capture, true);
+        listeners[name] = callback;
+      },
+      removeEventListener(name, callback, capture) {
+        assert.equal(capture, true);
+        assert.equal(listeners[name], callback);
+        delete listeners[name];
+      },
+    },
+  });
+  const remove = watch();
+  listeners.click({target: frame});
+  bridge.state.isOpen = false;
+  listeners.click({target: {}});
+  bridge.state.isOpen = true;
+  bridge.state.isLoaded = false;
+  listeners.click({target: {}});
+  bridge.state.isLoaded = true;
+  listeners.click({target: {}});
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [
+    ['chat:dismiss-header-panel', {}],
+  ]);
+  remove();
+  assert.equal(listeners.click, undefined);
+});
+
+test('the launcher exposes keyboard controls and restores focus on closing', () => {
+  assert.match(launcher, /className: 'Inhotel-toggleButton',\s*type: 'button'/);
+  assert.match(launcher, /'aria-controls': 'InhotelChatWindowFrame'/);
+  assert.match(
+    launcher,
+    /id: 'InhotelChatWindowFrame',[\s\S]*?tabIndex: o \? 0 : -1/
+  );
+  assert.match(
+    launcher,
+    /WidgetToggle: \{[\s\S]*?'&:focus': \{\s*outline: '2px solid #fff !important'/
+  );
+  const focused = [];
+  const button = {focus: () => focused.push('launcher')};
+  const frame = {focus: () => focused.push('chat')};
+  const page = {activeElement: button, querySelector: () => button};
+  const bridge = {iframeRef: frame, props: {}, send() {}};
+  const emit = bundledLauncherHandler('emitToggleEvent', bridge, {
+    document: page,
+  });
+  emit(true);
+  page.activeElement = frame;
+  emit(false);
+  page.activeElement = {};
+  emit(true);
+  emit(false);
+  // Preserve the keyboard intent when a mobile launcher has already been hidden.
+  emit(true, true);
+  assert.deepEqual(focused, ['chat', 'launcher', 'chat']);
+});
+
+test('Escape dismisses a header panel first, then closes a closeable chat', () => {
+  const instance = chat();
+  let closed = 0;
+  instance.emitCloseWindow = () => closed++;
+  const escape = () =>
+    instance.render().props.onKeyDown({key: 'Escape', preventDefault() {}});
+  instance.toggleHeaderPanel('information');
+  escape();
+  assert.equal(instance.state.headerPanel, null);
+  assert.equal(closed, 0);
+  escape();
+  assert.equal(closed, 1);
+  instance.props = {...instance.props, isCloseable: false};
+  escape();
+  assert.equal(closed, 1);
+});
+
 test('the launcher wires the profile into its settings and the iframe configuration', () => {
   for (const wiring of [
     // The bootstrap hands the named profile to the launcher component,
@@ -3445,7 +4796,7 @@ test('the launcher wires the profile into its settings and the iframe configurat
     /cd\.fetchAppearanceOverlay\(\s*t\.inbox_id,\s*t\.appearance_profile,\s*t\.appearance,\s*t\.agent_card\s*\)/,
     // and tells the iframe what it needs to read the profile itself.
     /T\.appearanceProfile = this\.props\.appearanceProfile/,
-    /T\.locale = cd\.pageLanguage\(document, navigator\)/,
+    /T\.locale = cd\.pageLanguage\(document, navigator, \(i.sharedConfig \|\| \{\}\).locale \|\| \(a.sharedConfiguration \|\| \{\}\).locale\)/,
     /T\.embedKeys = cd\.embedKeysOf\(this\.props\)/,
     // The page's own profile goes the same way: to the settings read, and to
     // the iframe once it has loaded.
