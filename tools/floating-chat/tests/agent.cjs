@@ -2197,6 +2197,42 @@ test('the page takes the contact form when it gives a handler, and its answer go
   assert.deepEqual(submitted, [{email: 'ada@guest.example'}]);
 });
 
+test('only the open chat can expand the launcher for its assistant sidecar', () => {
+  const iframeWindow = {};
+  const bridge = {
+    iframeRef: {contentWindow: iframeWindow},
+    getIframeUrl: () => 'https://chat.example/',
+    logger: {debug() {}, warn() {}},
+    hasValidPayloadIdentity: () => true,
+    state: {isOpen: true, assistantSidebarOpen: false},
+    setState(change) {
+      Object.assign(this.state, change);
+    },
+  };
+  const handle = bundledLauncherHandler('postMessageHandlers', bridge);
+  const event = (
+    open,
+    source = iframeWindow,
+    origin = 'https://chat.example'
+  ) =>
+    handle({
+      source,
+      origin,
+      data: {event: 'assistant:sidebar', payload: {open}},
+    });
+  event(true, {});
+  event(true, iframeWindow, 'https://attacker.example');
+  event('true');
+  assert.equal(bridge.state.assistantSidebarOpen, false);
+  event(true);
+  assert.equal(bridge.state.assistantSidebarOpen, true);
+  event(false);
+  assert.equal(bridge.state.assistantSidebarOpen, false);
+  bridge.state.isOpen = false;
+  event(true);
+  assert.equal(bridge.state.assistantSidebarOpen, false);
+});
+
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {
   for (const wiring of [
     /agentCard: anyCard,/,

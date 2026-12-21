@@ -372,11 +372,10 @@ const ChatFooterEmail = ({
                 <Tippy
                   content={form ? form.openHint : ''}
                   disabled={!form}
-                  interactive={true}
-                  interactiveBorder={20}
-                  delay={100}
+                  delay={300}
                 >
                   <Button
+                    variant="unstyled"
                     type="button"
                     aria-label={form?.openHint}
                     data-contact-form-control="true"
@@ -385,10 +384,23 @@ const ChatFooterEmail = ({
                       cursor: 'pointer',
                       flexShrink: 0,
                       visibility: isMailIconClicked ? 'hidden' : 'visible',
-                      background: 'transparent',
+                      bg: 'transparent',
+                      color: 'gray',
+                      width: '32px',
+                      height: '32px',
+                      border: 0,
+                      borderRadius: '50%',
+                      display: 'grid',
+                      placeItems: 'center',
                       p: 0,
                       lineHeight: 0,
+                      transition: 'background-color 0.2s, color 0.2s',
+                      '&:hover, &:focus-visible': {
+                        bg: 'background',
+                        color: 'primary',
+                      },
                       '&:focus-visible': {outline: '2px solid currentColor'},
+                      '&:active': {bg: 'background', color: 'primary'},
                     }}
                   >
                     <MailIcon />

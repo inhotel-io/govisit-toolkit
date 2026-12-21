@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, Button, Flex, Heading, Text} from 'theme-ui';
+import {Box, Button, Heading, Text} from 'theme-ui';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
@@ -9,7 +9,6 @@ type Props = {
   header: {title: string; subtitle: string} | null;
   ui?: UISettings;
   canClose: boolean;
-  assistantAvatar?: React.ReactNode;
   onClose: (e: any) => void;
   showAgentAvailability: boolean;
   hasAvailableAgents: boolean;
@@ -22,7 +21,6 @@ const ChatHeader = ({
   header,
   ui,
   canClose,
-  assistantAvatar,
   onClose,
   showAgentAvailability,
   hasAvailableAgents,
@@ -37,6 +35,7 @@ const ChatHeader = ({
   const headerText = values?.header_text_color;
   const close = canClose ? (
     <Button
+      variant="unstyled"
       type="button"
       aria-label={uiText(ui, 'close_chat_text', 'Close chat widget')}
       onClick={onClose}
@@ -46,17 +45,25 @@ const ChatHeader = ({
         zIndex: 1,
         top: '8px',
         border: 0,
-        bg: 'transparent',
+        bg: 'rgba(255,255,255,.10)',
         color: headerText || '#fff',
-        opacity: 1,
-        borderRadius: 4,
+        borderRadius: '50%',
+        width: '32px',
+        height: '32px',
+        display: 'grid',
+        placeItems: 'center',
         lineHeight: 0,
-        p: 1,
+        p: 0,
         cursor: 'pointer',
-        '&:hover': {
+        transition: 'background-color 0.2s',
+        '&:hover, &:focus-visible': {
           bg:
             values?.header_icon_hover_background_color ||
-            'rgba(255,255,255,.15)',
+            'rgba(255,255,255,.22)',
+        },
+        '&:focus-visible': {
+          outline: '2px solid currentColor',
+          outlineOffset: '2px',
         },
       }}
     >
@@ -97,28 +104,22 @@ const ChatHeader = ({
         }}
       >
         {close}
-        <Flex sx={{alignItems: 'center'}}>
-          {assistantAvatar}
-          <Box sx={{minWidth: 0}}>
-            <Heading
-              as="h2"
-              className="Inhotel-heading"
-              sx={{
-                color:
-                  headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
-                my: 1,
-                mr: 12,
-                ...uiStyle(values, {
-                  header_title_font_size: 'fontSize',
-                  header_title_font_weight: 'fontWeight',
-                }),
-              }}
-            >
-              {header.title}
-            </Heading>
-            <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
-          </Box>
-        </Flex>
+        <Heading
+          as="h2"
+          className="Inhotel-heading"
+          sx={{
+            color: headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
+            my: 1,
+            mr: 12,
+            ...uiStyle(values, {
+              header_title_font_size: 'fontSize',
+              header_title_font_weight: 'fontWeight',
+            }),
+          }}
+        >
+          {header.title}
+        </Heading>
+        <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
       </Box>
 
       {showAgentAvailability && (

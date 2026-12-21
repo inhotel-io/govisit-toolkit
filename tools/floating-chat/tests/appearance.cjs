@@ -3995,12 +3995,41 @@ test('offers resolve independent theme colors and image variants', () => {
   assert.equal(dark.ui.values.composer_background_color, '#142536');
   const markup = html(chat({appearance: dark}));
   assert.match(markup, /Offer 1 of 2/);
-  assert.match(markup, /Previous offer/);
-  assert.match(markup, /Next offer/);
+  assert.match(markup, /aria-label="Offer 1 of 2" aria-pressed="true"/);
+  assert.match(markup, /aria-label="Offer 2 of 2" aria-pressed="false"/);
   assert.doesNotMatch(markup, />1\/2</);
   assert.doesNotMatch(markup, /Pause offers/);
   assert.match(markup, /aria-hidden="true" tabindex="-1"/i);
   assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
+});
+
+test('offer selectors appear only when there are multiple offers', () => {
+  const offers = [1, 2, 3].map((number) => ({
+    code: 'offer_' + number,
+    text: 'Offer ' + number,
+    target_url: 'https://hotel.example/offer/' + number,
+  }));
+  const render = (count) =>
+    html(
+      chat({
+        appearance: applySharedAppearance(
+          settingsAppearance({}),
+          {
+            offers: offers.slice(0, count),
+          },
+          'en',
+          'light'
+        ),
+      })
+    );
+  assert.doesNotMatch(render(1), /aria-label="Offer 1 of 1"/);
+  const two = render(2);
+  assert.match(two, /aria-label="Offer 1 of 2" aria-pressed="true"/);
+  assert.match(two, /aria-label="Offer 2 of 2" aria-pressed="false"/);
+  const three = render(3);
+  assert.match(three, /aria-label="Offer 1 of 3" aria-pressed="true"/);
+  assert.match(three, /aria-label="Offer 2 of 3" aria-pressed="false"/);
+  assert.match(three, /aria-label="Offer 3 of 3" aria-pressed="false"/);
 });
 
 test('assistant avatar toggles the localized sidebar with the selected identity', () => {
@@ -4030,6 +4059,13 @@ test('assistant avatar toggles the localized sidebar with the selected identity'
   instance.toggleAssistantSidebar();
   const opened = html(instance);
   assert.match(opened, /data-component="AssistantSidebar"/);
+  assert.match(opened, /data-component="ChatPane"/);
+  assert.ok(
+    opened.indexOf('data-component="AssistantSidebar"') >
+      opened.indexOf('data-component="Branding"') ||
+      !opened.includes('data-component="Branding"')
+  );
+  assert.match(opened, /min-width:700px/);
   assert.match(opened, /Hotelové služby/);
   assert.match(opened, /Skrýt podrobnosti o asistentovi/);
   assert.equal(reads, 1);

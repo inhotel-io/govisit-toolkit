@@ -7,10 +7,11 @@ const controlStyle = {
   bg: 'transparent',
   color: 'inherit',
   p: 0,
+  border: 0,
   width: 24,
-  height: 24,
-  lineHeight: 1,
-  fontSize: '20px',
+  height: 16,
+  display: 'grid',
+  placeItems: 'center',
   cursor: 'pointer',
   '&:hover, &:focus': {bg: 'transparent'},
   '&:focus-visible': {outline: '2px solid currentColor'},
@@ -22,7 +23,6 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
   const values = ui?.values;
   const dark = ui?.mode === 'dark';
   const [index, setIndex] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
@@ -39,13 +39,13 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
   }, []);
 
   React.useEffect(() => {
-    if (!multiple || paused || hovered || focused || reducedMotion) return;
-    const timer = window.setInterval(
+    if (!multiple || hovered || focused || reducedMotion) return;
+    const timer = window.setTimeout(
       () => setIndex((current) => (current + 1) % offers.length),
       rotationInterval
     );
-    return () => window.clearInterval(timer);
-  }, [multiple, offers.length, paused, hovered, focused, reducedMotion]);
+    return () => window.clearTimeout(timer);
+  }, [multiple, offers.length, active, hovered, focused, reducedMotion]);
 
   if (!offers.length) return null;
 
@@ -161,40 +161,46 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
         </Box>
         {multiple && (
           <Flex
-            role="group"
-            aria-label={uiText(
-              ui,
-              'offer_position_text',
-              'Offer {current} of {total}',
-              {
-                current: String(active + 1),
-                total: String(offers.length),
-              }
-            )}
-            sx={{flexShrink: 0, color: controlColor, alignItems: 'center'}}
+            sx={{
+              flexShrink: 0,
+              flexDirection: 'column',
+              alignItems: 'center',
+              color: controlColor,
+            }}
           >
-            <Button
-              type="button"
-              aria-label={uiText(ui, 'offers_previous_text', 'Previous offer')}
-              onClick={() => {
-                setPaused(true);
-                setIndex((active + offers.length - 1) % offers.length);
-              }}
-              sx={controlStyle}
-            >
-              <span aria-hidden="true">‹</span>
-            </Button>
-            <Button
-              type="button"
-              aria-label={uiText(ui, 'offers_next_text', 'Next offer')}
-              onClick={() => {
-                setPaused(true);
-                setIndex((active + 1) % offers.length);
-              }}
-              sx={controlStyle}
-            >
-              <span aria-hidden="true">›</span>
-            </Button>
+            {offers.map((offer, i) => (
+              <Button
+                key={offer.code}
+                variant="unstyled"
+                type="button"
+                aria-label={uiText(
+                  ui,
+                  'offer_position_text',
+                  'Offer {current} of {total}',
+                  {
+                    current: String(i + 1),
+                    total: String(offers.length),
+                  }
+                )}
+                aria-pressed={active === i}
+                title={offer.text}
+                onClick={() => setIndex(i)}
+                sx={controlStyle}
+              >
+                <Box
+                  as="span"
+                  aria-hidden="true"
+                  sx={{
+                    width: 16,
+                    height: '7px',
+                    borderRadius: '3px',
+                    bg: 'currentColor',
+                    opacity: active === i ? 0.4 : 0.16,
+                    transition: reducedMotion ? 'none' : 'opacity 0.2s',
+                  }}
+                />
+              </Button>
+            ))}
           </Flex>
         )}
       </Flex>

@@ -157,14 +157,12 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `offer_label_color` | `color` | Offer label foreground. | Light #596576. Dark #B3BFD0. | — |
 | `offer_border_color` | `color` | Offer card border. | Light #DBE3E9. Dark #42516A. | — |
 | `offer_position_text` | `texts` | Accessible offer selector label with {current} and {total}. | Localized catalog. | — |
-| `offers_previous_text` | `texts` | Accessible previous offer control label. | Localized catalog. | — |
-| `offers_next_text` | `texts` | Accessible next offer control label. | Localized catalog. | — |
 
 ## AssistantSidebar
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `assistant_sidebar_enabled` | `boolean` | Enable assistant details from the header and message avatars. | `true`. Enabled by default. | — |
+| `assistant_sidebar_enabled` | `boolean` | Enable assistant details from message avatars. | `true`. Enabled by default. | — |
 | `assistant_sidebar_title_text` | `texts` | Heading of the assistant details sidebar. | Localized catalog (English: About the assistant). | — |
 | `open_assistant_sidebar_text` | `texts` | Accessible avatar control label to open the assistant details. | Localized catalog. | — |
 | `close_assistant_sidebar_text` | `texts` | Accessible avatar control label to close the assistant details. | Localized catalog. | — |

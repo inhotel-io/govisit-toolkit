@@ -1,6 +1,6 @@
 import React from 'react';
 import {Box, Flex, Heading, Text} from 'theme-ui';
-import SenderAvatar from './SenderAvatar';
+import SenderAvatar, {AvatarToggle} from './SenderAvatar';
 import {UISettings, uiText} from '../helpers/shared-ui';
 
 export type AssistantDetails = {
@@ -14,10 +14,14 @@ const AssistantSidebar = ({
   details,
   avatarURL,
   ui,
+  onClose,
+  side,
 }: {
   details: AssistantDetails;
   avatarURL?: string;
   ui?: UISettings;
+  onClose: () => void;
+  side: 'left' | 'right';
 }) => (
   <Box
     as="aside"
@@ -29,16 +33,19 @@ const AssistantSidebar = ({
       'About the assistant'
     )}
     sx={{
-      position: 'absolute',
-      insetBlock: 0,
-      insetInlineEnd: 0,
-      width: 'min(280px, 76%)',
-      zIndex: 2,
+      flex: 1,
+      minHeight: 0,
+      minWidth: 0,
+      width: '100%',
       bg: ui?.values.assistant_sidebar_background_color || 'background',
       color: ui?.values.assistant_sidebar_text_color || 'text',
-      borderInlineStart: '1px solid',
-      borderColor: 'muted',
-      boxShadow: '0 0 24px rgba(0, 0, 0, 0.16)',
+      '@media screen and (min-width: 700px)': {
+        flex: '0 0 280px',
+        width: '280px',
+        height: '100%',
+        [side === 'left' ? 'borderRight' : 'borderLeft']: '1px solid',
+        borderColor: 'muted',
+      },
       p: 3,
       overflowY: 'auto',
       overscrollBehavior: 'contain',
@@ -48,7 +55,23 @@ const AssistantSidebar = ({
       {uiText(ui, 'assistant_sidebar_title_text', 'About the assistant')}
     </Text>
     <Flex sx={{alignItems: 'center', gap: 1, mt: 3, mb: 2}}>
-      <SenderAvatar name={details.name} avatarURL={avatarURL} isBot size={56} />
+      <AvatarToggle
+        onClick={onClose}
+        expanded={true}
+        label={uiText(
+          ui,
+          'close_assistant_sidebar_text',
+          'Hide assistant details'
+        )}
+        alignSelf="center"
+      >
+        <SenderAvatar
+          name={details.name}
+          avatarURL={avatarURL}
+          isBot
+          size={56}
+        />
+      </AvatarToggle>
       <Box sx={{minWidth: 0, overflowWrap: 'anywhere'}}>
         <Heading as="h3" sx={{fontSize: 3, m: 0, color: 'inherit'}}>
           {details.name}

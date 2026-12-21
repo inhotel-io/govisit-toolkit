@@ -577,22 +577,10 @@
       "description": "Accessible offer selector label with {current} and {total}.",
       "fallback": "Localized catalog."
     },
-    "offers_previous_text": {
-      "type": "texts",
-      "component": "Offers",
-      "description": "Accessible previous offer control label.",
-      "fallback": "Localized catalog."
-    },
-    "offers_next_text": {
-      "type": "texts",
-      "component": "Offers",
-      "description": "Accessible next offer control label.",
-      "fallback": "Localized catalog."
-    },
     "assistant_sidebar_enabled": {
       "type": "boolean",
       "component": "AssistantSidebar",
-      "description": "Enable assistant details from the header and message avatars.",
+      "description": "Enable assistant details from message avatars.",
       "fallback": "Enabled by default.",
       "default": true
     },

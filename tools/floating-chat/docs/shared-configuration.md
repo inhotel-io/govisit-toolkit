@@ -207,8 +207,13 @@ a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
 `badge_image_url`. A deployment controls the offer wording and actual
 activation URL. Supplying an empty list disables its offers. Multiple offers
-rotate every eight seconds with a crossfade, compact previous and next controls within the offer bar.
-Rotation pauses on hover and keyboard focus, stops after manual navigation, and is disabled for reduced-motion preferences. The `offers_background_color`, `offer_background_color`,
+rotate every eight seconds with a crossfade. A vertical stack of compact
+rounded selectors in the offer bar highlights the active offer and allows
+direct selection. A single offer has no selectors. Rotation pauses on hover
+and keyboard focus, resumes when neither is present, and is disabled for
+reduced-motion preferences.
+
+The `offers_background_color`, `offer_background_color`,
 `offer_background_gradient`, `offer_text_color`, `offer_label_color` and
 `offer_border_color` settings accept light/dark variants, as do the icon and
 badge image URLs. The composer background can be set independently with
@@ -245,8 +250,11 @@ and terms are available.
 
 ## Assistant details and mobile layout
 
-Click or tap the assistant’s avatar in the header or a message to open its sidebar.
-Click the avatar again, or press Escape, to close it. The sidebar uses the selected
+Click or tap the assistant’s avatar in a message to open its sidecar. On a wide
+viewport, it expands alongside the chat, toward the center of the page. On
+narrow screens, the assistant details replace the conversation area until the
+visitor closes them. Click the message or details avatar again, or press
+Escape, to close the sidecar. The sidebar uses the selected
 agent’s name, role, organization and description, with card values as fallbacks.
 The optional `description_text` in an `agents` entry supports localized profile
 descriptions. Set `assistant_sidebar_enabled: false` to disable the sidebar, and
