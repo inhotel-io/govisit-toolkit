@@ -298,7 +298,7 @@
           "type": "texts",
           "length_max": 255,
           "default": {
-            "en": "Thank you for your message! Please expect our reply within 1 working day."
+            "en": "Thank you for your message."
           },
           "description": "What the form says once it is sent."
         }
