@@ -68,8 +68,7 @@ for (const [ext, previous] of oldExtensions) {
 }
 
 const ASSISTANT = 'f1a4e101-533a-8355-80f0-f448ed950b76';
-const CONFIRMATION =
-  'Thank you for your message! Please expect our reply within 1 working day.';
+const CONFIRMATION = 'Thank you for your message.';
 const DEFAULT_MESSAGES = {
   assistantBubbleColor: '#F5F5F5',
   guestBubbleColor: null,
