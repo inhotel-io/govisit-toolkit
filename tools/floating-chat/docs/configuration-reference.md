@@ -157,8 +157,19 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `offer_label_color` | `color` | Offer label foreground. | Light #596576. Dark #B3BFD0. | — |
 | `offer_border_color` | `color` | Offer card border. | Light #DBE3E9. Dark #42516A. | — |
 | `offer_position_text` | `texts` | Accessible offer selector label with {current} and {total}. | Localized catalog. | — |
-| `offers_pause_text` | `texts` | Accessible pause control label. | Localized catalog. | — |
-| `offers_resume_text` | `texts` | Accessible resume control label. | Localized catalog. | — |
+| `offers_previous_text` | `texts` | Accessible previous offer control label. | Localized catalog. | — |
+| `offers_next_text` | `texts` | Accessible next offer control label. | Localized catalog. | — |
+
+## AssistantSidebar
+
+| Code | Type | Purpose | Default or fallback | Legacy aliases |
+| --- | --- | --- | --- | --- |
+| `assistant_sidebar_enabled` | `boolean` | Enable assistant details from the header and message avatars. | `true`. Enabled by default. | — |
+| `assistant_sidebar_title_text` | `texts` | Heading of the assistant details sidebar. | Localized catalog (English: About the assistant). | — |
+| `open_assistant_sidebar_text` | `texts` | Accessible avatar control label to open the assistant details. | Localized catalog. | — |
+| `close_assistant_sidebar_text` | `texts` | Accessible avatar control label to close the assistant details. | Localized catalog. | — |
+| `assistant_sidebar_background_color` | `color` | Background of the assistant details sidebar. | Chat background color. | — |
+| `assistant_sidebar_text_color` | `color` | Foreground of the assistant details sidebar. | Chat text color. | — |
 
 ## Agent entries
 
@@ -174,6 +185,7 @@ Each object in `agents` uses the following fields.
 | `avatar_url` | `url` | No | Optional override of the card’s avatar. | Agent-card avatar. Default widget avatar if unavailable. |
 | `appearance_profile` | `code` | No | Optional assistant-specific hosted appearance profile. | The embed’s or assistant’s default profile. |
 | `configuration` | `configuration` | No | Per-agent overrides of the shared settings. | No per-agent overrides. |
+| `description_text` | `texts` | No | Optional localized assistant description in the sidebar. | Description from the agent card. |
 
 ## Offer entries
 

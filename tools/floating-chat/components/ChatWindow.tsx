@@ -22,7 +22,7 @@ const isAgentMessage = (msg: any): boolean => {
 import ChatHeader from './ChatHeader';
 import ChatMessages from './ChatMessages';
 import ChatFooter from './ChatFooter';
-import InhotelBranding from './InhotelBranding';
+import InhotelBranding, {footerLinkStyle} from './InhotelBranding';
 import {shorten, setupPostMessageHandlers, newId} from '../helpers/utils';
 import {
   Message,
@@ -55,6 +55,8 @@ import UnreadMessages from './UnreadMessages';
 import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
 import SupplementalContent from './SupplementalContent';
+import AssistantSidebar, {AssistantDetails} from './AssistantSidebar';
+import SenderAvatar, {AvatarToggle} from './SenderAvatar';
 import {uiText, uiStyle} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
@@ -79,6 +81,8 @@ type Props = {
   inboxId?: string;
   locale?: string;
   configuredAvatar?: string;
+  assistantDetails?: AssistantDetails;
+  onReadAssistantDetails?: () => void;
   browserStorageMode?: string;
   // Any other agent, by its card.
   agent?: CardAgent | null;
@@ -135,6 +139,7 @@ type State = {
   popUpInitialMessage?: boolean;
   shouldDisplayBranding: boolean;
   isMailIconClicked: boolean;
+  isAssistantSidebarOpen: boolean;
   isContactFormSubmitted: boolean;
   firstName: string;
   lastName: string;
@@ -209,6 +214,7 @@ class ChatWindow extends React.Component<Props, State> {
       popUpInitialMessage: false,
       shouldDisplayBranding: false,
       isMailIconClicked: false,
+      isAssistantSidebarOpen: false,
       isContactFormSubmitted: false,
       firstName: null,
       lastName: null,
@@ -294,7 +300,11 @@ class ChatWindow extends React.Component<Props, State> {
 
   componentDidUpdate(previous: Props) {
     if (previous.inboxId !== this.props.inboxId) {
-      this.setState({agentCardAvatarURL: undefined, isAvatarLoading: true});
+      this.setState({
+        agentCardAvatarURL: undefined,
+        isAvatarLoading: true,
+        isAssistantSidebarOpen: false,
+      });
       this.loadAgentAvatar();
     }
     const followed = this.followGreeting();
@@ -546,13 +556,20 @@ class ChatWindow extends React.Component<Props, State> {
   handleToggleDisplay = (payload: any = {}) => {
     const isOpen = !!payload.isOpen;
 
-    this.setState({isOpen, isTransitioning: false}, () => {
-      this.handleVisibilityChange();
+    this.setState(
+      {
+        isOpen,
+        isTransitioning: false,
+        isAssistantSidebarOpen: isOpen && this.state.isAssistantSidebarOpen,
+      },
+      () => {
+        this.handleVisibilityChange();
 
-      if (isOpen) {
-        this.scrollIntoView();
+        if (isOpen) {
+          this.scrollIntoView();
+        }
       }
-    });
+    );
   };
 
   emitOpenWindow = () => {
@@ -840,6 +857,12 @@ class ChatWindow extends React.Component<Props, State> {
       });
   };
 
+  toggleAssistantSidebar = () => {
+    const isAssistantSidebarOpen = !this.state.isAssistantSidebarOpen;
+    this.setState({isAssistantSidebarOpen});
+    if (isAssistantSidebarOpen) this.props.onReadAssistantDetails?.();
+  };
+
   handleClickMailIcon = () => {
     if (this.state.isLoading) return;
     if (this.state.isMailIconClicked) {
@@ -847,6 +870,7 @@ class ChatWindow extends React.Component<Props, State> {
     }
     this.setState((state) => ({
       isMailIconClicked: !state.isMailIconClicked,
+      isAssistantSidebarOpen: false,
       isContactFormSubmitted: false,
       statusMessageCF: null,
       clickedSubmit: false,
@@ -1148,9 +1172,33 @@ class ChatWindow extends React.Component<Props, State> {
     const hasBranding =
       !!look.branding && (look.source === 'profile' || shouldDisplayBranding);
 
+    const assistantDetails = this.props.assistantDetails;
+    const canShowSidebar =
+      !!assistantDetails &&
+      String(values?.assistant_sidebar_enabled) !== 'false';
+    const sidebarOpen =
+      canShowSidebar && this.state.isAssistantSidebarOpen && !isFormOpen;
+    const assistantAvatarURL =
+      this.props.configuredAvatar ||
+      (inboxId || !agent ? this.state.agentCardAvatarURL : agent.iconUrl);
+    const assistantAvatarLoading =
+      !this.props.configuredAvatar &&
+      (inboxId || !agent ? this.state.isAvatarLoading : agent.isReading);
+    const avatarLabel = uiText(
+      ui,
+      sidebarOpen
+        ? 'close_assistant_sidebar_text'
+        : 'open_assistant_sidebar_text',
+      sidebarOpen ? 'Hide assistant details' : 'Show assistant details'
+    );
+
     return (
       <Box
         id="widgetContainer"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && sidebarOpen)
+            this.setState({isAssistantSidebarOpen: false});
+        }}
         lang={locale}
         dir={direction}
         data-color-scheme={ui?.mode || 'light'}
@@ -1159,7 +1207,6 @@ class ChatWindow extends React.Component<Props, State> {
           {
             ...uiStyle(values, {
               font_family: 'fontFamily',
-              window_border_radius: 'borderRadius',
             }),
             colorScheme: ui?.mode || 'light',
           } as React.CSSProperties
@@ -1189,145 +1236,187 @@ class ChatWindow extends React.Component<Props, State> {
             ui={ui}
             canClose={isCloseable && !this.isOnDeprecatedVersion()}
             onClose={this.emitCloseWindow}
+            assistantAvatar={
+              canShowSidebar && !isFormOpen ? (
+                <AvatarToggle
+                  onClick={this.toggleAssistantSidebar}
+                  expanded={sidebarOpen}
+                  label={avatarLabel}
+                  alignSelf="center"
+                >
+                  <SenderAvatar
+                    name={assistantDetails.name}
+                    avatarURL={assistantAvatarURL}
+                    isAvatarLoading={assistantAvatarLoading}
+                    isBot
+                    size={36}
+                  />
+                </AvatarToggle>
+              ) : undefined
+            }
             showAgentAvailability={showAgentAvailability}
             hasAvailableAgents={hasAvailableAgents}
             agentAvailableText={agentAvailableText}
             agentUnavailableText={agentUnavailableText}
           />
 
-          {!isFormOpen && (
-            <ChatMessages
-              messages={messages}
-              isMine={(msg) => isCustomerMessage(msg)}
-              companyName={companyName}
-              isReplying={this.state.shouldShowMessageLoading}
-              avatarURL={
-                this.props.configuredAvatar ||
-                (inboxId || !agent
-                  ? this.state.agentCardAvatarURL
-                  : agent.iconUrl)
-              }
-              isAvatarLoading={
-                !this.props.configuredAvatar &&
-                (inboxId || !agent
-                  ? this.state.isAvatarLoading
-                  : agent.isReading)
-              }
-              replyingAvatarURL={this.state.avatarURL}
-              replies={replies.length ? replies : offered}
-              isSuggestions={!replies.length && offered.length > 0}
-              onSelectReply={this.handleSelectQuickReply}
-              onRetryMessage={this.handleRetryMessage}
-              canRetry={!isSending && !!this.agentAddress()}
-              scrollRef={(el) => (this.scrollToEl = el)}
-              look={look.messages}
-              ui={ui}
-            />
-          )}
-
-          {isFormOpen && (
-            <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
-              <ContactForm
-                handleChange={this.handleChangeCF}
-                handleSubmit={this.handleSubmitCF}
-                firstName={this.state.firstName}
-                lastName={this.state.lastName}
-                email={this.state.email}
-                message={this.state.message}
-                clickedSubmit={this.state.clickedSubmit}
-                readOnly={
-                  this.state.isLoading || this.state.isContactFormSubmitted
+          <Flex
+            sx={{
+              position: 'relative',
+              flex: 1,
+              minHeight: 0,
+              flexDirection: 'column',
+              overflow: 'hidden',
+            }}
+          >
+            {!isFormOpen && (
+              <ChatMessages
+                messages={messages}
+                isMine={(msg) => isCustomerMessage(msg)}
+                companyName={companyName}
+                isReplying={this.state.shouldShowMessageLoading}
+                avatarURL={assistantAvatarURL}
+                isAvatarLoading={assistantAvatarLoading}
+                onToggleAssistant={
+                  canShowSidebar ? this.toggleAssistantSidebar : undefined
                 }
-                form={form}
+                assistantSidebarOpen={sidebarOpen}
+                replyingAvatarURL={this.state.avatarURL}
+                replies={replies.length ? replies : offered}
+                isSuggestions={!replies.length && offered.length > 0}
+                onSelectReply={this.handleSelectQuickReply}
+                onRetryMessage={this.handleRetryMessage}
+                canRetry={!isSending && !!this.agentAddress()}
+                scrollRef={(el) => (this.scrollToEl = el)}
+                look={look.messages}
+                ui={ui}
               />
-            </Box>
-          )}
+            )}
 
-          {values?.privacy_notice_text && (
-            <Box
-              data-component="PrivacyNotice"
-              sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
-            >
-              <Text>
-                {uiText(ui, 'privacy_notice_text', values.privacy_notice_text)}
-              </Text>
-            </Box>
-          )}
+            {isFormOpen && (
+              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
+                <ContactForm
+                  handleChange={this.handleChangeCF}
+                  handleSubmit={this.handleSubmitCF}
+                  firstName={this.state.firstName}
+                  lastName={this.state.lastName}
+                  email={this.state.email}
+                  message={this.state.message}
+                  clickedSubmit={this.state.clickedSubmit}
+                  readOnly={
+                    this.state.isLoading || this.state.isContactFormSubmitted
+                  }
+                  form={form}
+                />
+              </Box>
+            )}
 
-          {!isFormOpen && look.composer && (
-            <Box
-              px={'20px'}
-              sx={{
-                bg: values?.composer_background_color || 'background',
-                flexShrink: 0,
-                borderTop:
-                  ui?.mode === 'dark'
-                    ? '1px solid #334155'
-                    : '1px solid rgb(230, 230, 230)',
-              }}
-              data-component="Composer"
-            >
-              {/*
+            {values?.privacy_notice_text && (
+              <Box
+                data-component="PrivacyNotice"
+                sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
+              >
+                <Text>
+                  {uiText(
+                    ui,
+                    'privacy_notice_text',
+                    values.privacy_notice_text
+                  )}
+                </Text>
+              </Box>
+            )}
+
+            {!isFormOpen && look.composer && (
+              <Box
+                px={'20px'}
+                sx={{
+                  bg: values?.composer_background_color || 'background',
+                  flexShrink: 0,
+                  borderTop:
+                    ui?.mode === 'dark'
+                      ? '1px solid #334155'
+                      : '1px solid rgb(230, 230, 230)',
+                }}
+                data-component="Composer"
+              >
+                {/*
               NB: we use a `key` prop here to force re-render on open so
               that the input will auto-focus appropriately
             */}
-              <ChatFooter
-                key={isOpen ? 1 : 0}
-                placeholder={look.composer.placeholder}
+                <ChatFooter
+                  key={isOpen ? 1 : 0}
+                  placeholder={look.composer.placeholder}
+                  ui={ui}
+                  emailInputPlaceholder={emailInputPlaceholder}
+                  // With nowhere to send, the guest cannot write: nothing
+                  // written is lost.
+                  isSending={isSending || !this.agentAddress()}
+                  shouldRequireEmail={shouldAskForEmail}
+                  message={this.state.draftMessage}
+                  email={this.state.draftEmail}
+                  onMessageChange={(draftMessage) =>
+                    this.setState({draftMessage})
+                  }
+                  onEmailChange={(draftEmail) => this.setState({draftEmail})}
+                  onSendMessage={(message) =>
+                    this.handleSendMessage(message, {clearDraft: true})
+                  }
+                />
+              </Box>
+            )}
+
+            {!isFormOpen && <SupplementalContent ui={ui} />}
+
+            {look.contact && hasContactLine && (
+              <Box
+                px={'20px'}
+                sx={{
+                  bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
+                  marginTop: '2px',
+                  flexShrink: 0,
+                }}
+                data-component="Contact"
+              >
+                <ChatFooterEmail
+                  onClickMailIcon={this.handleClickMailIcon}
+                  isMailIconClicked={isFormOpen}
+                  handleSubmitCF={this.handleSubmitCF}
+                  isSubmittedCF={this.state.isContactFormSubmitted}
+                  hotelEmail={contactEmail}
+                  hotelPhone={contactPhone}
+                  isPhoneShown={isSettingsLine || !!contactPhone}
+                  shouldShowContactForm={hasContactForm}
+                  isLoading={this.state.isLoading}
+                  statusMessageCF={this.state.statusMessageCF}
+                  look={look.contact}
+                />
+              </Box>
+            )}
+
+            {sidebarOpen && (
+              <AssistantSidebar
+                details={assistantDetails}
+                avatarURL={assistantAvatarURL}
                 ui={ui}
-                emailInputPlaceholder={emailInputPlaceholder}
-                // With nowhere to send, the guest cannot write: nothing
-                // written is lost.
-                isSending={isSending || !this.agentAddress()}
-                shouldRequireEmail={shouldAskForEmail}
-                message={this.state.draftMessage}
-                email={this.state.draftEmail}
-                onMessageChange={(draftMessage) =>
-                  this.setState({draftMessage})
-                }
-                onEmailChange={(draftEmail) => this.setState({draftEmail})}
-                onSendMessage={(message) =>
-                  this.handleSendMessage(message, {clearDraft: true})
-                }
               />
-            </Box>
-          )}
-
-          {!isFormOpen && <SupplementalContent ui={ui} />}
-
-          {look.contact && hasContactLine && (
-            <Box
-              px={'20px'}
-              sx={{
-                bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
-                marginTop: '2px',
-                flexShrink: 0,
-              }}
-              data-component="Contact"
-            >
-              <ChatFooterEmail
-                onClickMailIcon={this.handleClickMailIcon}
-                isMailIconClicked={isFormOpen}
-                handleSubmitCF={this.handleSubmitCF}
-                isSubmittedCF={this.state.isContactFormSubmitted}
-                hotelEmail={contactEmail}
-                hotelPhone={contactPhone}
-                isPhoneShown={isSettingsLine || !!contactPhone}
-                shouldShowContactForm={hasContactForm}
-                isLoading={this.state.isLoading}
-                statusMessageCF={this.state.statusMessageCF}
-                look={look.contact}
-              />
-            </Box>
-          )}
+            )}
+          </Flex>
 
           {(hasBranding || values?.privacy_policy_url) && (
             <Box
               sx={{
                 bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
-                display: 'grid',
-                gridTemplateColumns:
-                  hasBranding && values?.privacy_policy_url ? '1fr 1fr' : '1fr',
+                display: 'flex',
+                justifyContent: 'space-evenly',
+                color:
+                  values?.branding_text_color ||
+                  (ui?.mode === 'dark' ? '#cbd5e1' : '#4b5563'),
+                '& > *': {
+                  minWidth: 0,
+                  maxWidth:
+                    hasBranding && values?.privacy_policy_url ? '48%' : '100%',
+                  overflowWrap: 'anywhere',
+                },
                 alignItems: 'center',
                 flexShrink: 0,
                 textAlign: 'center',
@@ -1335,24 +1424,14 @@ class ChatWindow extends React.Component<Props, State> {
               }}
             >
               {hasBranding && (
-                <InhotelBranding
-                  {...look.branding}
-                  color={values?.branding_text_color}
-                />
+                <InhotelBranding {...look.branding} color="inherit" />
               )}
               {values?.privacy_policy_url && (
                 <Link
                   href={values.privacy_policy_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  sx={{
-                    px: 2,
-                    fontSize: '0.75rem',
-                    color:
-                      values.branding_text_color ||
-                      (ui?.mode === 'dark' ? '#cbd5e1' : '#4b5563'),
-                    textDecoration: 'underline',
-                  }}
+                  sx={{...footerLinkStyle, fontSize: '0.75rem'}}
                   data-component="PrivacyPolicy"
                 >
                   {uiText(ui, 'privacy_policy_link_text', 'Privacy policy')}

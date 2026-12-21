@@ -25,6 +25,8 @@ type Props = {
   onSelectReply: (reply: QuickReply) => void;
   onRetryMessage: (id: string) => void;
   canRetry: boolean;
+  onToggleAssistant?: () => void;
+  assistantSidebarOpen?: boolean;
   scrollRef: (el: HTMLDivElement | null) => void;
   // The `Messages` values of the UI's library.
   look: MessagesAppearance;
@@ -46,6 +48,8 @@ const ChatMessages = ({
   onSelectReply,
   onRetryMessage,
   canRetry,
+  onToggleAssistant,
+  assistantSidebarOpen,
   scrollRef,
   look,
   ui,
@@ -55,6 +59,8 @@ const ChatMessages = ({
     guestBubbleColor: look.guestBubbleColor,
     hasAvatar: look.hasAvatars,
     ui,
+    onToggleAssistant,
+    assistantSidebarOpen,
   };
 
   return (

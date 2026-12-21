@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, Button, Heading, Text} from 'theme-ui';
+import {Box, Button, Flex, Heading, Text} from 'theme-ui';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
@@ -9,6 +9,7 @@ type Props = {
   header: {title: string; subtitle: string} | null;
   ui?: UISettings;
   canClose: boolean;
+  assistantAvatar?: React.ReactNode;
   onClose: (e: any) => void;
   showAgentAvailability: boolean;
   hasAvailableAgents: boolean;
@@ -21,6 +22,7 @@ const ChatHeader = ({
   header,
   ui,
   canClose,
+  assistantAvatar,
   onClose,
   showAgentAvailability,
   hasAvailableAgents,
@@ -95,22 +97,28 @@ const ChatHeader = ({
         }}
       >
         {close}
-        <Heading
-          as="h2"
-          className="Inhotel-heading"
-          sx={{
-            color: headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
-            my: 1,
-            mr: 12,
-            ...uiStyle(values, {
-              header_title_font_size: 'fontSize',
-              header_title_font_weight: 'fontWeight',
-            }),
-          }}
-        >
-          {header.title}
-        </Heading>
-        <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
+        <Flex sx={{alignItems: 'center'}}>
+          {assistantAvatar}
+          <Box sx={{minWidth: 0}}>
+            <Heading
+              as="h2"
+              className="Inhotel-heading"
+              sx={{
+                color:
+                  headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
+                my: 1,
+                mr: 12,
+                ...uiStyle(values, {
+                  header_title_font_size: 'fontSize',
+                  header_title_font_weight: 'fontWeight',
+                }),
+              }}
+            >
+              {header.title}
+            </Heading>
+            <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
+          </Box>
+        </Flex>
       </Box>
 
       {showAgentAvailability && (

@@ -2,6 +2,14 @@ import React from 'react';
 import {Box, Link} from 'theme-ui';
 import {BrandingAppearance} from '../helpers/appearance';
 
+export const footerLinkStyle = {
+  color: 'inherit',
+  opacity: 0.8,
+  textDecoration: 'none',
+  transition: '0.2s',
+  '&:hover, &:focus-visible': {opacity: 1, textDecoration: 'none'},
+};
+
 // The line at the bottom of the chat: `Branding` in the UI's library.
 const InhotelBranding = ({
   text,
@@ -10,7 +18,6 @@ const InhotelBranding = ({
   color,
 }: BrandingAppearance & {color?: string}) => (
   <Box
-    px={2}
     sx={{textAlign: 'center', color: color || 'gray', fontSize: '0.75rem'}}
     data-component="Branding"
   >
@@ -20,12 +27,7 @@ const InhotelBranding = ({
         href={linkUrl}
         target="_blank"
         rel="noopener noreferrer"
-        sx={{
-          color: 'inherit',
-          opacity: 0.8,
-          transition: '0.2s',
-          '&:hover': {opacity: 1},
-        }}
+        sx={footerLinkStyle}
       >
         {name}
       </Link>

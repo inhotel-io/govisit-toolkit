@@ -3,6 +3,18 @@ import {Box, Button, Flex, Link, Text} from 'theme-ui';
 import {UISettings, uiText} from '../helpers/shared-ui';
 
 const rotationInterval = 8000;
+const controlStyle = {
+  bg: 'transparent',
+  color: 'inherit',
+  p: 0,
+  width: 24,
+  height: 24,
+  lineHeight: 1,
+  fontSize: '20px',
+  cursor: 'pointer',
+  '&:hover, &:focus': {bg: 'transparent'},
+  '&:focus-visible': {outline: '2px solid currentColor'},
+};
 
 // Offers are native links. The carousel never opens a destination itself.
 const SupplementalContent = ({ui}: {ui?: UISettings}) => {
@@ -57,157 +69,135 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
         fontSize: 1,
       }}
     >
-      <Box sx={{display: 'grid'}}>
-        {offers.map((offer, i) => {
-          const visible = active === i;
-          return (
-            <Link
-              key={offer.code}
-              href={offer.target_url}
-              title={offer.tooltip_text || offer.text}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              aria-hidden={!visible}
-              tabIndex={visible ? 0 : -1}
-              sx={{
-                gridArea: '1 / 1',
-                opacity: visible ? 1 : 0,
-                pointerEvents: visible ? 'auto' : 'none',
-                transition: reducedMotion ? 'none' : 'opacity 0.35s ease',
-                color: values?.offer_text_color || 'text',
-                bg:
-                  values?.offer_background_color || (dark ? '#2b3749' : '#fff'),
-                backgroundImage: values?.offer_background_gradient,
-                textDecoration: 'none',
-                p: 2,
-                border: '1px solid',
-                borderColor:
-                  values?.offer_border_color || (dark ? '#42516a' : '#dbe3e9'),
-                borderRadius: 8,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                minWidth: 0,
-                '&:hover, &:focus-visible': {borderColor: controlColor},
-              }}
-            >
-              {offer.icon_image_url && (
-                <img
-                  src={offer.icon_image_url}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  style={{
-                    width: 28,
-                    height: 28,
-                    objectFit: 'contain',
-                    flexShrink: 0,
-                  }}
-                />
-              )}
-              <Box sx={{flex: 1, minWidth: 0, overflowWrap: 'anywhere'}}>
-                <Text
-                  sx={{fontSize: '11px', color: controlColor, display: 'block'}}
-                >
-                  {offer.disclosure_text ||
-                    uiText(ui, 'offer_label_text', 'Offer')}
-                </Text>
-                <Text
-                  sx={{fontWeight: 'bold'}}
-                  style={{
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {offer.text}
-                </Text>
-              </Box>
-              {offer.badge_image_url && (
-                <img
-                  src={offer.badge_image_url}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  style={{
-                    maxWidth: 80,
-                    maxHeight: 40,
-                    objectFit: 'contain',
-                    flexShrink: 0,
-                  }}
-                />
-              )}
-            </Link>
-          );
-        })}
-      </Box>
-      {multiple && (
-        <Flex sx={{justifyContent: 'center', alignItems: 'center', mt: 1}}>
-          {offers.map((offer, i) => (
-            <Button
-              key={offer.code}
-              type="button"
-              aria-label={uiText(
-                ui,
-                'offer_position_text',
-                'Offer {current} of {total}',
-                {
-                  current: String(i + 1),
-                  total: String(offers.length),
-                }
-              )}
-              aria-pressed={active === i}
-              onClick={() => setIndex(i)}
-              sx={{
-                bg: 'transparent',
-                color: controlColor,
-                p: 1,
-                width: 24,
-                height: 20,
-                display: 'grid',
-                placeItems: 'center',
-                '&:hover, &:focus': {bg: 'transparent'},
-                '&:focus-visible': {outline: '2px solid currentColor'},
-              }}
-            >
-              <Box
-                as="span"
+      <Flex sx={{alignItems: 'center', gap: 2}}>
+        <Box sx={{display: 'grid', flex: 1, minWidth: 0}}>
+          {offers.map((offer, i) => {
+            const visible = active === i;
+            return (
+              <Link
+                key={offer.code}
+                href={offer.target_url}
+                title={offer.tooltip_text || offer.text}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                aria-hidden={!visible}
+                tabIndex={visible ? 0 : -1}
                 sx={{
-                  width: active === i ? 12 : 6,
-                  height: 6,
-                  borderRadius: 4,
-                  bg: 'currentColor',
-                  opacity: active === i ? 1 : 0.45,
-                  transition: reducedMotion ? 'none' : 'width 0.25s',
+                  gridArea: '1 / 1',
+                  opacity: visible ? 1 : 0,
+                  pointerEvents: visible ? 'auto' : 'none',
+                  transition: reducedMotion ? 'none' : 'opacity 0.35s ease',
+                  color: values?.offer_text_color || 'text',
+                  bg:
+                    values?.offer_background_color ||
+                    (dark ? '#2b3749' : '#fff'),
+                  backgroundImage: values?.offer_background_gradient,
+                  textDecoration: 'none',
+                  p: 2,
+                  border: '1px solid',
+                  borderColor:
+                    values?.offer_border_color ||
+                    (dark ? '#42516a' : '#dbe3e9'),
+                  borderRadius: 8,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2,
+                  minWidth: 0,
+                  '&:hover, &:focus-visible': {borderColor: controlColor},
                 }}
-              />
-            </Button>
-          ))}
-          {!reducedMotion && (
+              >
+                {offer.icon_image_url && (
+                  <img
+                    src={offer.icon_image_url}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    style={{
+                      width: 28,
+                      height: 28,
+                      objectFit: 'contain',
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+                <Box sx={{flex: 1, minWidth: 0, overflowWrap: 'anywhere'}}>
+                  <Text
+                    sx={{
+                      fontSize: '11px',
+                      color: controlColor,
+                      display: 'block',
+                    }}
+                  >
+                    {offer.disclosure_text ||
+                      uiText(ui, 'offer_label_text', 'Offer')}
+                  </Text>
+                  <Text
+                    sx={{fontWeight: 'bold'}}
+                    style={{
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {offer.text}
+                  </Text>
+                </Box>
+                {offer.badge_image_url && (
+                  <img
+                    src={offer.badge_image_url}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    style={{
+                      maxWidth: 80,
+                      maxHeight: 40,
+                      objectFit: 'contain',
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </Box>
+        {multiple && (
+          <Flex
+            role="group"
+            aria-label={uiText(
+              ui,
+              'offer_position_text',
+              'Offer {current} of {total}',
+              {
+                current: String(active + 1),
+                total: String(offers.length),
+              }
+            )}
+            sx={{flexShrink: 0, color: controlColor, alignItems: 'center'}}
+          >
             <Button
               type="button"
-              aria-label={
-                paused
-                  ? uiText(ui, 'offers_resume_text', 'Resume offers')
-                  : uiText(ui, 'offers_pause_text', 'Pause offers')
-              }
-              onClick={() => setPaused((current) => !current)}
-              sx={{
-                bg: 'transparent',
-                color: controlColor,
-                p: 1,
-                width: 24,
-                height: 20,
-                lineHeight: 1,
-                fontSize: '12px',
-                '&:hover, &:focus': {bg: 'transparent'},
-                '&:focus-visible': {outline: '2px solid currentColor'},
+              aria-label={uiText(ui, 'offers_previous_text', 'Previous offer')}
+              onClick={() => {
+                setPaused(true);
+                setIndex((active + offers.length - 1) % offers.length);
               }}
+              sx={controlStyle}
             >
-              <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+              <span aria-hidden="true">‹</span>
             </Button>
-          )}
-        </Flex>
-      )}
+            <Button
+              type="button"
+              aria-label={uiText(ui, 'offers_next_text', 'Next offer')}
+              onClick={() => {
+                setPaused(true);
+                setIndex((active + 1) % offers.length);
+              }}
+              sx={controlStyle}
+            >
+              <span aria-hidden="true">›</span>
+            </Button>
+          </Flex>
+        )}
+      </Flex>
     </Box>
   );
 };

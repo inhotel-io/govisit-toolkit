@@ -271,8 +271,12 @@ class Wrapper extends React.Component<Props, State> {
 
   // Read the card the chat needs, once. The chat waits for it a few seconds
   // at most, and takes it whenever it answers.
-  loadCard = () => {
-    const address = this.cardAddress(this.resolveLook().appearance);
+  loadCard = (forDetails = false) => {
+    const address =
+      this.cardAddress(this.resolveLook().appearance) ||
+      (forDetails && isValidAssistantProfileId(this.state.config.inbox)
+        ? inhotelCardUrl(this.state.config.inbox)
+        : null);
     if (
       !address ||
       address === this.state.cardFor ||
@@ -542,6 +546,24 @@ class Wrapper extends React.Component<Props, State> {
         ? selected.avatar_url
         : undefined;
     const locale = appearance.ui?.locale || config.locale;
+    const identity =
+      selected?.agent_card_url === currentAddress ? selected : null;
+    const details = {
+      name:
+        uiConfig.localized(identity?.name_text, locale) ||
+        card?.personName ||
+        card?.name ||
+        appearance.ui?.variables?.assistant_name ||
+        appearance.header?.title,
+      role: uiConfig.localized(identity?.role_text, locale) || card?.role,
+      organization:
+        uiConfig.localized(identity?.organization_name_text, locale) ||
+        card?.organization,
+      description:
+        uiConfig.localized(identity?.description_text, locale) ||
+        card?.description ||
+        appearance.header?.subtitle,
+    };
     // The host resolves privacy settings before the iframe initializes. A
     // slower profile read must not override these initial storage choices.
     const browserStorageMode =
@@ -553,6 +575,8 @@ class Wrapper extends React.Component<Props, State> {
           locale={locale}
           browserStorageMode={browserStorageMode}
           configuredAvatar={configuredAvatar}
+          assistantDetails={details.name ? details : undefined}
+          onReadAssistantDetails={() => this.loadCard(true)}
           key={isCardMode ? `card:${webAddress(config.agentCard)}` : inbox}
           assistantRemount={this.state.assistantRemount}
           parentOrigin={this.parentOrigin}

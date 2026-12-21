@@ -577,17 +577,54 @@
       "description": "Accessible offer selector label with {current} and {total}.",
       "fallback": "Localized catalog."
     },
-    "offers_pause_text": {
+    "offers_previous_text": {
       "type": "texts",
       "component": "Offers",
-      "description": "Accessible pause control label.",
+      "description": "Accessible previous offer control label.",
       "fallback": "Localized catalog."
     },
-    "offers_resume_text": {
+    "offers_next_text": {
       "type": "texts",
       "component": "Offers",
-      "description": "Accessible resume control label.",
+      "description": "Accessible next offer control label.",
       "fallback": "Localized catalog."
+    },
+    "assistant_sidebar_enabled": {
+      "type": "boolean",
+      "component": "AssistantSidebar",
+      "description": "Enable assistant details from the header and message avatars.",
+      "fallback": "Enabled by default.",
+      "default": true
+    },
+    "assistant_sidebar_title_text": {
+      "type": "texts",
+      "component": "AssistantSidebar",
+      "description": "Heading of the assistant details sidebar.",
+      "fallback": "Localized catalog (English: About the assistant)."
+    },
+    "open_assistant_sidebar_text": {
+      "type": "texts",
+      "component": "AssistantSidebar",
+      "description": "Accessible avatar control label to open the assistant details.",
+      "fallback": "Localized catalog."
+    },
+    "close_assistant_sidebar_text": {
+      "type": "texts",
+      "component": "AssistantSidebar",
+      "description": "Accessible avatar control label to close the assistant details.",
+      "fallback": "Localized catalog."
+    },
+    "assistant_sidebar_background_color": {
+      "type": "color",
+      "component": "AssistantSidebar",
+      "description": "Background of the assistant details sidebar.",
+      "fallback": "Chat background color."
+    },
+    "assistant_sidebar_text_color": {
+      "type": "color",
+      "component": "AssistantSidebar",
+      "description": "Foreground of the assistant details sidebar.",
+      "fallback": "Chat text color."
     }
   },
   "agent_fields": {
@@ -632,6 +669,11 @@
       "type": "configuration",
       "description": "Per-agent overrides of the shared settings.",
       "fallback": "No per-agent overrides."
+    },
+    "description_text": {
+      "type": "texts",
+      "description": "Optional localized assistant description in the sidebar.",
+      "fallback": "Description from the agent card."
     }
   },
   "text_catalog": "translations.json",

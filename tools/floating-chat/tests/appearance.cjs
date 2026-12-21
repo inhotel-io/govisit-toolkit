@@ -3995,10 +3995,57 @@ test('offers resolve independent theme colors and image variants', () => {
   assert.equal(dark.ui.values.composer_background_color, '#142536');
   const markup = html(chat({appearance: dark}));
   assert.match(markup, /Offer 1 of 2/);
-  assert.match(markup, /Offer 2 of 2/);
-  assert.match(markup, /Pause offers/);
+  assert.match(markup, /Previous offer/);
+  assert.match(markup, /Next offer/);
+  assert.doesNotMatch(markup, />1\/2</);
+  assert.doesNotMatch(markup, /Pause offers/);
   assert.match(markup, /aria-hidden="true" tabindex="-1"/i);
   assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
+});
+
+test('assistant avatar toggles the localized sidebar with the selected identity', () => {
+  const base = settingsAppearance({});
+  const appearance = applySharedAppearance(
+    base,
+    {assistant_sidebar_enabled: true},
+    'cs',
+    'dark'
+  );
+  let reads = 0;
+  const instance = chat(
+    {
+      appearance,
+      assistantDetails: {
+        name: 'Anna',
+        role: 'Concierge',
+        organization: 'Linden House',
+        description: 'Hotelové služby',
+      },
+      onReadAssistantDetails: () => reads++,
+    },
+    {messages: conversation()}
+  );
+  assert.match(html(instance), /Zobrazit podrobnosti o asistentovi/);
+  assert.doesNotMatch(html(instance), /data-component="AssistantSidebar"/);
+  instance.toggleAssistantSidebar();
+  const opened = html(instance);
+  assert.match(opened, /data-component="AssistantSidebar"/);
+  assert.match(opened, /Hotelové služby/);
+  assert.match(opened, /Skrýt podrobnosti o asistentovi/);
+  assert.equal(reads, 1);
+  instance.toggleAssistantSidebar();
+  assert.doesNotMatch(html(instance), /data-component="AssistantSidebar"/);
+  assert.equal(reads, 1);
+  const disabled = applySharedAppearance(
+    base,
+    {assistant_sidebar_enabled: false},
+    'cs',
+    'dark'
+  );
+  assert.doesNotMatch(
+    html(chat({appearance: disabled, assistantDetails: {name: 'Anna'}})),
+    /Zobrazit podrobnosti o asistentovi/
+  );
 });
 
 test('the launcher wires the profile into its settings and the iframe configuration', () => {

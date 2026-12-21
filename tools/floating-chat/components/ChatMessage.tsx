@@ -1,12 +1,11 @@
-import React, {useEffect, useState} from 'react';
-import {Box, Flex, Image} from 'theme-ui';
+import React from 'react';
+import {Box, Flex} from 'theme-ui';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import BotIcon from './BotIcon';
+import SenderAvatar, {AvatarToggle} from './SenderAvatar';
 import ChatMessageBody from './ChatMessageBody';
 import {Message, User} from '../helpers/types';
 import styles from './ChatMessage.module.css';
-import {AVATAR_LOAD_TIMEOUT_MS} from '../helpers/agent-card';
 import {guestBubbleColors, isLightColor} from '../helpers/theme';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 
@@ -46,78 +45,6 @@ const getAgentIdentifier = (user?: User) => {
   return display_name || full_name || username || 'Agent';
 };
 
-const SenderAvatar = ({
-  name,
-  user,
-  isBot,
-  avatarURL,
-  isAvatarLoading,
-}: {
-  name: string;
-  user?: User;
-  isBot?: boolean;
-  avatarURL?: string | null;
-  isAvatarLoading?: boolean;
-}) => {
-  const url =
-    avatarURL === null ? null : avatarURL || (user && user.profile_photo_url);
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
-  const [timedOutUrl, setTimedOutUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!url || isAvatarLoading || loadedUrl === url || timedOutUrl === url)
-      return;
-    const timer = setTimeout(() => setTimedOutUrl(url), AVATAR_LOAD_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [url, isAvatarLoading, loadedUrl, timedOutUrl]);
-
-  const size = {
-    height: 32,
-    width: 32,
-    flexShrink: 0,
-    alignSelf: 'flex-end',
-    borderRadius: '50%',
-  };
-  if (isAvatarLoading) {
-    return (
-      <Box mr={2} sx={size} data-avatar-state="loading" aria-hidden="true" />
-    );
-  }
-  if (url && timedOutUrl !== url) {
-    return (
-      <Image
-        mr={2}
-        src={url}
-        alt={name}
-        data-avatar-state={loadedUrl === url ? 'ready' : 'loading'}
-        onLoad={() => setLoadedUrl(url)}
-        sx={{
-          ...size,
-          objectFit: 'cover',
-          objectPosition: 'top',
-          opacity: loadedUrl === url ? 1 : 0,
-        }}
-      />
-    );
-  }
-  return (
-    <Flex
-      mr={2}
-      role="img"
-      aria-label={name}
-      data-avatar-state="fallback"
-      sx={{
-        ...size,
-        bg: isBot ? 'lighter' : 'primary',
-        justifyContent: 'center',
-        alignItems: 'center',
-        color: '#fff',
-      }}
-    >
-      <BotIcon fill="background" height={16} width={16} />
-    </Flex>
-  );
-};
-
 type Props = {
   message: Message;
   ui?: UISettings;
@@ -133,6 +60,8 @@ type Props = {
   assistantBubbleColor?: string;
   guestBubbleColor?: string | null;
   hasAvatar?: boolean;
+  onToggleAssistant?: () => void;
+  assistantSidebarOpen?: boolean;
   onRetryMessage?: (id: string) => void;
   canRetry?: boolean;
 };
@@ -151,6 +80,8 @@ const ChatMessage = ({
   assistantBubbleColor = 'rgb(245, 245, 245)',
   guestBubbleColor,
   hasAvatar = true,
+  onToggleAssistant,
+  assistantSidebarOpen = false,
   onRetryMessage,
   canRetry = false,
 }: Props) => {
@@ -263,15 +194,38 @@ const ChatMessage = ({
   return (
     <Box pr={4} pl={0} pb={isLastInGroup ? 3 : 2}>
       <Flex sx={{justifyContent: 'flex-start', alignItems: 'flex-end'}}>
-        {hasAvatar && (
-          <SenderAvatar
-            name={identifer}
-            user={user}
-            isBot={isBot}
-            avatarURL={avatarURL}
-            isAvatarLoading={isAvatarLoading}
-          />
-        )}
+        {hasAvatar &&
+          (onToggleAssistant ? (
+            <AvatarToggle
+              onClick={onToggleAssistant}
+              expanded={assistantSidebarOpen}
+              label={uiText(
+                ui,
+                assistantSidebarOpen
+                  ? 'close_assistant_sidebar_text'
+                  : 'open_assistant_sidebar_text',
+                assistantSidebarOpen
+                  ? 'Hide assistant details'
+                  : 'Show assistant details'
+              )}
+            >
+              <SenderAvatar
+                name={identifer}
+                user={user}
+                isBot={isBot}
+                avatarURL={avatarURL}
+                isAvatarLoading={isAvatarLoading}
+              />
+            </AvatarToggle>
+          ) : (
+            <SenderAvatar
+              name={identifer}
+              user={user}
+              isBot={isBot}
+              avatarURL={avatarURL}
+              isAvatarLoading={isAvatarLoading}
+            />
+          ))}
         {!shouldShowLoader && (
           <ChatMessageBody
             className={

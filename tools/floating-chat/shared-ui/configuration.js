@@ -248,6 +248,7 @@ function createUIConfig(schema, catalog) {
         agent_card_url: address,
         name_text: textMap(entry.name_text),
         role_text: textMap(entry.role_text),
+        description_text: textMap(entry.description_text),
         organization_name_text: textMap(entry.organization_name_text),
         avatar_url: url(entry.avatar_url),
         appearance_profile: code(entry.appearance_profile),

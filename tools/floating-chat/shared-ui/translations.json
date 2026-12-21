@@ -33,8 +33,11 @@
     "privacy_policy_link_text": "Privacy policy",
     "offer_label_text": "Offer",
     "offer_position_text": "Offer {current} of {total}",
-    "offers_pause_text": "Pause offers",
-    "offers_resume_text": "Resume offers"
+    "offers_previous_text": "Previous offer",
+    "offers_next_text": "Next offer",
+    "assistant_sidebar_title_text": "About the assistant",
+    "open_assistant_sidebar_text": "Show assistant details",
+    "close_assistant_sidebar_text": "Hide assistant details"
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -70,8 +73,11 @@
     "privacy_policy_link_text": "Zásady ochrany osobních údajů",
     "offer_label_text": "Nabídka",
     "offer_position_text": "Nabídka {current} z {total}",
-    "offers_pause_text": "Pozastavit nabídky",
-    "offers_resume_text": "Pokračovat v nabídkách"
+    "offers_previous_text": "Předchozí nabídka",
+    "offers_next_text": "Další nabídka",
+    "assistant_sidebar_title_text": "O asistentovi",
+    "open_assistant_sidebar_text": "Zobrazit podrobnosti o asistentovi",
+    "close_assistant_sidebar_text": "Skrýt podrobnosti o asistentovi"
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -107,8 +113,11 @@
     "privacy_policy_link_text": "Datenschutzerklärung",
     "offer_label_text": "Angebot",
     "offer_position_text": "Angebot {current} von {total}",
-    "offers_pause_text": "Angebote pausieren",
-    "offers_resume_text": "Angebote fortsetzen"
+    "offers_previous_text": "Vorheriges Angebot",
+    "offers_next_text": "Nächstes Angebot",
+    "assistant_sidebar_title_text": "Über den Assistenten",
+    "open_assistant_sidebar_text": "Assistentendetails anzeigen",
+    "close_assistant_sidebar_text": "Assistentendetails ausblenden"
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -144,8 +153,11 @@
     "privacy_policy_link_text": "Politique de confidentialité",
     "offer_label_text": "Offre",
     "offer_position_text": "Offre {current} sur {total}",
-    "offers_pause_text": "Mettre les offres en pause",
-    "offers_resume_text": "Reprendre les offres"
+    "offers_previous_text": "Offre précédente",
+    "offers_next_text": "Offre suivante",
+    "assistant_sidebar_title_text": "À propos de l’assistant",
+    "open_assistant_sidebar_text": "Afficher les détails de l’assistant",
+    "close_assistant_sidebar_text": "Masquer les détails de l’assistant"
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -181,7 +193,10 @@
     "privacy_policy_link_text": "Política de privacidad",
     "offer_label_text": "Oferta",
     "offer_position_text": "Oferta {current} de {total}",
-    "offers_pause_text": "Pausar ofertas",
-    "offers_resume_text": "Reanudar ofertas"
+    "offers_previous_text": "Oferta anterior",
+    "offers_next_text": "Siguiente oferta",
+    "assistant_sidebar_title_text": "Acerca del asistente",
+    "open_assistant_sidebar_text": "Mostrar detalles del asistente",
+    "close_assistant_sidebar_text": "Ocultar detalles del asistente"
   }
 }

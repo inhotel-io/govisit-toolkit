@@ -159,6 +159,8 @@ const ChatFooterEmail = ({
                 delay={100}
               >
                 <Button
+                  type="button"
+                  aria-label={form?.discardLabel}
                   disabled={isLoading}
                   onClick={() => {
                     onClickMailIcon();
@@ -227,6 +229,10 @@ const ChatFooterEmail = ({
                   delay={100}
                 >
                   <Button
+                    type="button"
+                    aria-label={
+                      isLoading ? form?.sendingLabel : form?.sendLabel
+                    }
                     disabled={isLoading}
                     onClick={handleSubmitCF}
                     sx={{
@@ -305,7 +311,7 @@ const ChatFooterEmail = ({
             alignItems: 'stretch',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
-            columnGap: isPhoneShown ? '32px' : 0,
+            columnGap: isPhoneShown ? '12px' : 0,
             borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
             minHeight: '40px',
           }}
@@ -362,29 +368,33 @@ const ChatFooterEmail = ({
                   <CopyableContact value={hotelEmail} look={look} truncate />
                 )}
               </Box>
-              <Tippy
-                content={form ? form.openHint : ''}
-                disabled={!form}
-                interactive={true}
-                interactiveBorder={20}
-                delay={100}
-              >
-                <Box
-                  data-contact-form-control={
-                    shouldShowContactForm ? 'true' : undefined
-                  }
-                  onClick={() => {
-                    onClickMailIcon();
-                  }}
-                  sx={{
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                    visibility: isMailIconClicked ? 'hidden' : 'visible',
-                  }}
+              {shouldShowContactForm && (
+                <Tippy
+                  content={form ? form.openHint : ''}
+                  disabled={!form}
+                  interactive={true}
+                  interactiveBorder={20}
+                  delay={100}
                 >
-                  {shouldShowContactForm && <MailIcon />}
-                </Box>
-              </Tippy>
+                  <Button
+                    type="button"
+                    aria-label={form?.openHint}
+                    data-contact-form-control="true"
+                    onClick={onClickMailIcon}
+                    sx={{
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                      visibility: isMailIconClicked ? 'hidden' : 'visible',
+                      background: 'transparent',
+                      p: 0,
+                      lineHeight: 0,
+                      '&:focus-visible': {outline: '2px solid currentColor'},
+                    }}
+                  >
+                    <MailIcon />
+                  </Button>
+                </Tippy>
+              )}
             </Box>
           )}
         </Flex>
