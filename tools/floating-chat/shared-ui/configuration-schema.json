@@ -499,7 +499,7 @@
     "privacy_policy_url": {
       "type": "url",
       "component": "PrivacyNotice",
-      "description": "HTTPS privacy policy link displayed in the footer.",
+      "description": "HTTPS privacy policy link displayed in the information panel.",
       "fallback": "No policy link unless configured."
     },
     "privacy_policy_link_text": {
@@ -533,98 +533,115 @@
       "description": "Background of the message composer area.",
       "fallback": "Chat content background."
     },
-    "offer_label_text": {
+    "ad_label_text": {
       "type": "texts",
-      "component": "Offers",
-      "description": "Default localized offer label.",
-      "fallback": "Localized catalog (English: Offer).",
+      "component": "Ads",
+      "description": "Default localized label for promotional or recommended content.",
+      "fallback": "Localized catalog (English: Ad).",
       "aliases": ["partner_offer_text"]
     },
-    "offers": {
-      "type": "offers",
-      "component": "Offers",
-      "description": "Optional list of website or third-party offers shown in the open conversation.",
-      "fallback": "Empty list. No offers are displayed.",
+    "ads": {
+      "type": "ads",
+      "component": "Ads",
+      "description": "Optional list of promotional or recommended content shown in the conversation.",
+      "fallback": "Empty list. No ads are displayed.",
       "aliases": ["third_party_offers"]
     },
-    "offers_background_color": {
+    "ads_background_color": {
       "type": "color",
-      "component": "Offers",
-      "description": "Background of the offers area.",
+      "component": "Ads",
+      "description": "Background of the ads area.",
       "fallback": "Light #F1F4F5. Dark #202A38."
     },
-    "offer_background_color": {
+    "ad_background_color": {
       "type": "color",
-      "component": "Offers",
-      "description": "Individual offer card background.",
+      "component": "Ads",
+      "description": "Individual ad card background.",
       "fallback": "Light #FFFFFF. Dark #2B3749."
     },
-    "offer_background_gradient": {
+    "ad_background_gradient": {
       "type": "gradient",
-      "component": "Offers",
-      "description": "Optional individual offer card background gradient.",
+      "component": "Ads",
+      "description": "Optional individual ad card background gradient.",
       "fallback": "No gradient."
     },
-    "offer_text_color": {
+    "ad_text_color": {
       "type": "color",
-      "component": "Offers",
-      "description": "Offer text foreground.",
+      "component": "Ads",
+      "description": "Ad text foreground.",
       "fallback": "Chat text color."
     },
-    "offer_label_color": {
+    "ad_label_color": {
       "type": "color",
-      "component": "Offers",
-      "description": "Offer label foreground.",
+      "component": "Ads",
+      "description": "Ad label foreground.",
       "fallback": "Light #596576. Dark #B3BFD0."
     },
-    "offer_border_color": {
+    "ad_border_color": {
       "type": "color",
-      "component": "Offers",
-      "description": "Offer card border.",
+      "component": "Ads",
+      "description": "Ad card border.",
       "fallback": "Light #DBE3E9. Dark #42516A."
     },
-    "offer_position_text": {
+    "ad_position_text": {
       "type": "texts",
-      "component": "Offers",
-      "description": "Accessible offer selector label with {current} and {total}.",
+      "component": "Ads",
+      "description": "Accessible selector label with {current} and {total}.",
       "fallback": "Localized catalog."
     },
-    "assistant_sidebar_enabled": {
-      "type": "boolean",
-      "component": "AssistantSidebar",
-      "description": "Enable assistant details from message avatars.",
-      "fallback": "Enabled by default.",
-      "default": true
-    },
-    "assistant_sidebar_title_text": {
+    "information_title_text": {
       "type": "texts",
-      "component": "AssistantSidebar",
-      "description": "Heading of the assistant details sidebar.",
-      "fallback": "Localized catalog (English: About the assistant)."
-    },
-    "open_assistant_sidebar_text": {
-      "type": "texts",
-      "component": "AssistantSidebar",
-      "description": "Accessible avatar control label to open the assistant details.",
+      "component": "Information",
+      "description": "Accessible heading of the chat information panel.",
       "fallback": "Localized catalog."
     },
-    "close_assistant_sidebar_text": {
+    "open_information_text": {
       "type": "texts",
-      "component": "AssistantSidebar",
-      "description": "Accessible avatar control label to close the assistant details.",
+      "component": "Information",
+      "description": "Accessible label for opening chat information.",
       "fallback": "Localized catalog."
     },
-    "assistant_sidebar_background_color": {
+    "close_information_text": {
+      "type": "texts",
+      "component": "Information",
+      "description": "Accessible label for closing chat information.",
+      "fallback": "Localized catalog."
+    },
+    "information_background_color": {
       "type": "color",
-      "component": "AssistantSidebar",
-      "description": "Background of the assistant details sidebar.",
+      "component": "Information",
+      "description": "Information panel background.",
       "fallback": "Chat background color."
     },
-    "assistant_sidebar_text_color": {
+    "information_text_color": {
       "type": "color",
-      "component": "AssistantSidebar",
-      "description": "Foreground of the assistant details sidebar.",
+      "component": "Information",
+      "description": "Information panel foreground.",
       "fallback": "Chat text color."
+    },
+    "govisit_place_url": {
+      "type": "localized_url",
+      "component": "Information",
+      "description": "Place page URL on GoVisit, optionally supplied per language as a BCP 47 map.",
+      "fallback": "No GoVisit link if omitted."
+    },
+    "govisit_place_link_text": {
+      "type": "texts",
+      "component": "Information",
+      "description": "Localized GoVisit place link label.",
+      "fallback": "Localized catalog."
+    },
+    "supported_locales": {
+      "type": "locales",
+      "component": "Language",
+      "description": "Supported BCP 47 languages offered in the language selector.",
+      "fallback": "Built-in translation catalog languages. A single language hides the selector."
+    },
+    "language_selector_text": {
+      "type": "texts",
+      "component": "Language",
+      "description": "Accessible label for the language selector.",
+      "fallback": "Localized catalog."
     }
   },
   "agent_fields": {
@@ -672,33 +689,33 @@
     },
     "description_text": {
       "type": "texts",
-      "description": "Optional localized assistant description in the sidebar.",
+      "description": "Optional localized assistant description in the information panel.",
       "fallback": "Description from the agent card."
     }
   },
   "text_catalog": "translations.json",
-  "offer_fields": {
+  "ad_fields": {
     "code": {
       "type": "code",
       "required": true,
-      "description": "Stable offer identifier.",
+      "description": "Stable ad identifier.",
       "fallback": "Required (no default)."
     },
     "text": {
       "type": "texts",
       "required": true,
-      "description": "Localized offer text shown in the chat.",
+      "description": "Localized ad text shown in the chat.",
       "fallback": "Required (no default)."
     },
     "tooltip_text": {
       "type": "texts",
-      "description": "Localized offer tooltip.",
+      "description": "Localized ad tooltip.",
       "fallback": "No tooltip."
     },
     "disclosure_text": {
       "type": "texts",
-      "description": "Optional localized label for this offer, including a promotion disclosure when appropriate.",
-      "fallback": "Localized offer_label_text."
+      "description": "Optional localized label for this ad, including a promotion disclosure when appropriate.",
+      "fallback": "Localized ad_label_text."
     },
     "icon_image_url": {
       "type": "themed_url",

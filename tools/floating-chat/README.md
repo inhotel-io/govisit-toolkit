@@ -207,7 +207,7 @@ below against it.
 | `Contact` | The line under the composer with the phone, the e-mail and the contact form. | `phone`, `email`, `form`, `copy_hints`, `copied_notes`, `copy_failed_notes` |
 | `ContactForm` | The form a guest sends a message with, opened from the contact line. | `titles`, `first_name`, `last_name`, `email`, `message`, `send_labels`, `sending_labels`, `discard_labels`, `confirmations` |
 | `FormField` | One field of the contact form. | `labels`, `is_required` |
-| `Branding` | The "Powered by" line at the bottom. | `texts`, `name`, `link_url` |
+| `Branding` | The "Powered by" line in the chat information panel. | `texts`, `name`, `link_url` |
 <!-- library:end -->
 
 The `has_feedback` value controls thumbs-up/down buttons on completed assistant replies.

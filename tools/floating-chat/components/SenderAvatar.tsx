@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Box, Flex, Image, Button} from 'theme-ui';
+import {Box, Flex, Image} from 'theme-ui';
 import BotIcon from './BotIcon';
 import {User} from '../helpers/types';
 import {AVATAR_LOAD_TIMEOUT_MS} from '../helpers/agent-card';
@@ -83,52 +83,5 @@ const SenderAvatar = ({
     </Flex>
   );
 };
-
-export const AvatarToggle = ({
-  children,
-  onClick,
-  expanded,
-  label,
-  alignSelf = 'flex-end',
-  tabIndex,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  expanded: boolean;
-  label: string;
-  alignSelf?: 'center' | 'flex-end';
-  tabIndex?: number;
-}) => (
-  <Button
-    type="button"
-    onClick={onClick}
-    tabIndex={tabIndex}
-    aria-label={label}
-    aria-expanded={expanded}
-    aria-controls={expanded ? 'assistantSidebar' : undefined}
-    sx={{
-      background: 'transparent',
-      padding: 0,
-      border: 0,
-      color: 'inherit',
-      flexShrink: 0,
-      alignSelf,
-      marginInlineEnd: '8px',
-      borderRadius: '50%',
-      cursor: 'pointer',
-      display: 'inline-flex',
-      transition: 'transform 0.18s ease',
-      '& > *': {margin: 0},
-      '&:hover': {background: 'transparent', transform: 'scale(1.1)'},
-      '&:focus-visible': {
-        outline: '2px solid currentColor',
-        outlineOffset: '2px',
-      },
-      '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-    }}
-  >
-    {children}
-  </Button>
-);
 
 export default SenderAvatar;

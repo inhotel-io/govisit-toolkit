@@ -2132,8 +2132,7 @@ test('public card appearance cannot send the guest to private-network offer imag
   };
   const given = card();
   given.capabilities.extensions = [{uri: APPEARANCE_EXTENSION, params: look}];
-  const parsed = parseAgentCard(given, CARD_URL).appearance.configuration
-    .offers;
+  const parsed = parseAgentCard(given, CARD_URL).appearance.configuration.ads;
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].icon_image_url, undefined);
   assert.deepEqual(parsed[0].badge_image_url, {
@@ -2144,12 +2143,12 @@ test('public card appearance cannot send the guest to private-network offer imag
     {account_id: -1, inbox_id: '', agent_card: CARD_URL}
   );
   assert.deepEqual(
-    hosted.sharedConfiguration.offers,
+    hosted.sharedConfiguration.ads,
     JSON.parse(JSON.stringify(parsed))
   );
   assert.equal(
     parseAgentCard(given, 'http://localhost:3300/card.json').appearance
-      .configuration.offers.length,
+      .configuration.ads.length,
     2
   );
 });
@@ -2324,56 +2323,6 @@ test('the page takes the contact form when it gives a handler, and its answer go
   assert.equal(submitted.length, 0);
   handler({source: iframeWindow, origin: 'https://chat.example', data});
   assert.deepEqual(submitted, [{email: 'ada@guest.example'}]);
-});
-
-test('only the open chat can expand the launcher for its assistant sidecar', () => {
-  const iframeWindow = {};
-  const acknowledgments = [];
-  const bridge = {
-    iframeRef: {contentWindow: iframeWindow},
-    getIframeUrl: () => 'https://chat.example/',
-    logger: {debug() {}, warn() {}},
-    hasValidPayloadIdentity: () => true,
-    state: {isOpen: true, assistantSidebarOpen: false},
-    setState(change, callback) {
-      Object.assign(this.state, change);
-      if (callback) callback();
-    },
-    send(event, payload) {
-      acknowledgments.push([event, {...payload}]);
-    },
-  };
-  const handle = bundledLauncherHandler('postMessageHandlers', bridge);
-  const event = (
-    open,
-    source = iframeWindow,
-    origin = 'https://chat.example'
-  ) =>
-    handle({
-      source,
-      origin,
-      data: {
-        event: 'assistant:sidebar',
-        payload: {open, requestId: acknowledgments.length + 1},
-      },
-    });
-  event(true, {});
-  event(true, iframeWindow, 'https://attacker.example');
-  event('true');
-  assert.equal(bridge.state.assistantSidebarOpen, false);
-  assert.equal(acknowledgments.length, 0);
-  event(true);
-  assert.equal(bridge.state.assistantSidebarOpen, true);
-  event(false);
-  assert.equal(bridge.state.assistantSidebarOpen, false);
-  bridge.state.isOpen = false;
-  event(true);
-  assert.equal(bridge.state.assistantSidebarOpen, false);
-  assert.deepEqual(acknowledgments, [
-    ['assistant:sidebar:layout', {open: true, requestId: 1}],
-    ['assistant:sidebar:layout', {open: false, requestId: 2}],
-    ['assistant:sidebar:layout', {open: false, requestId: 3}],
-  ]);
 });
 
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {

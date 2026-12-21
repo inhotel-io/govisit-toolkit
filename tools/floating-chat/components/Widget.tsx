@@ -67,7 +67,6 @@ type Config = {
   // The page's language, for the texts of the appearance profile.
   locale?: string;
   browserStorageMode?: string;
-  sidebarTransitions?: string;
   // The code of the appearance profile the embed names, when it names one.
   appearanceProfile?: string;
   // Which of title, subtitle, greeting, newMessagePlaceholder and
@@ -129,7 +128,6 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'assistantType',
     'locale',
     'browserStorageMode',
-    'sidebarTransitions',
     'appearanceProfile',
     'embedKeys',
     'agentCard',
@@ -148,6 +146,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
 type Props = {config: Config};
 type State = {
   config: Config;
+  languageOverride: string | null;
   assistantRemount: boolean;
   // The appearance profile of the assistant in `config.inbox`, once read.
   profile: AppearanceProfile | null;
@@ -172,6 +171,7 @@ class Wrapper extends React.Component<Props, State> {
   unsubscribe: () => void;
   parentOrigin: string | null;
   appearanceRequest: AbortController | null = null;
+  appearanceReadLocale: string | undefined;
   appearanceTimeout: ReturnType<typeof setTimeout> | null = null;
   cardRequest: AbortController | null = null;
   cardTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -187,6 +187,7 @@ class Wrapper extends React.Component<Props, State> {
     );
     this.state = {
       config: props.config,
+      languageOverride: null,
       assistantRemount: false,
       profile: null,
       embed: null,
@@ -215,11 +216,20 @@ class Wrapper extends React.Component<Props, State> {
   componentDidUpdate(_: Props, previous: State) {
     const {inbox, appearanceProfile, locale} = this.state.config;
     const before = previous.config;
+    const sharedChanged =
+      previous.sharedConfiguration !== this.state.sharedConfiguration ||
+      previous.profile !== this.state.profile;
+    const resolvedUI = sharedChanged
+      ? this.resolveLook().appearance.ui
+      : undefined;
 
     if (
       before.inbox !== inbox ||
       before.appearanceProfile !== appearanceProfile ||
-      before.locale !== locale
+      before.locale !== locale ||
+      previous.languageOverride !== this.state.languageOverride ||
+      (resolvedUI?.supportedLocales &&
+        resolvedUI.locale !== this.appearanceReadLocale)
     ) {
       this.loadAppearance();
     }
@@ -317,7 +327,12 @@ class Wrapper extends React.Component<Props, State> {
   // own needs no read.
   loadAppearance = () => {
     this.cancelAppearance();
-    const {inbox, appearanceProfile, locale} = this.state.config;
+    const {inbox, appearanceProfile} = this.state.config;
+    const resolvedUI = this.resolveLook().appearance.ui;
+    const locale = resolvedUI?.supportedLocales
+      ? resolvedUI.locale
+      : this.state.languageOverride || this.state.config.locale;
+    this.appearanceReadLocale = locale;
     const hasOwnProfile =
       !!Number(this.state.config.appearanceInline) ||
       !!embedProfile(this.state.embed, locale);
@@ -373,7 +388,7 @@ class Wrapper extends React.Component<Props, State> {
       hasEmbed &&
       !!embedProfile(
         payload.appearance,
-        {...this.state.config, ...updates}.locale
+        this.state.languageOverride || {...this.state.config, ...updates}.locale
       );
     this.logger.debug('Updating widget config:', updates);
 
@@ -429,11 +444,34 @@ class Wrapper extends React.Component<Props, State> {
       this.state.card && this.state.cardFor === address
         ? this.state.card
         : null;
-    const profile =
-      embedProfile(this.state.embed, config.locale) ||
+    const profileLocale =
+      uiConfig.locale(this.state.languageOverride || config.locale) || 'en';
+    const profileFor = (locale: string) =>
+      embedProfile(this.state.embed, locale) ||
       (isCardMode
-        ? embedProfile(card && card.appearance, config.locale)
+        ? embedProfile(card && card.appearance, locale)
         : this.state.profile);
+    const initialProfile = profileFor(profileLocale);
+    const shared = uiConfig.overlay(
+      uiConfig.sanitize(initialProfile?.configuration, false),
+      uiConfig.sanitize(this.state.sharedConfiguration, false)
+    );
+    const selected =
+      this.state.sharedAgent?.agent_card_url === address
+        ? this.state.sharedAgent
+        : null;
+    const requested =
+      uiConfig.locale(
+        this.state.languageOverride || shared.locale || config.locale
+      ) || 'en';
+    const supported = shared.supported_locales as string[] | undefined;
+    const language = supported?.length
+      ? uiConfig
+          .languageCandidates(requested)
+          .find((tag: string) => supported.includes(tag)) || supported[0]
+      : requested;
+    const profile =
+      language === profileLocale ? initialProfile : profileFor(language);
     const baseAppearance = resolveAppearance(
       profile,
       {
@@ -453,15 +491,6 @@ class Wrapper extends React.Component<Props, State> {
       },
       embedKeys(config.embedKeys)
     );
-    const shared = uiConfig.overlay(
-      uiConfig.sanitize(profile?.configuration, false),
-      uiConfig.sanitize(this.state.sharedConfiguration, false)
-    );
-    const selected =
-      this.state.sharedAgent?.agent_card_url === address
-        ? this.state.sharedAgent
-        : null;
-    const language = shared.locale || config.locale || 'en';
     const mode =
       this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
     const legacyTextKeys = [];
@@ -495,6 +524,19 @@ class Wrapper extends React.Component<Props, State> {
       legacyTextKeys
     );
     return {appearance, card};
+  };
+
+  selectLocale = (language: string) => {
+    const locale = uiConfig.locale(language);
+    const {appearance} = this.resolveLook();
+    const supported =
+      appearance.ui?.supportedLocales || uiConfig.catalogLocales();
+    if (
+      !locale ||
+      (!supported.includes(locale) && locale !== appearance.ui?.locale)
+    )
+      return;
+    this.setState({languageOverride: locale});
   };
 
   render() {
@@ -547,7 +589,14 @@ class Wrapper extends React.Component<Props, State> {
       selected?.agent_card_url === currentAddress
         ? selected.avatar_url
         : undefined;
-    const locale = appearance.ui?.locale || config.locale;
+    const locale =
+      appearance.ui?.locale ||
+      this.state.languageOverride ||
+      uiConfig.locale(config.locale) ||
+      'en';
+    const supportedLocales =
+      appearance.ui?.supportedLocales ||
+      Array.from(new Set([locale, ...uiConfig.catalogLocales()]));
     const identity =
       selected?.agent_card_url === currentAddress ? selected : null;
     const details = {
@@ -578,7 +627,8 @@ class Wrapper extends React.Component<Props, State> {
         <ChatWindow
           locale={locale}
           browserStorageMode={browserStorageMode}
-          sidebarTransitions={config.sidebarTransitions === '1'}
+          supportedLocales={supportedLocales}
+          onSelectLocale={this.selectLocale}
           configuredAvatar={configuredAvatar}
           assistantDetails={details.name ? details : undefined}
           onReadAssistantDetails={() => this.loadCard(true)}

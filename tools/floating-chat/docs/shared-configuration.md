@@ -179,7 +179,7 @@ consumer-specific adapters may map to their existing component APIs.
 
 A deployment can supply a localized `privacy_notice_text`, a
 `privacy_policy_url`, and an optional `privacy_policy_link_text`. These are
-available in the widget. The notice is optional above the composer, and the policy link appears in the footer next to any branding. The deployment must present the relevant privacy information at the time it collects personal data. Set `browser_storage_mode` to `memory` to keep
+available in the widget. The notice is optional above the composer, and the policy link appears in the header information panel with any branding. The deployment must present the relevant privacy information at the time it collects personal data. Set `browser_storage_mode` to `memory` to keep
 conversation state and launcher storage in memory only (no reads or writes
 of the widget's existing browser history, context, or launcher identifiers).
 The backward-compatible `persistent` mode keeps the existing browser storage
@@ -199,30 +199,30 @@ consent collection, record, withdrawal and backend retention/deletion flow
 needs coordination with the website's consent mechanism and the connected
 services.
 
-## Offers
+## Ads
 
-A page or managed appearance profile can supply `offers`, a list
-of website or third-party promotions to surface inside the open chat. Each entry has
+A page or managed appearance profile can supply `ads`, a list
+of website or third-party promotions and recommendations to surface inside the open chat. Each entry has
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
-`badge_image_url`. A deployment controls the offer wording and actual
-activation URL. Supplying an empty list disables its offers. Multiple offers
+`badge_image_url`. A deployment controls the ad wording and actual
+activation URL. Supplying an empty list disables its ads. Multiple ads
 rotate every eight seconds with a crossfade. A vertical stack of compact
-rounded selectors in the offer bar highlights the active offer and allows
-direct selection. A single offer has no selectors. Rotation pauses on hover
+rounded selectors in the ad bar highlights the active ad and allows
+direct selection. A single ad has no selectors. Rotation pauses on hover
 and keyboard focus, resumes when neither is present, and is disabled for
 reduced-motion preferences.
 
-The `offers_background_color`, `offer_background_color`,
-`offer_background_gradient`, `offer_text_color`, `offer_label_color` and
-`offer_border_color` settings accept light/dark variants, as do the icon and
+The `ads_background_color`, `ad_background_color`,
+`ad_background_gradient`, `ad_text_color`, `ad_label_color` and
+`ad_border_color` settings accept light/dark variants, as do the icon and
 badge image URLs. The composer background can be set independently with
 `composer_background_color`. The older `third_party_offers` and
-`partner_offer_text` names are accepted as aliases.
+`partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
 ```json
 {
-  "offers": [
+  "ads": [
     {
       "code": "direct_booking_reward",
       "text": {
@@ -240,27 +240,19 @@ badge image URLs. The composer background can be set independently with
 }
 ```
 
-Offers are native, disclosed click-out links. Floating Chat does not contact
+Ads are native, disclosed click-out links. Floating Chat does not contact
 an activation URL or send conversation content on its own. Configured image
 URLs are loaded by the browser when rendered, so use trusted static assets
 and account for any third-party requests in the deployment's privacy choices.
 A reward or activation is handled by the destination website after the visitor
-follows the link. Configure a real offer only after its activation destination
+follows the link. Configure a real ad only after its activation destination
 and terms are available.
 
-## Assistant details and mobile layout
+## Chat information and language
 
-Click or tap the assistant’s avatar in a message to open its sidecar. On a wide
-viewport, it expands alongside the chat, toward the center of the page. On
-narrow screens, the assistant details replace the conversation area until the
-visitor closes them. Click the message or details avatar again, or press
-Escape, to close the sidecar. The sidecar uses the selected agent’s name, role,
-organization, cover image and biography. The inHotel metadata extension supplies
-`background_image_url` and `bio`. Other cards fall back to their public description.
-The optional `description_text` in an `agents` entry supports localized profile
-descriptions. Set `assistant_sidebar_enabled: false` to disable the sidebar, and
-use `assistant_sidebar_background_color` and `assistant_sidebar_text_color` to
-style it for light and dark themes.
+The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured and an optional link to the place on GoVisit. Set `govisit_place_url` to a URL or a map of localized place page URLs, and `govisit_place_link_text` to a localized label. The `information_background_color` and `information_text_color` settings accept light/dark variants.
+
+The language button displays each supported language in its own language. By default it offers the built-in translation catalog; set `supported_locales` to an array of BCP 47 language tags to restrict the selector or supply additional languages with localized configuration. A single language hides the control. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
 
 On screens up to 480 CSS pixels wide, and compact touch-screen landscape layouts,
 the open widget fills the viewport and the header close button returns to the

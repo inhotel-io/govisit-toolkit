@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, Flex, Link, Text} from 'theme-ui';
+import {Box, Flex, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -19,10 +19,9 @@ const isCustomerMessage = (msg: any): boolean => {
 const isAgentMessage = (msg: any): boolean => {
   return !!(msg?.user_id || msg?.type === 'agent' || msg?.type === 'bot');
 };
-import ChatHeader from './ChatHeader';
+import ChatHeader, {HeaderPanel} from './ChatHeader';
 import ChatMessages from './ChatMessages';
 import ChatFooter from './ChatFooter';
-import InhotelBranding, {footerLinkStyle} from './InhotelBranding';
 import {shorten, setupPostMessageHandlers, newId} from '../helpers/utils';
 import {
   Message,
@@ -56,7 +55,7 @@ import UnreadMessages from './UnreadMessages';
 import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
 import SupplementalContent from './SupplementalContent';
-import AssistantSidebar, {AssistantDetails} from './AssistantSidebar';
+import ChatInformation, {AssistantDetails} from './ChatInformation';
 import {uiText, uiStyle} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
@@ -84,7 +83,8 @@ type Props = {
   assistantDetails?: AssistantDetails;
   onReadAssistantDetails?: () => void;
   browserStorageMode?: string;
-  sidebarTransitions?: boolean;
+  supportedLocales?: string[];
+  onSelectLocale?: (locale: string) => void;
   // Any other agent, by its card.
   agent?: CardAgent | null;
   // Whether the page takes the contact form itself, for a card's chat.
@@ -140,9 +140,7 @@ type State = {
   popUpInitialMessage?: boolean;
   shouldDisplayBranding: boolean;
   isMailIconClicked: boolean;
-  isAssistantSidebarOpen: boolean;
-  sidebarReserved: boolean;
-  headerHeight: number;
+  headerPanel: HeaderPanel;
   isContactFormSubmitted: boolean;
   firstName: string;
   lastName: string;
@@ -159,15 +157,8 @@ type State = {
 
 class ChatWindow extends React.Component<Props, State> {
   scrollToEl: any = null;
-  headerObserver: {
-    observe: (element: Element) => void;
-    disconnect: () => void;
-  } | null = null;
   avatarRequest: AbortController | null = null;
   messageRequest: AbortController | null = null;
-  sidebarTimer: ReturnType<typeof setTimeout> | null = null;
-  sidebarRequestId = 0;
-  sidebarDesiredOpen = false;
   avatarTimeout: ReturnType<typeof setTimeout> | null = null;
   subscriptions: Array<() => void> = [];
   logger: Logger;
@@ -224,9 +215,7 @@ class ChatWindow extends React.Component<Props, State> {
       popUpInitialMessage: false,
       shouldDisplayBranding: false,
       isMailIconClicked: false,
-      isAssistantSidebarOpen: false,
-      sidebarReserved: false,
-      headerHeight: 0,
+      headerPanel: null,
       isContactFormSubmitted: false,
       firstName: null,
       lastName: null,
@@ -324,16 +313,8 @@ class ChatWindow extends React.Component<Props, State> {
         agentCardAvatarURL: undefined,
         isAvatarLoading: true,
       });
-      this.setAssistantSidebar(false);
+      this.setState({headerPanel: null});
       this.loadAgentAvatar();
-    }
-    if (
-      this.sidebarDesiredOpen &&
-      (!this.props.assistantDetails ||
-        String(this.props.appearance?.ui?.values.assistant_sidebar_enabled) ===
-          'false')
-    ) {
-      this.setAssistantSidebar(false);
     }
     const followed = this.followGreeting();
     // The read of the profile is over and changed no greeting. If the
@@ -470,8 +451,6 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   componentWillUnmount() {
-    this.headerObserver?.disconnect();
-    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
     if (this.messageRequest) this.messageRequest.abort();
     if (this.avatarRequest) this.avatarRequest.abort();
     if (this.avatarTimeout) clearTimeout(this.avatarTimeout);
@@ -511,8 +490,6 @@ class ChatWindow extends React.Component<Props, State> {
         return this.handleInhotelPlan(payload);
       case 'inhotel:ping':
         return this.logger.debug('Pong!');
-      case 'assistant:sidebar:layout':
-        return this.handleSidebarLayout(payload);
       case 'contact:result':
         return this.handleContactResult(payload);
       default:
@@ -587,19 +564,11 @@ class ChatWindow extends React.Component<Props, State> {
 
   handleToggleDisplay = (payload: any = {}) => {
     const isOpen = !!payload.isOpen;
-    if (!isOpen) {
-      if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
-      this.sidebarTimer = null;
-      this.sidebarDesiredOpen = false;
-      this.sidebarRequestId++;
-    }
-
     this.setState(
       {
         isOpen,
         isTransitioning: false,
-        isAssistantSidebarOpen: isOpen && this.state.isAssistantSidebarOpen,
-        sidebarReserved: isOpen && this.state.sidebarReserved,
+        headerPanel: isOpen ? this.state.headerPanel : null,
       },
       () => {
         this.handleVisibilityChange();
@@ -946,72 +915,20 @@ class ChatWindow extends React.Component<Props, State> {
       });
   };
 
-  observeHeader = (element: HTMLDivElement | null) => {
-    this.headerObserver?.disconnect();
-    if (!element) return;
-    const measure = () => {
-      const headerHeight = element.offsetHeight;
-      if (headerHeight !== this.state.headerHeight)
-        this.setState({headerHeight});
-    };
-    measure();
-    const Observer = (window as any).ResizeObserver;
-    if (typeof Observer === 'function') {
-      this.headerObserver = new Observer(measure);
-      this.headerObserver.observe(element);
-    }
+  toggleHeaderPanel = (panel: HeaderPanel) => {
+    const next = this.state.headerPanel === panel ? null : panel;
+    this.setState({headerPanel: next});
+    if (next === 'information') this.props.onReadAssistantDetails?.();
   };
 
-  handleSidebarLayout = (payload: any = {}) => {
-    if (payload.requestId !== this.sidebarRequestId) return;
-    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
-    this.sidebarTimer = null;
-    if (payload.open && this.sidebarDesiredOpen) {
-      // The parent has reserved the space. Let the hidden sidebar be painted
-      // behind the chat before running its entrance transition.
-      this.sidebarTimer = setTimeout(() => {
-        this.sidebarTimer = null;
-        this.setState({isAssistantSidebarOpen: true});
-      }, 32);
-    } else {
-      this.setState({sidebarReserved: false, isAssistantSidebarOpen: false});
-    }
-  };
-
-  setAssistantSidebar = (open: boolean) => {
-    if (open === this.sidebarDesiredOpen) return;
-    this.sidebarDesiredOpen = open;
-    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
-    this.sidebarTimer = null;
-    const requestId = ++this.sidebarRequestId;
-    if (!this.props.sidebarTransitions) {
-      this.setState({isAssistantSidebarOpen: open, sidebarReserved: open});
-      this.emit('assistant:sidebar', {open});
-    } else if (open) {
-      this.setState({sidebarReserved: true}, () => {
-        this.emit('assistant:sidebar', {open: true, requestId});
-      });
-    } else {
-      this.setState({isAssistantSidebarOpen: false});
-      // Keep the iframe wide until the sidebar has returned behind the chat.
-      this.sidebarTimer = setTimeout(
-        () => {
-          this.sidebarTimer = null;
-          this.emit('assistant:sidebar', {open: false, requestId});
-        },
-        window.innerWidth >= 680 ? 260 : 0
-      );
-    }
-    if (open) this.props.onReadAssistantDetails?.();
-  };
-
-  toggleAssistantSidebar = () => {
-    this.setAssistantSidebar(!this.sidebarDesiredOpen);
+  selectLocale = (locale: string) => {
+    this.props.onSelectLocale?.(locale);
+    this.setState({headerPanel: null});
   };
 
   handleClickMailIcon = () => {
     if (this.state.isLoading) return;
-    if (this.sidebarDesiredOpen) this.setAssistantSidebar(false);
+    this.setState({headerPanel: null});
     if (this.state.isMailIconClicked) {
       this.contactRequestId = null;
     }
@@ -1319,27 +1236,31 @@ class ChatWindow extends React.Component<Props, State> {
       !!look.branding && (look.source === 'profile' || shouldDisplayBranding);
 
     const assistantDetails = this.props.assistantDetails;
-    const canShowSidebar =
-      !!assistantDetails &&
-      String(values?.assistant_sidebar_enabled) !== 'false';
-    const sidebarOpen =
-      canShowSidebar && this.state.isAssistantSidebarOpen && !isFormOpen;
-    const sidebarReserved = this.state.sidebarReserved;
     const assistantAvatarURL =
       this.props.configuredAvatar ||
       (inboxId || !agent ? this.state.agentCardAvatarURL : agent.iconUrl);
     const assistantAvatarLoading =
       !this.props.configuredAvatar &&
       (inboxId || !agent ? this.state.isAvatarLoading : agent.isReading);
-    const sidebarSide = this.props.position === 'left' ? 'right' : 'left';
-    const chatSide = sidebarSide === 'left' ? 'right' : 'left';
+    const information =
+      assistantDetails ||
+      hasBranding ||
+      values?.govisit_place_url ||
+      values?.privacy_policy_url ? (
+        <ChatInformation
+          details={assistantDetails}
+          avatarURL={assistantAvatarURL}
+          branding={hasBranding ? look.branding : undefined}
+          ui={ui}
+        />
+      ) : null;
 
     return (
       <Box
         id="widgetContainer"
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && sidebarOpen)
-            this.setAssistantSidebar(false);
+          if (event.key === 'Escape' && this.state.headerPanel)
+            this.setState({headerPanel: null});
         }}
         lang={locale}
         dir={direction}
@@ -1375,34 +1296,24 @@ class ChatWindow extends React.Component<Props, State> {
               ? uiStyle(values, {body_background_gradient: 'backgroundImage'})
               : {}),
             flexDirection: 'column',
-            height: sidebarOpen ? 'auto' : '100%',
+            height: '100%',
             width: '100%',
-            flex: sidebarOpen ? '0 0 auto' : 1,
-            ...(sidebarReserved
-              ? {
-                  '@media screen and (min-width: 680px)': {
-                    position: 'absolute',
-                    top: 0,
-                    [chatSide]: 0,
-                    height: '100%',
-                    width: 'calc(100% - 240px)',
-                    zIndex: 2,
-                    minWidth: 0,
-                    borderRadius: values?.window_border_radius || '16px',
-                    boxShadow:
-                      sidebarSide === 'left'
-                        ? '-6px 0 12px -5px rgba(0,0,0,.22)'
-                        : '6px 0 12px -5px rgba(0,0,0,.22)',
-                  },
-                }
-              : {}),
+            flex: 1,
             minHeight: 0,
             overflow: 'hidden',
           }}
         >
-          <Box ref={this.observeHeader} sx={{flexShrink: 0}}>
+          <Box sx={{flexShrink: 0, position: 'relative', zIndex: 2}}>
             <ChatHeader
               header={look.header}
+              panel={this.state.headerPanel}
+              information={information}
+              locales={this.props.supportedLocales}
+              locale={locale}
+              onTogglePanel={this.toggleHeaderPanel}
+              onSelectLocale={
+                this.props.onSelectLocale ? this.selectLocale : undefined
+              }
               ui={ui}
               canClose={isCloseable && !this.isOnDeprecatedVersion()}
               onClose={this.emitCloseWindow}
@@ -1415,10 +1326,7 @@ class ChatWindow extends React.Component<Props, State> {
 
           <Box
             sx={{
-              display: sidebarOpen ? 'none' : 'flex',
-              ...(sidebarOpen
-                ? {'@media screen and (min-width: 680px)': {display: 'flex'}}
-                : {}),
+              display: 'flex',
               flex: 1,
               minHeight: 0,
               flexDirection: 'column',
@@ -1433,10 +1341,6 @@ class ChatWindow extends React.Component<Props, State> {
                 isReplying={this.state.shouldShowMessageLoading}
                 avatarURL={assistantAvatarURL}
                 isAvatarLoading={assistantAvatarLoading}
-                onToggleAssistant={
-                  canShowSidebar ? this.toggleAssistantSidebar : undefined
-                }
-                assistantSidebarOpen={sidebarOpen}
                 replyingAvatarURL={this.state.avatarURL}
                 replies={replies.length ? replies : offered}
                 isSuggestions={!replies.length && offered.length > 0}
@@ -1550,47 +1454,6 @@ class ChatWindow extends React.Component<Props, State> {
             )}
           </Box>
 
-          {(hasBranding || values?.privacy_policy_url) && (
-            <Box
-              sx={{
-                bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
-                display: sidebarOpen ? 'none' : 'flex',
-                ...(sidebarOpen
-                  ? {'@media screen and (min-width: 680px)': {display: 'flex'}}
-                  : {}),
-                justifyContent: 'space-evenly',
-                color:
-                  values?.branding_text_color ||
-                  (ui?.mode === 'dark' ? '#cbd5e1' : '#4b5563'),
-                '& > *': {
-                  minWidth: 0,
-                  maxWidth:
-                    hasBranding && values?.privacy_policy_url ? '48%' : '100%',
-                  overflowWrap: 'anywhere',
-                },
-                alignItems: 'center',
-                flexShrink: 0,
-                textAlign: 'center',
-                py: 1,
-              }}
-            >
-              {hasBranding && (
-                <InhotelBranding {...look.branding} color="inherit" />
-              )}
-              {values?.privacy_policy_url && (
-                <Link
-                  href={values.privacy_policy_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={{...footerLinkStyle, fontSize: '0.75rem'}}
-                  data-component="PrivacyPolicy"
-                >
-                  {uiText(ui, 'privacy_policy_link_text', 'Privacy policy')}
-                </Link>
-              )}
-            </Box>
-          )}
-
           <img
             alt="InHotel"
             src="https://cdn.prod.website-files.com/657ae60d92ed823479730a3f/67fb02a683fe906731362325_inhotel-logo-green-400.svg"
@@ -1598,17 +1461,6 @@ class ChatWindow extends React.Component<Props, State> {
             height="0"
           />
         </Flex>
-        {sidebarReserved && assistantDetails && (
-          <AssistantSidebar
-            details={assistantDetails}
-            avatarURL={assistantAvatarURL}
-            ui={ui}
-            side={sidebarSide}
-            visible={sidebarOpen}
-            headerHeight={this.state.headerHeight}
-            onClose={() => this.setAssistantSidebar(false)}
-          />
-        )}
       </Box>
     );
   }

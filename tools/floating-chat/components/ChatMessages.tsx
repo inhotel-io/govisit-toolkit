@@ -26,8 +26,6 @@ type Props = {
   onRetryMessage: (id: string) => void;
   canRetry: boolean;
   onFeedback?: (id: string, rating: FeedbackRating) => void;
-  onToggleAssistant?: () => void;
-  assistantSidebarOpen?: boolean;
   scrollRef: (el: HTMLDivElement | null) => void;
   // The `Messages` values of the UI's library.
   look: MessagesAppearance;
@@ -50,8 +48,6 @@ const ChatMessages = ({
   onRetryMessage,
   canRetry,
   onFeedback,
-  onToggleAssistant,
-  assistantSidebarOpen,
   scrollRef,
   look,
   ui,
@@ -63,8 +59,6 @@ const ChatMessages = ({
     hasFeedback: look.hasFeedback,
     onFeedback,
     ui,
-    onToggleAssistant,
-    assistantSidebarOpen,
   };
 
   return (

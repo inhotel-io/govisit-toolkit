@@ -2,7 +2,7 @@ import React from 'react';
 import {Box, Flex} from 'theme-ui';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import SenderAvatar, {AvatarToggle} from './SenderAvatar';
+import SenderAvatar from './SenderAvatar';
 import ChatMessageBody from './ChatMessageBody';
 import {FeedbackRating, Message, User} from '../helpers/types';
 import MessageFeedback from './MessageFeedback';
@@ -63,8 +63,6 @@ type Props = {
   hasAvatar?: boolean;
   hasFeedback?: boolean;
   onFeedback?: (id: string, rating: FeedbackRating) => void;
-  onToggleAssistant?: () => void;
-  assistantSidebarOpen?: boolean;
   onRetryMessage?: (id: string) => void;
   canRetry?: boolean;
 };
@@ -85,8 +83,6 @@ const ChatMessage = ({
   hasAvatar = true,
   hasFeedback = false,
   onFeedback,
-  onToggleAssistant,
-  assistantSidebarOpen = false,
   onRetryMessage,
   canRetry = false,
 }: Props) => {
@@ -200,38 +196,15 @@ const ChatMessage = ({
   return (
     <Box pr={4} pl={0} pb={isLastInGroup ? 3 : 2}>
       <Flex sx={{justifyContent: 'flex-start', alignItems: 'flex-end'}}>
-        {hasAvatar &&
-          (onToggleAssistant ? (
-            <AvatarToggle
-              onClick={onToggleAssistant}
-              expanded={assistantSidebarOpen}
-              label={uiText(
-                ui,
-                assistantSidebarOpen
-                  ? 'close_assistant_sidebar_text'
-                  : 'open_assistant_sidebar_text',
-                assistantSidebarOpen
-                  ? 'Hide assistant details'
-                  : 'Show assistant details'
-              )}
-            >
-              <SenderAvatar
-                name={identifer}
-                user={user}
-                isBot={isBot}
-                avatarURL={avatarURL}
-                isAvatarLoading={isAvatarLoading}
-              />
-            </AvatarToggle>
-          ) : (
-            <SenderAvatar
-              name={identifer}
-              user={user}
-              isBot={isBot}
-              avatarURL={avatarURL}
-              isAvatarLoading={isAvatarLoading}
-            />
-          ))}
+        {hasAvatar && (
+          <SenderAvatar
+            name={identifer}
+            user={user}
+            isBot={isBot}
+            avatarURL={avatarURL}
+            isAvatarLoading={isAvatarLoading}
+          />
+        )}
         {!shouldShowLoader && (
           <ChatMessageBody
             className={

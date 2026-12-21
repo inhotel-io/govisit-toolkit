@@ -17,17 +17,17 @@ const controlStyle = {
   '&:focus-visible': {outline: '2px solid currentColor'},
 };
 
-// Offers are native links. The carousel never opens a destination itself.
+// Ads are native links. The carousel never opens a destination itself.
 const SupplementalContent = ({ui}: {ui?: UISettings}) => {
-  const offers = ui?.offers || [];
+  const ads = ui?.ads || [];
   const values = ui?.values;
   const dark = ui?.mode === 'dark';
   const [index, setIndex] = React.useState(0);
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
-  const multiple = offers.length > 1;
-  const active = index % (offers.length || 1);
+  const multiple = ads.length > 1;
+  const active = index % (ads.length || 1);
 
   React.useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -41,19 +41,18 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
   React.useEffect(() => {
     if (!multiple || hovered || focused || reducedMotion) return;
     const timer = window.setTimeout(
-      () => setIndex((current) => (current + 1) % offers.length),
+      () => setIndex((current) => (current + 1) % ads.length),
       rotationInterval
     );
     return () => window.clearTimeout(timer);
-  }, [multiple, offers.length, active, hovered, focused, reducedMotion]);
+  }, [multiple, ads.length, active, hovered, focused, reducedMotion]);
 
-  if (!offers.length) return null;
+  if (!ads.length) return null;
 
-  const controlColor =
-    values?.offer_label_color || (dark ? '#b3bfd0' : '#596576');
+  const controlColor = values?.ad_label_color || (dark ? '#b3bfd0' : '#596576');
   return (
     <Box
-      data-component="Offers"
+      data-component="Ads"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -63,7 +62,7 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
       }}
       sx={{
         flexShrink: 0,
-        bg: values?.offers_background_color || (dark ? '#202a38' : '#f1f4f5'),
+        bg: values?.ads_background_color || (dark ? '#202a38' : '#f1f4f5'),
         px: 3,
         py: 2,
         fontSize: 1,
@@ -71,13 +70,13 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
     >
       <Flex sx={{alignItems: 'center', gap: 2}}>
         <Box sx={{display: 'grid', flex: 1, minWidth: 0}}>
-          {offers.map((offer, i) => {
+          {ads.map((ad, i) => {
             const visible = active === i;
             return (
               <Link
-                key={offer.code}
-                href={offer.target_url}
-                title={offer.tooltip_text || offer.text}
+                key={ad.code}
+                href={ad.target_url}
+                title={ad.tooltip_text || ad.text}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
                 aria-hidden={!visible}
@@ -87,17 +86,15 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                   opacity: visible ? 1 : 0,
                   pointerEvents: visible ? 'auto' : 'none',
                   transition: reducedMotion ? 'none' : 'opacity 0.35s ease',
-                  color: values?.offer_text_color || 'text',
+                  color: values?.ad_text_color || 'text',
                   bg:
-                    values?.offer_background_color ||
-                    (dark ? '#2b3749' : '#fff'),
-                  backgroundImage: values?.offer_background_gradient,
+                    values?.ad_background_color || (dark ? '#2b3749' : '#fff'),
+                  backgroundImage: values?.ad_background_gradient,
                   textDecoration: 'none',
                   p: 2,
                   border: '1px solid',
                   borderColor:
-                    values?.offer_border_color ||
-                    (dark ? '#42516a' : '#dbe3e9'),
+                    values?.ad_border_color || (dark ? '#42516a' : '#dbe3e9'),
                   borderRadius: 8,
                   display: 'flex',
                   alignItems: 'center',
@@ -106,9 +103,9 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                   '&:hover, &:focus-visible': {borderColor: controlColor},
                 }}
               >
-                {offer.icon_image_url && (
+                {ad.icon_image_url && (
                   <img
-                    src={offer.icon_image_url}
+                    src={ad.icon_image_url}
                     alt=""
                     referrerPolicy="no-referrer"
                     style={{
@@ -127,8 +124,7 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                       display: 'block',
                     }}
                   >
-                    {offer.disclosure_text ||
-                      uiText(ui, 'offer_label_text', 'Offer')}
+                    {ad.disclosure_text || uiText(ui, 'ad_label_text', 'Ad')}
                   </Text>
                   <Text
                     sx={{fontWeight: 'bold'}}
@@ -139,12 +135,12 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                       overflow: 'hidden',
                     }}
                   >
-                    {offer.text}
+                    {ad.text}
                   </Text>
                 </Box>
-                {offer.badge_image_url && (
+                {ad.badge_image_url && (
                   <img
-                    src={offer.badge_image_url}
+                    src={ad.badge_image_url}
                     alt=""
                     referrerPolicy="no-referrer"
                     style={{
@@ -168,22 +164,22 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
               color: controlColor,
             }}
           >
-            {offers.map((offer, i) => (
+            {ads.map((ad, i) => (
               <Button
-                key={offer.code}
+                key={ad.code}
                 variant="unstyled"
                 type="button"
                 aria-label={uiText(
                   ui,
-                  'offer_position_text',
-                  'Offer {current} of {total}',
+                  'ad_position_text',
+                  'Ad {current} of {total}',
                   {
                     current: String(i + 1),
-                    total: String(offers.length),
+                    total: String(ads.length),
                   }
                 )}
                 aria-pressed={active === i}
-                title={offer.text}
+                title={ad.text}
                 onClick={() => setIndex(i)}
                 sx={controlStyle}
               >

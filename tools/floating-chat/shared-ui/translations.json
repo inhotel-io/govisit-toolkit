@@ -31,13 +31,15 @@
     "contact_form_required_fields_text": "Please complete the required fields.",
     "branding_text": "Powered by",
     "privacy_policy_link_text": "Privacy policy",
-    "offer_label_text": "Offer",
-    "offer_position_text": "Offer {current} of {total}",
-    "assistant_sidebar_title_text": "About the assistant",
-    "open_assistant_sidebar_text": "Show assistant details",
-    "close_assistant_sidebar_text": "Hide assistant details",
     "message_feedback_positive_text": "Thumbs up",
-    "message_feedback_negative_text": "Thumbs down"
+    "message_feedback_negative_text": "Thumbs down",
+    "ad_label_text": "Ad",
+    "ad_position_text": "Ad {current} of {total}",
+    "information_title_text": "About this chat",
+    "open_information_text": "Show chat information",
+    "close_information_text": "Hide chat information",
+    "govisit_place_link_text": "View on GoVisit",
+    "language_selector_text": "Change language"
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -71,13 +73,15 @@
     "contact_form_required_fields_text": "Vyplňte prosím povinná pole.",
     "branding_text": "Provozuje",
     "privacy_policy_link_text": "Zásady ochrany osobních údajů",
-    "offer_label_text": "Nabídka",
-    "offer_position_text": "Nabídka {current} z {total}",
-    "assistant_sidebar_title_text": "O asistentovi",
-    "open_assistant_sidebar_text": "Zobrazit podrobnosti o asistentovi",
-    "close_assistant_sidebar_text": "Skrýt podrobnosti o asistentovi",
     "message_feedback_positive_text": "Palec nahoru",
-    "message_feedback_negative_text": "Palec dolů"
+    "message_feedback_negative_text": "Palec dolů",
+    "ad_label_text": "Reklama",
+    "ad_position_text": "Reklama {current} z {total}",
+    "information_title_text": "O tomto chatu",
+    "open_information_text": "Zobrazit informace o chatu",
+    "close_information_text": "Skrýt informace o chatu",
+    "govisit_place_link_text": "Zobrazit na GoVisit",
+    "language_selector_text": "Změnit jazyk"
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -111,13 +115,15 @@
     "contact_form_required_fields_text": "Bitte füllen Sie die Pflichtfelder aus.",
     "branding_text": "Bereitgestellt von",
     "privacy_policy_link_text": "Datenschutzerklärung",
-    "offer_label_text": "Angebot",
-    "offer_position_text": "Angebot {current} von {total}",
-    "assistant_sidebar_title_text": "Über den Assistenten",
-    "open_assistant_sidebar_text": "Assistentendetails anzeigen",
-    "close_assistant_sidebar_text": "Assistentendetails ausblenden",
     "message_feedback_positive_text": "Daumen hoch",
-    "message_feedback_negative_text": "Daumen runter"
+    "message_feedback_negative_text": "Daumen runter",
+    "ad_label_text": "Anzeige",
+    "ad_position_text": "Anzeige {current} von {total}",
+    "information_title_text": "Über diesen Chat",
+    "open_information_text": "Chat-Informationen anzeigen",
+    "close_information_text": "Chat-Informationen ausblenden",
+    "govisit_place_link_text": "Auf GoVisit ansehen",
+    "language_selector_text": "Sprache ändern"
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -151,13 +157,15 @@
     "contact_form_required_fields_text": "Veuillez remplir les champs obligatoires.",
     "branding_text": "Propulsé par",
     "privacy_policy_link_text": "Politique de confidentialité",
-    "offer_label_text": "Offre",
-    "offer_position_text": "Offre {current} sur {total}",
-    "assistant_sidebar_title_text": "À propos de l’assistant",
-    "open_assistant_sidebar_text": "Afficher les détails de l’assistant",
-    "close_assistant_sidebar_text": "Masquer les détails de l’assistant",
     "message_feedback_positive_text": "Pouce levé",
-    "message_feedback_negative_text": "Pouce baissé"
+    "message_feedback_negative_text": "Pouce baissé",
+    "ad_label_text": "Annonce",
+    "ad_position_text": "Annonce {current} sur {total}",
+    "information_title_text": "À propos de ce chat",
+    "open_information_text": "Afficher les informations du chat",
+    "close_information_text": "Masquer les informations du chat",
+    "govisit_place_link_text": "Voir sur GoVisit",
+    "language_selector_text": "Changer de langue"
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -191,12 +199,14 @@
     "contact_form_required_fields_text": "Completa los campos obligatorios.",
     "branding_text": "Con tecnología de",
     "privacy_policy_link_text": "Política de privacidad",
-    "offer_label_text": "Oferta",
-    "offer_position_text": "Oferta {current} de {total}",
-    "assistant_sidebar_title_text": "Acerca del asistente",
-    "open_assistant_sidebar_text": "Mostrar detalles del asistente",
-    "close_assistant_sidebar_text": "Ocultar detalles del asistente",
     "message_feedback_positive_text": "Me gusta",
-    "message_feedback_negative_text": "No me gusta"
+    "message_feedback_negative_text": "No me gusta",
+    "ad_label_text": "Anuncio",
+    "ad_position_text": "Anuncio {current} de {total}",
+    "information_title_text": "Acerca de este chat",
+    "open_information_text": "Mostrar información del chat",
+    "close_information_text": "Ocultar información del chat",
+    "govisit_place_link_text": "Ver en GoVisit",
+    "language_selector_text": "Cambiar idioma"
   }
 }

@@ -14,6 +14,7 @@ const Thumb = ({down, selected}: {down: boolean; selected: boolean}) => (
     <path
       d="M7 9.5L13.5 3c1.4.3 2 1.1 2 2.3L14 9h6a2 2 0 0 1 1.9 2.5l-2.6 7.2A2 2 0 0 1 17.4 20H7V9.5zm-5 0h3V20H2z"
       fill={selected ? 'currentColor' : 'none'}
+      fillOpacity={selected ? 0.24 : 0}
       stroke="currentColor"
       strokeWidth="1.5"
       strokeLinecap="round"
@@ -62,9 +63,9 @@ const MessageFeedback = ({
             borderRadius: '50%',
             display: 'grid',
             placeItems: 'center',
-            opacity: selected ? 1 : 0.6,
+            opacity: 0.6,
             cursor: 'pointer',
-            '&:hover': {opacity: 1, bg: 'transparent'},
+            '&:hover': {opacity: 0.78, bg: 'transparent'},
             '&:focus-visible': {outline: '2px solid currentColor'},
           }}
         >

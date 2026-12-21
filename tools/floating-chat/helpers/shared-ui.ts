@@ -4,7 +4,7 @@ import translations from '../shared-ui/translations.json';
 import type {Appearance} from './appearance';
 
 export type UIValues = Record<string, string>;
-export type Offer = {
+export type Ad = {
   code: string;
   text: string;
   target_url: string;
@@ -18,7 +18,8 @@ export type UISettings = {
   locale: string;
   mode: 'light' | 'dark';
   variables?: Record<string, string>;
-  offers?: Offer[];
+  ads?: Ad[];
+  supportedLocales?: string[];
 };
 
 const catalog = translations as Record<string, UIValues>;
@@ -72,7 +73,7 @@ export function applySharedAppearance(
   legacyTextKeys: string[] = []
 ): Appearance {
   const locale = uiConfig.locale(language) || 'en';
-  const {offers, ...resolved} = uiConfig.resolve(
+  const {ads, supported_locales, ...resolved} = uiConfig.resolve(
     configuration,
     locale,
     mode,
@@ -81,7 +82,8 @@ export function applySharedAppearance(
   const values = resolved as UIValues;
   if (
     !Object.keys(values).length &&
-    !offers?.length &&
+    !ads?.length &&
+    !supported_locales?.length &&
     locale === 'en' &&
     mode === 'light'
   )
@@ -98,7 +100,8 @@ export function applySharedAppearance(
     locale,
     mode,
     variables,
-    offers: offers as Offer[],
+    ads: ads as Ad[],
+    supportedLocales: supported_locales as string[],
   };
   const display = (key: string, existing?: string) => {
     if (values[key])

@@ -32,8 +32,25 @@ function createUIConfig(schema, catalog) {
     } catch (_) {}
     return undefined;
   };
+  const localizedUrl = (value, validate = url) => {
+    if (!record(value)) return validate(value);
+    const result = {};
+    for (const key of Object.keys(value).slice(0, 100)) {
+      const tag = locale(key),
+        address = validate(value[key]);
+      if (tag && address) result[tag] = address;
+    }
+    return Object.keys(result).length ? result : undefined;
+  };
+  const locales = (value) => {
+    if (!Array.isArray(value)) return undefined;
+    const result = [
+      ...new Set(value.slice(0, 100).map(locale).filter(Boolean)),
+    ];
+    return result.length ? result : undefined;
+  };
   // Preserve the public-agent boundary for destinations and automatically
-  // loaded offer images, on both sides of the iframe.
+  // loaded ad images, on both sides of the iframe.
   function isLocalHost(hostname) {
     const host = hostname.toLowerCase().replace(/\.$/, '');
     if (host === 'localhost' || /\.(localhost|local)$/.test(host)) return true;
@@ -61,11 +78,18 @@ function createUIConfig(schema, catalog) {
       value && isLocalHost(new URL(value).hostname);
     if (isLocalAddress(configuration.privacy_policy_url))
       delete configuration.privacy_policy_url;
-    if (configuration.offers) {
-      configuration.offers = configuration.offers
-        .filter((offer) => !isLocalAddress(offer.target_url))
-        .map((offer) => {
-          const safe = {...offer};
+    if (configuration.govisit_place_url) {
+      const safe = localizedUrl(configuration.govisit_place_url, (address) =>
+        isLocalAddress(address) ? undefined : address
+      );
+      if (safe) configuration.govisit_place_url = safe;
+      else delete configuration.govisit_place_url;
+    }
+    if (configuration.ads) {
+      configuration.ads = configuration.ads
+        .filter((ad) => !isLocalAddress(ad.target_url))
+        .map((ad) => {
+          const safe = {...ad};
           for (const field of ['icon_image_url', 'badge_image_url']) {
             const asset = safe[field];
             if (record(asset)) {
@@ -200,6 +224,12 @@ function createUIConfig(schema, catalog) {
         case 'texts':
           checked = textMap(value);
           break;
+        case 'localized_url':
+          checked = localizedUrl(value);
+          break;
+        case 'locales':
+          checked = locales(value);
+          break;
         case 'locale':
           checked = locale(value);
           break;
@@ -215,8 +245,8 @@ function createUIConfig(schema, catalog) {
         case 'agents':
           checked = agents(value);
           break;
-        case 'offers':
-          checked = offers(value);
+        case 'ads':
+          checked = ads(value);
           break;
         case 'boolean':
           checked =
@@ -267,7 +297,7 @@ function createUIConfig(schema, catalog) {
   }
   const themeValue = (value, mode) =>
     record(value) ? value[mode] || value.light || value.dark : value;
-  function offers(value) {
+  function ads(value) {
     if (!Array.isArray(value)) return undefined;
     const seen = new Set();
     const result = [];
@@ -389,17 +419,23 @@ function createUIConfig(schema, catalog) {
       const prop = properties[key],
         value = configuration[key];
       if (prop.type === 'texts') result[key] = localized(value, language);
-      else if (prop.type === 'offers')
+      else if (prop.type === 'localized_url') {
+        result[key] = record(value)
+          ? [...languageCandidates(language), 'en']
+              .map((tag) => value[tag])
+              .find(Boolean)
+          : value;
+      } else if (prop.type === 'ads')
         result[key] = value
-          .map((offer) => ({
-            ...offer,
-            text: localized(offer.text, language),
-            tooltip_text: localized(offer.tooltip_text, language),
-            disclosure_text: localized(offer.disclosure_text, language),
-            icon_image_url: themeValue(offer.icon_image_url, colorMode),
-            badge_image_url: themeValue(offer.badge_image_url, colorMode),
+          .map((ad) => ({
+            ...ad,
+            text: localized(ad.text, language),
+            tooltip_text: localized(ad.tooltip_text, language),
+            disclosure_text: localized(ad.disclosure_text, language),
+            icon_image_url: themeValue(ad.icon_image_url, colorMode),
+            badge_image_url: themeValue(ad.badge_image_url, colorMode),
           }))
-          .filter((offer) => offer.text);
+          .filter((ad) => ad.text);
       else if (
         [
           'color',
@@ -464,6 +500,7 @@ function createUIConfig(schema, catalog) {
     pageLanguage,
     localized,
     locale,
+    catalogLocales: () => Object.keys(catalog),
     url,
     languageCandidates,
     defaultText,

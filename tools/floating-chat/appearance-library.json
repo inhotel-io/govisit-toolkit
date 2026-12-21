@@ -326,7 +326,7 @@
     {
       "name": "Branding",
       "kind": "component",
-      "description": "The \"Powered by\" line at the bottom.",
+      "description": "The \"Powered by\" line in the chat information panel.",
       "props": [
         {
           "name": "texts",
