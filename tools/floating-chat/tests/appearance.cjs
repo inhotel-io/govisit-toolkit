@@ -4740,6 +4740,53 @@ test('the launcher forwards outside clicks only to its open, loaded iframe and r
   assert.equal(listeners.click, undefined);
 });
 
+test('the launcher exposes keyboard controls and restores focus on closing', () => {
+  assert.match(launcher, /className: 'Inhotel-toggleButton',\s*type: 'button'/);
+  assert.match(launcher, /'aria-controls': 'InhotelChatWindowFrame'/);
+  assert.match(
+    launcher,
+    /id: 'InhotelChatWindowFrame',[\s\S]*?tabIndex: o \? 0 : -1/
+  );
+  assert.match(
+    launcher,
+    /WidgetToggle: \{[\s\S]*?'&:focus': \{\s*outline: '2px solid #fff !important'/
+  );
+  const focused = [];
+  const button = {focus: () => focused.push('launcher')};
+  const frame = {focus: () => focused.push('chat')};
+  const page = {activeElement: button, querySelector: () => button};
+  const bridge = {iframeRef: frame, props: {}, send() {}};
+  const emit = bundledLauncherHandler('emitToggleEvent', bridge, {
+    document: page,
+  });
+  emit(true);
+  page.activeElement = frame;
+  emit(false);
+  page.activeElement = {};
+  emit(true);
+  emit(false);
+  // Preserve the keyboard intent when a mobile launcher has already been hidden.
+  emit(true, true);
+  assert.deepEqual(focused, ['chat', 'launcher', 'chat']);
+});
+
+test('Escape dismisses a header panel first, then closes a closeable chat', () => {
+  const instance = chat();
+  let closed = 0;
+  instance.emitCloseWindow = () => closed++;
+  const escape = () =>
+    instance.render().props.onKeyDown({key: 'Escape', preventDefault() {}});
+  instance.toggleHeaderPanel('information');
+  escape();
+  assert.equal(instance.state.headerPanel, null);
+  assert.equal(closed, 0);
+  escape();
+  assert.equal(closed, 1);
+  instance.props = {...instance.props, isCloseable: false};
+  escape();
+  assert.equal(closed, 1);
+});
+
 test('the launcher wires the profile into its settings and the iframe configuration', () => {
   for (const wiring of [
     // The bootstrap hands the named profile to the launcher component,

@@ -1314,7 +1314,13 @@ class ChatWindow extends React.Component<Props, State> {
         id="widgetContainer"
         onClickCapture={this.handleHeaderPanelOutsideClick}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') this.dismissHeaderPanel();
+          if (event.key !== 'Escape') return;
+          if (this.state.headerPanel) {
+            this.dismissHeaderPanel();
+          } else if (isCloseable) {
+            event.preventDefault();
+            this.emitCloseWindow();
+          }
         }}
         lang={locale}
         dir={direction}

@@ -18445,6 +18445,7 @@ OD =
           bC,
           {
             className: 'Inhotel-toggleButton',
+            type: 'button',
             variant: 'primary',
             p: 0,
             style: Object.assign({color: '#fff'}, r),
@@ -18453,6 +18454,7 @@ OD =
             onClick: i,
             'aria-label': (e ? t.closeLabel : t.openLabel) || (e ? 'Close' : 'Open') + ' chat widget',
             'aria-expanded': e,
+            'aria-controls': 'InhotelChatWindowFrame',
           },
           Q.d.createElement(FC, {
             customIconUrl: o,
@@ -21371,8 +21373,12 @@ OD =
           left: '20px',
         },
         WidgetToggle: {
-          outline: 'none !important',
           border: 'none !important',
+          '&:focus': {
+            outline: '2px solid #fff !important',
+            outlineOffset: '2px',
+            boxShadow: '0 0 0 5px #111827 !important',
+          },
           userSelect: 'none !important',
           cursor: 'pointer',
           width: '60px',
@@ -23077,7 +23083,13 @@ OD =
                 ),
                 n.storage.setCustomerId(t);
             }),
-            (n.emitToggleEvent = function (e) {
+            (n.emitToggleEvent = function (e, moveFocus) {
+              var toggle = document.querySelector('#InhotelChatWidget .Inhotel-toggleButton');
+              var active = document.activeElement;
+              if (moveFocus || (e ? toggle && active === toggle : active === n.iframeRef)) {
+                var focusTarget = e ? n.iframeRef : toggle;
+                if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus({preventScroll: true});
+              }
               n.send('inhotel:toggle', {isOpen: e});
               var t = n.props,
                 r = t.persistOpenState,
@@ -23118,7 +23130,9 @@ OD =
                 t = e.isOpen,
                 r = e.isLoaded,
                 a = e.shouldDisplayNotifications,
-                i = !t;
+                i = !t,
+                toggle = document.querySelector('#InhotelChatWidget .Inhotel-toggleButton'),
+                moveFocus = i ? toggle && document.activeElement === toggle : document.activeElement === n.iframeRef;
               r &&
                 n.props.canToggle &&
                 (!t && a
@@ -23127,13 +23141,13 @@ OD =
                         n.setState(
                           {isOpen: i, isTransitioning: !1},
                           function () {
-                            return n.emitToggleEvent(i);
+                            return n.emitToggleEvent(i, moveFocus);
                           }
                         );
                       }, 200);
                     })
                   : n.setState({isOpen: i}, function () {
-                      return n.emitToggleEvent(i);
+                      return n.emitToggleEvent(i, moveFocus);
                     }));
             });
           // A2A mode - token/accountId validation removed, using inbox_id instead
@@ -23640,7 +23654,10 @@ OD =
                 {
                   ref: h,
                   title: 'InhotelChatWindow Chat Widget Container',
+                  id: 'InhotelChatWindowFrame',
                   className: 'Inhotel-chatWindowContainer',
+                  tabIndex: o ? 0 : -1,
+                  'aria-hidden': !o,
                   sandbox: i,
                   allow: 'clipboard-write',
                   animate: o ? 'open' : 'closed',
