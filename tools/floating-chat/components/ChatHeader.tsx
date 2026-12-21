@@ -1,4 +1,5 @@
 import React from 'react';
+import tinycolor from 'tinycolor2';
 import {Box, Button, Flex, Heading, Text} from 'theme-ui';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
@@ -142,7 +143,23 @@ const ChatHeader = ({
     },
   };
   const count = Number(hasLanguages) + Number(!!information) + Number(canClose);
-  const languageEnd = 8 + (Number(!!information) + Number(canClose)) * 36;
+  const languageBackground =
+    values?.language_selector_background_color ||
+    values?.information_background_color ||
+    'background';
+  const languageColor =
+    values?.language_selector_text_color ||
+    values?.information_text_color ||
+    values?.body_text_color;
+  const tint = tinycolor(languageColor);
+  const languageHover =
+    values?.language_selector_hover_background_color ||
+    (tint.isValid()
+      ? tint.setAlpha(0.08).toRgbString()
+      : ui?.mode === 'dark'
+      ? 'rgba(255,255,255,.08)'
+      : 'rgba(0,0,0,.06)');
+  const currentLanguage = locale?.split('-')[0];
   if (!header && !count) return null;
   return (
     <Box
@@ -273,28 +290,20 @@ const ChatHeader = ({
             minHeight: 0,
             overflowY: 'auto',
             overscrollBehavior: 'contain',
-            ...(panel === 'language'
-              ? {
-                  top: '46px',
-                  insetInlineEnd: `${languageEnd}px`,
-                  width: '220px',
-                  maxWidth: `calc(100% - ${languageEnd + 8}px)`,
-                  bg: 'background',
-                  color: 'text',
-                  borderRadius: '10px',
-                  boxShadow: '0 9px 24px rgba(0,0,0,.17)',
-                  p: '6px',
-                }
-              : {
-                  top: '100%',
-                  insetInlineStart: 0,
-                  insetInlineEnd: 0,
-                  bg: values?.information_background_color || 'background',
-                  color: values?.information_text_color || 'text',
-                  borderRadius: '0 0 14px 14px',
-                  boxShadow: '0 9px 20px rgba(0,0,0,.17)',
-                  p: 3,
-                }),
+            top: '100%',
+            insetInlineStart: 0,
+            insetInlineEnd: 0,
+            bg:
+              panel === 'language'
+                ? languageBackground
+                : values?.information_background_color || 'background',
+            color:
+              panel === 'language'
+                ? languageColor || 'text'
+                : values?.information_text_color || 'text',
+            borderRadius: '0 0 14px 14px',
+            boxShadow: '0 9px 20px rgba(0,0,0,.17)',
+            p: 3,
           }}
         >
           {panel === 'information'
@@ -309,7 +318,7 @@ const ChatHeader = ({
                     key={language}
                     variant="unstyled"
                     type="button"
-                    aria-pressed={language === locale}
+                    aria-pressed={language === currentLanguage}
                     lang={language}
                     onClick={() => onSelectLocale(language)}
                     sx={{
@@ -321,26 +330,31 @@ const ChatHeader = ({
                       width: '100%',
                       bg: 'transparent',
                       color: 'inherit',
-                      fontSize: '13px',
-                      fontWeight: language === locale ? 600 : 400,
-                      py: '8px',
-                      px: '10px',
+                      fontSize: '14px',
+                      fontWeight: language === currentLanguage ? 600 : 400,
+                      py: '10px',
+                      px: '12px',
                       borderRadius: 6,
                       cursor: 'pointer',
-                      '&:hover': {bg: 'muted'},
+                      '&:hover': {bg: languageHover},
                       '&:focus-visible': {outline: '2px solid currentColor'},
                     }}
                   >
                     <Text
                       aria-hidden="true"
-                      sx={{fontSize: '16px', lineHeight: 1}}
+                      sx={{fontSize: '16px', lineHeight: 1, color: 'inherit'}}
                     >
                       {flag}
                     </Text>
-                    <Text>{label}</Text>
+                    <Text sx={{color: 'inherit'}}>{label}</Text>
                     <Text
                       aria-hidden="true"
-                      sx={{fontSize: '11px', opacity: 0.72, fontWeight: 600}}
+                      sx={{
+                        fontSize: '11px',
+                        opacity: 0.72,
+                        fontWeight: 600,
+                        color: 'inherit',
+                      }}
                     >
                       {language.toUpperCase()}
                     </Text>

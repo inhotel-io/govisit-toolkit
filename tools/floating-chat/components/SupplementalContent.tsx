@@ -19,7 +19,13 @@ const controlStyle = {
 };
 
 // Ads are native links. The carousel never opens a destination itself.
-const SupplementalContent = ({ui}: {ui?: UISettings}) => {
+const SupplementalContent = ({
+  ui,
+  contactBackground,
+}: {
+  ui?: UISettings;
+  contactBackground?: string;
+}) => {
   const ads = (ui?.ads || []).slice(0, uiConfig.maxAds);
   const values = ui?.values;
   const dark = ui?.mode === 'dark';
@@ -63,9 +69,13 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
       }}
       sx={{
         flexShrink: 0,
-        bg: values?.ads_background_color || (dark ? '#202a38' : '#f1f4f5'),
+        bg:
+          contactBackground ||
+          values?.ads_background_color ||
+          (dark ? '#202a38' : '#f1f4f5'),
         px: 3,
-        py: 2,
+        pt: contactBackground ? '20px' : 2,
+        pb: 2,
         fontSize: 1,
       }}
     >

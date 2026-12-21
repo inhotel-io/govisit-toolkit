@@ -216,7 +216,7 @@ reduced-motion preferences.
 The `ads_background_color`, `ad_background_color`,
 `ad_background_gradient`, `ad_text_color`, `ad_label_color` and
 `ad_border_color` settings accept light/dark variants, as do the icon and
-badge image URLs. The composer background can be set independently with
+badge image URLs. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
 `composer_background_color`. The older `third_party_offers` and
 `partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
@@ -252,7 +252,9 @@ and terms are available.
 
 The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured and an optional link to the place on GoVisit. Set `govisit_place_url` to a URL or a map of localized place page URLs, and `govisit_place_link_text` to a localized label. The `information_background_color` and `information_text_color` settings accept light/dark variants.
 
-The language button displays alphabetically ordered native language names with representative national flags. By default it offers the built-in translation catalog; set `supported_locales` to an array of BCP 47 language tags to restrict the selector or supply additional languages with localized configuration. A single language hides the control. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
+The language button opens a full-width pull-down panel with alphabetically ordered native language names and representative national flags. Set `supported_locales` to up to eight distinct two-letter BCP 47 primary language codes, for example `["en", "cs", "de", "fr", "es", "it", "pl", "ja"]`. Regional tags such as `en-US` remain valid for localized text maps and page-language detection, but the selector accepts only two-letter codes. If omitted, the widget offers its original five default languages plus the detected page language when it has a two-letter code. A single configured language hides the control. The built-in catalog covers 18 languages (Arabic, Chinese, Czech, Dutch, English, French, German, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Russian, Slovak, Spanish, Turkish and Ukrainian). Additional two-letter languages may be enabled using localized configuration; missing text falls back to the English catalog. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
+
+`language_selector_background_color`, `language_selector_text_color` and `language_selector_hover_background_color` accept light/dark variants. By default the panel inherits the information panel or chat colors, and hovering a row applies a subtle theme-matched tint. The selected language has no permanent background highlight.
 
 On screens up to 480 CSS pixels wide, and compact touch-screen landscape layouts,
 the open widget fills the viewport and the header close button returns to the

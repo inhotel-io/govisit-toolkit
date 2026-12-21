@@ -45,10 +45,24 @@ function createUIConfig(schema, catalog) {
   const locales = (value) => {
     if (!Array.isArray(value)) return undefined;
     const result = [
-      ...new Set(value.slice(0, 100).map(locale).filter(Boolean)),
-    ];
+      ...new Set(
+        value
+          .slice(0, 100)
+          .filter(
+            (tag) => typeof tag === 'string' && /^[a-z]{2}$/i.test(tag.trim())
+          )
+          .map(locale)
+          .filter((tag) => tag && /^[a-z]{2}$/.test(tag))
+      ),
+    ].slice(0, properties.supported_locales.max_items);
     return result.length ? result : undefined;
   };
+  const runtimeLocales = (language, configured) =>
+    locales(configured) ||
+    locales([
+      (locale(language) || 'en').split('-')[0],
+      ...properties.supported_locales.default,
+    ]);
   // Preserve the public-agent boundary for destinations and automatically
   // loaded ad images, on both sides of the iframe.
   function isLocalHost(hostname) {
@@ -500,7 +514,7 @@ function createUIConfig(schema, catalog) {
     pageLanguage,
     localized,
     locale,
-    catalogLocales: () => Object.keys(catalog),
+    runtimeLocales,
     maxAds: properties.ads.max_items,
     url,
     languageCandidates,

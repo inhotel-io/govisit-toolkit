@@ -432,7 +432,11 @@ class Wrapper extends React.Component<Props, State> {
   // or the look a card publishes), and otherwise the settings, as it has
   // always been drawn. A card's chat without a profile takes its name, its
   // description and its questions from the card.
-  resolveLook = (): {appearance: Appearance; card: AgentCard | null} => {
+  resolveLook = (): {
+    appearance: Appearance;
+    card: AgentCard | null;
+    supportedLocales: string[];
+  } => {
     const {config} = this.state;
     const isCardMode = this.isCardMode();
     const address = isCardMode
@@ -465,6 +469,10 @@ class Wrapper extends React.Component<Props, State> {
         this.state.languageOverride || shared.locale || config.locale
       ) || 'en';
     const supported = shared.supported_locales as string[] | undefined;
+    const supportedLocales = uiConfig.runtimeLocales(
+      shared.locale || config.locale,
+      supported
+    );
     const language = supported?.length
       ? uiConfig
           .languageCandidates(requested)
@@ -523,19 +531,13 @@ class Wrapper extends React.Component<Props, State> {
       },
       legacyTextKeys
     );
-    return {appearance, card};
+    return {appearance, card, supportedLocales};
   };
 
   selectLocale = (language: string) => {
     const locale = uiConfig.locale(language);
-    const {appearance} = this.resolveLook();
-    const supported =
-      appearance.ui?.supportedLocales || uiConfig.catalogLocales();
-    if (
-      !locale ||
-      (!supported.includes(locale) && locale !== appearance.ui?.locale)
-    )
-      return;
+    const {supportedLocales} = this.resolveLook();
+    if (!locale || !supportedLocales.includes(locale)) return;
     this.setState({languageOverride: locale});
   };
 
@@ -572,7 +574,7 @@ class Wrapper extends React.Component<Props, State> {
       assistantType,
     } = config;
 
-    const {appearance, card} = this.resolveLook();
+    const {appearance, card, supportedLocales} = this.resolveLook();
     const theme = getThemeConfig({
       primary: appearance.accentColor,
       ui: appearance.ui,
@@ -594,9 +596,6 @@ class Wrapper extends React.Component<Props, State> {
       this.state.languageOverride ||
       uiConfig.locale(config.locale) ||
       'en';
-    const supportedLocales =
-      appearance.ui?.supportedLocales ||
-      Array.from(new Set([locale, ...uiConfig.catalogLocales()]));
     const identity =
       selected?.agent_card_url === currentAddress ? selected : null;
     const details = {

@@ -1225,6 +1225,9 @@ class ChatWindow extends React.Component<Props, State> {
     const hasContactLine =
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
+    const contactBackground =
+      values?.contact_background_color ||
+      (ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)');
     const isFormOpen =
       this.state.isMailIconClicked &&
       (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
@@ -1426,13 +1429,20 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && <SupplementalContent ui={ui} />}
+            {!isFormOpen && (
+              <SupplementalContent
+                ui={ui}
+                contactBackground={
+                  hasContactLine ? contactBackground : undefined
+                }
+              />
+            )}
 
             {look.contact && hasContactLine && (
               <Box
                 px={'20px'}
                 sx={{
-                  bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
+                  bg: contactBackground,
                   flexShrink: 0,
                 }}
                 data-component="Contact"

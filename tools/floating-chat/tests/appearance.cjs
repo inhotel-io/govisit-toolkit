@@ -4022,6 +4022,50 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
 });
 
+test('ads and contact share a background and balance vertical spacing', () => {
+  const configuration = {
+    contact_background_color: {light: '#e2eae4', dark: '#273931'},
+    ads_background_color: '#b2bba3',
+    ads: [
+      {
+        code: 'reward',
+        text: 'Direct booking reward',
+        target_url: 'https://example.com/reward',
+      },
+    ],
+  };
+  for (const [mode, color] of [
+    ['light', '#e2eae4'],
+    ['dark', '#273931'],
+  ]) {
+    const appearance = applySharedAppearance(
+      settingsAppearance({}),
+      configuration,
+      'en',
+      mode
+    );
+    const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
+    const ads = declared(
+      markup,
+      /<div data-component="Ads"[^>]*class="([^"]+)"/
+    ).values;
+    const contact = declared(
+      markup,
+      /<div data-component="Contact"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(ads['background-color'], color);
+    assert.equal(contact['background-color'], color);
+    assert.equal(ads['padding-top'], '20px');
+    assert.equal(ads['padding-bottom'], '8px');
+    const standalone = declared(
+      html(chat({appearance: {...appearance, contact: null}})),
+      /<div data-component="Ads"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(standalone['background-color'], '#b2bba3');
+    assert.equal(standalone['padding-top'], '8px');
+  }
+});
+
 test('ad dot selectors appear only for multiple ads, capped at five', () => {
   const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
     code: 'offer_' + number,
@@ -4140,6 +4184,134 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
       govisit_place_url: {en: 'https://govisit.ai/en/places/example'},
     }
   );
+});
+
+test('the runtime selector accepts at most eight distinct two-letter languages', () => {
+  const configured = [
+    'EN',
+    'en',
+    'en-US',
+    'cs',
+    'jpn',
+    'de',
+    'fr',
+    'es',
+    'it',
+    'pl',
+    'ja',
+    'ar',
+    'ru',
+  ];
+  const expected = ['en', 'cs', 'de', 'fr', 'es', 'it', 'pl', 'ja'];
+  assert.deepEqual(
+    uiConfig.sanitize({supported_locales: configured}).supported_locales,
+    expected
+  );
+  assert.deepEqual(uiConfig.runtimeLocales('ar-EG', configured), expected);
+  assert.deepEqual(uiConfig.runtimeLocales('it-IT'), [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  assert.deepEqual(uiConfig.runtimeLocales('en', ['ja']), ['ja']);
+  const wrapper = widget({inbox: ASSISTANT, locale: 'it-IT'});
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  wrapper.selectLocale('en');
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+    'it',
+    'en',
+    'cs',
+    'de',
+    'fr',
+    'es',
+  ]);
+  wrapper.selectLocale('it');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+  wrapper.state.sharedConfiguration = {supported_locales: configured};
+  wrapper.selectLocale('ar');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+  wrapper.selectLocale('ja');
+  assert.equal(shown(wrapper).ui.locale, 'ja');
+  assert.equal(
+    uiText(shown(wrapper).ui, 'language_selector_text', ''),
+    '言語を変更'
+  );
+});
+
+test('bundled language translations cover every UI label and preserve template variables', () => {
+  const catalog = require('../shared-ui/translations.json');
+  const english = catalog.en;
+  for (const [language, translations] of Object.entries(catalog)) {
+    assert.match(language, /^[a-z]{2}$/);
+    assert.deepEqual(
+      Object.keys(translations).sort(),
+      Object.keys(english).sort()
+    );
+    for (const [key, value] of Object.entries(translations)) {
+      assert.ok(value.trim());
+      assert.deepEqual(
+        (value.match(/\{\w+\}/g) || []).sort(),
+        (english[key].match(/\{\w+\}/g) || []).sort(),
+        `${language}: ${key}`
+      );
+    }
+  }
+  assert.ok(Object.keys(catalog).length >= 18);
+});
+
+test('the language pull-down inherits panel colors and supports themed overrides', () => {
+  const configuration = {
+    information_background_color: {light: '#fafbf5', dark: '#253a34'},
+    information_text_color: {light: '#254238', dark: '#e9f2e8'},
+  };
+  const render = (mode) => {
+    const appearance = applySharedAppearance(
+      settingsAppearance({}),
+      mode === 'dark'
+        ? {
+            ...configuration,
+            language_selector_background_color: '#182b25',
+            language_selector_text_color: '#d1eadf',
+            language_selector_hover_background_color: '#30473d',
+          }
+        : configuration,
+      'en',
+      mode
+    );
+    return html(
+      chat(
+        {
+          appearance,
+          locale: 'en',
+          supportedLocales: ['en', 'cs'],
+          onSelectLocale() {},
+        },
+        {headerPanel: 'language'}
+      )
+    );
+  };
+  const light = render('light');
+  const dark = render('dark');
+  assert.match(light, /background-color:#fafbf5/);
+  assert.match(light, /color:#254238/);
+  assert.match(light, /background-color:rgba\(37,\s*66,\s*56,\s*0.08\)/);
+  assert.match(dark, /background-color:#182b25/);
+  assert.match(dark, /color:#d1eadf/);
+  assert.match(dark, /background-color:#30473d/);
+  for (const markup of [light, dark]) {
+    assert.match(markup, /top:100%/);
+    assert.match(markup, /border-radius:0 0 14px 14px/);
+  }
 });
 
 test('language selection is accessible and independent of the information panel', () => {
