@@ -39,7 +39,8 @@
     "open_information_text": "Show chat information",
     "close_information_text": "Hide chat information",
     "govisit_place_link_text": "View on GoVisit",
-    "language_selector_text": "Change language"
+    "language_selector_text": "Change language",
+    "contact_form_confirmation_email_failed_text": "Your message was sent, but we could not email you a confirmation."
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -81,7 +82,8 @@
     "open_information_text": "Zobrazit informace o chatu",
     "close_information_text": "Skrýt informace o chatu",
     "govisit_place_link_text": "Zobrazit na GoVisit",
-    "language_selector_text": "Změnit jazyk"
+    "language_selector_text": "Změnit jazyk",
+    "contact_form_confirmation_email_failed_text": "Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem."
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -123,7 +125,8 @@
     "open_information_text": "Chat-Informationen anzeigen",
     "close_information_text": "Chat-Informationen ausblenden",
     "govisit_place_link_text": "Auf GoVisit ansehen",
-    "language_selector_text": "Sprache ändern"
+    "language_selector_text": "Sprache ändern",
+    "contact_form_confirmation_email_failed_text": "Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden."
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -165,7 +168,8 @@
     "open_information_text": "Afficher les informations du chat",
     "close_information_text": "Masquer les informations du chat",
     "govisit_place_link_text": "Voir sur GoVisit",
-    "language_selector_text": "Changer de langue"
+    "language_selector_text": "Changer de langue",
+    "contact_form_confirmation_email_failed_text": "Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail."
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -207,7 +211,8 @@
     "open_information_text": "Mostrar información del chat",
     "close_information_text": "Ocultar información del chat",
     "govisit_place_link_text": "Ver en GoVisit",
-    "language_selector_text": "Cambiar idioma"
+    "language_selector_text": "Cambiar idioma",
+    "contact_form_confirmation_email_failed_text": "Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico."
   },
   "it": {
     "header_title_text": "Benvenuto!",
@@ -249,7 +254,8 @@
     "open_information_text": "Mostra informazioni sulla chat",
     "close_information_text": "Nascondi informazioni sulla chat",
     "govisit_place_link_text": "Visualizza su GoVisit",
-    "language_selector_text": "Cambia lingua"
+    "language_selector_text": "Cambia lingua",
+    "contact_form_confirmation_email_failed_text": "Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email."
   },
   "pt": {
     "header_title_text": "Bem-vindo!",
@@ -291,7 +297,8 @@
     "open_information_text": "Mostrar informações do chat",
     "close_information_text": "Ocultar informações do chat",
     "govisit_place_link_text": "Ver no GoVisit",
-    "language_selector_text": "Alterar idioma"
+    "language_selector_text": "Alterar idioma",
+    "contact_form_confirmation_email_failed_text": "A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail."
   },
   "nl": {
     "header_title_text": "Welkom!",
@@ -333,7 +340,8 @@
     "open_information_text": "Chatinformatie tonen",
     "close_information_text": "Chatinformatie verbergen",
     "govisit_place_link_text": "Bekijk op GoVisit",
-    "language_selector_text": "Taal wijzigen"
+    "language_selector_text": "Taal wijzigen",
+    "contact_form_confirmation_email_failed_text": "Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen."
   },
   "pl": {
     "header_title_text": "Witamy!",
@@ -375,7 +383,8 @@
     "open_information_text": "Pokaż informacje o czacie",
     "close_information_text": "Ukryj informacje o czacie",
     "govisit_place_link_text": "Zobacz w GoVisit",
-    "language_selector_text": "Zmień język"
+    "language_selector_text": "Zmień język",
+    "contact_form_confirmation_email_failed_text": "Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem."
   },
   "sk": {
     "header_title_text": "Vitajte!",
@@ -417,7 +426,8 @@
     "open_information_text": "Zobraziť informácie o chate",
     "close_information_text": "Skryť informácie o chate",
     "govisit_place_link_text": "Zobraziť na GoVisit",
-    "language_selector_text": "Zmeniť jazyk"
+    "language_selector_text": "Zmeniť jazyk",
+    "contact_form_confirmation_email_failed_text": "Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom."
   },
   "ru": {
     "header_title_text": "Добро пожаловать!",
@@ -459,7 +469,8 @@
     "open_information_text": "Показать информацию о чате",
     "close_information_text": "Скрыть информацию о чате",
     "govisit_place_link_text": "Посмотреть на GoVisit",
-    "language_selector_text": "Изменить язык"
+    "language_selector_text": "Изменить язык",
+    "contact_form_confirmation_email_failed_text": "Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте."
   },
   "uk": {
     "header_title_text": "Вітаємо!",
@@ -501,7 +512,8 @@
     "open_information_text": "Показати інформацію про чат",
     "close_information_text": "Приховати інформацію про чат",
     "govisit_place_link_text": "Переглянути на GoVisit",
-    "language_selector_text": "Змінити мову"
+    "language_selector_text": "Змінити мову",
+    "contact_form_confirmation_email_failed_text": "Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою."
   },
   "tr": {
     "header_title_text": "Hoş geldiniz!",
@@ -543,7 +555,8 @@
     "open_information_text": "Sohbet bilgilerini göster",
     "close_information_text": "Sohbet bilgilerini gizle",
     "govisit_place_link_text": "GoVisit’te görüntüle",
-    "language_selector_text": "Dili değiştir"
+    "language_selector_text": "Dili değiştir",
+    "contact_form_confirmation_email_failed_text": "Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik."
   },
   "ar": {
     "header_title_text": "أهلًا وسهلًا!",
@@ -585,7 +598,8 @@
     "open_information_text": "عرض معلومات المحادثة",
     "close_information_text": "إخفاء معلومات المحادثة",
     "govisit_place_link_text": "عرض على GoVisit",
-    "language_selector_text": "تغيير اللغة"
+    "language_selector_text": "تغيير اللغة",
+    "contact_form_confirmation_email_failed_text": "تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني."
   },
   "ja": {
     "header_title_text": "ようこそ！",
@@ -627,7 +641,8 @@
     "open_information_text": "チャット情報を表示",
     "close_information_text": "チャット情報を非表示",
     "govisit_place_link_text": "GoVisitで見る",
-    "language_selector_text": "言語を変更"
+    "language_selector_text": "言語を変更",
+    "contact_form_confirmation_email_failed_text": "メッセージは送信されましたが、確認メールを送信できませんでした。"
   },
   "ko": {
     "header_title_text": "환영합니다!",
@@ -669,7 +684,8 @@
     "open_information_text": "채팅 정보 표시",
     "close_information_text": "채팅 정보 숨기기",
     "govisit_place_link_text": "GoVisit에서 보기",
-    "language_selector_text": "언어 변경"
+    "language_selector_text": "언어 변경",
+    "contact_form_confirmation_email_failed_text": "메시지는 전송되었지만 확인 이메일을 보내지 못했습니다."
   },
   "zh": {
     "header_title_text": "欢迎！",
@@ -711,7 +727,8 @@
     "open_information_text": "显示聊天信息",
     "close_information_text": "隐藏聊天信息",
     "govisit_place_link_text": "在 GoVisit 上查看",
-    "language_selector_text": "切换语言"
+    "language_selector_text": "切换语言",
+    "contact_form_confirmation_email_failed_text": "您的消息已发送，但我们未能向您发送确认邮件。"
   },
   "hi": {
     "header_title_text": "स्वागत है!",
@@ -753,6 +770,7 @@
     "open_information_text": "चैट की जानकारी दिखाएँ",
     "close_information_text": "चैट की जानकारी छिपाएँ",
     "govisit_place_link_text": "GoVisit पर देखें",
-    "language_selector_text": "भाषा बदलें"
+    "language_selector_text": "भाषा बदलें",
+    "contact_form_confirmation_email_failed_text": "आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।"
   }
 }

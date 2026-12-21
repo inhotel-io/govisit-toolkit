@@ -11,6 +11,7 @@ export type Ad = {
   tooltip_text?: string;
   disclosure_text?: string;
   icon_image_url?: string;
+  background_image_url?: string;
   badge_image_url?: string;
 };
 export type UISettings = {
@@ -20,6 +21,8 @@ export type UISettings = {
   variables?: Record<string, string>;
   ads?: Ad[];
   supportedLocales?: string[];
+  suggestionTexts?: string[];
+  languageSelected?: boolean;
 };
 
 const catalog = translations as Record<string, UIValues>;
@@ -59,7 +62,7 @@ export function legacyUiText(
   existing: string | undefined,
   fallback?: string
 ): string {
-  if (ui?.values[key] !== undefined)
+  if (ui?.values[key] !== undefined || ui?.languageSelected)
     return uiText(ui, key, existing ?? fallback ?? '');
   return existing === undefined ? uiText(ui, key, fallback) : existing;
 }
@@ -70,20 +73,38 @@ export function applySharedAppearance(
   language: string,
   mode: 'light' | 'dark',
   agent: {name?: string; role?: string; organization?: string} = {},
-  legacyTextKeys: string[] = []
+  legacyTextKeys: string[] = [],
+  languageSelected = false
 ): Appearance {
   const locale = uiConfig.locale(language) || 'en';
-  const {ads, supported_locales, ...resolved} = uiConfig.resolve(
-    configuration,
-    locale,
-    mode,
-    undefined
-  );
+  const configured = uiConfig.sanitize(configuration, false);
+  const {
+    ads,
+    supported_locales,
+    suggestion_texts,
+    ...resolved
+  } = uiConfig.resolve(configured, locale, mode, undefined, languageSelected);
   const values = resolved as UIValues;
+  // A configured language map with no translation for the guest's chosen
+  // language uses the corresponding localized UI default, when one exists.
+  // Scalar text remains a deliberately language-independent override.
+  if (languageSelected) {
+    for (const key of Object.keys(catalog.en)) {
+      const raw = configured[key];
+      if (
+        raw &&
+        typeof raw === 'object' &&
+        !uiConfig.localized(raw, locale, locale)
+      )
+        values[key] = template(key, locale);
+    }
+  }
   if (
+    !languageSelected &&
     !Object.keys(values).length &&
     !ads?.length &&
     !supported_locales?.length &&
+    suggestion_texts === undefined &&
     locale === 'en' &&
     mode === 'light'
   )
@@ -102,6 +123,8 @@ export function applySharedAppearance(
     variables,
     ads: ads as Ad[],
     supportedLocales: supported_locales as string[],
+    suggestionTexts: suggestion_texts as string[],
+    languageSelected,
   };
   const display = (key: string, existing?: string) => {
     if (values[key])
@@ -111,6 +134,15 @@ export function applySharedAppearance(
         existing ?? template(key, locale) ?? '',
         variables
       );
+    if (
+      languageSelected &&
+      template(key, locale) &&
+      (existing === undefined ||
+        Object.values(catalog).some((messages) => messages[key] === existing) ||
+        (key === 'input_message_placeholder_text' &&
+          legacyTextKeys.includes(key)))
+    )
+      return template(key, locale);
     if (
       existing !== undefined &&
       (base.source === 'profile' ||

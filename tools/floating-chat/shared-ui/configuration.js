@@ -104,7 +104,11 @@ function createUIConfig(schema, catalog) {
         .filter((ad) => !isLocalAddress(ad.target_url))
         .map((ad) => {
           const safe = {...ad};
-          for (const field of ['icon_image_url', 'badge_image_url']) {
+          for (const field of [
+            'icon_image_url',
+            'background_image_url',
+            'badge_image_url',
+          ]) {
             const asset = safe[field];
             if (record(asset)) {
               const filtered = themedUrl(asset, (address) =>
@@ -238,6 +242,11 @@ function createUIConfig(schema, catalog) {
         case 'texts':
           checked = textMap(value);
           break;
+        case 'text_list':
+          checked = Array.isArray(value)
+            ? value.slice(0, prop.max_items).map(textMap).filter(Boolean)
+            : undefined;
+          break;
         case 'localized_url':
           checked = localizedUrl(value);
           break;
@@ -329,6 +338,7 @@ function createUIConfig(schema, catalog) {
         tooltip_text: textMap(entry.tooltip_text),
         disclosure_text: textMap(entry.disclosure_text),
         icon_image_url: themedUrl(entry.icon_image_url),
+        background_image_url: themedUrl(entry.background_image_url),
         badge_image_url: themedUrl(entry.badge_image_url),
       });
     }
@@ -426,13 +436,25 @@ function createUIConfig(schema, catalog) {
       depth + 1
     );
   }
-  function resolve(raw, language, colorMode, variable) {
+  function resolve(
+    raw,
+    language,
+    colorMode,
+    variable,
+    languageSelected = false
+  ) {
     const configuration = sanitize(raw, false),
       result = {};
     for (const key of Object.keys(configuration)) {
       const prop = properties[key],
         value = configuration[key];
       if (prop.type === 'texts') result[key] = localized(value, language);
+      else if (prop.type === 'text_list')
+        result[key] = value
+          .map((entry) =>
+            localized(entry, language, languageSelected ? language : 'en')
+          )
+          .filter(Boolean);
       else if (prop.type === 'localized_url') {
         result[key] = record(value)
           ? [...languageCandidates(language), 'en']
@@ -444,9 +466,21 @@ function createUIConfig(schema, catalog) {
           .map((ad) => ({
             ...ad,
             text: localized(ad.text, language),
-            tooltip_text: localized(ad.tooltip_text, language),
-            disclosure_text: localized(ad.disclosure_text, language),
+            tooltip_text: localized(
+              ad.tooltip_text,
+              language,
+              languageSelected ? language : 'en'
+            ),
+            disclosure_text: localized(
+              ad.disclosure_text,
+              language,
+              languageSelected ? language : 'en'
+            ),
             icon_image_url: themeValue(ad.icon_image_url, colorMode),
+            background_image_url: themeValue(
+              ad.background_image_url,
+              colorMode
+            ),
             badge_image_url: themeValue(ad.badge_image_url, colorMode),
           }))
           .filter((ad) => ad.text);

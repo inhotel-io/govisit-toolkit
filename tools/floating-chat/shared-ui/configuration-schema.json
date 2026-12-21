@@ -225,6 +225,12 @@
       "description": "Successful submission notice",
       "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Thank you for your message.)."
     },
+    "contact_form_confirmation_email_failed_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Localized notice when a contact message is sent but its confirmation email fails.",
+      "fallback": "Localized catalog."
+    },
     "contact_form_error_text": {
       "type": "texts",
       "component": "ContactForm",
@@ -539,6 +545,13 @@
       "description": "Background of the message composer area.",
       "fallback": "Chat content background."
     },
+    "suggestion_texts": {
+      "type": "text_list",
+      "component": "Suggestions",
+      "description": "Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied.",
+      "max_items": 6,
+      "fallback": "Example questions from the active agent card. An empty list hides suggested questions."
+    },
     "ad_label_text": {
       "type": "texts",
       "component": "Ads",
@@ -549,7 +562,7 @@
     "ads": {
       "type": "ads",
       "component": "Ads",
-      "description": "Optional list of up to five ads or recommendations shown in the conversation.",
+      "description": "Optional list of up to five ads or recommendations in a 320 × 100 CSS pixel creative slot that narrows only on small viewports.",
       "max_items": 5,
       "fallback": "Empty list. No ads are displayed.",
       "aliases": ["third_party_offers"]
@@ -571,6 +584,12 @@
       "component": "Ads",
       "description": "Optional individual ad card background gradient.",
       "fallback": "No gradient."
+    },
+    "ad_background_image_overlay_gradient": {
+      "type": "gradient",
+      "component": "Ads",
+      "description": "Optional theme-specific gradient above the background image and below the ad text and badge.",
+      "fallback": "A translucent gradient derived from the ad card background for text contrast."
     },
     "ad_text_color": {
       "type": "color",
@@ -748,6 +767,11 @@
       "type": "themed_url",
       "description": "Optional icon image URL. Accepts a URL or a light/dark URL map.",
       "fallback": "No icon."
+    },
+    "background_image_url": {
+      "type": "themed_url",
+      "description": "Optional background photo or artwork. Accepts a URL or a light/dark URL map. Images cover the card and are cropped from the center. Recommended artwork is 640 × 200 pixels.",
+      "fallback": "No background image. The configured card color or gradient remains visible."
     },
     "badge_image_url": {
       "type": "themed_url",

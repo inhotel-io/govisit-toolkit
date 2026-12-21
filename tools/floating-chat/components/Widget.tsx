@@ -451,9 +451,13 @@ class Wrapper extends React.Component<Props, State> {
     const profileLocale =
       uiConfig.locale(this.state.languageOverride || config.locale) || 'en';
     const profileFor = (locale: string) =>
-      embedProfile(this.state.embed, locale) ||
+      embedProfile(this.state.embed, locale, !!this.state.languageOverride) ||
       (isCardMode
-        ? embedProfile(card && card.appearance, locale)
+        ? embedProfile(
+            card && card.appearance,
+            locale,
+            !!this.state.languageOverride
+          )
         : this.state.profile);
     const initialProfile = profileFor(profileLocale);
     const shared = uiConfig.overlay(
@@ -529,7 +533,8 @@ class Wrapper extends React.Component<Props, State> {
           ? {name: card.personName}
           : {}),
       },
-      legacyTextKeys
+      legacyTextKeys,
+      !!this.state.languageOverride
     );
     return {appearance, card, supportedLocales};
   };
@@ -648,8 +653,11 @@ class Wrapper extends React.Component<Props, State> {
           }
           hasContactHandler={isCardMode && !!Number(config.contactHandler)}
           suggestions={
-            appearance.suggestions && card
-              ? card.examples.slice(0, appearance.suggestions.limit)
+            appearance.suggestions
+              ? (appearance.ui?.suggestionTexts || card?.examples || []).slice(
+                  0,
+                  appearance.suggestions.limit
+                )
               : []
           }
           appearance={appearance}

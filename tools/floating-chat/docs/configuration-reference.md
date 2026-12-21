@@ -4,7 +4,7 @@ This reference lists every property in the [shared UI configuration schema](../s
 
 All top-level options are optional individually. An installation needs a usable A2A agent card, supplied directly or through `agents`. If an option is omitted, the existing profile and legacy widget settings continue to apply. The fallback column describes what the default widget uses when those sources do not provide a value. Defaults are resolved after overrides so omitted values never replace an existing profile setting.
 
-Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. Ad icon and badge image URLs also accept a theme map. URLs require HTTPS (HTTP is permitted on localhost).
+Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. Ad background, icon and badge image URLs also accept a theme map. URLs require HTTPS (HTTP is permitted on localhost).
 
 Aliases are accepted for compatibility. A canonical code takes precedence when supplied alongside a valid alias. The original scalar Floating Chat settings retain their legacy literal-text and precedence behavior. Inverted analytics aliases maintain their original meaning.
 
@@ -128,6 +128,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `contact_form_sending_label_text` | `texts` | Submitting control label | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending). | — |
 | `contact_form_discard_label_text` | `texts` | Discard control label | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Discard). | — |
 | `contact_form_confirmation_text` | `texts` | Successful submission notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Thank you for your message.). | — |
+| `contact_form_confirmation_email_failed_text` | `texts` | Localized notice when a contact message is sent but its confirmation email fails. | Localized catalog. | — |
 | `contact_form_error_text` | `texts` | Submission failure notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.). | — |
 | `contact_form_timeout_text` | `texts` | Submission timeout notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.). | — |
 | `contact_form_required_fields_text` | `texts` | Required fields validation notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.). | — |
@@ -147,15 +148,22 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `privacy_policy_url` | `url` | HTTPS privacy policy link displayed in the information panel. | No policy link unless configured. | — |
 | `privacy_policy_link_text` | `texts` | Label of the privacy policy link. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Privacy policy). | — |
 
+## Suggestions
+
+| Code | Type | Purpose | Default or fallback | Legacy aliases |
+| --- | --- | --- | --- | --- |
+| `suggestion_texts` | `text_list` | Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied. | Example questions from the active agent card. An empty list hides suggested questions. | — |
+
 ## Ads
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
-| `ads` | `ads` | Optional list of up to five ads or recommendations shown in the conversation. | Empty list. No ads are displayed. | `third_party_offers` |
+| `ads` | `ads` | Optional list of up to five ads or recommendations in a 320 × 100 CSS pixel creative slot that narrows only on small viewports. | Empty list. No ads are displayed. | `third_party_offers` |
 | `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #202A38. With a contact line, the contact background is used. | — |
 | `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #2B3749. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |
+| `ad_background_image_overlay_gradient` | `gradient` | Optional theme-specific gradient above the background image and below the ad text and badge. | A translucent gradient derived from the ad card background for text contrast. | — |
 | `ad_text_color` | `color` | Ad text foreground. | Chat text color. | — |
 | `ad_label_color` | `color` | Ad label foreground. | Light #596576. Dark #B3BFD0. | — |
 | `ad_border_color` | `color` | Ad card border. | Light #DBE3E9. Dark #42516A. | — |
@@ -210,6 +218,7 @@ Each object in `ads` uses the following fields.
 | `tooltip_text` | `texts` | No | Localized ad tooltip. | No tooltip. |
 | `disclosure_text` | `texts` | No | Optional localized label for this ad, including a promotion disclosure when appropriate. | Localized ad_label_text. |
 | `icon_image_url` | `themed_url` | No | Optional icon image URL. Accepts a URL or a light/dark URL map. | No icon. |
+| `background_image_url` | `themed_url` | No | Optional background photo or artwork. Accepts a URL or a light/dark URL map. Images cover the card and are cropped from the center. Recommended artwork is 640 × 200 pixels. | No background image. The configured card color or gradient remains visible. |
 | `badge_image_url` | `themed_url` | No | Optional badge image URL. Accepts a URL or a light/dark URL map. | No badge. |
 | `target_url` | `url` | Yes | Destination URL for a guest-initiated click. | Required (no default). |
 

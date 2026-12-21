@@ -3979,6 +3979,10 @@ test('ads resolve independent theme colors and image variants', () => {
           dark: 'https://hotel.example/dark.svg',
         },
         badge_image_url: {dark: 'https://hotel.example/badge.svg'},
+        background_image_url: {
+          light: 'https://hotel.example/banner-light.webp',
+          dark: 'https://hotel.example/banner-dark.webp',
+        },
       },
       {
         code: 'breakfast',
@@ -4010,6 +4014,14 @@ test('ads resolve independent theme colors and image variants', () => {
     light.ui.ads[0].badge_image_url,
     'https://hotel.example/badge.svg'
   );
+  assert.equal(
+    light.ui.ads[0].background_image_url,
+    'https://hotel.example/banner-light.webp'
+  );
+  assert.equal(
+    dark.ui.ads[0].background_image_url,
+    'https://hotel.example/banner-dark.webp'
+  );
   assert.equal(dark.ui.values.ad_background_color, '#123456');
   assert.equal(dark.ui.values.composer_background_color, '#142536');
   const markup = html(chat({appearance: dark}));
@@ -4020,6 +4032,19 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.doesNotMatch(markup, /Pause ads/);
   assert.match(markup, /aria-hidden="true" tabindex="-1"/i);
   assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
+  assert.match(
+    markup,
+    /data-component="AdBackgroundImage" src="https:\/\/hotel.example\/banner-dark.webp"/
+  );
+  assert.match(markup, /object-fit:cover/);
+  assert.match(markup, /background-image:linear-gradient/);
+  const slot = declared(
+    markup,
+    /<div data-component="AdSlot"[^>]*class="([^"]+)"/
+  ).values;
+  assert.equal(slot.width, '320px');
+  assert.equal(slot.height, '100px');
+  assert.equal(slot['min-width'], '0');
 });
 
 test('ads and contact share a background and balance vertical spacing', () => {
@@ -4184,6 +4209,120 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
       govisit_place_url: {en: 'https://govisit.ai/en/places/example'},
     }
   );
+});
+
+test('manual language changes refresh default and localized profile labels, placeholders and tooltips', () => {
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    locale: 'en',
+    emailInputPlaceholder: 'Enter your email',
+    agentAvailableText: "We're online right now!",
+    newMessagesNotificationText: 'View new messages',
+  });
+  wrapper.state.embed = {
+    elements: [
+      {
+        name: 'root',
+        component: 'FloatingChat',
+        values: {
+          header: 'header',
+          composer: 'composer',
+          contact: 'contact',
+          branding: 'branding',
+          suggestions: 'suggestions',
+        },
+      },
+      {
+        name: 'header',
+        component: 'Header',
+        values: {
+          titles: {en: 'Our hotel', de: 'Unser Hotel'},
+          subtitles: {en: 'How can we help you?'},
+        },
+      },
+      {
+        name: 'composer',
+        component: 'Composer',
+        values: {input_placeholders: {en: 'Ask us anything'}},
+      },
+      {
+        name: 'contact',
+        component: 'Contact',
+        values: {email: 'stay@hotel.example', form: 'form'},
+      },
+      {
+        name: 'form',
+        component: 'ContactForm',
+        values: {
+          titles: {en: 'Contact reception'},
+          email: 'email',
+          message: 'message',
+          send_labels: {en: 'Send'},
+          discard_labels: {en: 'Back to chat'},
+        },
+      },
+      {
+        name: 'email',
+        component: 'FormField',
+        values: {labels: {en: 'Email address'}},
+      },
+      {name: 'message', component: 'FormField', values: {}},
+      {name: 'branding', component: 'Branding', values: {}},
+      {name: 'suggestions', component: 'Suggestions', values: {limit: 2}},
+    ],
+  };
+  wrapper.state.sharedConfiguration = {
+    supported_locales: ['en', 'de'],
+    privacy_policy_url: 'https://hotel.example/privacy',
+    input_message_placeholder_text: {en: 'Write here'},
+    suggestion_texts: [
+      {en: 'What can you do?', de: 'Was können Sie tun?'},
+      {en: 'Tell me more'},
+    ],
+    ads: [
+      {
+        code: 'reward',
+        text: {en: 'Claim reward', de: 'Prämie sichern'},
+        tooltip_text: {en: 'Read the conditions'},
+        disclosure_text: {en: 'Hotel promotion'},
+        target_url: 'https://example.com',
+      },
+    ],
+  };
+  const before = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(before.appearance.header.title, 'Our hotel');
+  assert.equal(before.appearance.contact.form.title, 'Contact reception');
+  assert.equal(before.appearance.composer.placeholder, 'Write here');
+  assert.deepEqual(before.suggestions, ['What can you do?', 'Tell me more']);
+  wrapper.selectLocale('de');
+  const after = quietly(() => wrapper.render()).props.children.props;
+  assert.deepEqual(after.appearance.header, {
+    title: 'Unser Hotel',
+    subtitle: 'Wie können wir Ihnen helfen?',
+  });
+  assert.equal(after.appearance.composer.placeholder, 'Nachricht schreiben…');
+  assert.equal(after.appearance.contact.form.title, 'Kontaktieren Sie uns');
+  assert.equal(after.appearance.contact.form.openHint, 'Kontaktieren Sie uns');
+  assert.equal(after.appearance.contact.form.email.label, 'E-Mail');
+  assert.equal(after.appearance.contact.form.sendHint, 'Senden');
+  assert.equal(after.appearance.contact.form.discardHint, 'Verwerfen');
+  assert.equal(after.appearance.contact.firstCopyHint, 'Zum Kopieren klicken');
+  assert.equal(after.emailInputPlaceholder, 'E-Mail-Adresse eingeben');
+  assert.equal(after.newMessagesNotificationText, 'Neue Nachrichten anzeigen');
+  assert.equal(after.appearance.ui.ads[0].text, 'Prämie sichern');
+  assert.equal(after.appearance.ui.ads[0].tooltip_text, undefined);
+  assert.equal(after.appearance.ui.ads[0].disclosure_text, undefined);
+  assert.equal(after.appearance.branding.text, 'Bereitgestellt von');
+  assert.deepEqual(after.suggestions, ['Was können Sie tun?']);
+  const status = {
+    key: 'contact_form_timeout_text',
+    fallback: 'No confirmation was received. Please try again.',
+  };
+  const instance = chat(
+    {...after, inboxId: ASSISTANT, hotelEmail: 'stay@hotel.example'},
+    {isMailIconClicked: true, statusMessageCF: status}
+  );
+  assert.match(html(instance), /Keine Bestätigung erhalten/);
 });
 
 test('the runtime selector accepts at most eight distinct two-letter languages', () => {

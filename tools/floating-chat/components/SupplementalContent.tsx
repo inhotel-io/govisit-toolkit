@@ -1,9 +1,12 @@
 import React from 'react';
+import tinycolor from 'tinycolor2';
 import {Box, Button, Flex, Link, Text} from 'theme-ui';
 import {UISettings, uiText} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
 const rotationInterval = 8000;
+const adWidth = 320;
+const adHeight = 100;
 const controlStyle = {
   bg: 'transparent',
   color: 'inherit',
@@ -22,9 +25,11 @@ const controlStyle = {
 const SupplementalContent = ({
   ui,
   contactBackground,
+  direction = 'ltr',
 }: {
   ui?: UISettings;
   contactBackground?: string;
+  direction?: 'ltr' | 'rtl';
 }) => {
   const ads = (ui?.ads || []).slice(0, uiConfig.maxAds);
   const values = ui?.values;
@@ -57,6 +62,20 @@ const SupplementalContent = ({
   if (!ads.length) return null;
 
   const controlColor = values?.ad_label_color || (dark ? '#b3bfd0' : '#596576');
+  const background = values?.ad_background_color || (dark ? '#2b3749' : '#fff');
+  const tint = tinycolor(background);
+  const tintColor = tint.isValid()
+    ? tint.toRgbString()
+    : dark
+    ? '#2b3749'
+    : '#fff';
+  const shade = (alpha: number) =>
+    tinycolor(tintColor).setAlpha(alpha).toRgbString();
+  const overlay =
+    values?.ad_background_image_overlay_gradient ||
+    `linear-gradient(${direction === 'rtl' ? '270deg' : '90deg'}, ${shade(
+      0.94
+    )} 0%, ${shade(0.84)} 65%, ${shade(0.45)} 100%)`;
   return (
     <Box
       data-component="Ads"
@@ -79,8 +98,18 @@ const SupplementalContent = ({
         fontSize: 1,
       }}
     >
-      <Flex sx={{alignItems: 'center', gap: 2}}>
-        <Box sx={{display: 'grid', flex: 1, minWidth: 0}}>
+      <Flex sx={{alignItems: 'center', justifyContent: 'center', gap: 2}}>
+        <Box
+          data-component="AdSlot"
+          sx={{
+            display: 'grid',
+            flex: `0 1 ${adWidth}px`,
+            width: `${adWidth}px`,
+            height: `${adHeight}px`,
+            maxWidth: '100%',
+            minWidth: 0,
+          }}
+        >
           {ads.map((ad, i) => {
             const visible = active === i;
             return (
@@ -100,8 +129,7 @@ const SupplementalContent = ({
                     ? 'none'
                     : 'opacity 0.35s ease, filter 0.15s ease',
                   color: values?.ad_text_color || 'text',
-                  bg:
-                    values?.ad_background_color || (dark ? '#2b3749' : '#fff'),
+                  bg: background,
                   backgroundImage: values?.ad_background_gradient,
                   textDecoration: 'none',
                   p: 2,
@@ -110,10 +138,15 @@ const SupplementalContent = ({
                     values?.ad_border_color || (dark ? '#42516a' : '#dbe3e9'),
                   borderRadius: 8,
                   display: 'flex',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  width: '100%',
+                  height: '100%',
                   alignItems: 'center',
                   gap: 2,
                   minWidth: 0,
                   '&:hover': {
+                    color: values?.ad_text_color || 'text',
                     filter: dark ? 'brightness(1.035)' : 'brightness(0.985)',
                   },
                   '&:focus-visible': {
@@ -122,12 +155,42 @@ const SupplementalContent = ({
                   },
                 }}
               >
+                {ad.background_image_url && (
+                  <>
+                    <img
+                      data-component="AdBackgroundImage"
+                      src={ad.background_image_url}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: 'center',
+                      }}
+                    />
+                    <Box
+                      aria-hidden="true"
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        pointerEvents: 'none',
+                        backgroundImage: overlay,
+                      }}
+                    />
+                  </>
+                )}
                 {ad.icon_image_url && (
                   <img
                     src={ad.icon_image_url}
                     alt=""
                     referrerPolicy="no-referrer"
                     style={{
+                      position: 'relative',
+                      zIndex: 1,
                       width: 28,
                       height: 28,
                       objectFit: 'contain',
@@ -135,7 +198,15 @@ const SupplementalContent = ({
                     }}
                   />
                 )}
-                <Box sx={{flex: 1, minWidth: 0, overflowWrap: 'anywhere'}}>
+                <Box
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    position: 'relative',
+                    zIndex: 1,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   <Text
                     sx={{
                       fontSize: '11px',
@@ -163,6 +234,8 @@ const SupplementalContent = ({
                     alt=""
                     referrerPolicy="no-referrer"
                     style={{
+                      position: 'relative',
+                      zIndex: 1,
                       maxWidth: 80,
                       maxHeight: 40,
                       objectFit: 'contain',

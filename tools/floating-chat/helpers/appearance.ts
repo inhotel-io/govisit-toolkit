@@ -589,16 +589,24 @@ export function pickProfile(
 // language, or a map of languages. A map is read for the page's language,
 // then its base language, then English, then any, as the API reads the texts
 // of a profile it holds.
-const textFor = (value: unknown, locale: string): unknown => {
+const textFor = (
+  value: unknown,
+  locale: string,
+  allowFallback = true
+): unknown => {
   if (!isRecord(value)) return value;
   // A tag is matched whatever its case, and `_` is read as the `-` it
   // stands for.
   const plain = (tag: string) => tag.replace(/_/g, '-').toLowerCase();
   const tags = Object.keys(value);
-  const wanted = [locale, locale.split('-')[0], 'en'].map(plain);
+  const wanted = [
+    locale,
+    locale.split('-')[0],
+    ...(allowFallback ? ['en'] : []),
+  ].map(plain);
   const found = wanted
     .map((tag) => tags.find((key) => plain(key) === tag))
-    .concat(tags)
+    .concat(allowFallback ? tags : [])
     .find((key) => key !== undefined && words(value[key]) !== null);
 
   return found === undefined ? undefined : value[found];
@@ -610,7 +618,8 @@ const textFor = (value: unknown, locale: string): unknown => {
 // profile is read.
 export function embedProfile(
   value: unknown,
-  locale: unknown
+  locale: unknown,
+  localizedLabels = false
 ): AppearanceProfile | null {
   const elements = elementsOf(value).slice(0, EMBED_ELEMENTS_MAX);
   if (!elements.length) return null;
@@ -631,7 +640,11 @@ export function embedProfile(
       const values = {...element.values};
       texts.forEach((prop) => {
         if (prop.name in values)
-          values[prop.name] = textFor(values[prop.name], language);
+          values[prop.name] = textFor(
+            values[prop.name],
+            language,
+            !localizedLabels || element.component === 'Greeting'
+          );
       });
 
       return {...element, values};

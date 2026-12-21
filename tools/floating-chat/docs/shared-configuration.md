@@ -204,8 +204,8 @@ services.
 A page or managed appearance profile can supply `ads`, a list
 of website or third-party promotions and recommendations to surface inside the open chat. Each entry has
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
-optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
-`badge_image_url`. A deployment controls the ad wording and actual
+optional `tooltip_text`, `disclosure_text`, `background_image_url`, `icon_image_url` and
+`badge_image_url`. The card uses a fixed 320 × 100 CSS pixel slot on typical desktop and mobile screens. It keeps its height and narrows horizontally on smaller viewports. Prepare background artwork at 640 × 200 pixels for crisp rendering on high-density displays. A background image covers the card, is cropped from its center, and sits behind the optional icon, badge and live localized text. A deployment controls the ad wording and actual
 activation URL. Supplying an empty list disables its ads. Up to five entries are accepted. Multiple ads
 rotate every eight seconds with a crossfade. A vertical stack of compact
 dot selectors in the ad bar highlights the active ad and allows
@@ -215,8 +215,8 @@ reduced-motion preferences.
 
 The `ads_background_color`, `ad_background_color`,
 `ad_background_gradient`, `ad_text_color`, `ad_label_color` and
-`ad_border_color` settings accept light/dark variants, as do the icon and
-badge image URLs. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
+`ad_border_color` settings accept light/dark variants, as do the background, icon and
+badge image URLs. Use `ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
 `composer_background_color`. The older `third_party_offers` and
 `partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
@@ -233,6 +233,7 @@ badge image URLs. When a contact line is present, the ad surround shares `contac
         "en": "See the partner's offer and redemption conditions"
       },
       "target_url": "https://partner.example/activate",
+      "background_image_url": "https://hotel.example/assets/booking-banner.webp",
       "icon_image_url": "https://hotel.example/assets/partner-icon.svg",
       "badge_image_url": "https://hotel.example/assets/reward-badge.webp"
     }
@@ -252,7 +253,7 @@ and terms are available.
 
 The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured and an optional link to the place on GoVisit. Set `govisit_place_url` to a URL or a map of localized place page URLs, and `govisit_place_link_text` to a localized label. The `information_background_color` and `information_text_color` settings accept light/dark variants.
 
-The language button opens a full-width pull-down panel with alphabetically ordered native language names and representative national flags. Set `supported_locales` to up to eight distinct two-letter BCP 47 primary language codes, for example `["en", "cs", "de", "fr", "es", "it", "pl", "ja"]`. Regional tags such as `en-US` remain valid for localized text maps and page-language detection, but the selector accepts only two-letter codes. If omitted, the widget offers its original five default languages plus the detected page language when it has a two-letter code. A single configured language hides the control. The built-in catalog covers 18 languages (Arabic, Chinese, Czech, Dutch, English, French, German, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Russian, Slovak, Spanish, Turkish and Ukrainian). Additional two-letter languages may be enabled using localized configuration; missing text falls back to the English catalog. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
+The language button opens a full-width pull-down panel with alphabetically ordered native language names and representative national flags. Set `supported_locales` to up to eight distinct two-letter BCP 47 primary language codes, for example `["en", "cs", "de", "fr", "es", "it", "pl", "ja"]`. Regional tags such as `en-US` remain valid for localized text maps and page-language detection, but the selector accepts only two-letter codes. If omitted, the widget offers its original five default languages plus the detected page language when it has a two-letter code. A single configured language hides the control. The built-in catalog covers 18 languages (Arabic, Chinese, Czech, Dutch, English, French, German, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Russian, Slovak, Spanish, Turkish and Ukrainian). Additional two-letter languages may be enabled using localized configuration; missing text falls back to the English catalog. Selecting a language updates the interface, including standard UI headings, form labels, placeholders, tooltips, feedback controls, launcher labels and notices, as well as the localized GoVisit link and the locale sent with subsequent agent messages, without clearing the conversation. When a configured label map lacks the selected language, the widget uses its localized UI default if one exists. Customer-written text such as greetings, ad copy and assistant descriptions should supply translations for all enabled languages. To localize the starter questions, provide `suggestion_texts` as an array of localized strings or language maps; it overrides the examples in the active agent card. Starter questions lacking a translation in a manually selected language are omitted. Actual conversation messages retain their original text.
 
 `language_selector_background_color`, `language_selector_text_color` and `language_selector_hover_background_color` accept light/dark variants. By default the panel inherits the information panel or chat colors, and hovering a row applies a subtle theme-matched tint. The selected language has no permanent background highlight.
 

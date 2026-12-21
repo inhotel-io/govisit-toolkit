@@ -2107,7 +2107,7 @@ const readSettings = async (world, query) => {
   return JSON.parse(JSON.stringify(await context.Pq(query)));
 };
 
-test('public card appearance cannot send the guest to private-network offer images', async () => {
+test('public card appearance cannot send the guest to private-network ad images', async () => {
   const look = {
     elements: [{name: 'root', component: 'FloatingChat', values: {}}],
     configuration: {
@@ -2117,6 +2117,10 @@ test('public card appearance cannot send the guest to private-network offer imag
           text: 'Reward',
           target_url: 'https://offer.example/claim',
           icon_image_url: 'https://192.168.1.1/pixel',
+          background_image_url: {
+            light: 'https://offer.example/banner.webp',
+            dark: 'https://192.168.1.1/banner.webp',
+          },
           badge_image_url: {
             light: 'https://offer.example/badge.png',
             dark: 'https://192.168.1.1/pixel',
@@ -2135,6 +2139,9 @@ test('public card appearance cannot send the guest to private-network offer imag
   const parsed = parseAgentCard(given, CARD_URL).appearance.configuration.ads;
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].icon_image_url, undefined);
+  assert.deepEqual(parsed[0].background_image_url, {
+    light: 'https://offer.example/banner.webp',
+  });
   assert.deepEqual(parsed[0].badge_image_url, {
     light: 'https://offer.example/badge.png',
   });
@@ -2323,6 +2330,41 @@ test('the page takes the contact form when it gives a handler, and its answer go
   assert.equal(submitted.length, 0);
   handler({source: iframeWindow, origin: 'https://chat.example', data});
   assert.deepEqual(submitted, [{email: 'ada@guest.example'}]);
+});
+
+test('the launcher follows the selected language only through its trusted iframe', () => {
+  const iframeWindow = {};
+  const updates = [];
+  const handler = bundledLauncherHandler('postMessageHandlers', {
+    iframeRef: {contentWindow: iframeWindow},
+    getIframeUrl: () => 'https://chat.example/',
+    logger: {debug() {}, warn() {}},
+    hasValidPayloadIdentity: () => true,
+    setState: (update) => updates.push(JSON.parse(JSON.stringify(update))),
+  });
+  const data = {
+    event: 'chat:locale',
+    payload: {
+      locale: 'de',
+      openLabel: 'Chat öffnen',
+      closeLabel: 'Chat schließen',
+    },
+  };
+  handler({source: {}, origin: 'https://chat.example', data});
+  handler({source: iframeWindow, origin: 'https://attacker.example', data});
+  handler({
+    source: iframeWindow,
+    origin: 'https://chat.example',
+    data: {...data, payload: {...data.payload, locale: 'invalid'}},
+  });
+  assert.deepEqual(updates, []);
+  handler({source: iframeWindow, origin: 'https://chat.example', data});
+  assert.deepEqual(updates, [
+    {
+      languageOverride: 'de',
+      languageLabels: {openLabel: 'Chat öffnen', closeLabel: 'Chat schließen'},
+    },
+  ]);
 });
 
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {

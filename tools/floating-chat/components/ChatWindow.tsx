@@ -148,7 +148,7 @@ type State = {
   message: string;
   clickedSubmit: boolean;
   isLoading: boolean;
-  statusMessageCF: string;
+  statusMessageCF: string | {key: string; fallback: string};
   shouldShowMessageLoading: boolean;
   avatarURL: string;
   agentCardAvatarURL: string | null | undefined;
@@ -298,6 +298,7 @@ class ChatWindow extends React.Component<Props, State> {
 
     this.loadAgentAvatar();
     this.emit('chat:loaded', {assistantRemount: this.props.assistantRemount});
+    this.publishLanguage();
 
     if (this.isOnDeprecatedVersion()) {
       console.warn(
@@ -308,6 +309,7 @@ class ChatWindow extends React.Component<Props, State> {
   }
 
   componentDidUpdate(previous: Props) {
+    this.publishLanguage(previous);
     if (previous.inboxId !== this.props.inboxId) {
       this.setState({
         agentCardAvatarURL: undefined,
@@ -915,6 +917,28 @@ class ChatWindow extends React.Component<Props, State> {
       });
   };
 
+  // Let the host's launcher follow the guest's choice without reloading the
+  // iframe or changing the language of the surrounding website.
+  publishLanguage = (previous?: Props) => {
+    const ui = this.props.appearance?.ui;
+    if (!ui?.languageSelected) return;
+    const previousUI = previous?.appearance?.ui;
+    const openLabel = uiText(ui, 'open_chat_text', 'Open chat widget');
+    const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
+    if (
+      previousUI?.languageSelected &&
+      previous.locale === this.props.locale &&
+      uiText(previousUI, 'open_chat_text', 'Open chat widget') === openLabel &&
+      uiText(previousUI, 'close_chat_text', 'Close chat widget') === closeLabel
+    )
+      return;
+    this.emit('chat:locale', {
+      locale: this.props.locale,
+      openLabel,
+      closeLabel,
+    });
+  };
+
   toggleHeaderPanel = (panel: HeaderPanel) => {
     const next = this.state.headerPanel === panel ? null : panel;
     this.setState({headerPanel: next});
@@ -966,7 +990,7 @@ class ChatWindow extends React.Component<Props, State> {
     const said =
       payload && typeof payload.message === 'string' && payload.message.trim()
         ? payload.message.trim().slice(0, 255)
-        : uiText(this.look().ui, 'contact_form_error_text', CONTACT_SEND_ERROR);
+        : {key: 'contact_form_error_text', fallback: CONTACT_SEND_ERROR};
     this.setState({
       isContactFormSubmitted: false,
       isLoading: false,
@@ -980,11 +1004,10 @@ class ChatWindow extends React.Component<Props, State> {
     this.contactTimeout = null;
     this.setState({
       isLoading: false,
-      statusMessageCF: uiText(
-        this.look().ui,
-        'contact_form_timeout_text',
-        'No confirmation was received. Please try again.'
-      ),
+      statusMessageCF: {
+        key: 'contact_form_timeout_text',
+        fallback: 'No confirmation was received. Please try again.',
+      },
     });
   };
 
@@ -1039,11 +1062,10 @@ class ChatWindow extends React.Component<Props, State> {
       )
     ) {
       this.setState({
-        statusMessageCF: uiText(
-          this.look().ui,
-          'contact_form_required_fields_text',
-          'Please complete the required fields.'
-        ),
+        statusMessageCF: {
+          key: 'contact_form_required_fields_text',
+          fallback: 'Please complete the required fields.',
+        },
       });
       return;
     }
@@ -1113,11 +1135,10 @@ class ChatWindow extends React.Component<Props, State> {
             statusMessageCF:
               data && typeof data.message === 'string' && data.message.trim()
                 ? data.message
-                : uiText(
-                    this.look().ui,
-                    'contact_form_error_text',
-                    CONTACT_SEND_ERROR
-                  ),
+                : {
+                    key: 'contact_form_error_text',
+                    fallback: CONTACT_SEND_ERROR,
+                  },
           });
           return;
         }
@@ -1127,7 +1148,11 @@ class ChatWindow extends React.Component<Props, State> {
           clickedSubmit: false,
           statusMessageCF:
             data.confirmation_sent === false
-              ? 'Your message was sent, but we could not email you a confirmation.'
+              ? {
+                  key: 'contact_form_confirmation_email_failed_text',
+                  fallback:
+                    'Your message was sent, but we could not email you a confirmation.',
+                }
               : null,
         });
       })
@@ -1137,11 +1162,10 @@ class ChatWindow extends React.Component<Props, State> {
         this.setState({
           isContactFormSubmitted: false,
           isLoading: false,
-          statusMessageCF: uiText(
-            this.look().ui,
-            'contact_form_error_text',
-            CONTACT_SEND_ERROR
-          ),
+          statusMessageCF: {
+            key: 'contact_form_error_text',
+            fallback: CONTACT_SEND_ERROR,
+          },
         });
       })
       .finally(() => {
@@ -1225,6 +1249,11 @@ class ChatWindow extends React.Component<Props, State> {
     const hasContactLine =
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
+    const status = this.state.statusMessageCF;
+    const contactStatus =
+      typeof status === 'string' || !status
+        ? (status as string | null)
+        : uiText(ui, status.key, status.fallback);
     const contactBackground =
       values?.contact_background_color ||
       (ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)');
@@ -1432,6 +1461,7 @@ class ChatWindow extends React.Component<Props, State> {
             {!isFormOpen && (
               <SupplementalContent
                 ui={ui}
+                direction={direction}
                 contactBackground={
                   hasContactLine ? contactBackground : undefined
                 }
@@ -1457,7 +1487,7 @@ class ChatWindow extends React.Component<Props, State> {
                   isPhoneShown={isSettingsLine || !!contactPhone}
                   shouldShowContactForm={hasContactForm}
                   isLoading={this.state.isLoading}
-                  statusMessageCF={this.state.statusMessageCF}
+                  statusMessageCF={contactStatus}
                   look={look.contact}
                 />
               </Box>
