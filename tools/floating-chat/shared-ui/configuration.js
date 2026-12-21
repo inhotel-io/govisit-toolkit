@@ -290,7 +290,7 @@ function createUIConfig(schema, catalog) {
     if (!Array.isArray(value)) return undefined;
     const seen = new Set(),
       result = [];
-    for (const entry of value.slice(0, 50)) {
+    for (const entry of value.slice(0, properties.agents.max_items)) {
       if (!record(entry)) continue;
       const id = code(entry.code),
         address = url(entry.agent_card_url);

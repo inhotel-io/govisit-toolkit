@@ -3869,6 +3869,17 @@ test('the shared configuration selects a stable agent and merges localized and t
   assert.equal(actual.code, 'reservations');
 });
 
+test('agent definitions use the registry limit', () => {
+  const schema = require('../shared-ui/configuration-schema.json');
+  const limit = schema.properties.agents.max_items;
+  const agents = Array.from({length: limit + 1}, (_, index) => ({
+    code: `agent_${index}`,
+    agent_card_url: `https://example.com/${index}/agent-card.json`,
+  }));
+  assert.equal(limit, 50);
+  assert.equal(uiConfig.sanitize({agents}).agents.length, limit);
+});
+
 test('host locale uses an explicit language, the document language or its self-referencing hreflang', () => {
   const page = {
     documentElement: {lang: ''},
@@ -4528,6 +4539,27 @@ test('the runtime selector accepts at most eight distinct two-letter languages',
     uiText(shown(wrapper).ui, 'language_selector_text', ''),
     '言語を変更'
   );
+});
+
+test('a supported primary language preserves regional page locale overrides', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en-GB'});
+  wrapper.state.sharedConfiguration = {
+    supported_locales: ['en', 'cs'],
+    header_title_text: {'en-GB': 'British English', en: 'English'},
+    govisit_place_url: {
+      'en-GB': 'https://example.com/en-gb/place',
+      en: 'https://example.com/en/place',
+    },
+  };
+  let appearance = shown(wrapper);
+  assert.equal(appearance.ui.locale, 'en-GB');
+  assert.equal(appearance.header.title, 'British English');
+  assert.equal(
+    appearance.ui.values.govisit_place_url,
+    'https://example.com/en-gb/place'
+  );
+  wrapper.selectLocale('cs');
+  assert.equal(shown(wrapper).ui.locale, 'cs');
 });
 
 test('bundled language translations cover every UI label and preserve template variables', () => {

@@ -497,11 +497,13 @@ class Wrapper extends React.Component<Props, State> {
       shared.locale || config.locale,
       supported
     );
-    const language = supported?.length
-      ? uiConfig
-          .languageCandidates(requested)
-          .find((tag: string) => supported.includes(tag)) || supported[0]
-      : requested;
+    const language =
+      supported?.length &&
+      !uiConfig
+        .languageCandidates(requested)
+        .some((tag: string) => supported.includes(tag))
+        ? supported[0]
+        : requested;
     const profile =
       language === profileLocale ? initialProfile : profileFor(language);
     const baseAppearance = resolveAppearance(

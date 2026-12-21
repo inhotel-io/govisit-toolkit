@@ -24,7 +24,8 @@
     "agents": {
       "type": "agents",
       "component": "Agent",
-      "description": "Available agent definitions, keyed by their stable code.",
+      "description": "Up to 50 available agent definitions, keyed by their stable code.",
+      "max_items": 50,
       "fallback": "Single-agent installation. No list is required."
     },
     "default_agent": {
@@ -768,7 +769,7 @@
     "tooltip_text": {
       "type": "texts",
       "description": "Localized ad tooltip.",
-      "fallback": "No tooltip."
+      "fallback": "The localized ad text."
     },
     "disclosure_text": {
       "type": "texts",

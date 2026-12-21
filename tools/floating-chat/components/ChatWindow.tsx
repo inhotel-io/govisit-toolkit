@@ -873,13 +873,7 @@ class ChatWindow extends React.Component<Props, State> {
       message.quick_replies || message.metadata?.quick_replies || [];
 
     return replies.filter(
-      (reply: any): reply is QuickReply =>
-        !!reply?.text &&
-        !!reply?.action &&
-        !messages.some(
-          (previous) =>
-            isCustomerMessage(previous) && previous.body === reply.text
-        )
+      (reply: any): reply is QuickReply => !!reply?.text && !!reply?.action
     );
   };
 

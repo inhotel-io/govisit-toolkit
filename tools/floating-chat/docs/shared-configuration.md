@@ -86,8 +86,9 @@ configured `locale`, else `<html lang>`, a self-referencing `hreflang` link,
 the browser language, and finally English. If a configured translation is
 missing, it tries less-specific language tags, then English. Untranslated
 built-in UI messages use the shipped catalog for the requested language and
-fall back to English. The initial catalogs cover English, Czech, German,
-French and Spanish, and custom language maps may supply any well-formed locale.
+fall back to English. The built-in catalog covers 18 languages (see
+[Chat information and language](#chat-information-and-language)), and custom
+language maps may supply any well-formed locale.
 Legacy plain strings are supported as language-independent text.
 
 The controls, form, delivery states, timestamps and accessibility labels use
@@ -96,11 +97,13 @@ communicate its preference; the connected agent decides its response language.
 The existing managed appearance API receives the compatible locale format it
 already supports. Right-to-left host languages set the chat document direction.
 
-Text values support ICU MessageFormat with named arguments. The available
-identity variables are `assistant_name`, `assistant_role`, and
-`organization_name`, derived from the selected agent configuration and card
-metadata. Legacy component-profile text and conversation messages remain
-literal text. `message_sent_text` also supports `{timestamp}`.
+Shared UI label, heading, greeting and placeholder text supports ICU
+MessageFormat with named arguments. The available identity variables are
+`assistant_name`, `assistant_role`, and `organization_name`, derived from the
+selected agent configuration and card metadata. `message_sent_text` also
+supports `{timestamp}`. Legacy component-profile text, assistant identity and
+description fields, ad copy and starter questions are literal localized text,
+as are conversation messages.
 
 ## Theme and styling
 
@@ -114,7 +117,11 @@ Styling values accept either one scalar or a map with `light` and `dark`
 values. A missing variant uses the provided other variant. Colors accept CSS
 color values including valid host CSS custom properties. Host variables are
 resolved before crossing into the iframe. Background gradients are a separate
-property on supported UI elements and overlay the solid fallback color.
+property on supported UI elements and overlay the solid fallback color. Message
+bubble foreground contrast is inferred for hex, RGB, HSL and named colors. For
+advanced CSS color formats such as `oklch()` or `color(display-p3 ...)`, specify
+`assistant_message_text_color` and `user_message_text_color` explicitly to ensure
+sufficient contrast.
 Dimensions use non-negative CSS lengths, typography uses typed font family
 and weight values, and the window supports a radius and box shadow. Unsafe URL
 functions, executable style content and invalid values are discarded. This
@@ -124,7 +131,7 @@ Text selection inside the chat follows the browser’s native selection styling 
 
 ## Multiple agents
 
-An installation can describe multiple agents from the start, so the profile
+An installation can describe up to 50 agents, so the profile
 and agent presentation are independent. Each entry has a stable `code`, its
 `agent_card_url`, and optional language maps for `name_text`, `role_text`, and
 `organization_name_text`, an `avatar_url`, an `appearance_profile` code, and

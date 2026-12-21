@@ -32,7 +32,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `agent_card_url` | `url` | The single-agent card URL. | The script’s data-agent-card-url or the selected entry in agents. A usable card is required. | — |
-| `agents` | `agents` | Available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
+| `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
 | `default_agent` | `code` | Agent code selected when no explicit card URL is provided. | First valid agent in agents when an explicit card URL is absent. | — |
 
 ## Header
@@ -217,7 +217,7 @@ Each object in `ads` uses the following fields.
 | --- | --- | --- | --- | --- |
 | `code` | `code` | Yes | Stable ad identifier. | Required (no default). |
 | `text` | `texts` | Yes | Localized ad text shown in the chat. | Required (no default). |
-| `tooltip_text` | `texts` | No | Localized ad tooltip. | No tooltip. |
+| `tooltip_text` | `texts` | No | Localized ad tooltip. | The localized ad text. |
 | `disclosure_text` | `texts` | No | Optional localized label for this ad, including a promotion disclosure when appropriate. | Localized ad_label_text. |
 | `icon_image_url` | `themed_url` | No | Optional icon image URL. Accepts a URL or a light/dark URL map. | No icon. |
 | `background_image_url` | `themed_url` | No | Optional background photo or artwork. Accepts a URL or a light/dark URL map. Artwork is centered in a 320 × 100 CSS pixel area that narrows on small screens. A softly blurred version of the image fills any extra width. Recommended artwork is 640 × 200 pixels. | No background image. The configured card color or gradient remains visible. |

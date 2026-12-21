@@ -1550,6 +1550,39 @@ test('a local reply offers feedback without making an unsupported backend reques
   );
 });
 
+test('a new agent question can reuse a reply label from a previous question', () => {
+  const oldReply = {text: 'Yes', action: 'confirm-first'};
+  const currentReply = {text: 'Yes', action: 'confirm-second'};
+  const messages = [
+    {
+      id: 'first',
+      type: 'agent',
+      body: 'First question?',
+      quick_replies: [oldReply],
+    },
+    {id: 'answer', type: 'customer', body: 'Yes'},
+    {
+      id: 'second',
+      type: 'agent',
+      body: 'Second question?',
+      quick_replies: [currentReply, {text: 'No', action: 'decline-second'}],
+    },
+  ];
+  const instance = chat({}, {messages});
+  const sent = [];
+  instance.handleSendMessage = (message) => sent.push(message);
+  assert.deepEqual(
+    instance.getQuickReplies(messages),
+    messages[2].quick_replies
+  );
+  instance.handleSelectQuickReply(oldReply);
+  assert.equal(sent.length, 0);
+  instance.handleSelectQuickReply(currentReply);
+  assert.deepEqual(sent, [
+    {body: 'Yes', metadata: {reply_action: 'confirm-second'}},
+  ]);
+});
+
 test('the card’s example questions are offered until the guest writes', async () => {
   const offered = (instance) =>
     [...html(instance).matchAll(/<button[^>]*>([^<]*)<\/button>/g)]
