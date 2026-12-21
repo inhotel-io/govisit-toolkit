@@ -53,13 +53,47 @@ const LanguageIcon = () => (
     <path d="M3 5h12M9 3v2M6 8c1.8 3.8 4 5.7 7.5 7.5M13.4 5c-.9 4-4.2 8.1-10.5 11M14 21l4.2-10 4.2 10M15.3 18h5.8" />
   </svg>
 );
-const languageName = (locale: string) => {
+// Match GoVisit's alphabetical ordering of native language names and its
+// representative country for a language without an explicit region.
+const languageOrder = new Intl.Collator('en', {sensitivity: 'base'});
+const defaultRegions: Record<string, string> = {
+  en: 'GB',
+  cs: 'CZ',
+  de: 'DE',
+  fr: 'FR',
+  es: 'ES',
+};
+const languageOption = (language: string) => {
+  let label = language;
+  let region: string | undefined;
   try {
     const DisplayNames = (Intl as any).DisplayNames;
+    const Locale = (Intl as any).Locale;
     if (DisplayNames)
-      return new DisplayNames([locale], {type: 'language'}).of(locale);
+      label =
+        new DisplayNames([language], {type: 'language'}).of(language) ||
+        language;
+    if (Locale) {
+      const locale = new Locale(language);
+      region = /^[A-Z]{2}$/.test(locale.region || '')
+        ? locale.region
+        : defaultRegions[locale.language] || locale.maximize().region;
+    }
   } catch (_) {}
-  return locale;
+  region = region || defaultRegions[language.split('-')[0]];
+  const flag =
+    region && /^[A-Z]{2}$/.test(region)
+      ? String.fromCodePoint(
+          ...region
+            .split('')
+            .map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65)
+        )
+      : undefined;
+  return {
+    language,
+    label: label.charAt(0).toLocaleUpperCase(language) + label.slice(1),
+    flag,
+  };
 };
 
 const ChatHeader = ({
@@ -108,6 +142,7 @@ const ChatHeader = ({
     },
   };
   const count = Number(hasLanguages) + Number(!!information) + Number(canClose);
+  const languageEnd = 8 + (Number(!!information) + Number(canClose)) * 36;
   if (!header && !count) return null;
   return (
     <Box
@@ -233,50 +268,84 @@ const ChatHeader = ({
           )}
           sx={{
             position: 'absolute',
-            top: '100%',
-            insetInlineStart: 0,
-            insetInlineEnd: 0,
             zIndex: 3,
             maxHeight: 'min(430px, calc(100vh - 115px))',
             minHeight: 0,
             overflowY: 'auto',
             overscrollBehavior: 'contain',
-            bg: values?.information_background_color || 'background',
-            color: values?.information_text_color || 'text',
-            borderRadius: '0 0 14px 14px',
-            boxShadow: '0 9px 20px rgba(0,0,0,.17)',
-            p: 3,
+            ...(panel === 'language'
+              ? {
+                  top: '46px',
+                  insetInlineEnd: `${languageEnd}px`,
+                  width: '220px',
+                  maxWidth: `calc(100% - ${languageEnd + 8}px)`,
+                  bg: 'background',
+                  color: 'text',
+                  borderRadius: '10px',
+                  boxShadow: '0 9px 24px rgba(0,0,0,.17)',
+                  p: '6px',
+                }
+              : {
+                  top: '100%',
+                  insetInlineStart: 0,
+                  insetInlineEnd: 0,
+                  bg: values?.information_background_color || 'background',
+                  color: values?.information_text_color || 'text',
+                  borderRadius: '0 0 14px 14px',
+                  boxShadow: '0 9px 20px rgba(0,0,0,.17)',
+                  p: 3,
+                }),
           }}
         >
           {panel === 'information'
             ? information
-            : locales.map((language) => (
-                <Button
-                  key={language}
-                  variant="unstyled"
-                  type="button"
-                  aria-pressed={language === locale}
-                  lang={language}
-                  onClick={() => onSelectLocale(language)}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    textAlign: 'start',
-                    width: '100%',
-                    bg: language === locale ? 'muted' : 'transparent',
-                    color: 'inherit',
-                    p: 2,
-                    borderRadius: 6,
-                    cursor: 'pointer',
-                    '&:hover': {bg: 'muted'},
-                    '&:focus-visible': {outline: '2px solid currentColor'},
-                  }}
-                >
-                  {languageName(language)}
-                  {language === locale && <Text aria-hidden="true">✓</Text>}
-                </Button>
-              ))}
+            : locales
+                .map(languageOption)
+                .sort((left, right) =>
+                  languageOrder.compare(left.label, right.label)
+                )
+                .map(({language, label, flag}) => (
+                  <Button
+                    key={language}
+                    variant="unstyled"
+                    type="button"
+                    aria-pressed={language === locale}
+                    lang={language}
+                    onClick={() => onSelectLocale(language)}
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: '22px minmax(0, 1fr) auto',
+                      alignItems: 'center',
+                      gap: '8px',
+                      textAlign: 'start',
+                      width: '100%',
+                      bg: 'transparent',
+                      color: 'inherit',
+                      fontSize: '13px',
+                      fontWeight: language === locale ? 600 : 400,
+                      py: '8px',
+                      px: '10px',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      '&:hover': {bg: 'muted'},
+                      '&:focus-visible': {outline: '2px solid currentColor'},
+                    }}
+                  >
+                    <Text
+                      aria-hidden="true"
+                      sx={{fontSize: '16px', lineHeight: 1}}
+                    >
+                      {flag}
+                    </Text>
+                    <Text>{label}</Text>
+                    <Text
+                      aria-hidden="true"
+                      sx={{fontSize: '11px', opacity: 0.72, fontWeight: 600}}
+                    >
+                      {language.toUpperCase()}
+                    </Text>
+                  </Button>
+                ))}
         </Box>
       )}
     </Box>

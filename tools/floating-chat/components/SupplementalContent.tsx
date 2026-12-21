@@ -1,6 +1,7 @@
 import React from 'react';
 import {Box, Button, Flex, Link, Text} from 'theme-ui';
 import {UISettings, uiText} from '../helpers/shared-ui';
+import {uiConfig} from '../shared-ui/configuration';
 
 const rotationInterval = 8000;
 const controlStyle = {
@@ -9,7 +10,7 @@ const controlStyle = {
   p: 0,
   border: 0,
   width: 24,
-  height: 16,
+  height: 14,
   display: 'grid',
   placeItems: 'center',
   cursor: 'pointer',
@@ -19,7 +20,7 @@ const controlStyle = {
 
 // Ads are native links. The carousel never opens a destination itself.
 const SupplementalContent = ({ui}: {ui?: UISettings}) => {
-  const ads = ui?.ads || [];
+  const ads = (ui?.ads || []).slice(0, uiConfig.maxAds);
   const values = ui?.values;
   const dark = ui?.mode === 'dark';
   const [index, setIndex] = React.useState(0);
@@ -85,7 +86,9 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                   gridArea: '1 / 1',
                   opacity: visible ? 1 : 0,
                   pointerEvents: visible ? 'auto' : 'none',
-                  transition: reducedMotion ? 'none' : 'opacity 0.35s ease',
+                  transition: reducedMotion
+                    ? 'none'
+                    : 'opacity 0.35s ease, filter 0.15s ease',
                   color: values?.ad_text_color || 'text',
                   bg:
                     values?.ad_background_color || (dark ? '#2b3749' : '#fff'),
@@ -100,7 +103,13 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                   alignItems: 'center',
                   gap: 2,
                   minWidth: 0,
-                  '&:hover, &:focus-visible': {borderColor: controlColor},
+                  '&:hover': {
+                    filter: dark ? 'brightness(1.035)' : 'brightness(0.985)',
+                  },
+                  '&:focus-visible': {
+                    outline: '2px solid currentColor',
+                    outlineOffset: '-2px',
+                  },
                 }}
               >
                 {ad.icon_image_url && (
@@ -187,9 +196,9 @@ const SupplementalContent = ({ui}: {ui?: UISettings}) => {
                   as="span"
                   aria-hidden="true"
                   sx={{
-                    width: 16,
+                    width: '7px',
                     height: '7px',
-                    borderRadius: '3px',
+                    borderRadius: '50%',
                     bg: 'currentColor',
                     opacity: active === i ? 0.4 : 0.16,
                     transition: reducedMotion ? 'none' : 'opacity 0.2s',

@@ -206,9 +206,9 @@ of website or third-party promotions and recommendations to surface inside the o
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
 `badge_image_url`. A deployment controls the ad wording and actual
-activation URL. Supplying an empty list disables its ads. Multiple ads
+activation URL. Supplying an empty list disables its ads. Up to five entries are accepted. Multiple ads
 rotate every eight seconds with a crossfade. A vertical stack of compact
-rounded selectors in the ad bar highlights the active ad and allows
+dot selectors in the ad bar highlights the active ad and allows
 direct selection. A single ad has no selectors. Rotation pauses on hover
 and keyboard focus, resumes when neither is present, and is disabled for
 reduced-motion preferences.
@@ -252,7 +252,7 @@ and terms are available.
 
 The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured and an optional link to the place on GoVisit. Set `govisit_place_url` to a URL or a map of localized place page URLs, and `govisit_place_link_text` to a localized label. The `information_background_color` and `information_text_color` settings accept light/dark variants.
 
-The language button displays each supported language in its own language. By default it offers the built-in translation catalog; set `supported_locales` to an array of BCP 47 language tags to restrict the selector or supply additional languages with localized configuration. A single language hides the control. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
+The language button displays alphabetically ordered native language names with representative national flags. By default it offers the built-in translation catalog; set `supported_locales` to an array of BCP 47 language tags to restrict the selector or supply additional languages with localized configuration. A single language hides the control. Selecting a language updates the interface, the localized GoVisit link and the locale sent with subsequent agent messages without clearing the conversation.
 
 On screens up to 480 CSS pixels wide, and compact touch-screen landscape layouts,
 the open widget fills the viewport and the header close button returns to the

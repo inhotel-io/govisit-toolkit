@@ -151,7 +151,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
-| `ads` | `ads` | Optional list of promotional or recommended content shown in the conversation. | Empty list. No ads are displayed. | `third_party_offers` |
+| `ads` | `ads` | Optional list of up to five ads or recommendations shown in the conversation. | Empty list. No ads are displayed. | `third_party_offers` |
 | `ads_background_color` | `color` | Background of the ads area. | Light #F1F4F5. Dark #202A38. | — |
 | `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #2B3749. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |

@@ -4022,8 +4022,8 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
 });
 
-test('offer selectors appear only when there are multiple ads', () => {
-  const ads = [1, 2, 3].map((number) => ({
+test('ad dot selectors appear only for multiple ads, capped at five', () => {
+  const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
     code: 'offer_' + number,
     text: 'Offer ' + number,
     target_url: 'https://hotel.example/offer/' + number,
@@ -4049,6 +4049,11 @@ test('offer selectors appear only when there are multiple ads', () => {
   assert.match(three, /aria-label="Ad 1 of 3" aria-pressed="true"/);
   assert.match(three, /aria-label="Ad 2 of 3" aria-pressed="false"/);
   assert.match(three, /aria-label="Ad 3 of 3" aria-pressed="false"/);
+  assert.equal(uiConfig.sanitize({ads}).ads.length, 5);
+  const capped = render(7);
+  assert.equal(count(capped, /aria-label="Ad [1-5] of 5"/g), 5);
+  assert.doesNotMatch(capped, /Ad 6 of|Offer 6|Offer 7/);
+  assert.match(capped, /width:7px;height:7px;border-radius:50%/);
 });
 
 test('the information panel reveals localized identity, GoVisit link, branding and privacy', () => {
@@ -4142,7 +4147,7 @@ test('language selection is accessible and independent of the information panel'
   const instance = chat(
     {
       locale: 'en',
-      supportedLocales: ['en', 'cs'],
+      supportedLocales: ['fr', 'en', 'cs', 'es', 'de'],
       onSelectLocale: (locale) => selections.push(locale),
     },
     {messages: conversation()}
@@ -4153,6 +4158,16 @@ test('language selection is accessible and independent of the information panel'
   assert.match(menu, /id="chatLanguagePanel"/);
   assert.match(menu, /aria-pressed="true" lang="en"/);
   assert.match(menu, /aria-pressed="false" lang="cs"/);
+  const languages = [
+    ...menu.matchAll(
+      /<button[^>]*aria-pressed="(?:true|false)" lang="([a-z]+)"/g
+    ),
+  ].map((match) => match[1]);
+  assert.deepEqual(languages, ['cs', 'de', 'en', 'es', 'fr']);
+  for (const flag of ['🇨🇿', '🇩🇪', '🇬🇧', '🇪🇸', '🇫🇷'])
+    assert.ok(menu.includes(flag));
+  assert.match(menu, /background-color:transparent/);
+
   instance.selectLocale('cs');
   assert.deepEqual(selections, ['cs']);
   assert.doesNotMatch(html(instance), /id="chatLanguagePanel"/);

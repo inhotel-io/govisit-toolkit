@@ -301,7 +301,7 @@ function createUIConfig(schema, catalog) {
     if (!Array.isArray(value)) return undefined;
     const seen = new Set();
     const result = [];
-    for (const entry of value.slice(0, 10)) {
+    for (const entry of value.slice(0, properties.ads.max_items)) {
       if (!record(entry)) continue;
       const id = code(entry.code);
       const target = url(entry.target_url);
@@ -501,6 +501,7 @@ function createUIConfig(schema, catalog) {
     localized,
     locale,
     catalogLocales: () => Object.keys(catalog),
+    maxAds: properties.ads.max_items,
     url,
     languageCandidates,
     defaultText,

@@ -543,7 +543,8 @@
     "ads": {
       "type": "ads",
       "component": "Ads",
-      "description": "Optional list of promotional or recommended content shown in the conversation.",
+      "description": "Optional list of up to five ads or recommendations shown in the conversation.",
+      "max_items": 5,
       "fallback": "Empty list. No ads are displayed.",
       "aliases": ["third_party_offers"]
     },
