@@ -1219,7 +1219,19 @@ test('each block says what the look gives it', () => {
   );
   assert.match(sent, />We will answer today\.</);
   assert.match(sent, /role="status"[^>]*>We will answer today\./);
-  assert.match(sent, /color:#397959;text-align:center/);
+  assert.match(sent, /color:successText;text-align:center/);
+  for (const markup of [form, sent]) {
+    const actions = declared(
+      markup,
+      /<div data-component="ContactFormActions"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(actions['min-height'], '54px');
+  }
+  const confirmation = declared(sent, /<div role="status"[^>]*class="([^"]+)"/)
+    .values;
+  assert.equal(confirmation.flex, '1');
+  assert.equal(confirmation['min-width'], '0');
+  assert.equal(confirmation['padding-bottom'], undefined);
   assert.doesNotMatch(sent, /Thank you for your message/);
 });
 
@@ -3978,7 +3990,10 @@ test('ads resolve independent theme colors and image variants', () => {
           light: 'https://hotel.example/light.svg',
           dark: 'https://hotel.example/dark.svg',
         },
-        badge_image_url: {dark: 'https://hotel.example/badge.svg'},
+        badge_image_url: {
+          light: 'https://hotel.example/badge-light.svg',
+          dark: 'https://hotel.example/badge-dark.svg',
+        },
         background_image_url: {
           light: 'https://hotel.example/banner-light.webp',
           dark: 'https://hotel.example/banner-dark.webp',
@@ -3988,6 +4003,7 @@ test('ads resolve independent theme colors and image variants', () => {
         code: 'breakfast',
         text: 'Breakfast',
         target_url: 'https://hotel.example/breakfast',
+        badge_image_url: {dark: 'https://hotel.example/breakfast-badge.svg'},
       },
     ],
     ad_background_color: {light: '#ffffff', dark: '#123456'},
@@ -4012,8 +4028,17 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.equal(dark.ui.ads[0].icon_image_url, 'https://hotel.example/dark.svg');
   assert.equal(
     light.ui.ads[0].badge_image_url,
-    'https://hotel.example/badge.svg'
+    'https://hotel.example/badge-light.svg'
   );
+  assert.equal(
+    dark.ui.ads[0].badge_image_url,
+    'https://hotel.example/badge-dark.svg'
+  );
+  assert.equal(
+    light.ui.ads[1].badge_image_url,
+    'https://hotel.example/breakfast-badge.svg'
+  );
+  assert.equal(dark.ui.ads[1].badge_image_url, light.ui.ads[1].badge_image_url);
   assert.equal(
     light.ui.ads[0].background_image_url,
     'https://hotel.example/banner-light.webp'
@@ -4530,6 +4555,14 @@ test('language selection is accessible and independent of the information panel'
   assert.match(menu, /id="chatLanguagePanel"/);
   assert.match(menu, /aria-pressed="true" lang="en"/);
   assert.match(menu, /aria-pressed="false" lang="cs"/);
+  for (const lang of ['en', 'cs']) {
+    const row = declared(
+      menu,
+      new RegExp(`<button[^>]*lang="${lang}"[^>]*class="([^"]+)"`)
+    ).values;
+    assert.equal(row['font-weight'], '400');
+  }
+  assert.match(menu, /margin-inline-end:8px/);
   assert.equal(count(menu, /data-component="LanguageSelectionMark"/g), 1);
   assert.match(
     menu,

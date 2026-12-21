@@ -135,10 +135,12 @@ const ChatFooterEmail = ({
       {isMailIconClicked && (
         <Box>
           <Flex
+            data-component="ContactFormActions"
             sx={{
               alignItems: 'center',
               justifyContent: 'space-between',
               flexDirection: 'row',
+              minHeight: '54px',
             }}
             py={2}
             mt={'2px'}
@@ -193,7 +195,21 @@ const ChatFooterEmail = ({
               )}
             </Box>
 
-            {!isSubmittedCF && (
+            {isSubmittedCF ? (
+              <Box
+                role="status"
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  fontSize: '14px',
+                  color: 'successText',
+                  textAlign: 'center',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {statusMessageCF || (form && form.confirmation)}
+              </Box>
+            ) : (
               <Box sx={{display: 'flex', alignItems: 'center', mb: '2px'}}>
                 {!isLoading && (
                   <Box
@@ -274,18 +290,18 @@ const ChatFooterEmail = ({
               </Box>
             )}
           </Flex>
-          {(isSubmittedCF || statusMessageCF) && (
+          {!isSubmittedCF && statusMessageCF && (
             <Box
-              role={isSubmittedCF ? 'status' : 'alert'}
+              role="alert"
               sx={{
                 fontSize: '14px',
-                color: isSubmittedCF ? '#397959' : '#a52222',
+                color: '#a52222',
                 textAlign: 'center',
                 pb: 2,
                 overflowWrap: 'anywhere',
               }}
             >
-              {statusMessageCF || (form && form.confirmation)}
+              {statusMessageCF}
             </Box>
           )}
         </Box>

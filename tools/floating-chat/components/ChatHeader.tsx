@@ -331,7 +331,7 @@ const ChatHeader = ({
                       bg: 'transparent',
                       color: 'inherit',
                       fontSize: '14px',
-                      fontWeight: language === currentLanguage ? 600 : 400,
+                      fontWeight: 400,
                       py: '10px',
                       px: '12px',
                       borderRadius: 6,
@@ -353,6 +353,7 @@ const ChatHeader = ({
                         fontSize: '11px',
                         opacity: 0.72,
                         fontWeight: 600,
+                        marginInlineEnd: '8px',
                         color: 'inherit',
                       }}
                     >

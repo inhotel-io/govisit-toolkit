@@ -216,7 +216,7 @@ reduced-motion preferences.
 The `ads_background_color`, `ad_background_color`,
 `ad_background_gradient`, `ad_text_color`, `ad_label_color` and
 `ad_border_color` settings accept light/dark variants, as do the background, icon and
-badge image URLs. Use `ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
+badge image URLs. Each image can specify distinct light and dark URLs or a single URL for both themes. If only one theme URL is supplied, the other theme uses that image. A badge can contain call-to-action artwork; the entire card is the clickable link. Use `ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
 `composer_background_color`. The older `third_party_offers` and
 `partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
@@ -233,9 +233,18 @@ badge image URLs. Use `ad_background_image_overlay_gradient` to override the aut
         "en": "See the partner's offer and redemption conditions"
       },
       "target_url": "https://partner.example/activate",
-      "background_image_url": "https://hotel.example/assets/booking-banner.webp",
-      "icon_image_url": "https://hotel.example/assets/partner-icon.svg",
-      "badge_image_url": "https://hotel.example/assets/reward-badge.webp"
+      "background_image_url": {
+        "light": "https://hotel.example/assets/booking-banner-light.webp",
+        "dark": "https://hotel.example/assets/booking-banner-dark.webp"
+      },
+      "icon_image_url": {
+        "light": "https://hotel.example/assets/partner-icon-light.svg",
+        "dark": "https://hotel.example/assets/partner-icon-dark.svg"
+      },
+      "badge_image_url": {
+        "light": "https://hotel.example/assets/reward-badge-light.webp",
+        "dark": "https://hotel.example/assets/reward-badge-dark.webp"
+      }
     }
   ]
 }

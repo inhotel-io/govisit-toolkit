@@ -63,6 +63,7 @@ export const getThemeConfig = (settings: ThemeSettings) => {
       lighter: overrides.light,
       secondary: '#722ed1',
       green: '#52c41a',
+      successText: dark ? '#a1d6b6' : '#397959',
       red: '#ff4d4f',
       muted: dark ? '#263244' : '#f0f0f0',
       mutedButton: dark ? '#475569' : '#ebebeb',
