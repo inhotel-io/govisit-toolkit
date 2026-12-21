@@ -1217,6 +1217,8 @@ test('each block says what the look gives it', () => {
     )
   );
   assert.match(sent, />We will answer today\.</);
+  assert.match(sent, /role="status"[^>]*>We will answer today\./);
+  assert.match(sent, /color:#397959;text-align:center/);
   assert.doesNotMatch(sent, /Thank you for your message/);
 });
 
@@ -1357,7 +1359,7 @@ test('a rejected inHotel contact form stays editable and can be retried', async 
     async () => ({
       ok: true,
       json: async () =>
-        reject ? {status: -1, message: 'Try again'} : {status: 1},
+        reject ? {status: -1, message: 'Try again'} : {status: 0},
     }),
     async () => {
       const instance = openForm(withForm(), {
@@ -1370,13 +1372,34 @@ test('a rejected inHotel contact form stays editable and can be retried', async 
       await new Promise((resolve) => setTimeout(resolve, 0));
       assert.equal(instance.state.isContactFormSubmitted, false);
       assert.equal(instance.state.isLoading, false);
-      assert.match(html(instance), /Try again/);
+      assert.match(html(instance), /role="alert"[^>]*>Try again/);
       assert.match(html(instance), />Send</);
       assert.equal(instance.state.message, 'Hello');
       reject = false;
       quietly(() => instance.handleSubmitCF());
       await new Promise((resolve) => setTimeout(resolve, 0));
       assert.equal(instance.state.isContactFormSubmitted, true);
+    }
+  );
+});
+
+test('a failed guest confirmation does not reopen an already sent form', async () => {
+  await withFetch(
+    async () => ({
+      ok: true,
+      json: async () => ({status: 0, confirmation_sent: false}),
+    }),
+    async () => {
+      const instance = openForm(withForm(), {
+        firstName: 'Ada',
+        email: 'ada@guest.example',
+        message: 'Hello',
+      });
+      quietly(() => instance.handleSubmitCF());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert.equal(instance.state.isContactFormSubmitted, true);
+      assert.match(html(instance), /role="status"[^>]*>Your message was sent/);
+      assert.doesNotMatch(html(instance), />Send</);
     }
   );
 });
