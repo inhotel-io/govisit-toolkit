@@ -1,4 +1,5 @@
 import React from 'react';
+import tinycolor from 'tinycolor2';
 import {Box, Flex, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
@@ -1257,6 +1258,14 @@ class ChatWindow extends React.Component<Props, State> {
     const contactBackground =
       values?.contact_background_color ||
       (ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)');
+    const contactTint = tinycolor(contactBackground);
+    const darkContactBackground = contactTint.isValid()
+      ? contactTint.isDark()
+      : ui?.mode === 'dark';
+    // The translucent divider blends with the actual contact background.
+    const contactDividerColor = darkContactBackground
+      ? 'rgba(255, 255, 255, 0.1)'
+      : 'rgba(0, 0, 0, 0.1)';
     const isFormOpen =
       this.state.isMailIconClicked &&
       (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
@@ -1488,6 +1497,7 @@ class ChatWindow extends React.Component<Props, State> {
                   shouldShowContactForm={hasContactForm}
                   isLoading={this.state.isLoading}
                   statusMessageCF={contactStatus}
+                  dividerColor={contactDividerColor}
                   look={look.contact}
                 />
               </Box>

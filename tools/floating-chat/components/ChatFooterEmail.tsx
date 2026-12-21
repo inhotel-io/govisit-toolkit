@@ -108,6 +108,7 @@ const ChatFooterEmail = ({
   shouldShowContactForm,
   isLoading,
   statusMessageCF,
+  dividerColor,
   look,
 }: {
   onClickMailIcon: () => void;
@@ -122,6 +123,7 @@ const ChatFooterEmail = ({
   shouldShowContactForm: boolean;
   isLoading: boolean;
   statusMessageCF: string;
+  dividerColor: string;
   // What the look gives the contact line: its hints, and the words of its
   // form when it has one.
   look: ContactAppearance;
@@ -312,7 +314,7 @@ const ChatFooterEmail = ({
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             columnGap: isPhoneShown ? '12px' : 0,
-            borderTop: isMailIconClicked ? '1px solid rgb(230, 230, 230)' : '',
+            borderTop: isMailIconClicked ? `1px solid ${dividerColor}` : '',
             minHeight: '40px',
           }}
         >

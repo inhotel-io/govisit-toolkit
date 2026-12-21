@@ -4095,6 +4095,32 @@ test('ads and contact share a background and balance vertical spacing', () => {
   }
 });
 
+test('the open contact form divider adapts to its background brightness', () => {
+  for (const [mode, background, divider] of [
+    ['light', undefined, 'rgba(0, 0, 0, 0.1)'],
+    ['dark', undefined, 'rgba(255, 255, 255, 0.1)'],
+    ['light', '#273931', 'rgba(255, 255, 255, 0.1)'],
+    ['dark', '#e2eae4', 'rgba(0, 0, 0, 0.1)'],
+  ]) {
+    const appearance = applySharedAppearance(
+      withForm(),
+      {contact_background_color: background},
+      'en',
+      mode
+    );
+    const border = `border-top:1px solid ${divider}`.replace(/\s/g, '');
+    const openMarkup = html(openForm(appearance)).replace(/\s/g, '');
+    const closedMarkup = html(
+      chat({appearance, hotelEmail: HOTEL_EMAIL})
+    ).replace(/\s/g, '');
+    assert.ok(
+      openMarkup.includes(border),
+      `${mode} ${background}: ${openMarkup.match(/border-top:[^;}]*/g)}`
+    );
+    assert.ok(!closedMarkup.includes(border));
+  }
+});
+
 test('ad dot selectors appear only for multiple ads, capped at five', () => {
   const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
     code: 'offer_' + number,
