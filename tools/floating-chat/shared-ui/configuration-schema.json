@@ -481,13 +481,13 @@
     "privacy_notice_text": {
       "type": "texts",
       "component": "PrivacyNotice",
-      "description": "Optional localized notice about processing data in this conversation.",
+      "description": "Optional localized notice about processing data in this conversation, displayed above the composer.",
       "fallback": "No notice unless configured."
     },
     "privacy_policy_url": {
       "type": "url",
       "component": "PrivacyNotice",
-      "description": "HTTPS privacy notice link for the responsible service or website.",
+      "description": "HTTPS privacy policy link displayed in the footer.",
       "fallback": "No policy link unless configured."
     },
     "privacy_policy_link_text": {
@@ -515,17 +515,79 @@
       ],
       "fallback": "Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization."
     },
-    "partner_offer_text": {
-      "type": "texts",
-      "component": "ThirdPartyOffers",
-      "description": "Default partner-offer disclosure label.",
-      "fallback": "Localized default partner label. An individual offer can override it."
+    "composer_background_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Background of the message composer area.",
+      "fallback": "Chat content background."
     },
-    "third_party_offers": {
+    "offer_label_text": {
+      "type": "texts",
+      "component": "Offers",
+      "description": "Default localized offer label.",
+      "fallback": "Localized catalog (English: Offer).",
+      "aliases": ["partner_offer_text"]
+    },
+    "offers": {
       "type": "offers",
-      "component": "ThirdPartyOffers",
-      "description": "Optional list of third-party offers shown in the open conversation.",
-      "fallback": "Empty list. No offers are displayed."
+      "component": "Offers",
+      "description": "Optional list of website or third-party offers shown in the open conversation.",
+      "fallback": "Empty list. No offers are displayed.",
+      "aliases": ["third_party_offers"]
+    },
+    "offers_background_color": {
+      "type": "color",
+      "component": "Offers",
+      "description": "Background of the offers area.",
+      "fallback": "Light #F1F4F5. Dark #202A38."
+    },
+    "offer_background_color": {
+      "type": "color",
+      "component": "Offers",
+      "description": "Individual offer card background.",
+      "fallback": "Light #FFFFFF. Dark #2B3749."
+    },
+    "offer_background_gradient": {
+      "type": "gradient",
+      "component": "Offers",
+      "description": "Optional individual offer card background gradient.",
+      "fallback": "No gradient."
+    },
+    "offer_text_color": {
+      "type": "color",
+      "component": "Offers",
+      "description": "Offer text foreground.",
+      "fallback": "Chat text color."
+    },
+    "offer_label_color": {
+      "type": "color",
+      "component": "Offers",
+      "description": "Offer label foreground.",
+      "fallback": "Light #596576. Dark #B3BFD0."
+    },
+    "offer_border_color": {
+      "type": "color",
+      "component": "Offers",
+      "description": "Offer card border.",
+      "fallback": "Light #DBE3E9. Dark #42516A."
+    },
+    "offer_position_text": {
+      "type": "texts",
+      "component": "Offers",
+      "description": "Accessible offer selector label with {current} and {total}.",
+      "fallback": "Localized catalog."
+    },
+    "offers_pause_text": {
+      "type": "texts",
+      "component": "Offers",
+      "description": "Accessible pause control label.",
+      "fallback": "Localized catalog."
+    },
+    "offers_resume_text": {
+      "type": "texts",
+      "component": "Offers",
+      "description": "Accessible resume control label.",
+      "fallback": "Localized catalog."
     }
   },
   "agent_fields": {
@@ -593,17 +655,17 @@
     },
     "disclosure_text": {
       "type": "texts",
-      "description": "Localized disclosure of the partner relationship.",
-      "fallback": "Localized partner_offer_text."
+      "description": "Optional localized label for this offer, including a promotion disclosure when appropriate.",
+      "fallback": "Localized offer_label_text."
     },
     "icon_image_url": {
-      "type": "url",
-      "description": "Optional icon image URL.",
+      "type": "themed_url",
+      "description": "Optional icon image URL. Accepts a URL or a light/dark URL map.",
       "fallback": "No icon."
     },
     "badge_image_url": {
-      "type": "url",
-      "description": "Optional badge image URL.",
+      "type": "themed_url",
+      "description": "Optional badge image URL. Accepts a URL or a light/dark URL map.",
       "fallback": "No badge."
     },
     "target_url": {

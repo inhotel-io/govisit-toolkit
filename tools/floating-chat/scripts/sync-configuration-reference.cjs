@@ -54,12 +54,12 @@ const page =
     '# Floating Chat configuration reference',
     'This reference lists every property in the [shared UI configuration schema](../shared-ui/configuration-schema.json). See the [installation and usage guide](shared-configuration.md) for complete embed examples, hosted profiles, configuration precedence, localization, and theme selection. The same shared codes work in a community embed and a supported managed profile.',
     'All top-level options are optional individually. An installation needs a usable A2A agent card, supplied directly or through `agents`. If an option is omitted, the existing profile and legacy widget settings continue to apply. The fallback column describes what the default widget uses when those sources do not provide a value. Defaults are resolved after overrides so omitted values never replace an existing profile setting.',
-    'Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. URLs require HTTPS (HTTP is permitted on localhost).',
+    'Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. Offer icon and badge image URLs also accept a theme map. URLs require HTTPS (HTTP is permitted on localhost).',
     'Aliases are accepted for compatibility. A canonical code takes precedence when supplied alongside a valid alias. The original scalar Floating Chat settings retain their legacy literal-text and precedence behavior. Inverted analytics aliases maintain their original meaning.',
     ...sections,
     '## Agent entries\n\nEach object in `agents` uses the following fields.\n\n' +
       table(schema.agent_fields, true),
-    '## Third-party offer entries\n\nEach object in `third_party_offers` uses the following fields.\n\n' +
+    '## Offer entries\n\nEach object in `offers` uses the following fields.\n\n' +
       table(schema.offer_fields, true),
     '## Existing Floating Chat installation options\n\nThe existing community and managed embed options below continue to work. The shared configuration registry will gain additional launcher and context capabilities in later stages.\n\n' +
       [

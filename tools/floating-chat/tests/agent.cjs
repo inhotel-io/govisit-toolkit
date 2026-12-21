@@ -1988,7 +1988,10 @@ test('public card appearance cannot send the guest to private-network offer imag
           text: 'Reward',
           target_url: 'https://offer.example/claim',
           icon_image_url: 'https://192.168.1.1/pixel',
-          badge_image_url: 'https://offer.example/badge.png',
+          badge_image_url: {
+            light: 'https://offer.example/badge.png',
+            dark: 'https://192.168.1.1/pixel',
+          },
         },
         {
           code: 'private_offer',
@@ -2001,21 +2004,23 @@ test('public card appearance cannot send the guest to private-network offer imag
   const given = card();
   given.capabilities.extensions = [{uri: APPEARANCE_EXTENSION, params: look}];
   const parsed = parseAgentCard(given, CARD_URL).appearance.configuration
-    .third_party_offers;
+    .offers;
   assert.equal(parsed.length, 1);
   assert.equal(parsed[0].icon_image_url, undefined);
-  assert.equal(parsed[0].badge_image_url, 'https://offer.example/badge.png');
+  assert.deepEqual(parsed[0].badge_image_url, {
+    light: 'https://offer.example/badge.png',
+  });
   const hosted = await readSettings(
     {answers: {[CARD_URL]: given}},
     {account_id: -1, inbox_id: '', agent_card: CARD_URL}
   );
   assert.deepEqual(
-    hosted.sharedConfiguration.third_party_offers,
+    hosted.sharedConfiguration.offers,
     JSON.parse(JSON.stringify(parsed))
   );
   assert.equal(
     parseAgentCard(given, 'http://localhost:3300/card.json').appearance
-      .configuration.third_party_offers.length,
+      .configuration.offers.length,
     2
   );
 });

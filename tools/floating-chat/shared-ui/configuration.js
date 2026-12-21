@@ -61,13 +61,21 @@ function createUIConfig(schema, catalog) {
       value && isLocalHost(new URL(value).hostname);
     if (isLocalAddress(configuration.privacy_policy_url))
       delete configuration.privacy_policy_url;
-    if (configuration.third_party_offers) {
-      configuration.third_party_offers = configuration.third_party_offers
+    if (configuration.offers) {
+      configuration.offers = configuration.offers
         .filter((offer) => !isLocalAddress(offer.target_url))
         .map((offer) => {
           const safe = {...offer};
-          if (isLocalAddress(safe.icon_image_url)) delete safe.icon_image_url;
-          if (isLocalAddress(safe.badge_image_url)) delete safe.badge_image_url;
+          for (const field of ['icon_image_url', 'badge_image_url']) {
+            const asset = safe[field];
+            if (record(asset)) {
+              const filtered = themedUrl(asset, (address) =>
+                isLocalAddress(address) ? undefined : address
+              );
+              if (filtered) safe[field] = filtered;
+              else delete safe[field];
+            } else if (isLocalAddress(asset)) delete safe[field];
+          }
           return safe;
         });
     }
@@ -248,6 +256,16 @@ function createUIConfig(schema, catalog) {
     }
     return result.length ? result : undefined;
   }
+  function themedUrl(value, validate = url) {
+    if (!record(value)) return validate(value);
+    const light = validate(value.light);
+    const dark = validate(value.dark);
+    return light || dark
+      ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
+      : undefined;
+  }
+  const themeValue = (value, mode) =>
+    record(value) ? value[mode] || value.light || value.dark : value;
   function offers(value) {
     if (!Array.isArray(value)) return undefined;
     const seen = new Set();
@@ -265,8 +283,8 @@ function createUIConfig(schema, catalog) {
         text: description,
         tooltip_text: textMap(entry.tooltip_text),
         disclosure_text: textMap(entry.disclosure_text),
-        icon_image_url: url(entry.icon_image_url),
-        badge_image_url: url(entry.badge_image_url),
+        icon_image_url: themedUrl(entry.icon_image_url),
+        badge_image_url: themedUrl(entry.badge_image_url),
       });
     }
     return result;
@@ -377,6 +395,8 @@ function createUIConfig(schema, catalog) {
             text: localized(offer.text, language),
             tooltip_text: localized(offer.tooltip_text, language),
             disclosure_text: localized(offer.disclosure_text, language),
+            icon_image_url: themeValue(offer.icon_image_url, colorMode),
+            badge_image_url: themeValue(offer.badge_image_url, colorMode),
           }))
           .filter((offer) => offer.text);
       else if (
@@ -389,9 +409,7 @@ function createUIConfig(schema, catalog) {
           'shadow',
         ].includes(prop.type)
       ) {
-        let chosen = record(value)
-          ? value[colorMode] || value.light || value.dark
-          : value;
+        let chosen = themeValue(value, colorMode);
         if (typeof chosen === 'string' && chosen.includes('var(')) {
           chosen = cssValue(resolveVariables(chosen, variable), prop.type);
         }

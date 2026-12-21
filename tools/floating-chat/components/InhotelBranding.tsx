@@ -10,8 +10,7 @@ const InhotelBranding = ({
   color,
 }: BrandingAppearance & {color?: string}) => (
   <Box
-    p={2}
-    pt={0}
+    px={2}
     sx={{textAlign: 'center', color: color || 'gray', fontSize: '0.75rem'}}
     data-component="Branding"
   >

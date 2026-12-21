@@ -40,11 +40,13 @@ const ChatHeader = ({
       onClick={onClose}
       sx={{
         position: 'absolute',
-        right: 8,
-        top: 8,
+        insetInlineEnd: '8px',
+        zIndex: 1,
+        top: '8px',
         border: 0,
         bg: 'transparent',
         color: headerText || '#fff',
+        opacity: 1,
         borderRadius: 4,
         lineHeight: 0,
         p: 1,
@@ -56,7 +58,7 @@ const ChatHeader = ({
         },
       }}
     >
-      <CloseIcon className="CloseIcon" width={24} height={24} />
+      <CloseIcon width={24} height={24} />
     </Button>
   ) : null;
 
@@ -65,7 +67,13 @@ const ChatHeader = ({
     // way to close the chat. So it stays when the look leaves the header out.
     return close ? (
       <Box
-        sx={{bg: 'primary', position: 'relative', height: 40, ...headerStyle}}
+        sx={{
+          bg: 'primary',
+          position: 'relative',
+          flexShrink: 0,
+          height: 40,
+          ...headerStyle,
+        }}
       >
         {close}
       </Box>
@@ -74,14 +82,17 @@ const ChatHeader = ({
 
   return (
     <Box
-      sx={{bg: 'primary', position: 'relative', ...headerStyle}}
+      sx={{bg: 'primary', position: 'relative', flexShrink: 0, ...headerStyle}}
       data-component="Header"
     >
       <Box
         pt={3}
         pb={showAgentAvailability ? 12 : 16}
         px={20}
-        sx={uiStyle(values, {header_padding: 'padding'})}
+        sx={{
+          ...uiStyle(values, {header_padding: 'padding'}),
+          ...(canClose ? {paddingInlineEnd: '48px'} : {}),
+        }}
       >
         {close}
         <Heading

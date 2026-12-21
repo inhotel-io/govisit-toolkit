@@ -179,7 +179,7 @@ consumer-specific adapters may map to their existing component APIs.
 
 A deployment can supply a localized `privacy_notice_text`, a
 `privacy_policy_url`, and an optional `privacy_policy_link_text`. These are
-shown in the conversation. Set `browser_storage_mode` to `memory` to keep
+available in the widget. The notice is optional above the composer, and the policy link appears in the footer next to any branding. The deployment must present the relevant privacy information at the time it collects personal data. Set `browser_storage_mode` to `memory` to keep
 conversation state and launcher storage in memory only (no reads or writes
 of the widget's existing browser history, context, or launcher identifiers).
 The backward-compatible `persistent` mode keeps the existing browser storage
@@ -199,18 +199,26 @@ consent collection, record, withdrawal and backend retention/deletion flow
 needs coordination with the website's consent mechanism and the connected
 services.
 
-## Third-party offers
+## Offers
 
-A page or managed appearance profile can supply `third_party_offers`, a list
-of opt-in partner promotions to surface inside the open chat. Each entry has
+A page or managed appearance profile can supply `offers`, a list
+of website or third-party promotions to surface inside the open chat. Each entry has
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
 `badge_image_url`. A deployment controls the offer wording and actual
-activation URL. Supplying an empty list disables its offers.
+activation URL. Supplying an empty list disables its offers. Multiple offers
+rotate every eight seconds with a crossfade, selection dots and a pause control.
+Rotation pauses on hover and keyboard focus, and is disabled for reduced-motion
+preferences. The `offers_background_color`, `offer_background_color`,
+`offer_background_gradient`, `offer_text_color`, `offer_label_color` and
+`offer_border_color` settings accept light/dark variants, as do the icon and
+badge image URLs. The composer background can be set independently with
+`composer_background_color`. The older `third_party_offers` and
+`partner_offer_text` names are accepted as aliases.
 
 ```json
 {
-  "third_party_offers": [
+  "offers": [
     {
       "code": "direct_booking_reward",
       "text": {
@@ -232,6 +240,6 @@ Offers are native, disclosed click-out links. Floating Chat does not contact
 an activation URL or send conversation content on its own. Configured image
 URLs are loaded by the browser when rendered, so use trusted static assets
 and account for any third-party requests in the deployment's privacy choices.
-A reward or activation is handled by the partner service after the visitor
+A reward or activation is handled by the destination website after the visitor
 follows the link. Configure a real offer only after its activation destination
 and terms are available.

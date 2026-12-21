@@ -1698,13 +1698,15 @@ test('the chat can still be closed when the header is left out', () => {
   // the only way out, so it stays without the header around it.
   const look = {...whole(), header: null};
   const closeable = html(chat({appearance: look, isCloseable: true}));
-  assert.match(closeable, /class="CloseIcon"/);
+  assert.match(closeable, /aria-label="Close chat widget"/);
+  assert.match(closeable, /top:8px/);
+  assert.doesNotMatch(closeable, /top:512px/);
   assert.doesNotMatch(closeable, /<h2/);
   assert.doesNotMatch(closeable, /data-component="Header"/);
 
   assert.doesNotMatch(
     html(chat({appearance: look, isCloseable: false})),
-    /class="CloseIcon"/
+    /aria-label="Close chat widget"/
   );
 });
 
@@ -3886,7 +3888,7 @@ test('a named managed profile and the page use the same shared styles against th
   );
 });
 
-test('privacy notices and opt-in partner offers render as localized click-out links', () => {
+test('privacy notices and offers render as localized click-out links', () => {
   const appearance = applySharedAppearance(
     settingsAppearance({}),
     {
@@ -3897,7 +3899,7 @@ test('privacy notices and opt-in partner offers render as localized click-out li
       privacy_policy_url: 'https://hotel.example/privacy',
       browser_storage_mode: 'memory',
       analytics_tracking_enabled: false,
-      third_party_offers: [
+      offers: [
         {
           code: 'reward',
           text: {en: 'Claim reward', cs: 'Získejte odměnu'},
@@ -3921,7 +3923,17 @@ test('privacy notices and opt-in partner offers render as localized click-out li
   const markup = html(chat({appearance}));
   assert.match(markup, /Zpracováváme konverzaci/);
   assert.match(markup, /Zásady ochrany osobních údajů/);
-  assert.match(markup, /Nabídka partnera/);
+  assert.ok(
+    markup.indexOf('data-component="PrivacyPolicy"') >
+      markup.indexOf('data-component="Offers"')
+  );
+  const branded = html(chat({appearance}, {shouldDisplayBranding: true}));
+  assert.ok(
+    branded.indexOf('data-component="Branding"') <
+      branded.indexOf('data-component="PrivacyPolicy"')
+  );
+  assert.match(markup, /Nabídka/);
+  assert.doesNotMatch(markup, /Nabídka partnera/);
   assert.match(markup, /Získejte odměnu/);
   assert.match(markup, /title="Podmínky nabídky"/);
   assert.match(markup, /href="https:\/\/partner.example\/activate"/);
@@ -3929,8 +3941,64 @@ test('privacy notices and opt-in partner offers render as localized click-out li
   assert.match(markup, /referrer[Pp]olicy="no-referrer"/i);
   assert.doesNotMatch(markup, /javascript:alert/);
   assert.deepEqual(uiConfig.sanitize({third_party_offers: []}), {
-    third_party_offers: [],
+    offers: [],
   });
+});
+
+test('offers resolve independent theme colors and image variants', () => {
+  const configuration = {
+    offers: [
+      {
+        code: 'reward',
+        text: 'Claim reward',
+        target_url: 'https://hotel.example/offer',
+        icon_image_url: {
+          light: 'https://hotel.example/light.svg',
+          dark: 'https://hotel.example/dark.svg',
+        },
+        badge_image_url: {dark: 'https://hotel.example/badge.svg'},
+      },
+      {
+        code: 'breakfast',
+        text: 'Breakfast',
+        target_url: 'https://hotel.example/breakfast',
+      },
+    ],
+    offer_background_color: {light: '#ffffff', dark: '#123456'},
+    composer_background_color: {light: '#fafafa', dark: '#142536'},
+  };
+  const light = applySharedAppearance(
+    settingsAppearance({}),
+    configuration,
+    'en',
+    'light'
+  );
+  const dark = applySharedAppearance(
+    settingsAppearance({}),
+    configuration,
+    'en',
+    'dark'
+  );
+  assert.equal(
+    light.ui.offers[0].icon_image_url,
+    'https://hotel.example/light.svg'
+  );
+  assert.equal(
+    dark.ui.offers[0].icon_image_url,
+    'https://hotel.example/dark.svg'
+  );
+  assert.equal(
+    light.ui.offers[0].badge_image_url,
+    'https://hotel.example/badge.svg'
+  );
+  assert.equal(dark.ui.values.offer_background_color, '#123456');
+  assert.equal(dark.ui.values.composer_background_color, '#142536');
+  const markup = html(chat({appearance: dark}));
+  assert.match(markup, /Offer 1 of 2/);
+  assert.match(markup, /Offer 2 of 2/);
+  assert.match(markup, /Pause offers/);
+  assert.match(markup, /aria-hidden="true" tabindex="-1"/i);
+  assert.doesNotMatch(markup, /data-component="PrivacyNotice"/);
 });
 
 test('the launcher wires the profile into its settings and the iframe configuration', () => {

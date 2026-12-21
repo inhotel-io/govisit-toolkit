@@ -1,5 +1,5 @@
 import React from 'react';
-import {Box, Flex} from 'theme-ui';
+import {Box, Flex, Link, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -1154,7 +1154,7 @@ class ChatWindow extends React.Component<Props, State> {
         lang={locale}
         dir={direction}
         data-color-scheme={ui?.mode || 'light'}
-        sx={{height: '100%', width: '100%'}}
+        sx={{height: '100vh', width: '100%', overflow: 'hidden', minHeight: 0}}
         style={
           {
             ...uiStyle(values, {
@@ -1180,6 +1180,8 @@ class ChatWindow extends React.Component<Props, State> {
             height: '100%',
             width: '100%',
             flex: 1,
+            minHeight: 0,
+            overflow: 'hidden',
           }}
         >
           <ChatHeader
@@ -1241,18 +1243,27 @@ class ChatWindow extends React.Component<Props, State> {
             </Box>
           )}
 
+          {values?.privacy_notice_text && (
+            <Box
+              data-component="PrivacyNotice"
+              sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
+            >
+              <Text>
+                {uiText(ui, 'privacy_notice_text', values.privacy_notice_text)}
+              </Text>
+            </Box>
+          )}
+
           {!isFormOpen && look.composer && (
             <Box
               px={'20px'}
               sx={{
-                bg: 'background',
+                bg: values?.composer_background_color || 'background',
+                flexShrink: 0,
                 borderTop:
                   ui?.mode === 'dark'
                     ? '1px solid #334155'
                     : '1px solid rgb(230, 230, 230)',
-                // TODO: only show shadow on focus TextArea below
-                boxShadow: 'rgba(0, 0, 0, 0.1) 0px 0px 100px 0px',
-                marginTop: '2px',
               }}
               data-component="Composer"
             >
@@ -1282,7 +1293,7 @@ class ChatWindow extends React.Component<Props, State> {
             </Box>
           )}
 
-          <SupplementalContent ui={ui} showOffers={!isFormOpen} />
+          {!isFormOpen && <SupplementalContent ui={ui} />}
 
           {look.contact && hasContactLine && (
             <Box
@@ -1290,6 +1301,7 @@ class ChatWindow extends React.Component<Props, State> {
               sx={{
                 bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
                 marginTop: '2px',
+                flexShrink: 0,
               }}
               data-component="Contact"
             >
@@ -1309,18 +1321,45 @@ class ChatWindow extends React.Component<Props, State> {
             </Box>
           )}
 
-          <Box
-            sx={{
-              bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
-            }}
-          >
-            {hasBranding && (
-              <InhotelBranding
-                {...look.branding}
-                color={values?.branding_text_color}
-              />
-            )}
-          </Box>
+          {(hasBranding || values?.privacy_policy_url) && (
+            <Box
+              sx={{
+                bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
+                display: 'grid',
+                gridTemplateColumns:
+                  hasBranding && values?.privacy_policy_url ? '1fr 1fr' : '1fr',
+                alignItems: 'center',
+                flexShrink: 0,
+                textAlign: 'center',
+                py: 1,
+              }}
+            >
+              {hasBranding && (
+                <InhotelBranding
+                  {...look.branding}
+                  color={values?.branding_text_color}
+                />
+              )}
+              {values?.privacy_policy_url && (
+                <Link
+                  href={values.privacy_policy_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{
+                    px: 2,
+                    fontSize: '0.75rem',
+                    color:
+                      values.branding_text_color ||
+                      (ui?.mode === 'dark' ? '#cbd5e1' : '#4b5563'),
+                    textDecoration: 'underline',
+                  }}
+                  data-component="PrivacyPolicy"
+                >
+                  {uiText(ui, 'privacy_policy_link_text', 'Privacy policy')}
+                </Link>
+              )}
+            </Box>
+          )}
 
           <img
             alt="InHotel"

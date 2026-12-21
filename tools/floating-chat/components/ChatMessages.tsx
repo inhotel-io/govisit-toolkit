@@ -63,8 +63,10 @@ const ChatMessages = ({
       px={'20px'}
       sx={{
         flex: 1,
+        minHeight: 0,
+        overscrollBehavior: 'contain',
         boxShadow: 'rgba(0, 0, 0, 0.2) 0px 21px 4px -20px inset',
-        overflowY: 'scroll',
+        overflowY: 'auto',
       }}
       data-component="Messages"
     >

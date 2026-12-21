@@ -4,7 +4,7 @@ This reference lists every property in the [shared UI configuration schema](../s
 
 All top-level options are optional individually. An installation needs a usable A2A agent card, supplied directly or through `agents`. If an option is omitted, the existing profile and legacy widget settings continue to apply. The fallback column describes what the default widget uses when those sources do not provide a value. Defaults are resolved after overrides so omitted values never replace an existing profile setting.
 
-Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. URLs require HTTPS (HTTP is permitted on localhost).
+Text options accept a language map such as `{ "en": "Hello", "cs": "Ahoj" }` or a string. The [translation catalog](../shared-ui/translations.json) contains the built-in UI translations. English examples in the table are localized when a corresponding translation is available. Colors, gradients, dimensions, typography and shadows accept a scalar or a `{ "light": ..., "dark": ... }` theme map. An invalid value is ignored. Offer icon and badge image URLs also accept a theme map. URLs require HTTPS (HTTP is permitted on localhost).
 
 Aliases are accepted for compatibility. A canonical code takes precedence when supplied alongside a valid alias. The original scalar Floating Chat settings retain their legacy literal-text and precedence behavior. Inverted analytics aliases maintain their original meaning.
 
@@ -74,6 +74,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `input_font_size` | `dimension` | Message input text size | Existing theme textarea size. | — |
 | `input_border_radius` | `dimension` | Input corner radius | Existing textarea radius (theme/browser default). | — |
 | `input_border_width` | `dimension` | Input border width | No border. Specifying only input_border_color enables a 1px border. | — |
+| `composer_background_color` | `color` | Background of the message composer area. | Chat content background. | — |
 
 ## Launcher
 
@@ -139,16 +140,25 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `privacy_notice_text` | `texts` | Optional localized notice about processing data in this conversation. | No notice unless configured. | — |
-| `privacy_policy_url` | `url` | HTTPS privacy notice link for the responsible service or website. | No policy link unless configured. | — |
+| `privacy_notice_text` | `texts` | Optional localized notice about processing data in this conversation, displayed above the composer. | No notice unless configured. | — |
+| `privacy_policy_url` | `url` | HTTPS privacy policy link displayed in the footer. | No policy link unless configured. | — |
 | `privacy_policy_link_text` | `texts` | Label of the privacy policy link. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Privacy policy). | — |
 
-## ThirdPartyOffers
+## Offers
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `partner_offer_text` | `texts` | Default partner-offer disclosure label. | Localized default partner label. An individual offer can override it. | — |
-| `third_party_offers` | `offers` | Optional list of third-party offers shown in the open conversation. | Empty list. No offers are displayed. | — |
+| `offer_label_text` | `texts` | Default localized offer label. | Localized catalog (English: Offer). | `partner_offer_text` |
+| `offers` | `offers` | Optional list of website or third-party offers shown in the open conversation. | Empty list. No offers are displayed. | `third_party_offers` |
+| `offers_background_color` | `color` | Background of the offers area. | Light #F1F4F5. Dark #202A38. | — |
+| `offer_background_color` | `color` | Individual offer card background. | Light #FFFFFF. Dark #2B3749. | — |
+| `offer_background_gradient` | `gradient` | Optional individual offer card background gradient. | No gradient. | — |
+| `offer_text_color` | `color` | Offer text foreground. | Chat text color. | — |
+| `offer_label_color` | `color` | Offer label foreground. | Light #596576. Dark #B3BFD0. | — |
+| `offer_border_color` | `color` | Offer card border. | Light #DBE3E9. Dark #42516A. | — |
+| `offer_position_text` | `texts` | Accessible offer selector label with {current} and {total}. | Localized catalog. | — |
+| `offers_pause_text` | `texts` | Accessible pause control label. | Localized catalog. | — |
+| `offers_resume_text` | `texts` | Accessible resume control label. | Localized catalog. | — |
 
 ## Agent entries
 
@@ -165,18 +175,18 @@ Each object in `agents` uses the following fields.
 | `appearance_profile` | `code` | No | Optional assistant-specific hosted appearance profile. | The embed’s or assistant’s default profile. |
 | `configuration` | `configuration` | No | Per-agent overrides of the shared settings. | No per-agent overrides. |
 
-## Third-party offer entries
+## Offer entries
 
-Each object in `third_party_offers` uses the following fields.
+Each object in `offers` uses the following fields.
 
 | Code | Type | Required | Purpose | Default or fallback |
 | --- | --- | --- | --- | --- |
 | `code` | `code` | Yes | Stable offer identifier. | Required (no default). |
 | `text` | `texts` | Yes | Localized offer text shown in the chat. | Required (no default). |
 | `tooltip_text` | `texts` | No | Localized offer tooltip. | No tooltip. |
-| `disclosure_text` | `texts` | No | Localized disclosure of the partner relationship. | Localized partner_offer_text. |
-| `icon_image_url` | `url` | No | Optional icon image URL. | No icon. |
-| `badge_image_url` | `url` | No | Optional badge image URL. | No badge. |
+| `disclosure_text` | `texts` | No | Optional localized label for this offer, including a promotion disclosure when appropriate. | Localized offer_label_text. |
+| `icon_image_url` | `themed_url` | No | Optional icon image URL. Accepts a URL or a light/dark URL map. | No icon. |
+| `badge_image_url` | `themed_url` | No | Optional badge image URL. Accepts a URL or a light/dark URL map. | No badge. |
 | `target_url` | `url` | Yes | Destination URL for a guest-initiated click. | Required (no default). |
 
 ## Existing Floating Chat installation options

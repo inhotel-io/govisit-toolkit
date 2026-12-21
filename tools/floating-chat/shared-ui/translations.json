@@ -31,7 +31,10 @@
     "contact_form_required_fields_text": "Please complete the required fields.",
     "branding_text": "Powered by",
     "privacy_policy_link_text": "Privacy policy",
-    "partner_offer_text": "Partner offer"
+    "offer_label_text": "Offer",
+    "offer_position_text": "Offer {current} of {total}",
+    "offers_pause_text": "Pause offers",
+    "offers_resume_text": "Resume offers"
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -65,7 +68,10 @@
     "contact_form_required_fields_text": "Vyplňte prosím povinná pole.",
     "branding_text": "Provozuje",
     "privacy_policy_link_text": "Zásady ochrany osobních údajů",
-    "partner_offer_text": "Nabídka partnera"
+    "offer_label_text": "Nabídka",
+    "offer_position_text": "Nabídka {current} z {total}",
+    "offers_pause_text": "Pozastavit nabídky",
+    "offers_resume_text": "Pokračovat v nabídkách"
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -99,7 +105,10 @@
     "contact_form_required_fields_text": "Bitte füllen Sie die Pflichtfelder aus.",
     "branding_text": "Bereitgestellt von",
     "privacy_policy_link_text": "Datenschutzerklärung",
-    "partner_offer_text": "Partnerangebot"
+    "offer_label_text": "Angebot",
+    "offer_position_text": "Angebot {current} von {total}",
+    "offers_pause_text": "Angebote pausieren",
+    "offers_resume_text": "Angebote fortsetzen"
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -133,7 +142,10 @@
     "contact_form_required_fields_text": "Veuillez remplir les champs obligatoires.",
     "branding_text": "Propulsé par",
     "privacy_policy_link_text": "Politique de confidentialité",
-    "partner_offer_text": "Offre partenaire"
+    "offer_label_text": "Offre",
+    "offer_position_text": "Offre {current} sur {total}",
+    "offers_pause_text": "Mettre les offres en pause",
+    "offers_resume_text": "Reprendre les offres"
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -167,6 +179,9 @@
     "contact_form_required_fields_text": "Completa los campos obligatorios.",
     "branding_text": "Con tecnología de",
     "privacy_policy_link_text": "Política de privacidad",
-    "partner_offer_text": "Oferta de un socio"
+    "offer_label_text": "Oferta",
+    "offer_position_text": "Oferta {current} de {total}",
+    "offers_pause_text": "Pausar ofertas",
+    "offers_resume_text": "Reanudar ofertas"
   }
 }
