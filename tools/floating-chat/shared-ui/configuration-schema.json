@@ -4,52 +4,61 @@
     "locale": {
       "type": "locale",
       "component": "Chat",
-      "description": "Explicit UI language, using a BCP 47 language tag."
+      "description": "Explicit UI language, using a BCP 47 language tag.",
+      "fallback": "Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English."
     },
     "color_scheme": {
       "type": "option",
       "component": "Chat",
       "description": "Select the source of the light or dark theme.",
       "default": "light",
-      "options": ["light", "dark", "system", "host"]
+      "options": ["light", "dark", "system", "host"],
+      "fallback": "Light, preserving the existing widget theme."
     },
     "agent_card_url": {
       "type": "url",
       "component": "Agent",
-      "description": "The single-agent card URL."
+      "description": "The single-agent card URL.",
+      "fallback": "The script’s data-agent-card-url or the selected entry in agents. A usable card is required."
     },
     "agents": {
       "type": "agents",
       "component": "Agent",
-      "description": "Available agent definitions, keyed by their stable code."
+      "description": "Available agent definitions, keyed by their stable code.",
+      "fallback": "Single-agent installation. No list is required."
     },
     "default_agent": {
       "type": "code",
       "component": "Agent",
-      "description": "Agent code selected when no explicit card URL is provided."
+      "description": "Agent code selected when no explicit card URL is provided.",
+      "fallback": "First valid agent in agents when an explicit card URL is absent."
     },
     "appearance_profile": {
       "type": "code",
       "component": "Chat",
-      "description": "Code of a hosted appearance profile."
+      "description": "Code of a hosted appearance profile.",
+      "fallback": "The selected agent’s profile code, then the assistant’s default profile when available."
     },
     "header_title_text": {
       "type": "texts",
       "component": "Header",
       "description": "Chat title",
-      "aliases": ["title"]
+      "aliases": ["title"],
+      "fallback": "Existing profile or title, then a generic agent card’s name. Otherwise the localized built-in title."
     },
     "header_subtitle_text": {
       "type": "texts",
       "component": "Header",
       "description": "Chat subtitle",
-      "aliases": ["subtitle"]
+      "aliases": ["subtitle"],
+      "fallback": "Existing profile or subtitle, then a generic agent card’s description. Otherwise the localized built-in subtitle."
     },
     "greeting_text": {
       "type": "texts",
       "component": "Greeting",
       "description": "Opening message",
-      "aliases": ["greeting"]
+      "aliases": ["greeting"],
+      "fallback": "Existing configured or profile greeting, if present. Otherwise no opening message."
     },
     "input_message_placeholder_text": {
       "type": "texts",
@@ -59,423 +68,508 @@
         "input_message_placeholder",
         "newMessagePlaceholder",
         "new_message_placeholder"
-      ]
+      ],
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...)."
     },
     "email_input_placeholder_text": {
       "type": "texts",
       "component": "Composer",
       "description": "Guest email placeholder",
-      "aliases": ["emailInputPlaceholder"]
+      "aliases": ["emailInputPlaceholder"],
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email)."
     },
     "new_messages_notification_text": {
       "type": "texts",
       "component": "Launcher",
       "description": "Unread message notification",
-      "aliases": ["newMessagesNotificationText"]
+      "aliases": ["newMessagesNotificationText"],
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: View new messages)."
     },
     "agent_available_text": {
       "type": "texts",
       "component": "Header",
       "description": "Available status",
-      "aliases": ["agentAvailableText"]
+      "aliases": ["agentAvailableText"],
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!)."
     },
     "agent_unavailable_text": {
       "type": "texts",
       "component": "Header",
       "description": "Unavailable status",
-      "aliases": ["agentUnavailableText"]
+      "aliases": ["agentUnavailableText"],
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.)."
     },
     "open_chat_text": {
       "type": "texts",
       "component": "Launcher",
-      "description": "Accessible open control name"
+      "description": "Accessible open control name",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget)."
     },
     "close_chat_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Accessible close control name"
+      "description": "Accessible close control name",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget)."
     },
     "send_message_button_text": {
       "type": "texts",
       "component": "Composer",
-      "description": "Accessible send button name"
+      "description": "Accessible send button name",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message)."
     },
     "message_sending_text": {
       "type": "texts",
       "component": "Messages",
-      "description": "Message delivery pending label"
+      "description": "Message delivery pending label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending…)."
     },
     "message_failed_text": {
       "type": "texts",
       "component": "Messages",
-      "description": "Message delivery failure label"
+      "description": "Message delivery failure label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Not delivered)."
     },
     "message_retry_text": {
       "type": "texts",
       "component": "Messages",
-      "description": "Message retry button label"
+      "description": "Message retry button label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Retry)."
     },
     "message_sent_text": {
       "type": "texts",
       "component": "Messages",
-      "description": "Sent timestamp text, with {timestamp}"
+      "description": "Sent timestamp text, with {timestamp}",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp})."
     },
     "contact_copy_hint_text": {
       "type": "texts",
       "component": "Contact",
-      "description": "Copy contact info hint"
+      "description": "Copy contact info hint",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Click to copy)."
     },
     "contact_copied_text": {
       "type": "texts",
       "component": "Contact",
-      "description": "Copy succeeded notice"
+      "description": "Copy succeeded notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Copied!)."
     },
     "contact_copy_failed_text": {
       "type": "texts",
       "component": "Contact",
-      "description": "Copy failed notice"
+      "description": "Copy failed notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Failed to copy)."
     },
     "contact_form_title_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Contact form heading"
+      "description": "Contact form heading",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Contact Us)."
     },
     "contact_form_first_name_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "First name field label"
+      "description": "First name field label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: First Name)."
     },
     "contact_form_last_name_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Last name field label"
+      "description": "Last name field label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Last Name)."
     },
     "contact_form_email_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Email field label"
+      "description": "Email field label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Email)."
     },
     "contact_form_message_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Message field label"
+      "description": "Message field label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Message)."
     },
     "contact_form_send_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Submit control label"
+      "description": "Submit control label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send)."
     },
     "contact_form_sending_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Submitting control label"
+      "description": "Submitting control label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending)."
     },
     "contact_form_discard_label_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Discard control label"
+      "description": "Discard control label",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Discard)."
     },
     "contact_form_confirmation_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Successful submission notice"
+      "description": "Successful submission notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Thank you for your message.)."
     },
     "contact_form_error_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Submission failure notice"
+      "description": "Submission failure notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.)."
     },
     "contact_form_timeout_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Submission timeout notice"
+      "description": "Submission timeout notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.)."
     },
     "contact_form_required_fields_text": {
       "type": "texts",
       "component": "ContactForm",
-      "description": "Required fields validation notice"
+      "description": "Required fields validation notice",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.)."
     },
     "branding_text": {
       "type": "texts",
       "component": "Branding",
-      "description": "Provider attribution prefix"
+      "description": "Provider attribution prefix",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by)."
     },
     "accent_color": {
       "type": "color",
       "component": "Chat",
       "description": "Shared accent",
-      "aliases": ["primaryColor", "primary_color"]
+      "aliases": ["primaryColor", "primary_color"],
+      "fallback": "Existing profile or legacy primary color. Fallback #465EA4."
     },
     "header_text_color": {
       "type": "color",
       "component": "Header",
       "description": "Header foreground",
-      "aliases": ["header_color", "title_color"]
+      "aliases": ["header_color", "title_color"],
+      "fallback": "Existing theme foreground (white header text in the default theme. Subtitle uses translucent white)."
     },
     "header_background_color": {
       "type": "color",
       "component": "Header",
       "description": "Header background",
-      "aliases": ["title_background_color"]
+      "aliases": ["title_background_color"],
+      "fallback": "The accent color."
     },
     "header_icon_hover_background_color": {
       "type": "color",
       "component": "Header",
       "description": "Header icon hover fill",
-      "aliases": ["header_icon_hover_color"]
+      "aliases": ["header_icon_hover_color"],
+      "fallback": "rgba(255, 255, 255, 0.15)."
     },
     "body_background_color": {
       "type": "color",
       "component": "Chat",
-      "description": "Chat content background"
+      "description": "Chat content background",
+      "fallback": "Light #FFFFFF. Dark #111827."
     },
     "body_text_color": {
       "type": "color",
       "component": "Chat",
-      "description": "Chat foreground"
+      "description": "Chat foreground",
+      "fallback": "Light #141414. Dark #E5E7EB."
     },
     "branding_text_color": {
       "type": "color",
       "component": "Branding",
       "description": "Attribution text color",
-      "aliases": ["branding_color"]
+      "aliases": ["branding_color"],
+      "fallback": "Light rgba(0, 0, 0, 0.45). Dark #A6ADBB."
     },
     "assistant_message_background_color": {
       "type": "color",
       "component": "Messages",
       "description": "Assistant bubble background",
-      "aliases": ["assistant_message_bg_color"]
+      "aliases": ["assistant_message_bg_color"],
+      "fallback": "Existing profile bubble color. Default light #F5F5F5, dark #293548."
     },
     "assistant_message_text_color": {
       "type": "color",
       "component": "Messages",
       "description": "Assistant bubble foreground",
-      "aliases": ["assistant_message_color"]
+      "aliases": ["assistant_message_color"],
+      "fallback": "Contrast-based foreground for the assistant bubble."
     },
     "user_message_background_color": {
       "type": "color",
       "component": "Messages",
       "description": "Guest bubble background",
-      "aliases": ["user_message_bg_color"]
+      "aliases": ["user_message_bg_color"],
+      "fallback": "Existing profile bubble color, otherwise accent color."
     },
     "user_message_text_color": {
       "type": "color",
       "component": "Messages",
       "description": "Guest bubble foreground",
-      "aliases": ["user_message_color"]
+      "aliases": ["user_message_color"],
+      "fallback": "Contrast-based foreground for the guest bubble."
     },
     "input_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Input background",
-      "aliases": ["input_color"]
+      "aliases": ["input_color"],
+      "fallback": "Existing transparent message input over the composer background."
     },
     "input_text_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input foreground"
+      "description": "Input foreground",
+      "fallback": "Light black. Dark theme text color."
     },
     "input_message_placeholder_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input placeholder foreground"
+      "description": "Input placeholder foreground",
+      "fallback": "Browser/theme placeholder color."
     },
     "send_button_background_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Send button fill"
+      "description": "Send button fill",
+      "fallback": "Accent color."
     },
     "send_button_hover_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Send button hover fill",
-      "aliases": ["send_hover_background_color"]
+      "aliases": ["send_hover_background_color"],
+      "fallback": "Lightened accent color from the theme."
     },
     "send_button_icon_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Send button icon foreground"
+      "description": "Send button icon foreground",
+      "fallback": "White (#FFFFFF)."
     },
     "input_border_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input border color"
+      "description": "Input border color",
+      "fallback": "No input border unless a border width is configured. Then currentColor."
     },
     "launcher_background_color": {
       "type": "color",
       "component": "Launcher",
-      "description": "Automatic launcher fill"
+      "description": "Automatic launcher fill",
+      "fallback": "Accent color."
     },
     "launcher_icon_color": {
       "type": "color",
       "component": "Launcher",
-      "description": "Automatic launcher foreground"
+      "description": "Automatic launcher foreground",
+      "fallback": "White (#FFFFFF)."
     },
     "header_background_gradient": {
       "type": "gradient",
       "component": "Header",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "body_background_gradient": {
       "type": "gradient",
       "component": "Chat",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "assistant_message_background_gradient": {
       "type": "gradient",
       "component": "Messages",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "user_message_background_gradient": {
       "type": "gradient",
       "component": "Messages",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "launcher_background_gradient": {
       "type": "gradient",
       "component": "Launcher",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "send_button_background_gradient": {
       "type": "gradient",
       "component": "Composer",
-      "description": "Gradient overlay on the solid background color."
+      "description": "Gradient overlay on the solid background color.",
+      "fallback": "None. Use the solid background color."
     },
     "header_title_font_size": {
       "type": "dimension",
       "component": "Header",
       "description": "Title text size",
-      "aliases": ["title_font_size"]
+      "aliases": ["title_font_size"],
+      "fallback": "Existing heading size (theme/CSS and responsive layout)."
     },
     "message_font_size": {
       "type": "dimension",
       "component": "Messages",
-      "description": "Message text size"
+      "description": "Message text size",
+      "fallback": "16px."
     },
     "input_font_size": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Message input text size"
+      "description": "Message input text size",
+      "fallback": "Existing theme textarea size."
     },
     "message_border_radius": {
       "type": "dimension",
       "component": "Messages",
-      "description": "Message bubble corner radius"
+      "description": "Message bubble corner radius",
+      "fallback": "16px (assistant bubble tail keeps its original shape)."
     },
     "input_border_radius": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Input corner radius"
+      "description": "Input corner radius",
+      "fallback": "Existing textarea radius (theme/browser default)."
     },
     "input_border_width": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Input border width"
+      "description": "Input border width",
+      "fallback": "No border. Specifying only input_border_color enables a 1px border."
     },
     "header_padding": {
       "type": "dimension",
       "component": "Header",
-      "description": "Header inner spacing"
+      "description": "Header inner spacing",
+      "fallback": "16px top. 12px/16px bottom depending on availability. 20px horizontal."
     },
     "message_padding": {
       "type": "dimension",
       "component": "Messages",
-      "description": "Message inner spacing"
+      "description": "Message inner spacing",
+      "fallback": "8px vertical and 14px horizontal."
     },
     "window_border_radius": {
       "type": "dimension",
       "component": "Chat",
-      "description": "Window corner radius"
+      "description": "Window corner radius",
+      "fallback": "16px for the floating window."
     },
     "font_family": {
       "type": "font_family",
       "component": "Chat",
-      "description": "Base UI font family."
+      "description": "Base UI font family.",
+      "fallback": "Existing system sans-serif stack."
     },
     "header_title_font_weight": {
       "type": "font_weight",
       "component": "Header",
       "description": "Header title weight",
-      "aliases": ["title_font_weight"]
+      "aliases": ["title_font_weight"],
+      "fallback": "Existing heading weight (600)."
     },
     "window_box_shadow": {
       "type": "shadow",
       "component": "Chat",
-      "description": "Outer window shadow."
+      "description": "Outer window shadow.",
+      "fallback": "rgba(0, 0, 0, 0.16) 0px 5px 40px."
     },
     "privacy_notice_text": {
       "type": "texts",
       "component": "PrivacyNotice",
-      "description": "Optional localized notice about processing data in this conversation."
+      "description": "Optional localized notice about processing data in this conversation.",
+      "fallback": "No notice unless configured."
     },
     "privacy_policy_url": {
       "type": "url",
       "component": "PrivacyNotice",
-      "description": "HTTPS privacy notice link for the responsible service or website."
+      "description": "HTTPS privacy notice link for the responsible service or website.",
+      "fallback": "No policy link unless configured."
     },
     "privacy_policy_link_text": {
       "type": "texts",
       "component": "PrivacyNotice",
-      "description": "Label of the privacy policy link."
+      "description": "Label of the privacy policy link.",
+      "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Privacy policy)."
     },
     "browser_storage_mode": {
       "type": "option",
       "options": ["persistent", "memory"],
       "default": "persistent",
       "component": "Chat",
-      "description": "Choose legacy browser storage or in-memory-only chat state."
+      "description": "Choose legacy browser storage or in-memory-only chat state.",
+      "fallback": "Persistent, preserving the existing browser storage behavior."
     },
-    "disable_analytics_tracking": {
+    "analytics_tracking_enabled": {
       "type": "boolean",
       "component": "Chat",
-      "aliases": ["disableAnalyticsTracking"],
-      "description": "Disable optional Floating Chat error monitoring/analytics initialization."
+      "description": "Enable optional Floating Chat error monitoring/analytics initialization when available.",
+      "default": true,
+      "inverted_aliases": [
+        "disable_analytics_tracking",
+        "disableAnalyticsTracking"
+      ],
+      "fallback": "Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization."
     },
     "partner_offer_text": {
       "type": "texts",
       "component": "ThirdPartyOffers",
-      "description": "Default partner-offer disclosure label."
+      "description": "Default partner-offer disclosure label.",
+      "fallback": "Localized default partner label. An individual offer can override it."
     },
     "third_party_offers": {
       "type": "offers",
       "component": "ThirdPartyOffers",
-      "description": "Optional list of third-party offers shown in the open conversation."
+      "description": "Optional list of third-party offers shown in the open conversation.",
+      "fallback": "Empty list. No offers are displayed."
     }
   },
   "agent_fields": {
     "code": {
       "type": "code",
       "required": true,
-      "description": "Stable agent identifier within the embed."
+      "description": "Stable agent identifier within the embed.",
+      "fallback": "Required (no default)."
     },
     "agent_card_url": {
       "type": "url",
       "required": true,
-      "description": "Address of this agent’s A2A card."
+      "description": "Address of this agent’s A2A card.",
+      "fallback": "Required (no default)."
     },
     "name_text": {
       "type": "texts",
-      "description": "Optional localized display name."
+      "description": "Optional localized display name.",
+      "fallback": "Name from the agent card or existing settings."
     },
     "role_text": {
       "type": "texts",
-      "description": "Optional localized role."
+      "description": "Optional localized role.",
+      "fallback": "Role from the agent card if available."
     },
     "organization_name_text": {
       "type": "texts",
-      "description": "Optional localized organization name."
+      "description": "Optional localized organization name.",
+      "fallback": "Organization from the agent card if available."
     },
     "avatar_url": {
       "type": "url",
-      "description": "Optional override of the card’s avatar."
+      "description": "Optional override of the card’s avatar.",
+      "fallback": "Agent-card avatar. Default widget avatar if unavailable."
     },
     "appearance_profile": {
       "type": "code",
-      "description": "Optional assistant-specific hosted appearance profile."
+      "description": "Optional assistant-specific hosted appearance profile.",
+      "fallback": "The embed’s or assistant’s default profile."
     },
     "configuration": {
       "type": "configuration",
-      "description": "Per-agent overrides of the shared settings."
+      "description": "Per-agent overrides of the shared settings.",
+      "fallback": "No per-agent overrides."
     }
   },
   "text_catalog": "translations.json",
@@ -483,33 +577,40 @@
     "code": {
       "type": "code",
       "required": true,
-      "description": "Stable offer identifier."
+      "description": "Stable offer identifier.",
+      "fallback": "Required (no default)."
     },
     "text": {
       "type": "texts",
       "required": true,
-      "description": "Localized offer text shown in the chat."
+      "description": "Localized offer text shown in the chat.",
+      "fallback": "Required (no default)."
     },
     "tooltip_text": {
       "type": "texts",
-      "description": "Localized offer tooltip."
+      "description": "Localized offer tooltip.",
+      "fallback": "No tooltip."
     },
     "disclosure_text": {
       "type": "texts",
-      "description": "Localized disclosure of the partner relationship."
+      "description": "Localized disclosure of the partner relationship.",
+      "fallback": "Localized partner_offer_text."
     },
     "icon_image_url": {
       "type": "url",
-      "description": "Optional icon image URL."
+      "description": "Optional icon image URL.",
+      "fallback": "No icon."
     },
     "badge_image_url": {
       "type": "url",
-      "description": "Optional badge image URL."
+      "description": "Optional badge image URL.",
+      "fallback": "No badge."
     },
     "target_url": {
       "type": "url",
       "required": true,
-      "description": "Destination URL for a guest-initiated click."
+      "description": "Destination URL for a guest-initiated click.",
+      "fallback": "Required (no default)."
     }
   }
 }

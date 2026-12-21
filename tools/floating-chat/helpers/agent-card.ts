@@ -8,6 +8,7 @@
 // Everything in a card comes from whoever publishes it, so every value is
 // checked before the chat uses it.
 import {isRecord, isValidAssistantProfileId} from './embed-security';
+import {uiConfig} from '../shared-ui/configuration';
 
 export const AVATAR_LOAD_TIMEOUT_MS = 3000;
 export const CARD_LOAD_TIMEOUT_MS = 5000;
@@ -62,25 +63,8 @@ export function webAddress(value: unknown, base?: string): string | null {
 export const isAgentCardUrl = (value: unknown): boolean =>
   webAddress(value) !== null;
 
-// Private, loopback and link-local IPv4 addresses, and 0.0.0.0/8.
-const LOCAL_IPV4 = /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./;
-
-// Whether a host is on the guest's own computer or network: loopback,
-// private and link-local addresses, and names only a local network resolves.
-export function isLocalHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/\.$/, '');
-  if (host === 'localhost' || /\.(localhost|local)$/.test(host)) return true;
-  if (LOCAL_IPV4.test(host)) return true;
-  if (!host.startsWith('[')) return false;
-  const ip = host.slice(1, -1);
-  return (
-    ip === '::1' ||
-    ip === '::' ||
-    /^f[cd]/.test(ip) ||
-    /^fe[89ab]/.test(ip) ||
-    ip.startsWith('::ffff:')
-  );
-}
+// Same public-card network boundary as the host launcher and appearance data.
+export const isLocalHost = uiConfig.isLocalHost;
 
 // An address a card names. One on the guest's own computer or network is
 // taken only from a card that is there itself: a card on the web cannot send
@@ -143,7 +127,7 @@ const examplesOf = (skills: unknown): string[] => {
   return found.slice(0, EXAMPLES_MAX);
 };
 
-const appearanceOf = (capabilities: unknown): unknown => {
+const appearanceOf = (capabilities: unknown, cardUrl: string): unknown => {
   const extensions =
     isRecord(capabilities) && Array.isArray(capabilities.extensions)
       ? capabilities.extensions
@@ -151,7 +135,18 @@ const appearanceOf = (capabilities: unknown): unknown => {
   const extension = extensions.find(
     (item: unknown) => isRecord(item) && item.uri === APPEARANCE_EXTENSION
   );
-  return extension && extension.params !== undefined ? extension.params : null;
+  const appearance =
+    extension && extension.params !== undefined ? extension.params : null;
+  if (isRecord(appearance) && appearance.configuration) {
+    return {
+      ...appearance,
+      configuration: uiConfig.cardConfiguration(
+        appearance.configuration,
+        cardUrl
+      ),
+    };
+  }
+  return appearance;
 };
 
 // What the chat takes of a card, or null when it is not one.
@@ -207,7 +202,7 @@ export function parseAgentCard(
     iconUrl: addressInCard(card.iconUrl, cardUrl),
     streaming: capabilities.streaming === true,
     examples: examplesOf(card.skills),
-    appearance: appearanceOf(card.capabilities),
+    appearance: appearanceOf(card.capabilities, cardUrl),
   };
 }
 

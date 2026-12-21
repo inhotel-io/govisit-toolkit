@@ -1999,6 +1999,135 @@ test('a greeting changed in the settings alone leaves the conversation as it was
   );
 });
 
+test('legacy scalar embed texts and older iframe query settings remain literal and keep their precedence', () => {
+  const old = {
+    title: 'Welcome!',
+    subtitle: '',
+    greeting: 'Hello {assistant_name}',
+    newMessagePlaceholder: 'Ask {anything}',
+    emailInputPlaceholder: 'Email for your invoice',
+    newMessagesNotificationText: 'See our latest messages',
+    agentAvailableText: 'Reception is online',
+  };
+  const selection = uiConfig.select({...old, primaryColor: '#112233'});
+  assert.deepEqual(selection.configuration, {});
+  const wrapper = widget({inbox: 'hotel-paris', locale: 'cs', ...old});
+  const props = quietly(() => wrapper.render()).props.children.props;
+  assert.deepEqual(props.appearance.header, {title: 'Welcome!', subtitle: ''});
+  assert.equal(props.appearance.greeting.text, old.greeting);
+  assert.equal(
+    props.appearance.composer.placeholder,
+    old.newMessagePlaceholder
+  );
+  assert.equal(props.emailInputPlaceholder, old.emailInputPlaceholder);
+  assert.equal(
+    props.newMessagesNotificationText,
+    old.newMessagesNotificationText
+  );
+  assert.equal(props.agentAvailableText, old.agentAvailableText);
+  // Explicit canonical text is still translated and interpolated.
+  wrapper.logger = {debug() {}};
+  wrapper.handleConfigUpdate({
+    sharedConfiguration: {
+      header_title_text: {cs: 'Nový titul'},
+      email_input_placeholder_text: {cs: 'E-mail'},
+    },
+    sharedMode: 'light',
+  });
+  const upgraded = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(upgraded.appearance.header.title, 'Nový titul');
+  assert.equal(upgraded.emailInputPlaceholder, 'E-mail');
+  // Defaults still localize when no legacy value is supplied.
+  const bare = widget({inbox: 'hotel-paris', locale: 'cs'});
+  assert.equal(shown(bare).header.title, 'Vítejte!');
+  assert.equal(shown(bare).contact.firstCopyHint, 'Kliknutím zkopírujte');
+  assert.equal(shown(bare).contact.form.sendHint, 'Odeslat');
+  assert.equal(
+    quietly(() => bare.render()).props.children.props.emailInputPlaceholder,
+    'Zadejte svůj e-mail'
+  );
+});
+
+test('an existing profile keeps explicitly resolved text even when it equals an English UI default', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'cs'});
+  wrapper.state.profile = page().items[0];
+  wrapper.state.profile.elements.find(
+    (element) => element.component === 'Header'
+  ).values.titles = 'Welcome!';
+  const appearance = shown(wrapper);
+  assert.equal(appearance.header.title, 'Welcome!');
+  assert.equal(appearance.branding.text, 'Powered by');
+});
+
+test('initial storage choice stays authoritative if the managed profile later arrives', () => {
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    browserStorageMode: 'memory',
+    disableAnalyticsTracking: '1',
+  });
+  wrapper.state.profile = {
+    ...page().items[0],
+    configuration: {
+      browser_storage_mode: 'persistent',
+      analytics_tracking_enabled: true,
+    },
+  };
+  const props = quietly(() => wrapper.render()).props.children.props;
+  assert.equal(props.browserStorageMode, 'memory');
+  assert.equal(props.disableAnalyticsTracking, true);
+});
+
+test('a canonical community greeting received after the iframe loads appears before the guest writes', async () => {
+  await withFetch(
+    async () => ({ok: false}),
+    async () => {
+      const instance = chat({appearance: settingsAppearance({})});
+      try {
+        await instance.componentDidMount();
+        assert.deepEqual(instance.state.messages, []);
+        const previous = instance.props;
+        instance.props = {
+          ...previous,
+          appearance: applySharedAppearance(
+            settingsAppearance({}),
+            {greeting_text: {en: 'Hello {assistant_name}'}},
+            'en',
+            'light',
+            {name: 'Alice'}
+          ),
+        };
+        instance.componentDidUpdate(previous);
+        assert.deepEqual(
+          instance.state.messages.map((m) => m.body),
+          ['Hello Alice']
+        );
+        const next = instance.props;
+        instance.state.messages.push({
+          id: 'visitor',
+          body: 'Hello',
+          type: 'customer',
+        });
+        instance.props = {
+          ...next,
+          appearance: applySharedAppearance(
+            settingsAppearance({}),
+            {greeting_text: 'Another greeting'},
+            'en',
+            'light'
+          ),
+        };
+        instance.componentDidUpdate(next);
+        assert.deepEqual(
+          instance.state.messages.map((m) => m.body),
+          ['Hello Alice', 'Hello']
+        );
+      } finally {
+        instance.componentWillUnmount();
+      }
+    }
+  );
+});
+
 test('a conversation brought back from the browser keeps its first message', async () => {
   await withFetch(
     async () => ({ok: false}),
@@ -2313,10 +2442,7 @@ test('the page’s own profile stands in front of the assistant’s, and goes wh
           // What is no profile gives the assistant's own back.
           wrapper.handleConfigUpdate({appearance: nothing});
           assert.equal(shown(wrapper).header.title, 'Zeptejte se nás');
-          assert.deepEqual(shown(wrapper).branding, {
-            ...BRANDING,
-            text: 'Provozuje',
-          });
+          assert.deepEqual(shown(wrapper).branding, BRANDING);
 
           // Another assistant on the same page is drawn in the page's
           // profile too: it is the page's, not the assistant's.
@@ -3154,6 +3280,7 @@ test('the launcher hands the iframe the colour, the side and what it needs to re
     profiles,
     lang = '',
     queries = [],
+    privacy = false,
   }) => {
     const state = {};
     const context = {
@@ -3236,10 +3363,59 @@ test('the launcher hands the iframe the colour, the side and what it needs to re
         inbox: state.config.inbox || undefined,
         agentCard: state.config.agentCard,
         contactHandler: state.config.contactHandler,
+        ...(privacy
+          ? {
+              disableAnalyticsTracking: state.config.disableAnalyticsTracking,
+              browserStorageMode: state.config.browserStorageMode,
+            }
+          : {}),
       })
     );
   };
   const legacy = {title: 'Legacy title', color: '#111111', position: 'left'};
+
+  // The existing iframe wire flag retains its negative wire semantics, while
+  // the public configuration is affirmative and its aliases invert correctly.
+  for (const [config, expected] of [
+    [{}, 0],
+    [{analytics_tracking_enabled: false}, 1],
+    [{analytics_tracking_enabled: true}, 0],
+    [{disableAnalyticsTracking: true}, 1],
+    [{disableAnalyticsTracking: false}, 0],
+    [{disable_analytics_tracking: true}, 1],
+    [{disable_analytics_tracking: false}, 0],
+    [{analytics_tracking_enabled: true, disableAnalyticsTracking: true}, 0],
+    [{analytics_tracking_enabled: false, disableAnalyticsTracking: false}, 1],
+    [{disableAnalyticsTracking: 'true'}, 1],
+  ]) {
+    const result = await handed({
+      legacy,
+      profiles: null,
+      privacy: true,
+      props: {
+        sharedConfig: uiConfig.select(config).configuration,
+        disableAnalyticsTracking: config.disableAnalyticsTracking,
+      },
+    });
+    assert.equal(
+      result.disableAnalyticsTracking,
+      expected,
+      JSON.stringify(config)
+    );
+  }
+  const managedPrivacy = twoProfiles();
+  managedPrivacy.items[0].configuration = {
+    analytics_tracking_enabled: false,
+    browser_storage_mode: 'memory',
+  };
+  const privacyResult = await handed({
+    legacy,
+    profiles: managedPrivacy,
+    privacy: true,
+  });
+  assert.equal(privacyResult.disableAnalyticsTracking, 1);
+  assert.equal(privacyResult.browserStorageMode, 'memory');
+  assert.deepEqual(uiConfig.sanitize({}), {});
 
   // Without a profile: the legacy settings, as before, and the page language.
   assert.deepEqual(await handed({legacy, profiles: null, lang: 'cs'}), {
@@ -3720,7 +3896,7 @@ test('privacy notices and opt-in partner offers render as localized click-out li
       },
       privacy_policy_url: 'https://hotel.example/privacy',
       browser_storage_mode: 'memory',
-      disable_analytics_tracking: true,
+      analytics_tracking_enabled: false,
       third_party_offers: [
         {
           code: 'reward',

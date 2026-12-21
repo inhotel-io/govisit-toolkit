@@ -32,6 +32,47 @@ function createUIConfig(schema, catalog) {
     } catch (_) {}
     return undefined;
   };
+  // Preserve the public-agent boundary for destinations and automatically
+  // loaded offer images, on both sides of the iframe.
+  function isLocalHost(hostname) {
+    const host = hostname.toLowerCase().replace(/\.$/, '');
+    if (host === 'localhost' || /\.(localhost|local)$/.test(host)) return true;
+    if (
+      /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(
+        host
+      )
+    )
+      return true;
+    if (!host.startsWith('[')) return false;
+    const ip = host.slice(1, -1);
+    return (
+      ip === '::1' ||
+      ip === '::' ||
+      /^f[cd]/.test(ip) ||
+      /^fe[89ab]/.test(ip) ||
+      ip.startsWith('::ffff:')
+    );
+  }
+  function cardConfiguration(raw, cardUrl) {
+    const configuration = sanitize(raw, false);
+    const address = url(cardUrl);
+    if (address && isLocalHost(new URL(address).hostname)) return configuration;
+    const isLocalAddress = (value) =>
+      value && isLocalHost(new URL(value).hostname);
+    if (isLocalAddress(configuration.privacy_policy_url))
+      delete configuration.privacy_policy_url;
+    if (configuration.third_party_offers) {
+      configuration.third_party_offers = configuration.third_party_offers
+        .filter((offer) => !isLocalAddress(offer.target_url))
+        .map((offer) => {
+          const safe = {...offer};
+          if (isLocalAddress(safe.icon_image_url)) delete safe.icon_image_url;
+          if (isLocalAddress(safe.badge_image_url)) delete safe.badge_image_url;
+          return safe;
+        });
+    }
+    return configuration;
+  }
   const text = (value) =>
     typeof value === 'string' && value.trim()
       ? value.slice(0, 1000)
@@ -135,8 +176,14 @@ function createUIConfig(schema, catalog) {
         ['agents', 'default_agent', 'agent_card_url'].includes(key)
       )
         continue;
-      const found = [key, ...(prop.aliases || [])].find((alias) =>
-        own(raw, alias)
+      const found = [
+        key,
+        ...(prop.aliases || []),
+        ...(prop.inverted_aliases || []),
+      ].find(
+        (alias) =>
+          own(raw, alias) &&
+          (!prop.inverted_aliases || typeof raw[alias] === 'boolean')
       );
       if (!found) continue;
       const value = raw[found];
@@ -164,7 +211,12 @@ function createUIConfig(schema, catalog) {
           checked = offers(value);
           break;
         case 'boolean':
-          checked = typeof value === 'boolean' ? value : undefined;
+          checked =
+            typeof value === 'boolean'
+              ? (prop.inverted_aliases || []).includes(found)
+                ? !value
+                : value
+              : undefined;
           break;
         default:
           checked = themed(value, prop.type);
@@ -231,7 +283,24 @@ function createUIConfig(schema, catalog) {
     return result;
   };
   function select(raw, explicitUrl) {
-    const configuration = sanitize(raw);
+    // The original flat Floating Chat settings are already passed through the
+    // legacy loader, with their original precedence and literal text. Do not
+    // promote those scalar values to ICU templates in a second configuration.
+    const input = {...raw};
+    for (const key of [
+      'title',
+      'subtitle',
+      'greeting',
+      'newMessagePlaceholder',
+      'primaryColor',
+      'emailInputPlaceholder',
+      'newMessagesNotificationText',
+      'agentAvailableText',
+      'agentUnavailableText',
+    ]) {
+      if (!record(input[key])) delete input[key];
+    }
+    const configuration = sanitize(input);
     const available = configuration.agents || [];
     const direct = url(explicitUrl) || configuration.agent_card_url;
     const agent = direct
@@ -379,6 +448,8 @@ function createUIConfig(schema, catalog) {
     url,
     languageCandidates,
     defaultText,
+    cardConfiguration,
+    isLocalHost,
   };
 }
 module.exports = {

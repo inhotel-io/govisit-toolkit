@@ -9,7 +9,7 @@
     "test": "npm run check:configuration && npm run test:security && node tests/appearance.cjs && node tests/agent.cjs && node tests/smoke.cjs",
     "agent:echo": "node dev/echo-agent.cjs",
     "test:security": "node tests/security.cjs",
-    "check:configuration": "node scripts/sync-ui-config.cjs --check"
+    "check:configuration": "node scripts/sync-ui-config.cjs --check && node scripts/sync-configuration-reference.cjs --check"
   },
   "husky": {
     "hooks": {

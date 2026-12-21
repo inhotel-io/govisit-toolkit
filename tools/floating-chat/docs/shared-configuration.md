@@ -4,7 +4,9 @@ Floating Chat accepts the shared, product-neutral properties in
 [`shared-ui/configuration-schema.json`](../shared-ui/configuration-schema.json).
 The registry describes each code, its type, its purpose, and accepted legacy
 aliases. The launcher and the iframe use the same portable resolver. Other chat
-UI products can consume this registry and implement matching semantics.
+UI products can consume this registry and implement matching semantics. The
+[configuration reference](configuration-reference.md) lists every option,
+its accepted type, legacy aliases, and effective defaults or fallbacks.
 
 ## Community installation
 
@@ -167,9 +169,10 @@ uses the same widget behavior as before.
 
 The shared portable resolver lives in `shared-ui/configuration.js`. The legacy
 host bundle is checked in, so after changing the resolver, schema or catalog,
-run `node scripts/sync-ui-config.cjs` to update its generated segment. The iframe
-imports the same source directly. `npm test` checks the generated segment for
-synchronization. The shared registry is the contract for future products;
+run `node scripts/sync-ui-config.cjs` to update its generated segment and
+`node scripts/sync-configuration-reference.cjs` to refresh the reference. The
+iframe imports the same source directly. `npm test` checks the generated segment
+and the reference for synchronization. The shared registry is the contract for future products;
 consumer-specific adapters may map to their existing component APIs.
 
 ## Privacy and optional browser storage
@@ -180,9 +183,14 @@ shown in the conversation. Set `browser_storage_mode` to `memory` to keep
 conversation state and launcher storage in memory only (no reads or writes
 of the widget's existing browser history, context, or launcher identifiers).
 The backward-compatible `persistent` mode keeps the existing browser storage
-behavior. Set `disable_analytics_tracking: true` to disable the widget's
+behavior. Set `analytics_tracking_enabled: false` to disable the widget's
 optional error-monitoring initialization. Configure these choices before the
 widget loads, including when the website uses a consent-management platform.
+For a privacy-sensitive deployment, specify the storage and analytics choices in
+the initial embed configuration and use the current launcher. Settings that
+arrive after initialization cannot undo prior browser-storage access or analytics
+initialization. Existing `disableAnalyticsTracking` and `disable_analytics_tracking`
+booleans remain supported with inverted semantics.
 
 These controls describe specific client behavior. An organization must
 establish the lawful bases and notices for each processing purpose, including

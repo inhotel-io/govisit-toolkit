@@ -50,12 +50,26 @@ export function uiText(
   }
 }
 
+// Text supplied by a legacy deployment is already resolved. Preserve it
+// verbatim (including empty values and braces); only new overrides use ICU.
+export function legacyUiText(
+  ui: UISettings | undefined,
+  key: string,
+  existing: string | undefined,
+  fallback?: string
+): string {
+  if (ui?.values[key] !== undefined)
+    return uiText(ui, key, existing ?? fallback ?? '');
+  return existing === undefined ? uiText(ui, key, fallback) : existing;
+}
+
 export function applySharedAppearance(
   base: Appearance,
   configuration: unknown,
   language: string,
   mode: 'light' | 'dark',
-  agent: {name?: string; role?: string; organization?: string} = {}
+  agent: {name?: string; role?: string; organization?: string} = {},
+  legacyTextKeys: string[] = []
 ): Appearance {
   const locale = uiConfig.locale(language) || 'en';
   const {third_party_offers, ...resolved} = uiConfig.resolve(
@@ -91,11 +105,17 @@ export function applySharedAppearance(
       return uiText(
         ui,
         key,
-        existing || template(key, locale) || '',
+        existing ?? template(key, locale) ?? '',
         variables
       );
-    return !existing ||
-      existing.toLowerCase() === (catalog.en[key] || '').toLowerCase()
+    if (
+      existing !== undefined &&
+      (base.source === 'profile' ||
+        existing === '' ||
+        legacyTextKeys.includes(key))
+    )
+      return existing;
+    return existing === undefined || existing === catalog.en[key]
       ? template(key, locale) || existing
       : existing;
   };
@@ -139,7 +159,7 @@ export function applySharedAppearance(
         'contact_copy_hint_text',
         contact.firstCopyHint === 'Copy to clipboard' &&
           !locale.startsWith('en')
-          ? ''
+          ? undefined
           : contact.firstCopyHint
       ),
       copyHint: display('contact_copy_hint_text', contact.copyHint),
@@ -168,13 +188,13 @@ export function applySharedAppearance(
         sendHint: display(
           'contact_form_send_label_text',
           form.sendHint === 'Send as email' && !locale.startsWith('en')
-            ? ''
+            ? undefined
             : form.sendHint
         ),
         discardHint: display(
           'contact_form_discard_label_text',
           form.discardHint === 'Discard message' && !locale.startsWith('en')
-            ? ''
+            ? undefined
             : form.discardHint
         ),
         confirmation: display(

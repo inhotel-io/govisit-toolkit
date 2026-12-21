@@ -159,7 +159,7 @@ class ChatWindow extends React.Component<Props, State> {
   // The greeting the conversation was last opened with, and whether it was
   // an appearance profile's.
   shownGreeting: string | undefined = undefined;
-  shownFromProfile = false;
+  shownFromConfiguration = false;
   // A2A mode - no legacy SDK instance
   contactTimeout: ReturnType<typeof setTimeout> | null = null;
   contactRequest: AbortController | null = null;
@@ -231,7 +231,7 @@ class ChatWindow extends React.Component<Props, State> {
     const key = this.conversationKey();
     const greeting = this.greetingText();
     this.shownGreeting = greeting;
-    this.shownFromProfile = this.look().source === 'profile';
+    this.shownFromConfiguration = this.hasConfiguredGreeting();
     if (key || this.props.inboxId) {
       const savedHistory =
         key && this.usesBrowserStorage() ? getChatHistory(key) : [];
@@ -357,13 +357,21 @@ class ChatWindow extends React.Component<Props, State> {
   // not written. A conversation under way is left as it is, and so is a
   // greeting that changes in the settings alone, as it always was.
   // Whether the conversation was asked to follow a greeting that changed.
+  hasConfiguredGreeting = (): boolean => {
+    const look = this.look();
+    return (
+      look.source === 'profile' || look.ui?.values.greeting_text !== undefined
+    );
+  };
+
   followGreeting = (): boolean => {
     const greeting = this.greetingText();
-    const fromProfile = this.look().source === 'profile';
+    const fromConfiguration = this.hasConfiguredGreeting();
     const follows =
-      greeting !== this.shownGreeting && (fromProfile || this.shownFromProfile);
+      greeting !== this.shownGreeting &&
+      (fromConfiguration || this.shownFromConfiguration);
     this.shownGreeting = greeting;
-    this.shownFromProfile = fromProfile;
+    this.shownFromConfiguration = fromConfiguration;
     if (!follows) return false;
 
     this.setState(({messages}) => {

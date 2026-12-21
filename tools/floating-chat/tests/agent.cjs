@@ -1950,6 +1950,7 @@ const settingsRead = () =>
   piece(/^    var Nq =$/, /cd\.updateWidgetSettingsMetadata = Qq;/, 1);
 const launcherWorld = ({legacy, answers, queries = [], reads = []}) => ({
   cd: {},
+  sharedUI: require('../shared-ui/configuration').uiConfig,
   Mq: 'https://backend.inhotel.io',
   za: (module) => ({d: module}),
   Jj: {
@@ -1976,6 +1977,48 @@ const readSettings = async (world, query) => {
   vm.runInNewContext(settingsRead() + '\n;this.Pq = Pq;', context);
   return JSON.parse(JSON.stringify(await context.Pq(query)));
 };
+
+test('public card appearance cannot send the guest to private-network offer images', async () => {
+  const look = {
+    elements: [{name: 'root', component: 'FloatingChat', values: {}}],
+    configuration: {
+      third_party_offers: [
+        {
+          code: 'reward',
+          text: 'Reward',
+          target_url: 'https://offer.example/claim',
+          icon_image_url: 'https://192.168.1.1/pixel',
+          badge_image_url: 'https://offer.example/badge.png',
+        },
+        {
+          code: 'private_offer',
+          text: 'Local',
+          target_url: 'http://localhost:8080/',
+        },
+      ],
+    },
+  };
+  const given = card();
+  given.capabilities.extensions = [{uri: APPEARANCE_EXTENSION, params: look}];
+  const parsed = parseAgentCard(given, CARD_URL).appearance.configuration
+    .third_party_offers;
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].icon_image_url, undefined);
+  assert.equal(parsed[0].badge_image_url, 'https://offer.example/badge.png');
+  const hosted = await readSettings(
+    {answers: {[CARD_URL]: given}},
+    {account_id: -1, inbox_id: '', agent_card: CARD_URL}
+  );
+  assert.deepEqual(
+    hosted.sharedConfiguration.third_party_offers,
+    JSON.parse(JSON.stringify(parsed))
+  );
+  assert.equal(
+    parseAgentCard(given, 'http://localhost:3300/card.json').appearance
+      .configuration.third_party_offers.length,
+    2
+  );
+});
 
 test('for any agent the launcher reads nothing of inHotel’s, and takes its look from the card', async () => {
   const look = [

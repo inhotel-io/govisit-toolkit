@@ -5,7 +5,7 @@ import {CustomerMetadata} from '../helpers/types';
 import {loadAvatarConfig, setupPostMessageHandlers} from '../helpers/utils';
 import getThemeConfig from '../helpers/theme';
 import {uiConfig} from '../shared-ui/configuration';
-import {applySharedAppearance, uiText} from '../helpers/shared-ui';
+import {applySharedAppearance, legacyUiText} from '../helpers/shared-ui';
 import Logger from '../helpers/logger';
 import {
   APPEARANCE_LOAD_TIMEOUT_MS,
@@ -458,6 +458,16 @@ class Wrapper extends React.Component<Props, State> {
     const language = shared.locale || config.locale || 'en';
     const mode =
       this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
+    const legacyTextKeys = [];
+    if (baseAppearance.source === 'settings') {
+      if (config.title !== undefined || (isCardMode && card?.name))
+        legacyTextKeys.push('header_title_text');
+      if (config.subtitle !== undefined || (isCardMode && card?.description))
+        legacyTextKeys.push('header_subtitle_text');
+      if (config.greeting !== undefined) legacyTextKeys.push('greeting_text');
+      if (config.newMessagePlaceholder !== undefined)
+        legacyTextKeys.push('input_message_placeholder_text');
+    }
     const appearance = applySharedAppearance(
       baseAppearance,
       shared,
@@ -475,7 +485,8 @@ class Wrapper extends React.Component<Props, State> {
         ...(card?.personName && !selected?.name_text
           ? {name: card.personName}
           : {}),
-      }
+      },
+      legacyTextKeys
     );
     return {appearance, card};
   };
@@ -531,8 +542,10 @@ class Wrapper extends React.Component<Props, State> {
         ? selected.avatar_url
         : undefined;
     const locale = appearance.ui?.locale || config.locale;
+    // The host resolves privacy settings before the iframe initializes. A
+    // slower profile read must not override these initial storage choices.
     const browserStorageMode =
-      appearance.ui?.values.browser_storage_mode || config.browserStorageMode;
+      config.browserStorageMode || appearance.ui?.values.browser_storage_mode;
     if (locale) document.documentElement.lang = locale;
     return (
       <ThemeProvider theme={theme}>
@@ -566,36 +579,28 @@ class Wrapper extends React.Component<Props, State> {
             isCardMode ? this.state.isReadingCard : this.state.isReadingProfile
           }
           companyName={companyName}
-          emailInputPlaceholder={uiText(
+          emailInputPlaceholder={legacyUiText(
             appearance.ui,
             'email_input_placeholder_text',
+            config.emailInputPlaceholder,
             emailInputPlaceholder
           )}
-          newMessagesNotificationText={uiText(
+          newMessagesNotificationText={legacyUiText(
             appearance.ui,
             'new_messages_notification_text',
+            config.newMessagesNotificationText,
             newMessagesNotificationText
           )}
-          agentAvailableText={
-            appearance.ui?.values.agent_available_text ||
-            agentAvailableText === undefined
-              ? uiText(
-                  appearance.ui,
-                  'agent_available_text',
-                  agentAvailableText
-                )
-              : agentAvailableText
-          }
-          agentUnavailableText={
-            appearance.ui?.values.agent_unavailable_text ||
-            agentUnavailableText === undefined
-              ? uiText(
-                  appearance.ui,
-                  'agent_unavailable_text',
-                  agentUnavailableText
-                )
-              : agentUnavailableText
-          }
+          agentAvailableText={legacyUiText(
+            appearance.ui,
+            'agent_available_text',
+            agentAvailableText
+          )}
+          agentUnavailableText={legacyUiText(
+            appearance.ui,
+            'agent_unavailable_text',
+            agentUnavailableText
+          )}
           showAgentAvailability={!!Number(showAgentAvailability)}
           shouldRequireEmail={!!Number(requireEmailUpfront)}
           isMobile={!!Number(mobile)}
