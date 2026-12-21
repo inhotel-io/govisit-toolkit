@@ -981,7 +981,8 @@ class ChatWindow extends React.Component<Props, State> {
       })
       .then((data) => {
         if (this.contactRequest !== controller) return;
-        if (!data || (data.status !== 1 && data.status !== '1')) {
+        // The backend uses 0 for success. Older integrations used 1.
+        if (!data || ![0, '0', 1, '1'].includes(data.status)) {
           this.setState({
             isContactFormSubmitted: false,
             isLoading: false,
@@ -996,7 +997,10 @@ class ChatWindow extends React.Component<Props, State> {
           isContactFormSubmitted: true,
           isLoading: false,
           clickedSubmit: false,
-          statusMessageCF: null,
+          statusMessageCF:
+            data.confirmation_sent === false
+              ? 'Your message was sent, but we could not email you a confirmation.'
+              : null,
         });
       })
       .catch((error) => {

@@ -272,29 +272,19 @@ const ChatFooterEmail = ({
                 </Tippy>
               </Box>
             )}
-            {isSubmittedCF && !statusMessageCF && (
-              <Box
-                sx={{
-                  fontSize: '0.85em',
-                  display: 'flex',
-                  marginLeft: '8px', // Ensure some space between the button and text, adjust as needed
-                }}
-              >
-                {form && form.confirmation}
-              </Box>
-            )}
           </Flex>
-          {statusMessageCF && (
+          {(isSubmittedCF || statusMessageCF) && (
             <Box
-              role="alert"
+              role={isSubmittedCF ? 'status' : 'alert'}
               sx={{
                 fontSize: '14px',
-                color: '#a52222',
+                color: isSubmittedCF ? '#397959' : '#a52222',
+                textAlign: 'center',
                 pb: 2,
                 overflowWrap: 'anywhere',
               }}
             >
-              {statusMessageCF}
+              {statusMessageCF || (form && form.confirmation)}
             </Box>
           )}
         </Box>
