@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "properties": {
+    "locale": {
+      "type": "locale",
+      "component": "Chat",
+      "description": "Explicit UI language, using a BCP 47 language tag."
+    },
+    "color_scheme": {
+      "type": "option",
+      "component": "Chat",
+      "description": "Select the source of the light or dark theme.",
+      "default": "light",
+      "options": ["light", "dark", "system", "host"]
+    },
+    "agent_card_url": {
+      "type": "url",
+      "component": "Agent",
+      "description": "The single-agent card URL."
+    },
+    "agents": {
+      "type": "agents",
+      "component": "Agent",
+      "description": "Available agent definitions, keyed by their stable code."
+    },
+    "default_agent": {
+      "type": "code",
+      "component": "Agent",
+      "description": "Agent code selected when no explicit card URL is provided."
+    },
+    "appearance_profile": {
+      "type": "code",
+      "component": "Chat",
+      "description": "Code of a hosted appearance profile."
+    },
+    "header_title_text": {
+      "type": "texts",
+      "component": "Header",
+      "description": "Chat title",
+      "aliases": ["title"]
+    },
+    "header_subtitle_text": {
+      "type": "texts",
+      "component": "Header",
+      "description": "Chat subtitle",
+      "aliases": ["subtitle"]
+    },
+    "greeting_text": {
+      "type": "texts",
+      "component": "Greeting",
+      "description": "Opening message",
+      "aliases": ["greeting"]
+    },
+    "input_message_placeholder_text": {
+      "type": "texts",
+      "component": "Composer",
+      "description": "Message input placeholder",
+      "aliases": [
+        "input_message_placeholder",
+        "newMessagePlaceholder",
+        "new_message_placeholder"
+      ]
+    },
+    "email_input_placeholder_text": {
+      "type": "texts",
+      "component": "Composer",
+      "description": "Guest email placeholder",
+      "aliases": ["emailInputPlaceholder"]
+    },
+    "new_messages_notification_text": {
+      "type": "texts",
+      "component": "Launcher",
+      "description": "Unread message notification",
+      "aliases": ["newMessagesNotificationText"]
+    },
+    "agent_available_text": {
+      "type": "texts",
+      "component": "Header",
+      "description": "Available status",
+      "aliases": ["agentAvailableText"]
+    },
+    "agent_unavailable_text": {
+      "type": "texts",
+      "component": "Header",
+      "description": "Unavailable status",
+      "aliases": ["agentUnavailableText"]
+    },
+    "open_chat_text": {
+      "type": "texts",
+      "component": "Launcher",
+      "description": "Accessible open control name"
+    },
+    "close_chat_text": {
+      "type": "texts",
+      "component": "Header",
+      "description": "Accessible close control name"
+    },
+    "send_message_button_text": {
+      "type": "texts",
+      "component": "Composer",
+      "description": "Accessible send button name"
+    },
+    "message_sending_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Message delivery pending label"
+    },
+    "message_failed_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Message delivery failure label"
+    },
+    "message_retry_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Message retry button label"
+    },
+    "message_sent_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Sent timestamp text, with {timestamp}"
+    },
+    "contact_copy_hint_text": {
+      "type": "texts",
+      "component": "Contact",
+      "description": "Copy contact info hint"
+    },
+    "contact_copied_text": {
+      "type": "texts",
+      "component": "Contact",
+      "description": "Copy succeeded notice"
+    },
+    "contact_copy_failed_text": {
+      "type": "texts",
+      "component": "Contact",
+      "description": "Copy failed notice"
+    },
+    "contact_form_title_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Contact form heading"
+    },
+    "contact_form_first_name_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "First name field label"
+    },
+    "contact_form_last_name_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Last name field label"
+    },
+    "contact_form_email_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Email field label"
+    },
+    "contact_form_message_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Message field label"
+    },
+    "contact_form_send_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Submit control label"
+    },
+    "contact_form_sending_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Submitting control label"
+    },
+    "contact_form_discard_label_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Discard control label"
+    },
+    "contact_form_confirmation_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Successful submission notice"
+    },
+    "contact_form_error_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Submission failure notice"
+    },
+    "contact_form_timeout_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Submission timeout notice"
+    },
+    "contact_form_required_fields_text": {
+      "type": "texts",
+      "component": "ContactForm",
+      "description": "Required fields validation notice"
+    },
+    "branding_text": {
+      "type": "texts",
+      "component": "Branding",
+      "description": "Provider attribution prefix"
+    },
+    "accent_color": {
+      "type": "color",
+      "component": "Chat",
+      "description": "Shared accent",
+      "aliases": ["primaryColor", "primary_color"]
+    },
+    "header_text_color": {
+      "type": "color",
+      "component": "Header",
+      "description": "Header foreground",
+      "aliases": ["header_color", "title_color"]
+    },
+    "header_background_color": {
+      "type": "color",
+      "component": "Header",
+      "description": "Header background",
+      "aliases": ["title_background_color"]
+    },
+    "header_icon_hover_background_color": {
+      "type": "color",
+      "component": "Header",
+      "description": "Header icon hover fill",
+      "aliases": ["header_icon_hover_color"]
+    },
+    "body_background_color": {
+      "type": "color",
+      "component": "Chat",
+      "description": "Chat content background"
+    },
+    "body_text_color": {
+      "type": "color",
+      "component": "Chat",
+      "description": "Chat foreground"
+    },
+    "branding_text_color": {
+      "type": "color",
+      "component": "Branding",
+      "description": "Attribution text color",
+      "aliases": ["branding_color"]
+    },
+    "assistant_message_background_color": {
+      "type": "color",
+      "component": "Messages",
+      "description": "Assistant bubble background",
+      "aliases": ["assistant_message_bg_color"]
+    },
+    "assistant_message_text_color": {
+      "type": "color",
+      "component": "Messages",
+      "description": "Assistant bubble foreground",
+      "aliases": ["assistant_message_color"]
+    },
+    "user_message_background_color": {
+      "type": "color",
+      "component": "Messages",
+      "description": "Guest bubble background",
+      "aliases": ["user_message_bg_color"]
+    },
+    "user_message_text_color": {
+      "type": "color",
+      "component": "Messages",
+      "description": "Guest bubble foreground",
+      "aliases": ["user_message_color"]
+    },
+    "input_background_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Input background",
+      "aliases": ["input_color"]
+    },
+    "input_text_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Input foreground"
+    },
+    "input_message_placeholder_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Input placeholder foreground"
+    },
+    "send_button_background_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Send button fill"
+    },
+    "send_button_hover_background_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Send button hover fill",
+      "aliases": ["send_hover_background_color"]
+    },
+    "send_button_icon_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Send button icon foreground"
+    },
+    "input_border_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Input border color"
+    },
+    "launcher_background_color": {
+      "type": "color",
+      "component": "Launcher",
+      "description": "Automatic launcher fill"
+    },
+    "launcher_icon_color": {
+      "type": "color",
+      "component": "Launcher",
+      "description": "Automatic launcher foreground"
+    },
+    "header_background_gradient": {
+      "type": "gradient",
+      "component": "Header",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "body_background_gradient": {
+      "type": "gradient",
+      "component": "Chat",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "assistant_message_background_gradient": {
+      "type": "gradient",
+      "component": "Messages",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "user_message_background_gradient": {
+      "type": "gradient",
+      "component": "Messages",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "launcher_background_gradient": {
+      "type": "gradient",
+      "component": "Launcher",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "send_button_background_gradient": {
+      "type": "gradient",
+      "component": "Composer",
+      "description": "Gradient overlay on the solid background color."
+    },
+    "header_title_font_size": {
+      "type": "dimension",
+      "component": "Header",
+      "description": "Title text size",
+      "aliases": ["title_font_size"]
+    },
+    "message_font_size": {
+      "type": "dimension",
+      "component": "Messages",
+      "description": "Message text size"
+    },
+    "input_font_size": {
+      "type": "dimension",
+      "component": "Composer",
+      "description": "Message input text size"
+    },
+    "message_border_radius": {
+      "type": "dimension",
+      "component": "Messages",
+      "description": "Message bubble corner radius"
+    },
+    "input_border_radius": {
+      "type": "dimension",
+      "component": "Composer",
+      "description": "Input corner radius"
+    },
+    "input_border_width": {
+      "type": "dimension",
+      "component": "Composer",
+      "description": "Input border width"
+    },
+    "header_padding": {
+      "type": "dimension",
+      "component": "Header",
+      "description": "Header inner spacing"
+    },
+    "message_padding": {
+      "type": "dimension",
+      "component": "Messages",
+      "description": "Message inner spacing"
+    },
+    "window_border_radius": {
+      "type": "dimension",
+      "component": "Chat",
+      "description": "Window corner radius"
+    },
+    "font_family": {
+      "type": "font_family",
+      "component": "Chat",
+      "description": "Base UI font family."
+    },
+    "header_title_font_weight": {
+      "type": "font_weight",
+      "component": "Header",
+      "description": "Header title weight",
+      "aliases": ["title_font_weight"]
+    },
+    "window_box_shadow": {
+      "type": "shadow",
+      "component": "Chat",
+      "description": "Outer window shadow."
+    },
+    "privacy_notice_text": {
+      "type": "texts",
+      "component": "PrivacyNotice",
+      "description": "Optional localized notice about processing data in this conversation."
+    },
+    "privacy_policy_url": {
+      "type": "url",
+      "component": "PrivacyNotice",
+      "description": "HTTPS privacy notice link for the responsible service or website."
+    },
+    "privacy_policy_link_text": {
+      "type": "texts",
+      "component": "PrivacyNotice",
+      "description": "Label of the privacy policy link."
+    },
+    "browser_storage_mode": {
+      "type": "option",
+      "options": ["persistent", "memory"],
+      "default": "persistent",
+      "component": "Chat",
+      "description": "Choose legacy browser storage or in-memory-only chat state."
+    },
+    "disable_analytics_tracking": {
+      "type": "boolean",
+      "component": "Chat",
+      "aliases": ["disableAnalyticsTracking"],
+      "description": "Disable optional Floating Chat error monitoring/analytics initialization."
+    },
+    "partner_offer_text": {
+      "type": "texts",
+      "component": "ThirdPartyOffers",
+      "description": "Default partner-offer disclosure label."
+    },
+    "third_party_offers": {
+      "type": "offers",
+      "component": "ThirdPartyOffers",
+      "description": "Optional list of third-party offers shown in the open conversation."
+    }
+  },
+  "agent_fields": {
+    "code": {
+      "type": "code",
+      "required": true,
+      "description": "Stable agent identifier within the embed."
+    },
+    "agent_card_url": {
+      "type": "url",
+      "required": true,
+      "description": "Address of this agent’s A2A card."
+    },
+    "name_text": {
+      "type": "texts",
+      "description": "Optional localized display name."
+    },
+    "role_text": {
+      "type": "texts",
+      "description": "Optional localized role."
+    },
+    "organization_name_text": {
+      "type": "texts",
+      "description": "Optional localized organization name."
+    },
+    "avatar_url": {
+      "type": "url",
+      "description": "Optional override of the card’s avatar."
+    },
+    "appearance_profile": {
+      "type": "code",
+      "description": "Optional assistant-specific hosted appearance profile."
+    },
+    "configuration": {
+      "type": "configuration",
+      "description": "Per-agent overrides of the shared settings."
+    }
+  },
+  "text_catalog": "translations.json",
+  "offer_fields": {
+    "code": {
+      "type": "code",
+      "required": true,
+      "description": "Stable offer identifier."
+    },
+    "text": {
+      "type": "texts",
+      "required": true,
+      "description": "Localized offer text shown in the chat."
+    },
+    "tooltip_text": {
+      "type": "texts",
+      "description": "Localized offer tooltip."
+    },
+    "disclosure_text": {
+      "type": "texts",
+      "description": "Localized disclosure of the partner relationship."
+    },
+    "icon_image_url": {
+      "type": "url",
+      "description": "Optional icon image URL."
+    },
+    "badge_image_url": {
+      "type": "url",
+      "description": "Optional badge image URL."
+    },
+    "target_url": {
+      "type": "url",
+      "required": true,
+      "description": "Destination URL for a guest-initiated click."
+    }
+  }
+}

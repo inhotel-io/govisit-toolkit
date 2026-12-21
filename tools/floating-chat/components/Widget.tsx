@@ -4,6 +4,8 @@ import ChatWindow from './ChatWindow';
 import {CustomerMetadata} from '../helpers/types';
 import {loadAvatarConfig, setupPostMessageHandlers} from '../helpers/utils';
 import getThemeConfig from '../helpers/theme';
+import {uiConfig} from '../shared-ui/configuration';
+import {applySharedAppearance, uiText} from '../helpers/shared-ui';
 import Logger from '../helpers/logger';
 import {
   APPEARANCE_LOAD_TIMEOUT_MS,
@@ -64,6 +66,7 @@ type Config = {
   assistantType?: string;
   // The page's language, for the texts of the appearance profile.
   locale?: string;
+  browserStorageMode?: string;
   // The code of the appearance profile the embed names, when it names one.
   appearanceProfile?: string;
   // Which of title, subtitle, greeting, newMessagePlaceholder and
@@ -124,6 +127,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'hotelEmail',
     'assistantType',
     'locale',
+    'browserStorageMode',
     'appearanceProfile',
     'embedKeys',
     'agentCard',
@@ -149,6 +153,9 @@ type State = {
   // is the page's, so it stands in front of the assistant's, whichever
   // assistant the page shows.
   embed: unknown;
+  sharedConfiguration: unknown;
+  sharedMode: 'light' | 'dark' | null;
+  sharedAgent: any;
   // Whether the assistant's profile is being read right now.
   isReadingProfile: boolean;
   // The card of the agent the chat talks to, and the address it was read
@@ -181,6 +188,9 @@ class Wrapper extends React.Component<Props, State> {
       assistantRemount: false,
       profile: null,
       embed: null,
+      sharedConfiguration: null,
+      sharedMode: null,
+      sharedAgent: null,
       isReadingProfile: false,
       card: null,
       cardFor: null,
@@ -239,7 +249,15 @@ class Wrapper extends React.Component<Props, State> {
   cardAddress = (look: Appearance | null): string | null => {
     const {inbox, agentCard} = this.state.config;
     if (isValidAssistantProfileId(inbox))
-      return look && look.suggestions ? inhotelCardUrl(inbox) : null;
+      return look &&
+        (look.suggestions ||
+          Object.values(look.ui?.values || {}).some((value) =>
+            /\{(?:assistant_name|assistant_role|organization_name)\b/.test(
+              value
+            )
+          ))
+        ? inhotelCardUrl(inbox)
+        : null;
     return this.isCardMode() ? webAddress(agentCard) : null;
   };
 
@@ -358,6 +376,11 @@ class Wrapper extends React.Component<Props, State> {
     const next = {...config, ...updates};
     const isAnotherAssistant =
       config.inbox !== next.inbox || config.agentCard !== next.agentCard;
+    const hasShared = isRecord(payload) && 'sharedConfiguration' in payload;
+    const sharedAgent =
+      isRecord(payload) && payload.sharedAgent
+        ? uiConfig.sanitize({agents: [payload.sharedAgent]}).agents?.[0]
+        : null;
     if (isAnotherAssistant) this.cancelCard();
     this.setState((state) => ({
       config: {...state.config, ...updates},
@@ -369,6 +392,16 @@ class Wrapper extends React.Component<Props, State> {
       cardFor: isAnotherAssistant ? null : state.cardFor,
       isReadingCard: isAnotherAssistant ? false : state.isReadingCard,
       embed: hasEmbed ? payload.appearance : state.embed,
+      sharedConfiguration: hasShared
+        ? uiConfig.sanitize(payload.sharedConfiguration, false)
+        : state.sharedConfiguration,
+      sharedMode:
+        hasShared &&
+        (payload.sharedMode === 'light' || payload.sharedMode === 'dark')
+          ? payload.sharedMode
+          : state.sharedMode,
+      sharedAgent:
+        hasShared || isAnotherAssistant ? sharedAgent : state.sharedAgent,
       isReadingProfile: isOwnProfile ? false : state.isReadingProfile,
     }));
   };
@@ -395,7 +428,7 @@ class Wrapper extends React.Component<Props, State> {
       (isCardMode
         ? embedProfile(card && card.appearance, config.locale)
         : this.state.profile);
-    const appearance = resolveAppearance(
+    const baseAppearance = resolveAppearance(
       profile,
       {
         title: isCardMode ? config.title || undefined : config.title,
@@ -413,6 +446,36 @@ class Wrapper extends React.Component<Props, State> {
         suggestions: isCardMode,
       },
       embedKeys(config.embedKeys)
+    );
+    const shared = uiConfig.overlay(
+      uiConfig.sanitize(profile?.configuration, false),
+      uiConfig.sanitize(this.state.sharedConfiguration, false)
+    );
+    const selected =
+      this.state.sharedAgent?.agent_card_url === address
+        ? this.state.sharedAgent
+        : null;
+    const language = shared.locale || config.locale || 'en';
+    const mode =
+      this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
+    const appearance = applySharedAppearance(
+      baseAppearance,
+      shared,
+      language,
+      mode,
+      {
+        name:
+          uiConfig.localized(selected?.name_text, language) ||
+          card?.name ||
+          config.title,
+        role: uiConfig.localized(selected?.role_text, language) || card?.role,
+        organization:
+          uiConfig.localized(selected?.organization_name_text, language) ||
+          card?.organization,
+        ...(card?.personName && !selected?.name_text
+          ? {name: card.personName}
+          : {}),
+      }
     );
     return {appearance, card};
   };
@@ -451,14 +514,32 @@ class Wrapper extends React.Component<Props, State> {
     } = config;
 
     const {appearance, card} = this.resolveLook();
-    const theme = getThemeConfig({primary: appearance.accentColor});
+    const theme = getThemeConfig({
+      primary: appearance.accentColor,
+      ui: appearance.ui,
+    });
     const primaryColor = theme.colors.primary;
     const customer = parseCustomerMetadata(metadata);
     document.documentElement.style.setProperty('--primary-color', primaryColor);
     const avatarURL = loadAvatarConfig(assistantType || 'default');
+    const selected = this.state.sharedAgent;
+    const currentAddress = isCardMode
+      ? webAddress(config.agentCard)
+      : inhotelCardUrl(inbox);
+    const configuredAvatar =
+      selected?.agent_card_url === currentAddress
+        ? selected.avatar_url
+        : undefined;
+    const locale = appearance.ui?.locale || config.locale;
+    const browserStorageMode =
+      appearance.ui?.values.browser_storage_mode || config.browserStorageMode;
+    if (locale) document.documentElement.lang = locale;
     return (
       <ThemeProvider theme={theme}>
         <ChatWindow
+          locale={locale}
+          browserStorageMode={browserStorageMode}
+          configuredAvatar={configuredAvatar}
           key={isCardMode ? `card:${webAddress(config.agentCard)}` : inbox}
           assistantRemount={this.state.assistantRemount}
           parentOrigin={this.parentOrigin}
@@ -485,10 +566,36 @@ class Wrapper extends React.Component<Props, State> {
             isCardMode ? this.state.isReadingCard : this.state.isReadingProfile
           }
           companyName={companyName}
-          emailInputPlaceholder={emailInputPlaceholder}
-          newMessagesNotificationText={newMessagesNotificationText}
-          agentAvailableText={agentAvailableText}
-          agentUnavailableText={agentUnavailableText}
+          emailInputPlaceholder={uiText(
+            appearance.ui,
+            'email_input_placeholder_text',
+            emailInputPlaceholder
+          )}
+          newMessagesNotificationText={uiText(
+            appearance.ui,
+            'new_messages_notification_text',
+            newMessagesNotificationText
+          )}
+          agentAvailableText={
+            appearance.ui?.values.agent_available_text ||
+            agentAvailableText === undefined
+              ? uiText(
+                  appearance.ui,
+                  'agent_available_text',
+                  agentAvailableText
+                )
+              : agentAvailableText
+          }
+          agentUnavailableText={
+            appearance.ui?.values.agent_unavailable_text ||
+            agentUnavailableText === undefined
+              ? uiText(
+                  appearance.ui,
+                  'agent_unavailable_text',
+                  agentUnavailableText
+                )
+              : agentUnavailableText
+          }
           showAgentAvailability={!!Number(showAgentAvailability)}
           shouldRequireEmail={!!Number(requireEmailUpfront)}
           isMobile={!!Number(mobile)}

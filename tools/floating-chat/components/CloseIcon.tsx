@@ -23,14 +23,14 @@ const CloseIcon = ({
       <path
         fill="transparent"
         strokeWidth={2}
-        stroke="hsl(0, 0%, 99%)"
+        stroke="currentColor"
         strokeLinecap="round"
         d="M 7 7 L 20 20"
       ></path>
       <path
         fill="transparent"
         strokeWidth={2}
-        stroke="hsl(0, 0%, 99%)"
+        stroke="currentColor"
         strokeLinecap="round"
         d="M 7 20 L 20 7"
       ></path>

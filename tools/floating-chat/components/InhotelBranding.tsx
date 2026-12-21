@@ -3,11 +3,16 @@ import {Box, Link} from 'theme-ui';
 import {BrandingAppearance} from '../helpers/appearance';
 
 // The line at the bottom of the chat: `Branding` in the UI's library.
-const InhotelBranding = ({text, name, linkUrl}: BrandingAppearance) => (
+const InhotelBranding = ({
+  text,
+  name,
+  linkUrl,
+  color,
+}: BrandingAppearance & {color?: string}) => (
   <Box
     p={2}
     pt={0}
-    sx={{textAlign: 'center', color: 'gray', fontSize: '0.75rem'}}
+    sx={{textAlign: 'center', color: color || 'gray', fontSize: '0.75rem'}}
     data-component="Branding"
   >
     {text}{' '}

@@ -3,9 +3,11 @@ import {Box, Button, Flex, Input} from 'theme-ui';
 import ResizableTextArea from './ResizableTextArea';
 import SendIcon from './SendIcon';
 import {Message} from '../helpers/types';
+import {UISettings, uiStyle, uiText} from '../helpers/shared-ui';
 
 const ChatFooter = ({
   placeholder,
+  ui,
   emailInputPlaceholder,
   isSending,
   shouldRequireEmail,
@@ -16,6 +18,7 @@ const ChatFooter = ({
   onSendMessage,
 }: {
   placeholder?: string;
+  ui?: UISettings;
   emailInputPlaceholder?: string;
   isSending: boolean;
   shouldRequireEmail?: boolean;
@@ -26,6 +29,11 @@ const ChatFooter = ({
   onSendMessage: (message: Partial<Message>, email?: string) => Promise<void>;
 }) => {
   const messageInput = React.useRef(null);
+  const values = ui?.values;
+  const hasInputBorder = !!(
+    values?.input_border_width || values?.input_border_color
+  );
+  const inputBorderWidth = values?.input_border_width || '1px';
 
   const hasValidEmail = email && email.length > 5 && email.indexOf('@') !== -1;
   const isComposerDisabled =
@@ -80,12 +88,40 @@ const ChatFooter = ({
           <Box mr={2} sx={{flex: 1}}>
             <ResizableTextArea
               sx={{
-                fontFamily: 'body',
-                color: 'black',
                 variant: 'styles.input.transparent',
+                fontFamily: 'body',
+                color: ui?.mode === 'dark' ? 'text' : 'black',
+                ...uiStyle(values, {
+                  input_text_color: 'color',
+                  input_background_color: 'backgroundColor',
+                  input_font_size: 'fontSize',
+                  input_border_color: 'borderColor',
+                  input_border_width: 'borderWidth',
+                  input_border_radius: 'borderRadius',
+                }),
+                ...(hasInputBorder
+                  ? {
+                      borderStyle: 'solid',
+                      borderWidth: inputBorderWidth,
+                      borderColor: values.input_border_color || 'currentColor',
+                      '&:hover, &:focus, &:active': {
+                        borderStyle: 'solid',
+                        borderWidth: inputBorderWidth,
+                        borderColor:
+                          values.input_border_color || 'currentColor',
+                      },
+                    }
+                  : {}),
+                ...(values?.input_message_placeholder_color
+                  ? {
+                      '&::placeholder': {
+                        color: values.input_message_placeholder_color,
+                      },
+                    }
+                  : {}),
               }}
               ref={messageInput}
-              className="TextArea--transparent"
+              className={hasInputBorder ? undefined : 'TextArea--transparent'}
               placeholder={placeholder}
               minRows={1}
               maxRows={4}
@@ -101,6 +137,11 @@ const ChatFooter = ({
             <Button
               variant="primary"
               type="submit"
+              aria-label={uiText(
+                ui,
+                'send_message_button_text',
+                'Send message'
+              )}
               disabled={!canSend}
               sx={{
                 display: 'flex',
@@ -110,13 +151,31 @@ const ChatFooter = ({
                 height: '36px',
                 width: '36px',
                 padding: 0,
+                ...uiStyle(values, {
+                  send_button_background_color: 'backgroundColor',
+                  send_button_background_gradient: 'backgroundImage',
+                }),
+                ...(values?.send_button_hover_background_color
+                  ? {
+                      '&:hover': {
+                        backgroundColor:
+                          values.send_button_hover_background_color,
+                        backgroundImage: 'none',
+                      },
+                    }
+                  : {}),
                 '&:disabled, &:disabled:hover, &:disabled:active': {
-                  bg: '#ebebeb',
+                  bg: ui?.mode === 'dark' ? '#475569' : '#ebebeb',
+                  backgroundImage: 'none',
                   cursor: 'default',
                 },
               }}
             >
-              <SendIcon width={16} height={16} fill="#fff" />
+              <SendIcon
+                width={16}
+                height={16}
+                fill={values?.send_button_icon_color || '#fff'}
+              />
             </Button>
           </Flex>
         </Flex>

@@ -1,0 +1,229 @@
+# Shared chat UI configuration (version 1)
+
+Floating Chat accepts the shared, product-neutral properties in
+[`shared-ui/configuration-schema.json`](../shared-ui/configuration-schema.json).
+The registry describes each code, its type, its purpose, and accepted legacy
+aliases. The launcher and the iframe use the same portable resolver. Other chat
+UI products can consume this registry and implement matching semantics.
+
+## Community installation
+
+The standard one-script installation still works. Supply additional properties
+in `window.FloatingChatWindow.config` before the script loads.
+
+```html
+<script>
+  window.FloatingChatWindow = {
+    config: {
+      agent_card_url: 'https://agent.example/.well-known/agent-card.json',
+      color_scheme: 'system',
+      header_background_color: {light: '#465EA4', dark: '#1f2937'},
+      header_background_gradient: {
+        light: 'linear-gradient(90deg, #465EA4, #7E91C8)',
+        dark: 'linear-gradient(90deg, #1f2937, #334155)',
+      },
+      header_text_color: '#ffffff',
+      greeting_text: {
+        en: 'Hello! How can I help?',
+        cs: 'Dobrý den! Jak vám mohu pomoci?',
+      },
+      input_message_placeholder_text: {
+        en: 'Ask a question…',
+        cs: 'Položte dotaz…',
+      },
+    },
+  };
+</script>
+<script defer src="https://floating-chat.govisit.ai/widget.js"></script>
+```
+
+The community package can use any compatible A2A agent, with no managed
+configuration service required. The schema covers the foundational text,
+identity and style properties. The existing appearance component graph remains
+available to control which blocks the widget renders.
+
+## Centrally managed appearance profiles
+
+An inHotel/GoVisit installation can keep its HTML to a single script with an
+agent card and an optional named appearance profile. It needs no list of
+individual styling and text settings:
+
+```html
+<script
+  defer
+  src="https://floating-chat.govisit.ai/widget.js"
+  data-agent-card-url="https://ASSISTANT_ID.agents.inhotel.io/.well-known/agent-card.json"
+  data-appearance-profile="hotel_brand"
+></script>
+```
+
+Without a code, the existing default profile for `floating_chat` is read from
+inHotel's public v2 endpoint. Existing component-based profiles and their
+localized texts continue to work. The shared schema additionally accepts a
+`configuration` object on a returned appearance profile (alongside `elements`)
+using exactly the public embed codes. This is an additive client contract for
+richer managed profiles, pending storage and API support in
+[data-platform #532](https://github.com/inhotel-io/data-platform/issues/532).
+The same property is accepted in an A2A card's Floating Chat appearance
+extension or in the legacy `appearance` object supplied by a page. A hosted
+profile can supply all styling and text supported by the shared schema. The
+page can override individual values without replacing the component graph.
+
+The effective order is existing built-in settings, the profile (which can
+provide its component graph and shared configuration), the page's explicit
+shared configuration, and any overrides for the selected agent. For theme and
+language maps, an override merges keys so another theme or locale is preserved.
+The page's existing `appearance` graph continues to take precedence over an
+agent-provided graph. Canonical codes win over aliases in the same input.
+
+## Language and texts
+
+Use a locale-keyed object for new natural-language text. The resolver accepts
+BCP 47 tags, including regional and script variants. It chooses the page's
+configured `locale`, else `<html lang>`, a self-referencing `hreflang` link,
+the browser language, and finally English. If a configured translation is
+missing, it tries less-specific language tags, then English. Untranslated
+built-in UI messages use the shipped catalog for the requested language and
+fall back to English. The initial catalogs cover English, Czech, German,
+French and Spanish, and custom language maps may supply any well-formed locale.
+Legacy plain strings are supported as language-independent text.
+
+The controls, form, delivery states, timestamps and accessibility labels use
+the resolved locale. The chat sends that locale as A2A request metadata to
+communicate its preference; the connected agent decides its response language.
+The existing managed appearance API receives the compatible locale format it
+already supports. Right-to-left host languages set the chat document direction.
+
+Text values support ICU MessageFormat with named arguments. The available
+identity variables are `assistant_name`, `assistant_role`, and
+`organization_name`, derived from the selected agent configuration and card
+metadata. Legacy component-profile text and conversation messages remain
+literal text. `message_sent_text` also supports `{timestamp}`.
+
+## Theme and styling
+
+`color_scheme` is `light` (the backward-compatible default), `dark`, `system`,
+or `host`. System follows the device media query, and host follows an explicit
+`data-theme="light"`/`data-theme="dark"` on the page or the page's computed
+`color-scheme`, falling back to the device preference. The launcher observes
+changes and updates the iframe without starting a new conversation.
+
+Styling values accept either one scalar or a map with `light` and `dark`
+values. A missing variant uses the provided other variant. Colors accept CSS
+color values including valid host CSS custom properties. Host variables are
+resolved before crossing into the iframe. Background gradients are a separate
+property on supported UI elements and overlay the solid fallback color.
+Dimensions use non-negative CSS lengths, typography uses typed font family
+and weight values, and the window supports a radius and box shadow. Unsafe URL
+functions, executable style content and invalid values are discarded. This
+is a typed style interface, with no arbitrary CSS injection.
+
+## Multiple agents
+
+An installation can describe multiple agents from the start, so the profile
+and agent presentation are independent. Each entry has a stable `code`, its
+`agent_card_url`, and optional language maps for `name_text`, `role_text`, and
+`organization_name_text`, an `avatar_url`, an `appearance_profile` code, and
+shared `configuration` overrides:
+
+```json
+{
+  "default_agent": "reservations",
+  "header_background_color": "#1f2937",
+  "agents": [
+    {
+      "code": "concierge",
+      "agent_card_url": "https://concierge.example/agent-card.json",
+      "role_text": {"en": "Concierge", "cs": "Concierge"}
+    },
+    {
+      "code": "reservations",
+      "agent_card_url": "https://reservations.example/agent-card.json",
+      "name_text": {"en": "Alice"},
+      "role_text": {"en": "Reservations", "cs": "Rezervace"},
+      "avatar_url": "https://reservations.example/alice.webp",
+      "appearance_profile": "reservations",
+      "configuration": {
+        "greeting_text": {
+          "en": "Hello, I'm {assistant_name}. Can I help with a reservation?",
+          "cs": "Dobrý den, pomohu vám s rezervací?"
+        }
+      }
+    }
+  ]
+}
+```
+
+An explicit script `data-agent-card-url` takes precedence over the global
+`agent_card_url`; either selects the corresponding configured agent by URL
+when present. Otherwise the widget selects `default_agent`, or the first valid
+agent when there is no matching code. Only that agent's card and messaging
+endpoint are used. The selected identity can supply a message avatar and
+localized ICU variables. The interactive agent selector and customized launcher
+are future UI features. A configuration with the original single card URL
+uses the same widget behavior as before.
+
+## Maintenance
+
+The shared portable resolver lives in `shared-ui/configuration.js`. The legacy
+host bundle is checked in, so after changing the resolver, schema or catalog,
+run `node scripts/sync-ui-config.cjs` to update its generated segment. The iframe
+imports the same source directly. `npm test` checks the generated segment for
+synchronization. The shared registry is the contract for future products;
+consumer-specific adapters may map to their existing component APIs.
+
+## Privacy and optional browser storage
+
+A deployment can supply a localized `privacy_notice_text`, a
+`privacy_policy_url`, and an optional `privacy_policy_link_text`. These are
+shown in the conversation. Set `browser_storage_mode` to `memory` to keep
+conversation state and launcher storage in memory only (no reads or writes
+of the widget's existing browser history, context, or launcher identifiers).
+The backward-compatible `persistent` mode keeps the existing browser storage
+behavior. Set `disable_analytics_tracking: true` to disable the widget's
+optional error-monitoring initialization. Configure these choices before the
+widget loads, including when the website uses a consent-management platform.
+
+These controls describe specific client behavior. An organization must
+establish the lawful bases and notices for each processing purpose, including
+agent and contact-form processing, under applicable law. A purpose-specific
+consent collection, record, withdrawal and backend retention/deletion flow
+needs coordination with the website's consent mechanism and the connected
+services.
+
+## Third-party offers
+
+A page or managed appearance profile can supply `third_party_offers`, a list
+of opt-in partner promotions to surface inside the open chat. Each entry has
+a stable `code`, a required localized `text`, an HTTPS `target_url`, and
+optional `tooltip_text`, `disclosure_text`, `icon_image_url` and
+`badge_image_url`. A deployment controls the offer wording and actual
+activation URL. Supplying an empty list disables its offers.
+
+```json
+{
+  "third_party_offers": [
+    {
+      "code": "direct_booking_reward",
+      "text": {
+        "en": "Claim your direct booking reward",
+        "cs": "Získejte odměnu za přímou rezervaci"
+      },
+      "tooltip_text": {
+        "en": "See the partner's offer and redemption conditions"
+      },
+      "target_url": "https://partner.example/activate",
+      "icon_image_url": "https://hotel.example/assets/partner-icon.svg",
+      "badge_image_url": "https://hotel.example/assets/reward-badge.webp"
+    }
+  ]
+}
+```
+
+Offers are native, disclosed click-out links. Floating Chat does not contact
+an activation URL or send conversation content on its own. Configured image
+URLs are loaded by the browser when rendered, so use trusted static assets
+and account for any third-party requests in the deployment's privacy choices.
+A reward or activation is handled by the partner service after the visitor
+follows the link. Configure a real offer only after its activation destination
+and terms are available.

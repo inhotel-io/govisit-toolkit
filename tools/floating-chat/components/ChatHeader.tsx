@@ -1,11 +1,13 @@
 import React from 'react';
-import {Box, Heading, Text} from 'theme-ui';
+import {Box, Button, Heading, Text} from 'theme-ui';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
+import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 
 type Props = {
   // What the look gives the header, or null when it has none.
   header: {title: string; subtitle: string} | null;
+  ui?: UISettings;
   canClose: boolean;
   onClose: (e: any) => void;
   showAgentAvailability: boolean;
@@ -17,6 +19,7 @@ type Props = {
 // The bar at the top of the chat: `Header` in the UI's library.
 const ChatHeader = ({
   header,
+  ui,
   canClose,
   onClose,
   showAgentAvailability,
@@ -24,31 +27,79 @@ const ChatHeader = ({
   agentAvailableText,
   agentUnavailableText,
 }: Props) => {
+  const values = ui?.values;
+  const headerStyle = uiStyle(values, {
+    header_background_color: 'backgroundColor',
+    header_background_gradient: 'backgroundImage',
+  });
+  const headerText = values?.header_text_color;
   const close = canClose ? (
-    // TODO: wrap in a button element
-    <CloseIcon className="CloseIcon" width={24} height={24} onClick={onClose} />
+    <Button
+      type="button"
+      aria-label={uiText(ui, 'close_chat_text', 'Close chat widget')}
+      onClick={onClose}
+      sx={{
+        position: 'absolute',
+        right: 8,
+        top: 8,
+        border: 0,
+        bg: 'transparent',
+        color: headerText || '#fff',
+        borderRadius: 4,
+        lineHeight: 0,
+        p: 1,
+        cursor: 'pointer',
+        '&:hover': {
+          bg:
+            values?.header_icon_hover_background_color ||
+            'rgba(255,255,255,.15)',
+        },
+      }}
+    >
+      <CloseIcon className="CloseIcon" width={24} height={24} />
+    </Button>
   ) : null;
 
   if (!header) {
     // A page can hide the launcher's button, and this control is then the only
     // way to close the chat. So it stays when the look leaves the header out.
     return close ? (
-      <Box sx={{bg: 'primary', position: 'relative', height: 40}}>{close}</Box>
+      <Box
+        sx={{bg: 'primary', position: 'relative', height: 40, ...headerStyle}}
+      >
+        {close}
+      </Box>
     ) : null;
   }
 
   return (
-    <Box sx={{bg: 'primary', position: 'relative'}} data-component="Header">
-      <Box pt={3} pb={showAgentAvailability ? 12 : 16} px={20}>
+    <Box
+      sx={{bg: 'primary', position: 'relative', ...headerStyle}}
+      data-component="Header"
+    >
+      <Box
+        pt={3}
+        pb={showAgentAvailability ? 12 : 16}
+        px={20}
+        sx={uiStyle(values, {header_padding: 'padding'})}
+      >
         {close}
         <Heading
           as="h2"
           className="Inhotel-heading"
-          sx={{color: 'background', my: 1, mr: 12}}
+          sx={{
+            color: headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
+            my: 1,
+            mr: 12,
+            ...uiStyle(values, {
+              header_title_font_size: 'fontSize',
+              header_title_font_weight: 'fontWeight',
+            }),
+          }}
         >
           {header.title}
         </Heading>
-        <Text sx={{color: 'offset'}}>{header.subtitle}</Text>
+        <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
       </Box>
 
       {showAgentAvailability && (

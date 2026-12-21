@@ -29,6 +29,9 @@ export type AgentCard = {
   // none the chat may call.
   endpoint: string | null;
   name: string | null;
+  personName?: string;
+  role?: string;
+  organization?: string;
   description: string | null;
   iconUrl: string | null;
   // Whether the agent streams its replies.
@@ -158,11 +161,48 @@ export function parseAgentCard(
 ): AgentCard | null {
   if (!isRecord(card)) return null;
   const capabilities = isRecord(card.capabilities) ? card.capabilities : {};
+  const extensions = Array.isArray(capabilities.extensions)
+    ? capabilities.extensions
+    : [];
+  const identity =
+    extensions
+      .map((extension) =>
+        isRecord(extension) && isRecord(extension.params)
+          ? extension.params
+          : {}
+      )
+      .find(
+        (params) =>
+          params.displayName ||
+          params.fullName ||
+          params.role ||
+          params.position ||
+          params.jobTitle ||
+          params.organization
+      ) || {};
+  const personName = text(identity.displayName || identity.fullName, TEXT_MAX);
+  const role = text(
+    identity.role || identity.position || identity.jobTitle,
+    TEXT_MAX
+  );
+  const organization =
+    text(
+      isRecord(identity.organization)
+        ? identity.organization.name
+        : identity.organization,
+      TEXT_MAX
+    ) ||
+    (isRecord(card.provider)
+      ? text(card.provider.organization, TEXT_MAX)
+      : null);
 
   return {
     url: cardUrl,
     endpoint: jsonRpcEndpoint(card, cardUrl),
     name: text(card.name, TEXT_MAX),
+    ...(personName ? {personName} : {}),
+    ...(role ? {role} : {}),
+    ...(organization ? {organization} : {}),
     description: text(card.description, DESCRIPTION_MAX),
     iconUrl: addressInCard(card.iconUrl, cardUrl),
     streaming: capabilities.streaming === true,

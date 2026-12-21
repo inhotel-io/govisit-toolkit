@@ -228,6 +228,11 @@ body {
   transition: opacity 0.2s;
 }
 
+button > .CloseIcon {
+  position: static;
+  display: block;
+}
+
 .CloseIcon:hover {
   opacity: 1;
 }
@@ -333,4 +338,9 @@ textarea::placeholder {
 * {
   scrollbar-width: thin;
   scrollbar-color: darkgrey #f1f1f1;
+}
+
+[data-color-scheme='dark'] .on-focus {
+  color: #e5e7eb;
+  background-color: #293548;
 }

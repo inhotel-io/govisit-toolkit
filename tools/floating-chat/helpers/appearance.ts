@@ -16,6 +16,7 @@
 // chat draws it.
 import library from '../appearance-library.json';
 import {isRecord} from './embed-security';
+import type {UISettings} from './shared-ui';
 
 type LibraryProp = {
   name: string;
@@ -102,6 +103,7 @@ export type BrandingAppearance = {
 
 export type Appearance = {
   source: 'profile' | 'settings';
+  ui?: UISettings;
   accentColor?: string;
   // Each part is null when the chat does not draw it.
   header: {title: string; subtitle: string} | null;
@@ -154,6 +156,8 @@ export type AppearanceProfile = {
   code: string;
   is_default: boolean;
   elements: ProfileElement[];
+  // Optional shared configuration on a newer hosted profile.
+  configuration?: unknown;
 };
 
 // An Assistant ID is a UUID. Older profile IDs are plain labels, and the read
@@ -616,6 +620,9 @@ export function embedProfile(
     ui: FLOATING_CHAT_UI,
     code: 'embed',
     is_default: true,
+    ...(isRecord(value) && value.configuration
+      ? {configuration: value.configuration}
+      : {}),
     elements: elements.map((element) => {
       const component = componentNamed(element.component);
       const texts = component

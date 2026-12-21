@@ -1,0 +1,202 @@
+import IntlMessageFormat from 'intl-messageformat';
+import {uiConfig} from '../shared-ui/configuration';
+import translations from '../shared-ui/translations.json';
+import type {Appearance} from './appearance';
+
+export type UIValues = Record<string, string>;
+export type ThirdPartyOffer = {
+  code: string;
+  text: string;
+  target_url: string;
+  tooltip_text?: string;
+  disclosure_text?: string;
+  icon_image_url?: string;
+  badge_image_url?: string;
+};
+export type UISettings = {
+  values: UIValues;
+  locale: string;
+  mode: 'light' | 'dark';
+  variables?: Record<string, string>;
+  offers?: ThirdPartyOffer[];
+};
+
+const catalog = translations as Record<string, UIValues>;
+const template = (key: string, locale: string): string => {
+  for (const tag of uiConfig.languageCandidates(locale)) {
+    if (catalog[tag] && catalog[tag][key]) return catalog[tag][key];
+  }
+  return catalog.en[key];
+};
+
+export function uiText(
+  ui: UISettings | undefined,
+  key: string,
+  fallback: string,
+  variables: Record<string, string> = {}
+): string {
+  const string =
+    ui?.values[key] || (ui?.locale && template(key, ui.locale)) || fallback;
+  if (!string || !string.includes('{')) return string;
+  try {
+    return String(
+      new IntlMessageFormat(string, ui?.locale || 'en').format({
+        ...ui?.variables,
+        ...variables,
+      })
+    );
+  } catch (_) {
+    return fallback;
+  }
+}
+
+export function applySharedAppearance(
+  base: Appearance,
+  configuration: unknown,
+  language: string,
+  mode: 'light' | 'dark',
+  agent: {name?: string; role?: string; organization?: string} = {}
+): Appearance {
+  const locale = uiConfig.locale(language) || 'en';
+  const {third_party_offers, ...resolved} = uiConfig.resolve(
+    configuration,
+    locale,
+    mode,
+    undefined
+  );
+  const values = resolved as UIValues;
+  if (
+    !Object.keys(values).length &&
+    !third_party_offers?.length &&
+    locale === 'en' &&
+    mode === 'light'
+  )
+    return base;
+  const variables = {
+    assistant_name: agent.name || '',
+    assistant_role: agent.role || '',
+    organization_name: agent.organization || '',
+  };
+  // Only configured texts are interpreted as templates. Existing profile
+  // translations and agent-supplied content keep their literal meaning.
+  const ui = {
+    values,
+    locale,
+    mode,
+    variables,
+    offers: third_party_offers as ThirdPartyOffer[],
+  };
+  const display = (key: string, existing?: string) => {
+    if (values[key])
+      return uiText(
+        ui,
+        key,
+        existing || template(key, locale) || '',
+        variables
+      );
+    return !existing ||
+      existing.toLowerCase() === (catalog.en[key] || '').toLowerCase()
+      ? template(key, locale) || existing
+      : existing;
+  };
+  const contact = base.contact;
+  const form = contact?.form;
+  const field = (key: string, value: typeof form.email) =>
+    value && {...value, label: display(key, value.label)};
+  const greeting = base.greeting?.text;
+  return {
+    ...base,
+    ui,
+    accentColor: values.accent_color || base.accentColor,
+    header: base.header && {
+      title: display('header_title_text', base.header.title),
+      subtitle: display('header_subtitle_text', base.header.subtitle),
+    },
+    greeting:
+      base.greeting || (base.source === 'settings' && values.greeting_text)
+        ? {text: display('greeting_text', greeting)}
+        : null,
+    composer: base.composer && {
+      placeholder: display(
+        'input_message_placeholder_text',
+        base.composer.placeholder
+      ),
+    },
+    messages: {
+      ...base.messages,
+      assistantBubbleColor:
+        values.assistant_message_background_color ||
+        (mode === 'dark' &&
+        base.messages.assistantBubbleColor.toLowerCase() === '#f5f5f5'
+          ? '#293548'
+          : base.messages.assistantBubbleColor),
+      guestBubbleColor:
+        values.user_message_background_color || base.messages.guestBubbleColor,
+    },
+    contact: contact && {
+      ...contact,
+      firstCopyHint: display(
+        'contact_copy_hint_text',
+        contact.firstCopyHint === 'Copy to clipboard' &&
+          !locale.startsWith('en')
+          ? ''
+          : contact.firstCopyHint
+      ),
+      copyHint: display('contact_copy_hint_text', contact.copyHint),
+      copiedNote: display('contact_copied_text', contact.copiedNote),
+      copyFailedNote: display(
+        'contact_copy_failed_text',
+        contact.copyFailedNote
+      ),
+      form: form && {
+        ...form,
+        title: display('contact_form_title_text', form.title),
+        openHint: display('contact_form_title_text', form.openHint),
+        firstName: field('contact_form_first_name_label_text', form.firstName),
+        lastName: field('contact_form_last_name_label_text', form.lastName),
+        email: field('contact_form_email_label_text', form.email),
+        message: field('contact_form_message_label_text', form.message),
+        sendLabel: display('contact_form_send_label_text', form.sendLabel),
+        sendingLabel: display(
+          'contact_form_sending_label_text',
+          form.sendingLabel
+        ),
+        discardLabel: display(
+          'contact_form_discard_label_text',
+          form.discardLabel
+        ),
+        sendHint: display(
+          'contact_form_send_label_text',
+          form.sendHint === 'Send as email' && !locale.startsWith('en')
+            ? ''
+            : form.sendHint
+        ),
+        discardHint: display(
+          'contact_form_discard_label_text',
+          form.discardHint === 'Discard message' && !locale.startsWith('en')
+            ? ''
+            : form.discardHint
+        ),
+        confirmation: display(
+          'contact_form_confirmation_text',
+          form.confirmation
+        ),
+      },
+    },
+    branding: base.branding && {
+      ...base.branding,
+      text: display('branding_text', base.branding.text),
+    },
+  };
+}
+
+export function uiStyle(
+  values: UIValues | undefined,
+  mapping: Record<string, string>
+): Record<string, string> {
+  const style = {};
+  Object.keys(mapping).forEach((key) => {
+    if (values?.[key]) style[mapping[key]] = values[key];
+  });
+  return style;
+}

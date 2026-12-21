@@ -8,15 +8,26 @@ import {Message, User} from '../helpers/types';
 import styles from './ChatMessage.module.css';
 import {AVATAR_LOAD_TIMEOUT_MS} from '../helpers/agent-card';
 import {guestBubbleColors, isLightColor} from '../helpers/theme';
+import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 
 dayjs.extend(utc);
 
-const formatRelativeTime = (date: dayjs.Dayjs) => {
+const formatRelativeTime = (date: dayjs.Dayjs, locale?: string) => {
   const localDate = date.local();
   const now = dayjs();
   const diff = now.diff(localDate, 'hour');
   const isSameDay = now.isSame(localDate, 'day');
 
+  if (locale) {
+    try {
+      return new Intl.DateTimeFormat(
+        locale,
+        diff < 24 && isSameDay
+          ? {hour: 'numeric', minute: '2-digit'}
+          : {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}
+      ).format(localDate.toDate());
+    } catch (_) {}
+  }
   if (diff < 24 && isSameDay) {
     return localDate.format('hh:mm A');
   } else {
@@ -109,6 +120,7 @@ const SenderAvatar = ({
 
 type Props = {
   message: Message;
+  ui?: UISettings;
   isMe?: boolean;
   isLastInGroup?: boolean;
   companyName?: string;
@@ -127,6 +139,7 @@ type Props = {
 
 const ChatMessage = ({
   message,
+  ui,
   isMe,
   companyName,
   isLastInGroup,
@@ -150,7 +163,21 @@ const ChatMessage = ({
     deliveryStatus,
   } = message;
   const created = created_at ? dayjs.utc(created_at) : null;
-  const timestamp = created ? formatRelativeTime(created) : null;
+  const timestamp = created ? formatRelativeTime(created, ui?.locale) : null;
+  const values = ui?.values;
+  const generalStyle = uiStyle(values, {
+    message_font_size: 'fontSize',
+    message_border_radius: 'borderRadius',
+    message_padding: 'padding',
+  });
+  const assistantStyle = uiStyle(values, {
+    assistant_message_text_color: 'color',
+    assistant_message_background_gradient: 'backgroundImage',
+  });
+  const guestStyle = uiStyle(values, {
+    user_message_text_color: 'color',
+    user_message_background_gradient: 'backgroundImage',
+  });
   // White on the accent colour and dark on the grey, as ever. On a colour the
   // look sets, the text and the time are whichever of the two reads.
   const guestBubble = guestBubbleColors(guestBubbleColor);
@@ -172,7 +199,11 @@ const ChatMessage = ({
       data-on={timeOn}
       dateTime={created ? created.toISOString() : undefined}
     >
-      {isMe ? (timestamp ? `Sent ${timestamp}` : 'Sending...') : timestamp}
+      {isMe
+        ? timestamp
+          ? uiText(ui, 'message_sent_text', `Sent ${timestamp}`, {timestamp})
+          : uiText(ui, 'message_sending_text', 'Sending...')
+        : timestamp}
     </time>
   ) : null;
   const isBot = type === 'bot';
@@ -182,7 +213,9 @@ const ChatMessage = ({
     isMe && deliveryStatus ? (
       <Flex data-message-delivery={deliveryStatus} className={styles.delivery}>
         <span role="status">
-          {deliveryStatus === 'sending' ? 'Sending…' : 'Not delivered'}
+          {deliveryStatus === 'sending'
+            ? uiText(ui, 'message_sending_text', 'Sending…')
+            : uiText(ui, 'message_failed_text', 'Not delivered')}
         </span>
         {deliveryStatus === 'failed' && onRetryMessage && (
           <button
@@ -191,7 +224,7 @@ const ChatMessage = ({
             disabled={!canRetry}
             onClick={() => onRetryMessage(message.id)}
           >
-            Retry
+            {uiText(ui, 'message_retry_text', 'Retry')}
           </button>
         )}
       </Flex>
@@ -202,8 +235,20 @@ const ChatMessage = ({
       <Box pr={0} pl={4} pb={isLastInGroup ? 3 : 2}>
         <Flex sx={{justifyContent: 'flex-end'}}>
           <ChatMessageBody
-            className={isGuestBubbleDark ? 'Text--white' : undefined}
-            sx={{...guestBubble.sx, whiteSpace: 'pre-wrap'}}
+            className={
+              !values?.user_message_text_color && isGuestBubbleDark
+                ? 'Text--white'
+                : undefined
+            }
+            sx={{
+              ...guestBubble.sx,
+              ...(ui?.mode === 'dark'
+                ? {color: isGuestBubbleDark ? '#fff' : '#141414'}
+                : {}),
+              ...generalStyle,
+              ...guestStyle,
+              whiteSpace: 'pre-wrap',
+            }}
             content={body}
             attachments={attachments}
             timestamp={deliveryNode || timestampNode}
@@ -229,10 +274,19 @@ const ChatMessage = ({
         )}
         {!shouldShowLoader && (
           <ChatMessageBody
-            className={isDarkBubble ? 'Text--white' : undefined}
+            className={
+              !values?.assistant_message_text_color && isDarkBubble
+                ? 'Text--white'
+                : undefined
+            }
             sx={{
               color: isDarkBubble ? 'background' : 'text',
               bg: assistantBubbleColor,
+              ...(ui?.mode === 'dark'
+                ? {color: isDarkBubble ? '#fff' : '#141414'}
+                : {}),
+              ...generalStyle,
+              ...assistantStyle,
               whiteSpace: 'pre-wrap',
             }}
             content={body}

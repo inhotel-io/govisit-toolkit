@@ -95,6 +95,11 @@ both the launcher and iframe. Valid customer colors take precedence.
 
 ## Embed on a website
 
+The [shared chat UI configuration](docs/shared-configuration.md) defines the
+portable settings, localization, light/dark/system/host themes, styling, and
+multi-agent definitions. Use a named managed profile for a concise hosted
+installation or specify the same settings directly in a community embed.
+
 Set `data-agent-card-url` on the launcher script to the address of any A2A
 agent's card. This example opens the inHotel Solutions Specialist.
 

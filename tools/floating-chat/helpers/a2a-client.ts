@@ -21,6 +21,7 @@ export interface ChatRequest {
   session_id?: string;
   context_id?: string; // A2A contextId for session continuity
   history?: ChatMessage[];
+  locale?: string;
 }
 
 export type Dialect = 'inhotel' | 'a2a';
@@ -48,6 +49,7 @@ function buildA2aPayload(request: ChatRequest, streaming: boolean): object {
         parts: [{kind: 'text', text: request.message}],
         ...(request.context_id ? {contextId: request.context_id} : {}),
       },
+      ...(request.locale ? {metadata: {locale: request.locale}} : {}),
     },
   };
 }
@@ -91,6 +93,7 @@ function buildJsonRpcPayload(
         sourceTrigger: 'chat_window',
         sessionId: request.session_id,
         flowProfile: 'papercups',
+        ...(request.locale ? {locale: request.locale} : {}),
       },
     },
   };

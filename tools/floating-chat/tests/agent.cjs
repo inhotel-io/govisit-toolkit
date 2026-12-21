@@ -471,6 +471,19 @@ test('an inHotel agent is still sent what it always was', async () => {
   assert.equal(sent.request.params.message.history.length, 1);
 });
 
+test('the UI locale is sent in A2A metadata without changing the user message', async () => {
+  for (const options of [
+    {dialect: 'a2a', streaming: true},
+    {dialect: 'inhotel'},
+  ]) {
+    const sent = await send(sse([]), options, {locale: 'cs-CZ'});
+    assert.equal(sent.request.params.metadata.locale, 'cs-CZ');
+    assert.deepEqual(sent.request.params.message.parts, [
+      {kind: 'text', text: 'Hello'},
+    ]);
+  }
+});
+
 test('the reply is read from every shape an A2A agent gives it', async () => {
   const text = (part) => ({kind: 'text', text: part});
   const status = (state, parts, extra = {}) => ({
@@ -1064,6 +1077,35 @@ test('retrying one of two inHotel failures at the same time preserves the other'
   } finally {
     Date.now = now;
   }
+});
+
+test('memory-only conversations do not access browser history or context storage', async () => {
+  await withFetch(answering('Yes'), async (calls) => {
+    const instance = chat({browserStorageMode: 'memory'});
+    const operations = [];
+    for (const storage of [localStorage, sessionStorage]) {
+      for (const method of ['getItem', 'setItem', 'removeItem']) {
+        storage[method] = (...args) => {
+          operations.push([method, ...args]);
+          throw new Error('Unexpected browser storage access');
+        };
+      }
+    }
+    await quietly(() => instance.componentDidMount());
+    await quietly(() => instance.handleSendMessage({body: 'Hi'}));
+    await quietly(() => instance.handleSendMessage({body: 'And then?'}));
+    await settle();
+    assert.deepEqual(operations, []);
+    assert.equal(
+      JSON.parse(calls[1].options.body).params.message.contextId,
+      'ctx-Yes'
+    );
+    assert.deepEqual(
+      instance.state.messages.map((message) => message.body),
+      ['Hi', 'Yes', 'And then?', 'Yes']
+    );
+    instance.componentWillUnmount();
+  });
 });
 
 test('each agent keeps its own conversation, and its context', async () => {
@@ -1849,7 +1891,7 @@ const lineOf = (pattern) => {
 const piece = (from, to, last = 0) =>
   launcherLines.slice(lineOf(from), lineOf(to) + last).join('\n');
 const bootstrap = launcher.slice(
-  launcher.indexOf('    var ye = function () {},'),
+  launcher.indexOf('    // shared-ui:start'),
   launcher.indexOf('    var sr = document.createElement')
 );
 // What the launcher's bootstrap takes from the page.

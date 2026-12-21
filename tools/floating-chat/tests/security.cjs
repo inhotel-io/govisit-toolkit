@@ -85,7 +85,7 @@ test('contact copying uses the Clipboard API when available', async () => {
   assert.deepEqual(written, [phone]);
 });
 const bootstrap = launcher.slice(
-  launcher.indexOf('    var ye = function () {},'),
+  launcher.indexOf('    // shared-ui:start'),
   launcher.indexOf('    var sr = document.createElement')
 );
 assert.ok(bootstrap, 'Launcher bootstrap must be available for testing');

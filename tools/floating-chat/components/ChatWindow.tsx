@@ -54,6 +54,9 @@ import analytics from '../helpers/analytics';
 import UnreadMessages from './UnreadMessages';
 import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
+import SupplementalContent from './SupplementalContent';
+import {uiText, uiStyle} from '../helpers/shared-ui';
+import {uiConfig} from '../shared-ui/configuration';
 
 // How long the chat waits for the page to say it took the contact form.
 const CONTACT_TIMEOUT_MS = 60000;
@@ -74,6 +77,9 @@ export type CardAgent = {
 type Props = {
   // An inHotel assistant's ID. It stands in front of `agent`.
   inboxId?: string;
+  locale?: string;
+  configuredAvatar?: string;
+  browserStorageMode?: string;
   // Any other agent, by its card.
   agent?: CardAgent | null;
   // Whether the page takes the contact form itself, for a card's chat.
@@ -160,6 +166,8 @@ class ChatWindow extends React.Component<Props, State> {
   // Whether the page has the contact form and has not yet said what came of
   // it.
   contactRequestId: string | null = null;
+  private memoryContextId: string | null = null;
+  private usesBrowserStorage = () => this.props.browserStorageMode !== 'memory';
 
   constructor(props: Props) {
     super(props);
@@ -225,8 +233,13 @@ class ChatWindow extends React.Component<Props, State> {
     this.shownGreeting = greeting;
     this.shownFromProfile = this.look().source === 'profile';
     if (key || this.props.inboxId) {
-      const savedHistory = key ? getChatHistory(key) : [];
-      const savedSessionId = key ? getSessionId(key) : null;
+      const savedHistory =
+        key && this.usesBrowserStorage() ? getChatHistory(key) : [];
+      const savedSessionId = !this.usesBrowserStorage()
+        ? newId('session')
+        : key
+        ? getSessionId(key)
+        : null;
 
       // Convert StoredMessage to Message format
       const restoredMessages: Message[] = savedHistory.map((m, idx) => ({
@@ -570,7 +583,7 @@ class ChatWindow extends React.Component<Props, State> {
       timestamp: m.created_at || new Date().toISOString(),
       deliveryStatus: m.deliveryStatus === 'failed' ? 'failed' : undefined,
     }));
-    saveChatHistory(key, stored);
+    if (this.usesBrowserStorage()) saveChatHistory(key, stored);
   };
 
   handleRetryMessage = (id: string) => {
@@ -636,7 +649,9 @@ class ChatWindow extends React.Component<Props, State> {
       }));
 
     // Get existing contextId for session continuity
-    const existingContextId = getContextId(key);
+    const existingContextId = this.usesBrowserStorage()
+      ? getContextId(key)
+      : this.memoryContextId;
 
     const controller = new AbortController();
     this.messageRequest = controller;
@@ -662,6 +677,9 @@ class ChatWindow extends React.Component<Props, State> {
           session_id: conversationId || undefined,
           context_id: existingContextId || undefined, // Include contextId for session continuity
           history: a2aHistory,
+          ...(uiConfig.locale(this.props.locale)
+            ? {locale: uiConfig.locale(this.props.locale)}
+            : {}),
         },
         // The message bubble renders the completed response.
         () => {},
@@ -670,7 +688,8 @@ class ChatWindow extends React.Component<Props, State> {
           if (controller.signal.aborted) return;
           // Store contextId for future messages
           if (contextId) {
-            setContextId(key, contextId);
+            if (this.usesBrowserStorage()) setContextId(key, contextId);
+            else this.memoryContextId = contextId;
           }
 
           const assistantMessage: Message = {
@@ -852,7 +871,7 @@ class ChatWindow extends React.Component<Props, State> {
     const said =
       payload && typeof payload.message === 'string' && payload.message.trim()
         ? payload.message.trim().slice(0, 255)
-        : CONTACT_SEND_ERROR;
+        : uiText(this.look().ui, 'contact_form_error_text', CONTACT_SEND_ERROR);
     this.setState({
       isContactFormSubmitted: false,
       isLoading: false,
@@ -866,7 +885,11 @@ class ChatWindow extends React.Component<Props, State> {
     this.contactTimeout = null;
     this.setState({
       isLoading: false,
-      statusMessageCF: 'No confirmation was received. Please try again.',
+      statusMessageCF: uiText(
+        this.look().ui,
+        'contact_form_timeout_text',
+        'No confirmation was received. Please try again.'
+      ),
     });
   };
 
@@ -920,7 +943,13 @@ class ChatWindow extends React.Component<Props, State> {
         ([field, written]) => field && field.isRequired && !written?.trim()
       )
     ) {
-      this.setState({statusMessageCF: 'Please complete the required fields.'});
+      this.setState({
+        statusMessageCF: uiText(
+          this.look().ui,
+          'contact_form_required_fields_text',
+          'Please complete the required fields.'
+        ),
+      });
       return;
     }
 
@@ -989,7 +1018,11 @@ class ChatWindow extends React.Component<Props, State> {
             statusMessageCF:
               data && typeof data.message === 'string' && data.message.trim()
                 ? data.message
-                : CONTACT_SEND_ERROR,
+                : uiText(
+                    this.look().ui,
+                    'contact_form_error_text',
+                    CONTACT_SEND_ERROR
+                  ),
           });
           return;
         }
@@ -1009,7 +1042,11 @@ class ChatWindow extends React.Component<Props, State> {
         this.setState({
           isContactFormSubmitted: false,
           isLoading: false,
-          statusMessageCF: CONTACT_SEND_ERROR,
+          statusMessageCF: uiText(
+            this.look().ui,
+            'contact_form_error_text',
+            CONTACT_SEND_ERROR
+          ),
         });
       })
       .finally(() => {
@@ -1064,6 +1101,12 @@ class ChatWindow extends React.Component<Props, State> {
     // Each block below is one component of the UI's library. The look lists
     // the blocks the chat has; one it leaves out is not drawn.
     const look = this.look();
+    const ui = look.ui;
+    const values = ui?.values;
+    const locale = uiConfig.locale(this.props.locale) || 'en';
+    const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
+      ? 'rtl'
+      : 'ltr';
     const shouldAskForEmail = this.askForEmailUpfront();
     const hasAvailableAgents = availableAgents.length > 0;
     const replies = this.getQuickReplies(messages);
@@ -1100,15 +1143,31 @@ class ChatWindow extends React.Component<Props, State> {
     return (
       <Box
         id="widgetContainer"
-        sx={{
-          height: '100%',
-          width: '100%',
-        }}
+        lang={locale}
+        dir={direction}
+        data-color-scheme={ui?.mode || 'light'}
+        sx={{height: '100%', width: '100%'}}
+        style={
+          {
+            ...uiStyle(values, {
+              font_family: 'fontFamily',
+              window_border_radius: 'borderRadius',
+            }),
+            colorScheme: ui?.mode || 'light',
+          } as React.CSSProperties
+        }
       >
         <Flex
           className={isMobile ? 'Mobile' : ''}
           sx={{
-            bg: isFormOpen ? 'rgb(239, 239, 239)' : 'background',
+            bg:
+              isFormOpen && ui?.mode !== 'dark'
+                ? 'rgb(239, 239, 239)'
+                : 'background',
+            color: 'text',
+            ...(!isFormOpen
+              ? uiStyle(values, {body_background_gradient: 'backgroundImage'})
+              : {}),
             flexDirection: 'column',
             height: '100%',
             width: '100%',
@@ -1117,6 +1176,7 @@ class ChatWindow extends React.Component<Props, State> {
         >
           <ChatHeader
             header={look.header}
+            ui={ui}
             canClose={isCloseable && !this.isOnDeprecatedVersion()}
             onClose={this.emitCloseWindow}
             showAgentAvailability={showAgentAvailability}
@@ -1132,12 +1192,16 @@ class ChatWindow extends React.Component<Props, State> {
               companyName={companyName}
               isReplying={this.state.shouldShowMessageLoading}
               avatarURL={
-                inboxId || !agent
+                this.props.configuredAvatar ||
+                (inboxId || !agent
                   ? this.state.agentCardAvatarURL
-                  : agent.iconUrl
+                  : agent.iconUrl)
               }
               isAvatarLoading={
-                inboxId || !agent ? this.state.isAvatarLoading : agent.isReading
+                !this.props.configuredAvatar &&
+                (inboxId || !agent
+                  ? this.state.isAvatarLoading
+                  : agent.isReading)
               }
               replyingAvatarURL={this.state.avatarURL}
               replies={replies.length ? replies : offered}
@@ -1147,6 +1211,7 @@ class ChatWindow extends React.Component<Props, State> {
               canRetry={!isSending && !!this.agentAddress()}
               scrollRef={(el) => (this.scrollToEl = el)}
               look={look.messages}
+              ui={ui}
             />
           )}
 
@@ -1173,7 +1238,10 @@ class ChatWindow extends React.Component<Props, State> {
               px={'20px'}
               sx={{
                 bg: 'background',
-                borderTop: '1px solid rgb(230, 230, 230)',
+                borderTop:
+                  ui?.mode === 'dark'
+                    ? '1px solid #334155'
+                    : '1px solid rgb(230, 230, 230)',
                 // TODO: only show shadow on focus TextArea below
                 boxShadow: 'rgba(0, 0, 0, 0.1) 0px 0px 100px 0px',
                 marginTop: '2px',
@@ -1187,6 +1255,7 @@ class ChatWindow extends React.Component<Props, State> {
               <ChatFooter
                 key={isOpen ? 1 : 0}
                 placeholder={look.composer.placeholder}
+                ui={ui}
                 emailInputPlaceholder={emailInputPlaceholder}
                 // With nowhere to send, the guest cannot write: nothing
                 // written is lost.
@@ -1205,11 +1274,13 @@ class ChatWindow extends React.Component<Props, State> {
             </Box>
           )}
 
+          <SupplementalContent ui={ui} showOffers={!isFormOpen} />
+
           {look.contact && hasContactLine && (
             <Box
               px={'20px'}
               sx={{
-                bg: 'rgb(239, 239, 239)',
+                bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
                 marginTop: '2px',
               }}
               data-component="Contact"
@@ -1232,10 +1303,15 @@ class ChatWindow extends React.Component<Props, State> {
 
           <Box
             sx={{
-              bg: 'rgb(239, 239, 239)',
+              bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
             }}
           >
-            {hasBranding && <InhotelBranding {...look.branding} />}
+            {hasBranding && (
+              <InhotelBranding
+                {...look.branding}
+                color={values?.branding_text_color}
+              />
+            )}
           </Box>
 
           <img

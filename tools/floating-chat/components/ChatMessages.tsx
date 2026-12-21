@@ -6,6 +6,7 @@ import ChatMessage from './ChatMessage';
 import QuickReplies from './QuickReplies';
 import {Message, QuickReply} from '../helpers/types';
 import {MessagesAppearance} from '../helpers/appearance';
+import type {UISettings} from '../helpers/shared-ui';
 
 type Props = {
   messages: Array<Message>;
@@ -27,6 +28,7 @@ type Props = {
   scrollRef: (el: HTMLDivElement | null) => void;
   // The `Messages` values of the UI's library.
   look: MessagesAppearance;
+  ui?: UISettings;
 };
 
 // The list of messages. The chat always has one, so the library holds no block
@@ -46,11 +48,13 @@ const ChatMessages = ({
   canRetry,
   scrollRef,
   look,
+  ui,
 }: Props) => {
   const bubbles = {
     assistantBubbleColor: look.assistantBubbleColor,
     guestBubbleColor: look.guestBubbleColor,
     hasAvatar: look.hasAvatars,
+    ui,
   };
 
   return (
@@ -147,6 +151,7 @@ const ChatMessages = ({
           onSelect={onSelectReply}
           component={isSuggestions ? 'Suggestions' : undefined}
           guestBubbleColor={look.guestBubbleColor}
+          ui={ui}
         />
       ) : null}
 

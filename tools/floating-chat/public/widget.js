@@ -18328,7 +18328,7 @@ OD =
             {
               fill: 'transparent',
               strokeWidth: '3',
-              stroke: 'hsl(0, 0%, 99%)',
+              stroke: 'currentColor',
               strokeLinecap: 'round',
             },
             t
@@ -18382,7 +18382,7 @@ OD =
           Q.d.createElement(je.path, {
             d:
               'M20.5 21.1453C20.5 19.5 21.5 19 21.5 19C21.5 19 24 18.5 24 13.5V8.5C24 3.5 21.5 1 16.5 1H7.5C2.5 1 0 3.5 0 8.5V13.5C0 18.5 2.5 20.5 7.5 20.5H12C12.5 20.5 12.5 20.5 13.5 21L18.75 24.3572L19.3517 24.7118C20.0184 25.1046 20.5 25.131 20.5 24.3572V23.5287V22.2858V21.1453Z',
-            fill: 'white',
+            fill: 'currentColor',
             fillOpacity: '0.7',
             variants: {closed: {opacity: 1}, open: {opacity: 0}},
             transition: {duration: 0.2},
@@ -18392,7 +18392,7 @@ OD =
             clipRule: 'evenodd',
             d:
               'M21.5 18C21.5 18 20.5 18.5 20.5 20.1453V21.2858V22.5287V23.3572C20.5 24.131 20.0184 24.1046 19.3517 23.7118L18.75 23.3572L13.5 20C12.8174 19.6587 12.6007 19.5504 12.3729 19.516C12.267 19.5 12.1587 19.5 12 19.5H7.5C2.5 19.5 0 17.5 0 12.5V7.5C0 2.5 2.5 0 7.5 0H16.5C21.5 0 24 2.5 24 7.5V12.5C24 17.5 21.5 18 21.5 18ZM21 17.557C21.8581 17.557 24 13.557 23 13.057C22.3869 12.7505 21.8801 13.7414 21.4646 14.554C21.2023 15.0668 20.9764 15.5086 20.783 15.5086C20.283 15.5086 20 16.0554 20 16.7568C20 17.4582 20.1419 17.557 21 17.557Z',
-            fill: 'white',
+            fill: 'currentColor',
             variants: {closed: {opacity: 1}, open: {opacity: 0}},
             transition: {duration: 0.2},
           })
@@ -18447,11 +18447,12 @@ OD =
             className: 'Inhotel-toggleButton',
             variant: 'primary',
             p: 0,
-            style: r,
+            style: Object.assign({color: '#fff'}, r),
             sx: {variant: 'styles.WidgetToggle'},
             disabled: a,
             onClick: i,
-            'aria-label': (e ? 'Close' : 'Open') + ' chat widget',
+            'aria-label': (e ? t.closeLabel : t.openLabel) || (e ? 'Close' : 'Open') + ' chat widget',
+            'aria-expanded': e,
           },
           Q.d.createElement(FC, {
             customIconUrl: o,
@@ -20197,6 +20198,7 @@ OD =
       }
       item = named || byDefault;
       if (!item) return out;
+      if (item.configuration) out.sharedConfiguration = sharedUI.sanitize(item.configuration, false);
       for (i = 0; i < item.elements.length; i++) {
         element = item.elements[i];
         if (
@@ -20249,6 +20251,7 @@ OD =
           code: 'embed',
           is_default: !0,
           elements: JSON.parse(JSON.stringify(given.elements)),
+          ...(given.configuration ? {configuration: sharedUI.sanitize(given.configuration, false)} : {}),
         };
       } catch (error) {
         return null;
@@ -20333,19 +20336,34 @@ OD =
     // The page's language, for the texts of the profile: the page's own
     // `lang`, else the browser's. The read takes a language and two more parts
     // at most, and `_` is read as the `-` it stands for.
-    cd.pageLanguage = function (doc, nav) {
-      var given = [
-          doc && doc.documentElement && doc.documentElement.lang,
-          nav && nav.language,
-        ],
-        i,
-        tag;
-      for (i = 0; i < given.length; i++) {
-        if ('string' != typeof given[i]) continue;
-        tag = given[i].replace(/_/g, '-').split('-').slice(0, 3).join('-');
-        if (/^[a-z]{2,3}(-[a-z0-9]{2,8}){0,2}$/i.test(tag)) return tag;
-      }
-      return '';
+    cd.pageLanguage = function (doc, nav, explicit) {
+      return sharedUI.pageLanguage(doc, nav, explicit);
+    };
+    // Read the effective theme from the host, including explicit website theme
+    // settings. Resolve CSS variable references here, outside the iframe.
+    cd.sharedLook = function (configuration, language) {
+      var computed = typeof getComputedStyle === 'function' && document.documentElement
+        ? getComputedStyle(document.documentElement) : null;
+      var host = document.documentElement && document.documentElement.getAttribute
+        ? document.documentElement.getAttribute('data-theme') : null;
+      if (host !== 'light' && host !== 'dark' && document.body && document.body.getAttribute) host = document.body.getAttribute('data-theme');
+      if (host !== 'light' && host !== 'dark') host = computed && computed.colorScheme;
+      if (host !== 'light' && host !== 'dark') host = null;
+      var media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var mode = sharedUI.mode(configuration.color_scheme, !!(media && media.matches), host);
+      var values = sharedUI.resolve(configuration, language, mode, function (name) {
+        return computed ? computed.getPropertyValue(name).trim() : '';
+      });
+      var transport = Object.assign({}, configuration);
+      Object.keys(values).forEach(function (key) {
+        // Keep complete text maps for future locale changes. CSS values are
+        // resolved on the host, where CSS variables have their meaning.
+        if (/_(?:color|gradient|size|radius|width|padding|weight|shadow)$/.test(key) || key === 'font_family') {
+          if (values[key] !== undefined) transport[key] = values[key];
+          else delete transport[key];
+        }
+      });
+      return {mode: mode, values: values, configuration: transport};
     };
     // Which of the settings a profile also gives the page set in its own
     // embed. Those stand in front of the profile in the iframe. A setting is
@@ -22975,6 +22993,7 @@ OD =
               // draw. It is sent each time the chat loads.
               n.ownProfile &&
                 n.send('config:update', {appearance: n.ownProfile});
+              if (n.sharedLook) n.send('config:update', {sharedConfiguration: n.sharedLook.configuration, sharedMode: n.sharedLook.mode, sharedAgent: n.props.sharedAgent});
             }),
             (n.formatCustomerMetadata = function (e) {
               return e
@@ -23152,7 +23171,8 @@ OD =
                       (v = i.agentUnavailableText),
                       (m = i.showAgentAvailability),
                       (h = i.requireEmailUpfront),
-                      (U = i.disableAnalyticsTracking),
+                      (this.sharedConfig = sharedUI.overlay(a.sharedConfiguration || {}, i.sharedConfig || {})),
+                      (U = this.sharedConfig.disable_analytics_tracking === undefined ? i.disableAnalyticsTracking : this.sharedConfig.disable_analytics_tracking),
                       (y = i.canToggle),
                       (_ = i.customer),
                       (b = void 0 === _ ? {} : _),
@@ -23167,7 +23187,7 @@ OD =
                         yD(window, this.postMessageHandlers),
                         zD(window, this.EVENTS, this.customEventHandlers),
                       ]),
-                      (this.storage = Tq(window)),
+                      (this.storage = this.sharedConfig.browser_storage_mode === 'memory' ? Tq(window, {defaultType:'memory', openStateType:'memory'}) : Tq(window)),
                       (X = Bb(Bb({}, Qj(window)), b)),
                       (T = {
                         baseUrl: c,
@@ -23247,7 +23267,7 @@ OD =
                       // itself: the profile the embed names, the page's
                       // language, and which settings the embed set itself.
                       (T.appearanceProfile = this.props.appearanceProfile),
-                      (T.locale = cd.pageLanguage(document, navigator)),
+                      (T.locale = cd.pageLanguage(document, navigator, (i.sharedConfig || {}).locale || (a.sharedConfiguration || {}).locale)),
                       (T.embedKeys = cd.embedKeysOf(this.props)),
                       // A page with a profile of its own says so, and the
                       // iframe then reads none: it is sent the page's.
@@ -23260,6 +23280,8 @@ OD =
                       (T.agentCard = this.props.agentCard || void 0),
                       (T.contactHandler =
                         'function' == typeof this.props.onContactFormSubmit ? 1 : void 0),
+                      (T.browserStorageMode = this.sharedConfig.browser_storage_mode),
+                      (this.sharedLook = Object.keys(this.sharedConfig).length || i.sharedAgent ? cd.sharedLook(this.sharedConfig, T.locale) : null),
                       (O = T),
                       (x = $FvpG$$interop$default.d.stringify(O, {
                         skipEmptyString: !0,
@@ -23267,7 +23289,8 @@ OD =
                       })),
                       // The round button as the profile has it: `false` when
                       // it has none. Without a profile this is not set.
-                      this.setState({config: O, query: x, launcher: a.launcher}),
+                      this.setState({config: O, query: x, launcher: a.launcher, sharedValues: this.sharedLook && this.sharedLook.values}),
+                      this.watchSharedTheme && this.watchSharedTheme(T.locale),
                       [4, this.updateWidgetSettingsMetadata()]
                     );
                   case 5:
@@ -23275,6 +23298,31 @@ OD =
                 }
               });
             });
+          }),
+          (t.prototype.watchSharedTheme = function (language) {
+            if (!this.sharedLook) return;
+            var component = this;
+            var update = function () {
+              var look = cd.sharedLook(component.sharedConfig, language);
+              if (JSON.stringify(look) === JSON.stringify(component.sharedLook)) return;
+              component.sharedLook = look;
+              component.setState({sharedValues: look.values});
+              if (component.state.isLoaded) component.send('config:update', {sharedConfiguration: look.configuration, sharedMode: look.mode, sharedAgent: component.props.sharedAgent});
+            };
+            var media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+            if (media && media.addEventListener) {
+              media.addEventListener('change', update);
+              this.subscriptions.push(function () {media.removeEventListener('change', update);});
+            } else if (media && media.addListener) {
+              media.addListener(update);
+              this.subscriptions.push(function () {media.removeListener(update);});
+            }
+            if (typeof MutationObserver === 'function' && document.documentElement) {
+              var observer = new MutationObserver(update);
+              observer.observe(document.documentElement, {attributes: true, attributeFilter:['class','style','data-theme']});
+              if (document.body) observer.observe(document.body, {attributes: true, attributeFilter:['class','style','data-theme']});
+              this.subscriptions.push(function () {observer.disconnect();});
+            }
           }),
           (t.prototype.componentWillUnmount = function () {
             this.subscriptions.forEach(function (e) {
@@ -23358,7 +23406,7 @@ OD =
               l = s.hideOutsideWorkingHours,
               c = void 0 !== l && l,
               p = s.children,
-              d = a.primaryColor;
+              d = (e.sharedValues && e.sharedValues.accent_color) || a.primaryColor;
             if (!r) return null;
             if (c && a.isOutsideWorkingHours) return null;
             var g = this.getIframeUrl(),
@@ -23384,6 +23432,8 @@ OD =
                 query: r,
                 shouldDisplayNotifications: i,
                 launcher: this.state.launcher,
+                sharedValues: this.state.sharedValues || {},
+                language: a.locale,
                 setIframeRef: this.setIframeRef,
                 onToggleOpen: this.handleToggleOpen,
               })
@@ -23513,6 +23563,7 @@ OD =
               // and its picture unless the page's own embed names one.
               O = t.hideToggleButton || !1 === e.launcher,
               c = t.iconVariant || (e.launcher && e.launcher.icon) || void 0,
+              shared = e.sharedValues || {},
               d = t.renderToggleButton,
               p = t.position,
               X = void 0 === p ? 'right' : p,
@@ -23546,7 +23597,7 @@ OD =
                   transition: {duration: 0.2, ease: 'easeIn'},
                   src: s + '?' + g,
                   style: o
-                    ? C
+                    ? Object.assign({}, C, shared.window_border_radius ? {borderRadius: shared.window_border_radius} : {}, shared.window_box_shadow ? {boxShadow: shared.window_box_shadow} : {})
                     : {pointerEvents: 'none', height: 0, minHeight: 0},
                   sx: {
                     border: 'none',
@@ -23582,7 +23633,9 @@ OD =
                   d && 'function' == typeof d
                     ? d({isOpen: n, onToggleOpen: u, isDisabled: a})
                     : ta(Aj, {
-                        style: E,
+                        style: Object.assign({}, E, (shared.launcher_background_color || shared.accent_color) ? {backgroundColor: shared.launcher_background_color || shared.accent_color} : {}, shared.launcher_background_gradient ? {backgroundImage: shared.launcher_background_gradient} : {}, shared.launcher_icon_color ? {color: shared.launcher_icon_color} : {}),
+                        openLabel: shared.open_chat_text || sharedUI.defaultText('open_chat_text', e.language),
+                        closeLabel: shared.close_chat_text || sharedUI.defaultText('close_chat_text', e.language),
                         isDisabled: a,
                         isOpen: n,
                         customIconUrl: $,
@@ -23597,8 +23650,394 @@ OD =
     di.default = Zq;
     Ka();
 
+    // shared-ui:start
+    var sharedUI = (function createUIConfig(schema, catalog) {
+  const properties = schema.properties;
+  const record = (value) =>
+    !!value && typeof value === 'object' && !Array.isArray(value);
+  const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  const code = (value) =>
+    typeof value === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(value)
+      ? value
+      : undefined;
+  const locale = (value) => {
+    if (typeof value !== 'string' || value.toLowerCase() === 'all')
+      return undefined;
+    try {
+      return Intl.getCanonicalLocales(value.trim().replace(/_/g, '-'))[0];
+    } catch (_) {
+      return undefined;
+    }
+  };
+  const url = (value) => {
+    if (typeof value !== 'string' || !value || value.length > 2048)
+      return undefined;
+    try {
+      const address = new URL(value);
+      if (address.username || address.password) return undefined;
+      if (
+        address.protocol === 'https:' ||
+        (address.protocol === 'http:' &&
+          /^(localhost|127\.0\.0\.1|\[::1\])$/.test(address.hostname))
+      )
+        return address.href;
+    } catch (_) {}
+    return undefined;
+  };
+  const text = (value) =>
+    typeof value === 'string' && value.trim()
+      ? value.slice(0, 1000)
+      : undefined;
+  const textMap = (value) => {
+    if (!record(value)) return text(value);
+    const result = {};
+    for (const key of Object.keys(value).slice(0, 100)) {
+      const tag = locale(key),
+        message = text(value[key]);
+      if (tag && message) result[tag] = message;
+    }
+    return Object.keys(result).length ? result : undefined;
+  };
+  const languageCandidates = (language) => {
+    const parts = (locale(language) || 'en').split('-');
+    const wanted = [];
+    while (parts.length) {
+      wanted.push(parts.join('-'));
+      parts.pop();
+    }
+    return wanted;
+  };
+  const localized = (value, language, fallback = 'en') => {
+    const map = textMap(value);
+    if (!record(map)) return map;
+    for (const tag of [
+      ...languageCandidates(language),
+      ...languageCandidates(fallback),
+    ]) {
+      if (own(map, tag)) return map[tag];
+    }
+    return undefined;
+  };
+  const cssValue = (value, type) => {
+    if (typeof value === 'number' && type === 'dimension') value = `${value}px`;
+    if (typeof value === 'number' && type === 'font_weight')
+      value = String(value);
+    if (
+      typeof value !== 'string' ||
+      !value.trim() ||
+      value.length > 500 ||
+      /[;{}<>\\]|(?:url|expression|image-set)\s*\(/i.test(value)
+    )
+      return undefined;
+    value = value.trim();
+    if (/^var\(--[\w-]+(?:,\s*[^{};<>]+)?\)$/.test(value)) return value;
+    const cssProperty = {
+      color: 'color',
+      gradient: 'background-image',
+      dimension: 'padding',
+      font_family: 'font-family',
+      font_weight: 'font-weight',
+      shadow: 'box-shadow',
+    }[type];
+    if (
+      type === 'gradient' &&
+      !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(value) &&
+      value !== 'none'
+    )
+      return undefined;
+    if (
+      type === 'dimension' &&
+      !/^(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))(?: +(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))){0,3}$/.test(
+        value
+      )
+    )
+      return undefined;
+    if (type === 'font_weight' && !/^(?:normal|bold|[1-9]00)$/.test(value))
+      return undefined;
+    if (
+      type === 'color' &&
+      !/^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^;{}<>]+\))$/i.test(
+        value
+      )
+    )
+      return undefined;
+    if (
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      !CSS.supports(cssProperty, value)
+    )
+      return undefined;
+    return value;
+  };
+  const themed = (value, type) => {
+    if (!record(value)) return cssValue(value, type);
+    const light = cssValue(value.light, type),
+      dark = cssValue(value.dark, type);
+    return light || dark
+      ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
+      : undefined;
+  };
+  function sanitize(raw, includeAgents = true) {
+    if (!record(raw)) return {};
+    const result = {};
+    for (const key of Object.keys(properties)) {
+      const prop = properties[key];
+      if (
+        !includeAgents &&
+        ['agents', 'default_agent', 'agent_card_url'].includes(key)
+      )
+        continue;
+      const found = [key, ...(prop.aliases || [])].find((alias) =>
+        own(raw, alias)
+      );
+      if (!found) continue;
+      const value = raw[found];
+      let checked;
+      switch (prop.type) {
+        case 'texts':
+          checked = textMap(value);
+          break;
+        case 'locale':
+          checked = locale(value);
+          break;
+        case 'code':
+          checked = code(value);
+          break;
+        case 'url':
+          checked = url(value);
+          break;
+        case 'option':
+          checked = prop.options.includes(value) ? value : undefined;
+          break;
+        case 'agents':
+          checked = agents(value);
+          break;
+        case 'offers':
+          checked = offers(value);
+          break;
+        case 'boolean':
+          checked = typeof value === 'boolean' ? value : undefined;
+          break;
+        default:
+          checked = themed(value, prop.type);
+      }
+      if (checked !== undefined) result[key] = checked;
+    }
+    return result;
+  }
+  function agents(value) {
+    if (!Array.isArray(value)) return undefined;
+    const seen = new Set(),
+      result = [];
+    for (const entry of value.slice(0, 50)) {
+      if (!record(entry)) continue;
+      const id = code(entry.code),
+        address = url(entry.agent_card_url);
+      if (!id || !address || seen.has(id)) continue;
+      seen.add(id);
+      result.push({
+        code: id,
+        agent_card_url: address,
+        name_text: textMap(entry.name_text),
+        role_text: textMap(entry.role_text),
+        organization_name_text: textMap(entry.organization_name_text),
+        avatar_url: url(entry.avatar_url),
+        appearance_profile: code(entry.appearance_profile),
+        configuration: sanitize(entry.configuration, false),
+      });
+    }
+    return result.length ? result : undefined;
+  }
+  function offers(value) {
+    if (!Array.isArray(value)) return undefined;
+    const seen = new Set();
+    const result = [];
+    for (const entry of value.slice(0, 10)) {
+      if (!record(entry)) continue;
+      const id = code(entry.code);
+      const target = url(entry.target_url);
+      const description = textMap(entry.text);
+      if (!id || !target || !description || seen.has(id)) continue;
+      seen.add(id);
+      result.push({
+        code: id,
+        target_url: target,
+        text: description,
+        tooltip_text: textMap(entry.tooltip_text),
+        disclosure_text: textMap(entry.disclosure_text),
+        icon_image_url: url(entry.icon_image_url),
+        badge_image_url: url(entry.badge_image_url),
+      });
+    }
+    return result;
+  }
+  const overlay = (base, overrides) => {
+    const result = {...base};
+    for (const key of Object.keys(overrides)) {
+      const value = overrides[key];
+      result[key] =
+        record(value) && record(result[key])
+          ? {...result[key], ...value}
+          : value;
+    }
+    return result;
+  };
+  function select(raw, explicitUrl) {
+    const configuration = sanitize(raw);
+    const available = configuration.agents || [];
+    const direct = url(explicitUrl) || configuration.agent_card_url;
+    const agent = direct
+      ? available.find((entry) => entry.agent_card_url === direct)
+      : available.find((entry) => entry.code === configuration.default_agent) ||
+        available[0];
+    const selected = overlay(configuration, agent ? agent.configuration : {});
+    if (agent && agent.appearance_profile)
+      selected.appearance_profile = agent.appearance_profile;
+    delete selected.agents;
+    delete selected.agent_card_url;
+    delete selected.default_agent;
+    return {
+      agent,
+      agent_card_url: direct || (agent && agent.agent_card_url),
+      configuration: selected,
+      agents: available,
+    };
+  }
+  const mode = (scheme, dark, hostScheme) =>
+    scheme === 'dark' ||
+    (scheme === 'system' && dark) ||
+    (scheme === 'host' && (hostScheme === 'dark' || (!hostScheme && dark)))
+      ? 'dark'
+      : 'light';
+  // Resolve custom properties from the host's computed style, including
+  // variables used inside gradients. Bound recursion to handle circular and
+  // malformed values, then validate the complete resulting CSS value.
+  function resolveVariables(value, variable, depth = 0) {
+    if (typeof value !== 'string' || depth > 12) return undefined;
+    const start = value.indexOf('var(');
+    if (start === -1) return value;
+    let balance = 1,
+      end = start + 4,
+      separator = -1;
+    for (; end < value.length; end++) {
+      const character = value[end];
+      if (character === '(') balance++;
+      else if (character === ')') balance--;
+      else if (character === ',' && balance === 1 && separator === -1)
+        separator = end;
+      if (balance === 0) break;
+    }
+    if (balance !== 0) return undefined;
+    const name = value
+      .slice(start + 4, separator === -1 ? end : separator)
+      .trim();
+    if (!/^--[\w-]+$/.test(name)) return undefined;
+    const fallback =
+      separator === -1 ? undefined : value.slice(separator + 1, end).trim();
+    const replacement = resolveVariables(
+      (variable && variable(name)) || fallback,
+      variable,
+      depth + 1
+    );
+    if (replacement === undefined) return undefined;
+    return resolveVariables(
+      value.slice(0, start) + replacement + value.slice(end + 1),
+      variable,
+      depth + 1
+    );
+  }
+  function resolve(raw, language, colorMode, variable) {
+    const configuration = sanitize(raw, false),
+      result = {};
+    for (const key of Object.keys(configuration)) {
+      const prop = properties[key],
+        value = configuration[key];
+      if (prop.type === 'texts') result[key] = localized(value, language);
+      else if (prop.type === 'offers')
+        result[key] = value
+          .map((offer) => ({
+            ...offer,
+            text: localized(offer.text, language),
+            tooltip_text: localized(offer.tooltip_text, language),
+            disclosure_text: localized(offer.disclosure_text, language),
+          }))
+          .filter((offer) => offer.text);
+      else if (
+        [
+          'color',
+          'gradient',
+          'dimension',
+          'font_family',
+          'font_weight',
+          'shadow',
+        ].includes(prop.type)
+      ) {
+        let chosen = record(value)
+          ? value[colorMode] || value.light || value.dark
+          : value;
+        if (typeof chosen === 'string' && chosen.includes('var(')) {
+          chosen = cssValue(resolveVariables(chosen, variable), prop.type);
+        }
+        result[key] = chosen;
+      } else result[key] = value;
+    }
+    return result;
+  }
+  const defaultText = (key, language) => {
+    for (const tag of languageCandidates(language)) {
+      if (catalog[tag] && catalog[tag][key]) return catalog[tag][key];
+    }
+    return catalog.en[key];
+  };
+  function pageLanguage(doc, nav, explicit) {
+    const chosen =
+      locale(explicit) ||
+      locale(doc && doc.documentElement && doc.documentElement.lang);
+    if (chosen) return chosen;
+    if (doc && doc.location && typeof doc.querySelectorAll === 'function') {
+      const current = new URL(doc.location.href);
+      current.hash = '';
+      const canonical =
+        typeof doc.querySelector === 'function'
+          ? doc.querySelector('link[rel="canonical"][href]')
+          : null;
+      for (const link of doc.querySelectorAll(
+        'link[rel="alternate"][hreflang][href]'
+      )) {
+        try {
+          const address = new URL(link.href, current.href);
+          address.hash = '';
+          const tag = locale(link.getAttribute('hreflang'));
+          if (
+            tag &&
+            (address.href === current.href ||
+              (canonical && address.href === canonical.href))
+          )
+            return tag;
+        } catch (_) {}
+      }
+    }
+    return locale(nav && nav.language) || 'en';
+  }
+  return {
+    sanitize,
+    select,
+    resolve,
+    overlay,
+    mode,
+    pageLanguage,
+    localized,
+    locale,
+    url,
+    languageCandidates,
+    defaultText,
+  };
+})({"version":1,"properties":{"locale":{"type":"locale","component":"Chat","description":"Explicit UI language, using a BCP 47 language tag."},"color_scheme":{"type":"option","component":"Chat","description":"Select the source of the light or dark theme.","default":"light","options":["light","dark","system","host"]},"agent_card_url":{"type":"url","component":"Agent","description":"The single-agent card URL."},"agents":{"type":"agents","component":"Agent","description":"Available agent definitions, keyed by their stable code."},"default_agent":{"type":"code","component":"Agent","description":"Agent code selected when no explicit card URL is provided."},"appearance_profile":{"type":"code","component":"Chat","description":"Code of a hosted appearance profile."},"header_title_text":{"type":"texts","component":"Header","description":"Chat title","aliases":["title"]},"header_subtitle_text":{"type":"texts","component":"Header","description":"Chat subtitle","aliases":["subtitle"]},"greeting_text":{"type":"texts","component":"Greeting","description":"Opening message","aliases":["greeting"]},"input_message_placeholder_text":{"type":"texts","component":"Composer","description":"Message input placeholder","aliases":["input_message_placeholder","newMessagePlaceholder","new_message_placeholder"]},"email_input_placeholder_text":{"type":"texts","component":"Composer","description":"Guest email placeholder","aliases":["emailInputPlaceholder"]},"new_messages_notification_text":{"type":"texts","component":"Launcher","description":"Unread message notification","aliases":["newMessagesNotificationText"]},"agent_available_text":{"type":"texts","component":"Header","description":"Available status","aliases":["agentAvailableText"]},"agent_unavailable_text":{"type":"texts","component":"Header","description":"Unavailable status","aliases":["agentUnavailableText"]},"open_chat_text":{"type":"texts","component":"Launcher","description":"Accessible open control name"},"close_chat_text":{"type":"texts","component":"Header","description":"Accessible close control name"},"send_message_button_text":{"type":"texts","component":"Composer","description":"Accessible send button name"},"message_sending_text":{"type":"texts","component":"Messages","description":"Message delivery pending label"},"message_failed_text":{"type":"texts","component":"Messages","description":"Message delivery failure label"},"message_retry_text":{"type":"texts","component":"Messages","description":"Message retry button label"},"message_sent_text":{"type":"texts","component":"Messages","description":"Sent timestamp text, with {timestamp}"},"contact_copy_hint_text":{"type":"texts","component":"Contact","description":"Copy contact info hint"},"contact_copied_text":{"type":"texts","component":"Contact","description":"Copy succeeded notice"},"contact_copy_failed_text":{"type":"texts","component":"Contact","description":"Copy failed notice"},"contact_form_title_text":{"type":"texts","component":"ContactForm","description":"Contact form heading"},"contact_form_first_name_label_text":{"type":"texts","component":"ContactForm","description":"First name field label"},"contact_form_last_name_label_text":{"type":"texts","component":"ContactForm","description":"Last name field label"},"contact_form_email_label_text":{"type":"texts","component":"ContactForm","description":"Email field label"},"contact_form_message_label_text":{"type":"texts","component":"ContactForm","description":"Message field label"},"contact_form_send_label_text":{"type":"texts","component":"ContactForm","description":"Submit control label"},"contact_form_sending_label_text":{"type":"texts","component":"ContactForm","description":"Submitting control label"},"contact_form_discard_label_text":{"type":"texts","component":"ContactForm","description":"Discard control label"},"contact_form_confirmation_text":{"type":"texts","component":"ContactForm","description":"Successful submission notice"},"contact_form_error_text":{"type":"texts","component":"ContactForm","description":"Submission failure notice"},"contact_form_timeout_text":{"type":"texts","component":"ContactForm","description":"Submission timeout notice"},"contact_form_required_fields_text":{"type":"texts","component":"ContactForm","description":"Required fields validation notice"},"branding_text":{"type":"texts","component":"Branding","description":"Provider attribution prefix"},"accent_color":{"type":"color","component":"Chat","description":"Shared accent","aliases":["primaryColor","primary_color"]},"header_text_color":{"type":"color","component":"Header","description":"Header foreground","aliases":["header_color","title_color"]},"header_background_color":{"type":"color","component":"Header","description":"Header background","aliases":["title_background_color"]},"header_icon_hover_background_color":{"type":"color","component":"Header","description":"Header icon hover fill","aliases":["header_icon_hover_color"]},"body_background_color":{"type":"color","component":"Chat","description":"Chat content background"},"body_text_color":{"type":"color","component":"Chat","description":"Chat foreground"},"branding_text_color":{"type":"color","component":"Branding","description":"Attribution text color","aliases":["branding_color"]},"assistant_message_background_color":{"type":"color","component":"Messages","description":"Assistant bubble background","aliases":["assistant_message_bg_color"]},"assistant_message_text_color":{"type":"color","component":"Messages","description":"Assistant bubble foreground","aliases":["assistant_message_color"]},"user_message_background_color":{"type":"color","component":"Messages","description":"Guest bubble background","aliases":["user_message_bg_color"]},"user_message_text_color":{"type":"color","component":"Messages","description":"Guest bubble foreground","aliases":["user_message_color"]},"input_background_color":{"type":"color","component":"Composer","description":"Input background","aliases":["input_color"]},"input_text_color":{"type":"color","component":"Composer","description":"Input foreground"},"input_message_placeholder_color":{"type":"color","component":"Composer","description":"Input placeholder foreground"},"send_button_background_color":{"type":"color","component":"Composer","description":"Send button fill"},"send_button_hover_background_color":{"type":"color","component":"Composer","description":"Send button hover fill","aliases":["send_hover_background_color"]},"send_button_icon_color":{"type":"color","component":"Composer","description":"Send button icon foreground"},"input_border_color":{"type":"color","component":"Composer","description":"Input border color"},"launcher_background_color":{"type":"color","component":"Launcher","description":"Automatic launcher fill"},"launcher_icon_color":{"type":"color","component":"Launcher","description":"Automatic launcher foreground"},"header_background_gradient":{"type":"gradient","component":"Header","description":"Gradient overlay on the solid background color."},"body_background_gradient":{"type":"gradient","component":"Chat","description":"Gradient overlay on the solid background color."},"assistant_message_background_gradient":{"type":"gradient","component":"Messages","description":"Gradient overlay on the solid background color."},"user_message_background_gradient":{"type":"gradient","component":"Messages","description":"Gradient overlay on the solid background color."},"launcher_background_gradient":{"type":"gradient","component":"Launcher","description":"Gradient overlay on the solid background color."},"send_button_background_gradient":{"type":"gradient","component":"Composer","description":"Gradient overlay on the solid background color."},"header_title_font_size":{"type":"dimension","component":"Header","description":"Title text size","aliases":["title_font_size"]},"message_font_size":{"type":"dimension","component":"Messages","description":"Message text size"},"input_font_size":{"type":"dimension","component":"Composer","description":"Message input text size"},"message_border_radius":{"type":"dimension","component":"Messages","description":"Message bubble corner radius"},"input_border_radius":{"type":"dimension","component":"Composer","description":"Input corner radius"},"input_border_width":{"type":"dimension","component":"Composer","description":"Input border width"},"header_padding":{"type":"dimension","component":"Header","description":"Header inner spacing"},"message_padding":{"type":"dimension","component":"Messages","description":"Message inner spacing"},"window_border_radius":{"type":"dimension","component":"Chat","description":"Window corner radius"},"font_family":{"type":"font_family","component":"Chat","description":"Base UI font family."},"header_title_font_weight":{"type":"font_weight","component":"Header","description":"Header title weight","aliases":["title_font_weight"]},"window_box_shadow":{"type":"shadow","component":"Chat","description":"Outer window shadow."},"privacy_notice_text":{"type":"texts","component":"PrivacyNotice","description":"Optional localized notice about processing data in this conversation."},"privacy_policy_url":{"type":"url","component":"PrivacyNotice","description":"HTTPS privacy notice link for the responsible service or website."},"privacy_policy_link_text":{"type":"texts","component":"PrivacyNotice","description":"Label of the privacy policy link."},"browser_storage_mode":{"type":"option","options":["persistent","memory"],"default":"persistent","component":"Chat","description":"Choose legacy browser storage or in-memory-only chat state."},"disable_analytics_tracking":{"type":"boolean","component":"Chat","aliases":["disableAnalyticsTracking"],"description":"Disable optional Floating Chat error monitoring/analytics initialization."},"partner_offer_text":{"type":"texts","component":"ThirdPartyOffers","description":"Default partner-offer disclosure label."},"third_party_offers":{"type":"offers","component":"ThirdPartyOffers","description":"Optional list of third-party offers shown in the open conversation."}},"agent_fields":{"code":{"type":"code","required":true,"description":"Stable agent identifier within the embed."},"agent_card_url":{"type":"url","required":true,"description":"Address of this agent’s A2A card."},"name_text":{"type":"texts","description":"Optional localized display name."},"role_text":{"type":"texts","description":"Optional localized role."},"organization_name_text":{"type":"texts","description":"Optional localized organization name."},"avatar_url":{"type":"url","description":"Optional override of the card’s avatar."},"appearance_profile":{"type":"code","description":"Optional assistant-specific hosted appearance profile."},"configuration":{"type":"configuration","description":"Per-agent overrides of the shared settings."}},"text_catalog":"translations.json","offer_fields":{"code":{"type":"code","required":true,"description":"Stable offer identifier."},"text":{"type":"texts","required":true,"description":"Localized offer text shown in the chat."},"tooltip_text":{"type":"texts","description":"Localized offer tooltip."},"disclosure_text":{"type":"texts","description":"Localized disclosure of the partner relationship."},"icon_image_url":{"type":"url","description":"Optional icon image URL."},"badge_image_url":{"type":"url","description":"Optional badge image URL."},"target_url":{"type":"url","required":true,"description":"Destination URL for a guest-initiated click."}}}, {"en":{"header_title_text":"Welcome!","header_subtitle_text":"How can we help you?","input_message_placeholder_text":"Start typing...","email_input_placeholder_text":"Enter your email","new_messages_notification_text":"View new messages","agent_available_text":"We're online right now!","agent_unavailable_text":"We're away at the moment.","open_chat_text":"Open chat widget","close_chat_text":"Close chat widget","send_message_button_text":"Send message","message_sending_text":"Sending…","message_failed_text":"Not delivered","message_retry_text":"Retry","message_sent_text":"Sent {timestamp}","contact_copy_hint_text":"Click to copy","contact_copied_text":"Copied!","contact_copy_failed_text":"Failed to copy","contact_form_title_text":"Contact Us","contact_form_first_name_label_text":"First Name","contact_form_last_name_label_text":"Last Name","contact_form_email_label_text":"Email","contact_form_message_label_text":"Message","contact_form_send_label_text":"Send","contact_form_sending_label_text":"Sending","contact_form_discard_label_text":"Discard","contact_form_confirmation_text":"Thank you for your message.","contact_form_error_text":"Your message could not be sent. Please try again.","contact_form_timeout_text":"No confirmation was received. Please try again.","contact_form_required_fields_text":"Please complete the required fields.","branding_text":"Powered by","privacy_policy_link_text":"Privacy policy","partner_offer_text":"Partner offer"},"cs":{"header_title_text":"Vítejte!","header_subtitle_text":"Jak vám můžeme pomoci?","input_message_placeholder_text":"Napište zprávu…","email_input_placeholder_text":"Zadejte svůj e-mail","new_messages_notification_text":"Zobrazit nové zprávy","agent_available_text":"Právě jsme online!","agent_unavailable_text":"Momentálně jsme nedostupní.","open_chat_text":"Otevřít chat","close_chat_text":"Zavřít chat","send_message_button_text":"Odeslat zprávu","message_sending_text":"Odesílání…","message_failed_text":"Nedoručeno","message_retry_text":"Zkusit znovu","message_sent_text":"Odesláno {timestamp}","contact_copy_hint_text":"Kliknutím zkopírujte","contact_copied_text":"Zkopírováno!","contact_copy_failed_text":"Kopírování se nezdařilo","contact_form_title_text":"Kontaktujte nás","contact_form_first_name_label_text":"Jméno","contact_form_last_name_label_text":"Příjmení","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Zpráva","contact_form_send_label_text":"Odeslat","contact_form_sending_label_text":"Odesílání","contact_form_discard_label_text":"Zahodit","contact_form_confirmation_text":"Děkujeme za vaši zprávu.","contact_form_error_text":"Zprávu se nepodařilo odeslat. Zkuste to znovu.","contact_form_timeout_text":"Potvrzení nebylo přijato. Zkuste to znovu.","contact_form_required_fields_text":"Vyplňte prosím povinná pole.","branding_text":"Provozuje","privacy_policy_link_text":"Zásady ochrany osobních údajů","partner_offer_text":"Nabídka partnera"},"de":{"header_title_text":"Willkommen!","header_subtitle_text":"Wie können wir Ihnen helfen?","input_message_placeholder_text":"Nachricht schreiben…","email_input_placeholder_text":"E-Mail-Adresse eingeben","new_messages_notification_text":"Neue Nachrichten anzeigen","agent_available_text":"Wir sind gerade online!","agent_unavailable_text":"Wir sind gerade nicht erreichbar.","open_chat_text":"Chat öffnen","close_chat_text":"Chat schließen","send_message_button_text":"Nachricht senden","message_sending_text":"Wird gesendet…","message_failed_text":"Nicht zugestellt","message_retry_text":"Erneut versuchen","message_sent_text":"Gesendet {timestamp}","contact_copy_hint_text":"Zum Kopieren klicken","contact_copied_text":"Kopiert!","contact_copy_failed_text":"Kopieren fehlgeschlagen","contact_form_title_text":"Kontaktieren Sie uns","contact_form_first_name_label_text":"Vorname","contact_form_last_name_label_text":"Nachname","contact_form_email_label_text":"E-Mail","contact_form_message_label_text":"Nachricht","contact_form_send_label_text":"Senden","contact_form_sending_label_text":"Wird gesendet","contact_form_discard_label_text":"Verwerfen","contact_form_confirmation_text":"Vielen Dank für Ihre Nachricht.","contact_form_error_text":"Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.","contact_form_timeout_text":"Keine Bestätigung erhalten. Bitte versuchen Sie es erneut.","contact_form_required_fields_text":"Bitte füllen Sie die Pflichtfelder aus.","branding_text":"Bereitgestellt von","privacy_policy_link_text":"Datenschutzerklärung","partner_offer_text":"Partnerangebot"},"fr":{"header_title_text":"Bienvenue !","header_subtitle_text":"Comment pouvons-nous vous aider ?","input_message_placeholder_text":"Écrivez votre message…","email_input_placeholder_text":"Saisissez votre e-mail","new_messages_notification_text":"Voir les nouveaux messages","agent_available_text":"Nous sommes en ligne !","agent_unavailable_text":"Nous sommes indisponibles pour le moment.","open_chat_text":"Ouvrir le chat","close_chat_text":"Fermer le chat","send_message_button_text":"Envoyer le message","message_sending_text":"Envoi…","message_failed_text":"Non distribué","message_retry_text":"Réessayer","message_sent_text":"Envoyé {timestamp}","contact_copy_hint_text":"Cliquer pour copier","contact_copied_text":"Copié !","contact_copy_failed_text":"Échec de la copie","contact_form_title_text":"Contactez-nous","contact_form_first_name_label_text":"Prénom","contact_form_last_name_label_text":"Nom","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Message","contact_form_send_label_text":"Envoyer","contact_form_sending_label_text":"Envoi","contact_form_discard_label_text":"Annuler","contact_form_confirmation_text":"Merci pour votre message.","contact_form_error_text":"Le message n'a pas pu être envoyé. Veuillez réessayer.","contact_form_timeout_text":"Aucune confirmation reçue. Veuillez réessayer.","contact_form_required_fields_text":"Veuillez remplir les champs obligatoires.","branding_text":"Propulsé par","privacy_policy_link_text":"Politique de confidentialité","partner_offer_text":"Offre partenaire"},"es":{"header_title_text":"¡Bienvenido!","header_subtitle_text":"¿Cómo podemos ayudarte?","input_message_placeholder_text":"Escribe tu mensaje…","email_input_placeholder_text":"Introduce tu correo electrónico","new_messages_notification_text":"Ver mensajes nuevos","agent_available_text":"¡Estamos en línea!","agent_unavailable_text":"No estamos disponibles en este momento.","open_chat_text":"Abrir chat","close_chat_text":"Cerrar chat","send_message_button_text":"Enviar mensaje","message_sending_text":"Enviando…","message_failed_text":"No entregado","message_retry_text":"Reintentar","message_sent_text":"Enviado {timestamp}","contact_copy_hint_text":"Haz clic para copiar","contact_copied_text":"¡Copiado!","contact_copy_failed_text":"No se pudo copiar","contact_form_title_text":"Contáctanos","contact_form_first_name_label_text":"Nombre","contact_form_last_name_label_text":"Apellidos","contact_form_email_label_text":"Correo electrónico","contact_form_message_label_text":"Mensaje","contact_form_send_label_text":"Enviar","contact_form_sending_label_text":"Enviando","contact_form_discard_label_text":"Descartar","contact_form_confirmation_text":"Gracias por tu mensaje.","contact_form_error_text":"No se pudo enviar el mensaje. Inténtalo de nuevo.","contact_form_timeout_text":"No se recibió confirmación. Inténtalo de nuevo.","contact_form_required_fields_text":"Completa los campos obligatorios.","branding_text":"Con tecnología de","privacy_policy_link_text":"Política de privacidad","partner_offer_text":"Oferta de un socio"}});
+    // shared-ui:end
+
     var ye = function () {},
       ga = (window.FloatingChatWindow && window.FloatingChatWindow.config) || {},
+      sharedSelection = sharedUI.select(ga, document.currentScript && document.currentScript.getAttribute('data-agent-card-url')),
       _q = ACCOUNT_ID,
       // Only inHotel agent cards are accepted: the backend settings, the
       // contact form and the A2A endpoint are all keyed by the assistant
@@ -23606,7 +24045,7 @@ OD =
       agentCardUrl =
         (document.currentScript &&
           document.currentScript.getAttribute('data-agent-card-url')) ||
-        ga.agent_card_url,
+        ga.agent_card_url || sharedSelection.agent_card_url,
       cardMatch = /^https:\/\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.agents\.inhotel\.io\/\.well-known\/agent-card\.json$/i.exec(
         agentCardUrl || ''
       ),
@@ -23630,7 +24069,7 @@ OD =
       appearanceProfile =
         (document.currentScript &&
           document.currentScript.getAttribute('data-appearance-profile')) ||
-        ga.appearance_profile,
+        sharedSelection.configuration.appearance_profile || ga.appearance_profile,
       // A whole profile the page gives itself, drawn in place of the
       // assistant's: `config.appearance`, a list of elements.
       ownAppearance = ga.appearance,
@@ -23698,6 +24137,8 @@ OD =
           inbox: DD,
           appearanceProfile: appearanceProfile,
           appearance: ownAppearance,
+          sharedConfig: sharedSelection.configuration,
+          sharedAgent: sharedSelection.agent,
           agentCard: anyCard,
           onContactFormSubmit: ga.onContactFormSubmit,
           accountId: ar,
