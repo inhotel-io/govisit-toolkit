@@ -159,7 +159,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
-| `ads` | `ads` | Optional list of up to five ads or recommendations in a 320 × 100 CSS pixel creative slot that narrows only on small viewports. | Empty list. No ads are displayed. | `third_party_offers` |
+| `ads` | `ads` | Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork. | Empty list. No ads are displayed. | `third_party_offers` |
 | `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #202A38. With a contact line, the contact background is used. | — |
 | `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #2B3749. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |
@@ -218,7 +218,7 @@ Each object in `ads` uses the following fields.
 | `tooltip_text` | `texts` | No | Localized ad tooltip. | No tooltip. |
 | `disclosure_text` | `texts` | No | Optional localized label for this ad, including a promotion disclosure when appropriate. | Localized ad_label_text. |
 | `icon_image_url` | `themed_url` | No | Optional icon image URL. Accepts a URL or a light/dark URL map. | No icon. |
-| `background_image_url` | `themed_url` | No | Optional background photo or artwork. Accepts a URL or a light/dark URL map. Images cover the card and are cropped from the center. Recommended artwork is 640 × 200 pixels. | No background image. The configured card color or gradient remains visible. |
+| `background_image_url` | `themed_url` | No | Optional background photo or artwork. Accepts a URL or a light/dark URL map. Artwork is centered in a 320 × 100 CSS pixel area that narrows on small screens. A softly blurred version of the image fills any extra width. Recommended artwork is 640 × 200 pixels. | No background image. The configured card color or gradient remains visible. |
 | `badge_image_url` | `themed_url` | No | Optional badge image URL. Accepts a URL or a light/dark URL map. | No badge. |
 | `target_url` | `url` | Yes | Destination URL for a guest-initiated click. | Required (no default). |
 

@@ -147,7 +147,10 @@ const ContactForm = ({
       )}
 
       {form.message && (
-        <Box sx={{position: 'relative', display: 'flex', flex: '1 0 40px'}}>
+        <Box
+          mb={3}
+          sx={{position: 'relative', display: 'flex', flex: '1 0 40px'}}
+        >
           <Textarea
             className="on-focus"
             sx={{

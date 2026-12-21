@@ -5,7 +5,9 @@ import {UISettings, uiText} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
 const rotationInterval = 8000;
-const adWidth = 320;
+const adArtworkWidth = 320;
+const artworkEdgeFade =
+  'linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent)';
 const adHeight = 100;
 const controlStyle = {
   bg: 'transparent',
@@ -103,8 +105,8 @@ const SupplementalContent = ({
           data-component="AdSlot"
           sx={{
             display: 'grid',
-            flex: `0 1 ${adWidth}px`,
-            width: `${adWidth}px`,
+            flex: '1 1 0%',
+            width: '100%',
             height: `${adHeight}px`,
             maxWidth: '100%',
             minWidth: 0,
@@ -158,7 +160,7 @@ const SupplementalContent = ({
                 {ad.background_image_url && (
                   <>
                     <img
-                      data-component="AdBackgroundImage"
+                      data-component="AdBackgroundBleed"
                       src={ad.background_image_url}
                       alt=""
                       aria-hidden="true"
@@ -170,6 +172,28 @@ const SupplementalContent = ({
                         height: '100%',
                         objectFit: 'cover',
                         objectPosition: 'center',
+                        filter: 'blur(10px)',
+                        transform: 'scale(1.12)',
+                      }}
+                    />
+                    <img
+                      data-component="AdBackgroundImage"
+                      src={ad.background_image_url}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        width: adArtworkWidth,
+                        maxWidth: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: 'center',
+                        maskImage: artworkEdgeFade,
+                        WebkitMaskImage: artworkEdgeFade,
                       }}
                     />
                     <Box

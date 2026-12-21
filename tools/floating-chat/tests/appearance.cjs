@@ -4042,7 +4042,11 @@ test('ads resolve independent theme colors and image variants', () => {
     markup,
     /<div data-component="AdSlot"[^>]*class="([^"]+)"/
   ).values;
-  assert.equal(slot.width, '320px');
+  assert.equal(slot.width, '100%');
+  assert.equal(slot.flex, '1 1 0%');
+  assert.match(markup, /data-component="AdBackgroundBleed"/);
+  assert.match(markup, /width:320px;max-width:100%/);
+  assert.match(markup, /mask-image:linear-gradient/);
   assert.equal(slot.height, '100px');
   assert.equal(slot['min-width'], '0');
 });

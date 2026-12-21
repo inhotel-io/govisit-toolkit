@@ -205,7 +205,7 @@ A page or managed appearance profile can supply `ads`, a list
 of website or third-party promotions and recommendations to surface inside the open chat. Each entry has
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `background_image_url`, `icon_image_url` and
-`badge_image_url`. The card uses a fixed 320 × 100 CSS pixel slot on typical desktop and mobile screens. It keeps its height and narrows horizontally on smaller viewports. Prepare background artwork at 640 × 200 pixels for crisp rendering on high-density displays. A background image covers the card, is cropped from its center, and sits behind the optional icon, badge and live localized text. A deployment controls the ad wording and actual
+`badge_image_url`. The card fills the available width and is 100 CSS pixels high. A background image is centered in a 320 × 100 CSS pixel artwork area that narrows on smaller screens, with a softly blurred version of the image filling any extra width. Prepare background artwork at 640 × 200 pixels for crisp rendering on high-density displays. The image sits behind the optional icon, badge and live localized text. A deployment controls the ad wording and actual
 activation URL. Supplying an empty list disables its ads. Up to five entries are accepted. Multiple ads
 rotate every eight seconds with a crossfade. A vertical stack of compact
 dot selectors in the ad bar highlights the active ad and allows

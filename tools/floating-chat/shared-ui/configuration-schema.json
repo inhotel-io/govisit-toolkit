@@ -562,7 +562,7 @@
     "ads": {
       "type": "ads",
       "component": "Ads",
-      "description": "Optional list of up to five ads or recommendations in a 320 × 100 CSS pixel creative slot that narrows only on small viewports.",
+      "description": "Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork.",
       "max_items": 5,
       "fallback": "Empty list. No ads are displayed.",
       "aliases": ["third_party_offers"]
@@ -770,7 +770,7 @@
     },
     "background_image_url": {
       "type": "themed_url",
-      "description": "Optional background photo or artwork. Accepts a URL or a light/dark URL map. Images cover the card and are cropped from the center. Recommended artwork is 640 × 200 pixels.",
+      "description": "Optional background photo or artwork. Accepts a URL or a light/dark URL map. Artwork is centered in a 320 × 100 CSS pixel area that narrows on small screens. A softly blurred version of the image fills any extra width. Recommended artwork is 640 × 200 pixels.",
       "fallback": "No background image. The configured card color or gradient remains visible."
     },
     "badge_image_url": {
