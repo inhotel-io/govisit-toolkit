@@ -65,6 +65,7 @@ export const getThemeConfig = (settings: ThemeSettings) => {
       green: '#52c41a',
       red: '#ff4d4f',
       muted: dark ? '#263244' : '#f0f0f0',
+      mutedButton: dark ? '#475569' : '#ebebeb',
       gray: dark ? '#a6adbb' : 'rgba(0, 0, 0, 0.45)',
       // TODO: come up with better names!
       input: dark ? '#e5e7eb' : 'rgba(0, 0, 0, 0.65)',

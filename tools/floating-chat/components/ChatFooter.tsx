@@ -165,7 +165,7 @@ const ChatFooter = ({
                     }
                   : {}),
                 '&:disabled, &:disabled:hover, &:disabled:active': {
-                  bg: ui?.mode === 'dark' ? '#475569' : '#ebebeb',
+                  bg: 'mutedButton',
                   backgroundImage: 'none',
                   cursor: 'default',
                 },

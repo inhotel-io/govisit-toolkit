@@ -4095,6 +4095,37 @@ test('ads and contact share a background and balance vertical spacing', () => {
   }
 });
 
+test('the contact form back button shares the theme’s muted send color', () => {
+  for (const [mode, color] of [
+    ['light', '#ebebeb'],
+    ['dark', '#475569'],
+  ]) {
+    const appearance = applySharedAppearance(
+      withForm({discardLabel: 'Back to chat'}),
+      {},
+      'en',
+      mode
+    );
+    const theme = getThemeConfig({ui: appearance.ui});
+    const markup = quietly(() =>
+      renderToStaticMarkup(
+        React.createElement(
+          ThemeProvider,
+          {theme},
+          openForm(appearance).render()
+        )
+      )
+    );
+    const back = declared(
+      markup,
+      /<button[^>]*aria-label="Back to chat"[^>]*class="([^"]+)"/
+    ).values;
+    assert.equal(colour(back['background-color']), color);
+    assert.equal(back.border, '0');
+    assert.equal(back['border-radius'], '50%');
+  }
+});
+
 test('the open contact form divider adapts to its background brightness', () => {
   for (const [mode, background, divider] of [
     ['light', undefined, 'rgba(0, 0, 0, 0.1)'],
