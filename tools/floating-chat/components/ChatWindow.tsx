@@ -84,6 +84,7 @@ type Props = {
   assistantDetails?: AssistantDetails;
   onReadAssistantDetails?: () => void;
   browserStorageMode?: string;
+  sidebarTransitions?: boolean;
   // Any other agent, by its card.
   agent?: CardAgent | null;
   // Whether the page takes the contact form itself, for a card's chat.
@@ -140,6 +141,7 @@ type State = {
   shouldDisplayBranding: boolean;
   isMailIconClicked: boolean;
   isAssistantSidebarOpen: boolean;
+  sidebarReserved: boolean;
   headerHeight: number;
   isContactFormSubmitted: boolean;
   firstName: string;
@@ -163,7 +165,9 @@ class ChatWindow extends React.Component<Props, State> {
   } | null = null;
   avatarRequest: AbortController | null = null;
   messageRequest: AbortController | null = null;
-  feedbackRequests = new Map<string, AbortController>();
+  sidebarTimer: ReturnType<typeof setTimeout> | null = null;
+  sidebarRequestId = 0;
+  sidebarDesiredOpen = false;
   avatarTimeout: ReturnType<typeof setTimeout> | null = null;
   subscriptions: Array<() => void> = [];
   logger: Logger;
@@ -221,6 +225,7 @@ class ChatWindow extends React.Component<Props, State> {
       shouldDisplayBranding: false,
       isMailIconClicked: false,
       isAssistantSidebarOpen: false,
+      sidebarReserved: false,
       headerHeight: 0,
       isContactFormSubmitted: false,
       firstName: null,
@@ -318,12 +323,12 @@ class ChatWindow extends React.Component<Props, State> {
       this.setState({
         agentCardAvatarURL: undefined,
         isAvatarLoading: true,
-        isAssistantSidebarOpen: false,
       });
+      this.setAssistantSidebar(false);
       this.loadAgentAvatar();
     }
     if (
-      this.state.isAssistantSidebarOpen &&
+      this.sidebarDesiredOpen &&
       (!this.props.assistantDetails ||
         String(this.props.appearance?.ui?.values.assistant_sidebar_enabled) ===
           'false')
@@ -466,8 +471,7 @@ class ChatWindow extends React.Component<Props, State> {
 
   componentWillUnmount() {
     this.headerObserver?.disconnect();
-    this.feedbackRequests.forEach((request) => request.abort());
-    this.feedbackRequests.clear();
+    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
     if (this.messageRequest) this.messageRequest.abort();
     if (this.avatarRequest) this.avatarRequest.abort();
     if (this.avatarTimeout) clearTimeout(this.avatarTimeout);
@@ -507,6 +511,8 @@ class ChatWindow extends React.Component<Props, State> {
         return this.handleInhotelPlan(payload);
       case 'inhotel:ping':
         return this.logger.debug('Pong!');
+      case 'assistant:sidebar:layout':
+        return this.handleSidebarLayout(payload);
       case 'contact:result':
         return this.handleContactResult(payload);
       default:
@@ -581,12 +587,19 @@ class ChatWindow extends React.Component<Props, State> {
 
   handleToggleDisplay = (payload: any = {}) => {
     const isOpen = !!payload.isOpen;
+    if (!isOpen) {
+      if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
+      this.sidebarTimer = null;
+      this.sidebarDesiredOpen = false;
+      this.sidebarRequestId++;
+    }
 
     this.setState(
       {
         isOpen,
         isTransitioning: false,
         isAssistantSidebarOpen: isOpen && this.state.isAssistantSidebarOpen,
+        sidebarReserved: isOpen && this.state.sidebarReserved,
       },
       () => {
         this.handleVisibilityChange();
@@ -639,78 +652,36 @@ class ChatWindow extends React.Component<Props, State> {
     if (this.usesBrowserStorage()) saveChatHistory(key, stored);
   };
 
-  handleMessageFeedback = async (id: string, rating: FeedbackRating) => {
+  handleMessageFeedback = (id: string, rating: FeedbackRating) => {
     const message = this.state.messages.find((entry) => entry.id === id);
     if (
       !message ||
       isCustomerMessage(message) ||
       message.type === 'bot' ||
       !this.look().messages.hasFeedback ||
-      message.feedbackRating ||
-      this.feedbackRequests.has(id) ||
       (rating !== 'THUMBS_UP' && rating !== 'THUMBS_DOWN')
     )
       return;
 
-    const controller = new AbortController();
-    this.feedbackRequests.set(id, controller);
     const key = this.conversationKey();
-    const update = (feedback: Partial<Message>, complete?: () => void) => {
-      if (controller.signal.aborted) return;
-      this.setState(
-        (state) => ({
-          messages: state.messages.map((entry) =>
-            entry.id === id ? {...entry, ...feedback} : entry
-          ),
-        }),
-        complete
-      );
-    };
-    const finish = (ok: boolean) => {
-      update(
-        {
-          feedbackPending: false,
-          feedbackError: !ok,
-          ...(ok ? {feedbackRating: rating} : {}),
-        },
-        () => {
-          this.feedbackRequests.delete(id);
-          if (!ok) return;
-          if (key && !this.state.isSending)
-            this.saveMessages(key, this.state.messages);
-          this.emit('message:feedback', {
-            messageId: message.feedbackMessageId || id,
-            rating,
-          });
-        }
-      );
-    };
-
-    // The inHotel backend requires an actual persisted server message ID.
-    // Generic agents can receive feedback via the page's callback.
-    if (!this.props.inboxId || !message.feedbackMessageId) {
-      finish(true);
-      return;
-    }
-    update({feedbackPending: true, feedbackError: false});
-    try {
-      const response = await fetch(
-        'https://backend.inhotel.io/api/messages/feedback',
-        {
-          method: 'POST',
-          credentials: 'omit',
-          signal: controller.signal,
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({messageId: message.feedbackMessageId, rating}),
-        }
-      );
-      const result = await response.json();
-      if (!response.ok || result?.status_code !== 0)
-        throw new Error('Feedback was not stored');
-      finish(true);
-    } catch (_) {
-      finish(false);
-    }
+    const selection = message.feedbackRating === rating ? null : rating;
+    this.setState(
+      (state) => ({
+        messages: state.messages.map((entry) =>
+          entry.id === id
+            ? {...entry, feedbackRating: selection || undefined}
+            : entry
+        ),
+      }),
+      () => {
+        if (key && !this.state.isSending)
+          this.saveMessages(key, this.state.messages);
+        this.emit('message:feedback', {
+          messageId: message.feedbackMessageId || id,
+          rating: selection,
+        });
+      }
+    );
   };
 
   handleRetryMessage = (id: string) => {
@@ -991,25 +962,61 @@ class ChatWindow extends React.Component<Props, State> {
     }
   };
 
-  setAssistantSidebar = (isAssistantSidebarOpen: boolean) => {
-    this.setState({isAssistantSidebarOpen});
-    this.emit('assistant:sidebar', {open: isAssistantSidebarOpen});
-    if (isAssistantSidebarOpen) this.props.onReadAssistantDetails?.();
+  handleSidebarLayout = (payload: any = {}) => {
+    if (payload.requestId !== this.sidebarRequestId) return;
+    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
+    this.sidebarTimer = null;
+    if (payload.open && this.sidebarDesiredOpen) {
+      // The parent has reserved the space. Let the hidden sidebar be painted
+      // behind the chat before running its entrance transition.
+      this.sidebarTimer = setTimeout(() => {
+        this.sidebarTimer = null;
+        this.setState({isAssistantSidebarOpen: true});
+      }, 32);
+    } else {
+      this.setState({sidebarReserved: false, isAssistantSidebarOpen: false});
+    }
+  };
+
+  setAssistantSidebar = (open: boolean) => {
+    if (open === this.sidebarDesiredOpen) return;
+    this.sidebarDesiredOpen = open;
+    if (this.sidebarTimer) clearTimeout(this.sidebarTimer);
+    this.sidebarTimer = null;
+    const requestId = ++this.sidebarRequestId;
+    if (!this.props.sidebarTransitions) {
+      this.setState({isAssistantSidebarOpen: open, sidebarReserved: open});
+      this.emit('assistant:sidebar', {open});
+    } else if (open) {
+      this.setState({sidebarReserved: true}, () => {
+        this.emit('assistant:sidebar', {open: true, requestId});
+      });
+    } else {
+      this.setState({isAssistantSidebarOpen: false});
+      // Keep the iframe wide until the sidebar has returned behind the chat.
+      this.sidebarTimer = setTimeout(
+        () => {
+          this.sidebarTimer = null;
+          this.emit('assistant:sidebar', {open: false, requestId});
+        },
+        window.innerWidth >= 680 ? 260 : 0
+      );
+    }
+    if (open) this.props.onReadAssistantDetails?.();
   };
 
   toggleAssistantSidebar = () => {
-    this.setAssistantSidebar(!this.state.isAssistantSidebarOpen);
+    this.setAssistantSidebar(!this.sidebarDesiredOpen);
   };
 
   handleClickMailIcon = () => {
     if (this.state.isLoading) return;
-    if (this.state.isAssistantSidebarOpen) this.setAssistantSidebar(false);
+    if (this.sidebarDesiredOpen) this.setAssistantSidebar(false);
     if (this.state.isMailIconClicked) {
       this.contactRequestId = null;
     }
     this.setState((state) => ({
       isMailIconClicked: !state.isMailIconClicked,
-      isAssistantSidebarOpen: false,
       isContactFormSubmitted: false,
       statusMessageCF: null,
       clickedSubmit: false,
@@ -1317,6 +1324,7 @@ class ChatWindow extends React.Component<Props, State> {
       String(values?.assistant_sidebar_enabled) !== 'false';
     const sidebarOpen =
       canShowSidebar && this.state.isAssistantSidebarOpen && !isFormOpen;
+    const sidebarReserved = this.state.sidebarReserved;
     const assistantAvatarURL =
       this.props.configuredAvatar ||
       (inboxId || !agent ? this.state.agentCardAvatarURL : agent.iconUrl);
@@ -1324,10 +1332,7 @@ class ChatWindow extends React.Component<Props, State> {
       !this.props.configuredAvatar &&
       (inboxId || !agent ? this.state.isAvatarLoading : agent.isReading);
     const sidebarSide = this.props.position === 'left' ? 'right' : 'left';
-    const desktopDirection =
-      (sidebarSide === 'right') === (direction === 'ltr')
-        ? 'row'
-        : 'row-reverse';
+    const chatSide = sidebarSide === 'left' ? 'right' : 'left';
 
     return (
       <Box
@@ -1346,13 +1351,7 @@ class ChatWindow extends React.Component<Props, State> {
           minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
-          ...(sidebarOpen
-            ? {
-                '@media screen and (min-width: 680px)': {
-                  flexDirection: desktopDirection,
-                },
-              }
-            : {}),
+          position: 'relative',
         }}
         style={
           {
@@ -1379,13 +1378,21 @@ class ChatWindow extends React.Component<Props, State> {
             height: sidebarOpen ? 'auto' : '100%',
             width: '100%',
             flex: sidebarOpen ? '0 0 auto' : 1,
-            ...(sidebarOpen
+            ...(sidebarReserved
               ? {
                   '@media screen and (min-width: 680px)': {
+                    position: 'absolute',
+                    top: 0,
+                    [chatSide]: 0,
                     height: '100%',
-                    flex: 1,
+                    width: 'calc(100% - 240px)',
+                    zIndex: 2,
                     minWidth: 0,
                     borderRadius: values?.window_border_radius || '16px',
+                    boxShadow:
+                      sidebarSide === 'left'
+                        ? '-6px 0 12px -5px rgba(0,0,0,.22)'
+                        : '6px 0 12px -5px rgba(0,0,0,.22)',
                   },
                 }
               : {}),
@@ -1591,12 +1598,13 @@ class ChatWindow extends React.Component<Props, State> {
             height="0"
           />
         </Flex>
-        {sidebarOpen && (
+        {sidebarReserved && assistantDetails && (
           <AssistantSidebar
             details={assistantDetails}
             avatarURL={assistantAvatarURL}
             ui={ui}
             side={sidebarSide}
+            visible={sidebarOpen}
             headerHeight={this.state.headerHeight}
             onClose={() => this.setAssistantSidebar(false)}
           />

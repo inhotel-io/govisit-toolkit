@@ -147,12 +147,6 @@
       "description": "Accessible negative feedback control label.",
       "fallback": "Localized catalog (English: Thumbs down)."
     },
-    "message_feedback_failed_text": {
-      "type": "texts",
-      "component": "Messages",
-      "description": "Feedback delivery failure text.",
-      "fallback": "Localized catalog."
-    },
     "message_sent_text": {
       "type": "texts",
       "component": "Messages",

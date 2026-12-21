@@ -18,6 +18,7 @@ const AssistantSidebar = ({
   onClose,
   side,
   headerHeight,
+  visible,
 }: {
   details: AssistantDetails;
   avatarURL?: string;
@@ -25,6 +26,7 @@ const AssistantSidebar = ({
   onClose: () => void;
   side: 'left' | 'right';
   headerHeight: number;
+  visible: boolean;
 }) => (
   <Box
     as="aside"
@@ -35,7 +37,9 @@ const AssistantSidebar = ({
       'assistant_sidebar_title_text',
       'About the assistant'
     )}
+    aria-hidden={!visible}
     sx={{
+      display: visible ? 'block' : 'none',
       flex: 1,
       minHeight: 0,
       minWidth: 0,
@@ -43,10 +47,20 @@ const AssistantSidebar = ({
       bg: ui?.values.assistant_sidebar_background_color || 'background',
       color: ui?.values.assistant_sidebar_text_color || 'text',
       '@media screen and (min-width: 680px)': {
-        flex: '0 0 240px',
+        display: 'block',
+        position: 'absolute',
+        [side]: 0,
+        top: headerHeight + 'px',
         width: '240px',
-        alignSelf: 'flex-start',
-        mt: headerHeight + 'px',
+        zIndex: 1,
+        transform: visible
+          ? 'translateX(0)'
+          : side === 'left'
+          ? 'translateX(100%)'
+          : 'translateX(-100%)',
+        transition: 'transform 240ms cubic-bezier(.25,.8,.25,1)',
+        pointerEvents: visible ? 'auto' : 'none',
+        '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
         height: 'auto',
         maxHeight: `min(360px, calc(100% - ${headerHeight}px))`,
         borderRadius: side === 'left' ? '12px 0 0 12px' : '0 12px 12px 0',
@@ -83,6 +97,7 @@ const AssistantSidebar = ({
       )}
       <AvatarToggle
         onClick={onClose}
+        tabIndex={visible ? 0 : -1}
         expanded={true}
         label={uiText(
           ui,

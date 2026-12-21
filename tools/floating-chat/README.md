@@ -211,9 +211,12 @@ below against it.
 <!-- library:end -->
 
 The `has_feedback` value controls thumbs-up/down buttons on completed assistant replies.
-inHotel replies with a server message ID submit feedback to the inHotel API.
-Other replies record the selection in the widget and can notify the embedding
-page through the optional `onMessageFeedback({messageId, rating})` callback.
+Feedback is a mutually exclusive toggle. Selecting the same thumb again clears it.
+The widget records the selection and notifies the embedding page through the
+optional `onMessageFeedback({messageId, rating})` callback. The rating is
+`THUMBS_UP`, `THUMBS_DOWN`, or `null` when cleared. The message ID is the
+server ID when available. The inHotel create-only feedback endpoint requires
+replace and clear support before these changes can be synchronized with it.
 
 A profile starts at the element named `root`, a `FloatingChat`. A prop that
 takes a component is a slot: its value is the name of another element. The

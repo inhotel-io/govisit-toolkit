@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button, Flex, Text} from 'theme-ui';
+import {Button, Flex} from 'theme-ui';
 import {FeedbackRating, Message} from '../helpers/types';
 import {UISettings, uiText} from '../helpers/shared-ui';
 
@@ -34,7 +34,6 @@ const MessageFeedback = ({
   <Flex
     sx={{alignItems: 'center', flexWrap: 'wrap', gap: 1}}
     data-message-feedback="true"
-    aria-busy={!!message.feedbackPending}
   >
     {(['THUMBS_UP', 'THUMBS_DOWN'] as FeedbackRating[]).map((rating) => {
       const down = rating === 'THUMBS_DOWN';
@@ -52,7 +51,6 @@ const MessageFeedback = ({
             down ? 'Thumbs down' : 'Thumbs up'
           )}
           aria-pressed={selected}
-          disabled={!!message.feedbackRating || !!message.feedbackPending}
           onClick={() => onFeedback(message.id, rating)}
           sx={{
             color: 'inherit',
@@ -65,11 +63,8 @@ const MessageFeedback = ({
             display: 'grid',
             placeItems: 'center',
             opacity: selected ? 1 : 0.6,
-            cursor:
-              message.feedbackRating || message.feedbackPending
-                ? 'default'
-                : 'pointer',
-            '&:hover:not(:disabled)': {opacity: 1, bg: 'transparent'},
+            cursor: 'pointer',
+            '&:hover': {opacity: 1, bg: 'transparent'},
             '&:focus-visible': {outline: '2px solid currentColor'},
           }}
         >
@@ -77,15 +72,6 @@ const MessageFeedback = ({
         </Button>
       );
     })}
-    {message.feedbackError && (
-      <Text role="status" sx={{fontSize: '11px'}}>
-        {uiText(
-          ui,
-          'message_feedback_failed_text',
-          'Feedback could not be sent. Try again.'
-        )}
-      </Text>
-    )}
   </Flex>
 );
 

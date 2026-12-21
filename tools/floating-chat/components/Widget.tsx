@@ -67,6 +67,7 @@ type Config = {
   // The page's language, for the texts of the appearance profile.
   locale?: string;
   browserStorageMode?: string;
+  sidebarTransitions?: string;
   // The code of the appearance profile the embed names, when it names one.
   appearanceProfile?: string;
   // Which of title, subtitle, greeting, newMessagePlaceholder and
@@ -128,6 +129,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'assistantType',
     'locale',
     'browserStorageMode',
+    'sidebarTransitions',
     'appearanceProfile',
     'embedKeys',
     'agentCard',
@@ -576,6 +578,7 @@ class Wrapper extends React.Component<Props, State> {
         <ChatWindow
           locale={locale}
           browserStorageMode={browserStorageMode}
+          sidebarTransitions={config.sidebarTransitions === '1'}
           configuredAvatar={configuredAvatar}
           assistantDetails={details.name ? details : undefined}
           onReadAssistantDetails={() => this.loadCard(true)}

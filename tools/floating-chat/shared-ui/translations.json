@@ -37,8 +37,7 @@
     "open_assistant_sidebar_text": "Show assistant details",
     "close_assistant_sidebar_text": "Hide assistant details",
     "message_feedback_positive_text": "Thumbs up",
-    "message_feedback_negative_text": "Thumbs down",
-    "message_feedback_failed_text": "Feedback could not be sent. Try again."
+    "message_feedback_negative_text": "Thumbs down"
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -78,8 +77,7 @@
     "open_assistant_sidebar_text": "Zobrazit podrobnosti o asistentovi",
     "close_assistant_sidebar_text": "Skrýt podrobnosti o asistentovi",
     "message_feedback_positive_text": "Palec nahoru",
-    "message_feedback_negative_text": "Palec dolů",
-    "message_feedback_failed_text": "Zpětnou vazbu se nepodařilo odeslat. Zkuste to znovu."
+    "message_feedback_negative_text": "Palec dolů"
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -119,8 +117,7 @@
     "open_assistant_sidebar_text": "Assistentendetails anzeigen",
     "close_assistant_sidebar_text": "Assistentendetails ausblenden",
     "message_feedback_positive_text": "Daumen hoch",
-    "message_feedback_negative_text": "Daumen runter",
-    "message_feedback_failed_text": "Feedback konnte nicht gesendet werden. Bitte erneut versuchen."
+    "message_feedback_negative_text": "Daumen runter"
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -160,8 +157,7 @@
     "open_assistant_sidebar_text": "Afficher les détails de l’assistant",
     "close_assistant_sidebar_text": "Masquer les détails de l’assistant",
     "message_feedback_positive_text": "Pouce levé",
-    "message_feedback_negative_text": "Pouce baissé",
-    "message_feedback_failed_text": "Le retour n’a pas pu être envoyé. Réessayez."
+    "message_feedback_negative_text": "Pouce baissé"
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -201,7 +197,6 @@
     "open_assistant_sidebar_text": "Mostrar detalles del asistente",
     "close_assistant_sidebar_text": "Ocultar detalles del asistente",
     "message_feedback_positive_text": "Me gusta",
-    "message_feedback_negative_text": "No me gusta",
-    "message_feedback_failed_text": "No se pudo enviar la opinión. Inténtalo de nuevo."
+    "message_feedback_negative_text": "No me gusta"
   }
 }

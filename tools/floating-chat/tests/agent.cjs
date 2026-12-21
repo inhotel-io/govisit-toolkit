@@ -1448,7 +1448,7 @@ test('editing a timed-out contact request invalidates its late confirmation', ()
   assert.match(html(instance), /readonly/i);
 });
 
-test('feedback records the completed inHotel response ID and submits only one rating', async () => {
+test('feedback records the completed inHotel response ID and toggles the current selection', async () => {
   const serverId = 'flowise-message-123';
   await withFetch(
     async () =>
@@ -1506,21 +1506,24 @@ test('feedback records the completed inHotel response ID and submits only one ra
           ],
         }
       );
-      await instance.handleMessageFeedback('local', 'THUMBS_UP');
-      await instance.handleMessageFeedback('local', 'THUMBS_DOWN');
-      assert.equal(calls.length, 1);
-      assert.equal(
-        calls[0].url,
-        'https://backend.inhotel.io/api/messages/feedback'
-      );
-      assert.deepEqual(JSON.parse(calls[0].options.body), {
-        messageId: serverId,
-        rating: 'THUMBS_UP',
-      });
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
       assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_UP');
+      instance.handleMessageFeedback('local', 'THUMBS_DOWN');
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_DOWN');
+      instance.handleMessageFeedback('local', 'THUMBS_DOWN');
+      assert.equal(instance.state.messages[0].feedbackRating, undefined);
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
+      instance.handleMessageFeedback('local', 'THUMBS_UP');
+      assert.equal(instance.state.messages[0].feedbackRating, undefined);
+      assert.equal(calls.length, 0);
       assert.deepEqual(
-        instance.events.find(([name]) => name === 'message:feedback')[1],
-        {messageId: serverId, rating: 'THUMBS_UP'}
+        instance.events
+          .filter(([name]) => name === 'message:feedback')
+          .map(([, event]) => event),
+        ['THUMBS_UP', 'THUMBS_DOWN', null, 'THUMBS_UP', null].map((rating) => ({
+          messageId: serverId,
+          rating,
+        }))
       );
     }
   );
@@ -2325,14 +2328,19 @@ test('the page takes the contact form when it gives a handler, and its answer go
 
 test('only the open chat can expand the launcher for its assistant sidecar', () => {
   const iframeWindow = {};
+  const acknowledgments = [];
   const bridge = {
     iframeRef: {contentWindow: iframeWindow},
     getIframeUrl: () => 'https://chat.example/',
     logger: {debug() {}, warn() {}},
     hasValidPayloadIdentity: () => true,
     state: {isOpen: true, assistantSidebarOpen: false},
-    setState(change) {
+    setState(change, callback) {
       Object.assign(this.state, change);
+      if (callback) callback();
+    },
+    send(event, payload) {
+      acknowledgments.push([event, {...payload}]);
     },
   };
   const handle = bundledLauncherHandler('postMessageHandlers', bridge);
@@ -2344,12 +2352,16 @@ test('only the open chat can expand the launcher for its assistant sidecar', () 
     handle({
       source,
       origin,
-      data: {event: 'assistant:sidebar', payload: {open}},
+      data: {
+        event: 'assistant:sidebar',
+        payload: {open, requestId: acknowledgments.length + 1},
+      },
     });
   event(true, {});
   event(true, iframeWindow, 'https://attacker.example');
   event('true');
   assert.equal(bridge.state.assistantSidebarOpen, false);
+  assert.equal(acknowledgments.length, 0);
   event(true);
   assert.equal(bridge.state.assistantSidebarOpen, true);
   event(false);
@@ -2357,6 +2369,11 @@ test('only the open chat can expand the launcher for its assistant sidecar', () 
   bridge.state.isOpen = false;
   event(true);
   assert.equal(bridge.state.assistantSidebarOpen, false);
+  assert.deepEqual(acknowledgments, [
+    ['assistant:sidebar:layout', {open: true, requestId: 1}],
+    ['assistant:sidebar:layout', {open: false, requestId: 2}],
+    ['assistant:sidebar:layout', {open: false, requestId: 3}],
+  ]);
 });
 
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {

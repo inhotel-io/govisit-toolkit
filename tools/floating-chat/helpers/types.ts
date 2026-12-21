@@ -39,8 +39,6 @@ export type Message = {
   deliveryStatus?: 'sending' | 'failed';
   feedbackMessageId?: string;
   feedbackRating?: FeedbackRating;
-  feedbackPending?: boolean;
-  feedbackError?: boolean;
   seen_at?: string;
   created_at?: string;
   customer_id?: string;

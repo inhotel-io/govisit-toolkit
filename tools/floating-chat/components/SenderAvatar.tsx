@@ -90,16 +90,19 @@ export const AvatarToggle = ({
   expanded,
   label,
   alignSelf = 'flex-end',
+  tabIndex,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   expanded: boolean;
   label: string;
   alignSelf?: 'center' | 'flex-end';
+  tabIndex?: number;
 }) => (
   <Button
     type="button"
     onClick={onClick}
+    tabIndex={tabIndex}
     aria-label={label}
     aria-expanded={expanded}
     aria-controls={expanded ? 'assistantSidebar' : undefined}

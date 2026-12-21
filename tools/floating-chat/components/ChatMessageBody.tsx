@@ -108,7 +108,13 @@ const renderers: any = {
   },
 };
 
-const ChatMessageAttachment = ({attachment}: {attachment: Attachment}) => {
+const ChatMessageAttachment = ({
+  attachment,
+  interactive,
+}: {
+  attachment: Attachment;
+  interactive: boolean;
+}) => {
   const {
     id,
     filename,
@@ -116,6 +122,7 @@ const ChatMessageAttachment = ({attachment}: {attachment: Attachment}) => {
     content_type: contentType,
   } = attachment;
   const isImageFile = contentType.indexOf('image') !== -1;
+  if (!interactive) return <Box mb={1}>{filename}</Box>;
 
   return (
     <Box key={id} mb={1}>
@@ -208,7 +215,11 @@ const ChatMessageBody = ({
         renderers={
           interactiveLinks
             ? renderers
-            : {...renderers, link: ({children}) => <span>{children}</span>}
+            : {
+                ...renderers,
+                link: ({children}) => <span>{children}</span>,
+                linkReference: ({children}) => <span>{children}</span>,
+              }
         }
         plugins={[gfm, breaks]}
       />
@@ -219,6 +230,7 @@ const ChatMessageBody = ({
               <ChatMessageAttachment
                 key={attachment.id}
                 attachment={attachment}
+                interactive={interactiveLinks}
               />
             );
           })}
