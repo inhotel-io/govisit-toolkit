@@ -30,11 +30,17 @@ export type User = {
   profile_photo_url?: string;
 };
 
+export type FeedbackRating = 'THUMBS_UP' | 'THUMBS_DOWN';
+
 export type Message = {
   id?: string;
   body: string;
   sent_at?: string;
   deliveryStatus?: 'sending' | 'failed';
+  feedbackMessageId?: string;
+  feedbackRating?: FeedbackRating;
+  feedbackPending?: boolean;
+  feedbackError?: boolean;
   seen_at?: string;
   created_at?: string;
   customer_id?: string;

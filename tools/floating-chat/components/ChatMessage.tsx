@@ -4,7 +4,8 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import SenderAvatar, {AvatarToggle} from './SenderAvatar';
 import ChatMessageBody from './ChatMessageBody';
-import {Message, User} from '../helpers/types';
+import {FeedbackRating, Message, User} from '../helpers/types';
+import MessageFeedback from './MessageFeedback';
 import styles from './ChatMessage.module.css';
 import {guestBubbleColors, isLightColor} from '../helpers/theme';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
@@ -60,6 +61,8 @@ type Props = {
   assistantBubbleColor?: string;
   guestBubbleColor?: string | null;
   hasAvatar?: boolean;
+  hasFeedback?: boolean;
+  onFeedback?: (id: string, rating: FeedbackRating) => void;
   onToggleAssistant?: () => void;
   assistantSidebarOpen?: boolean;
   onRetryMessage?: (id: string) => void;
@@ -80,6 +83,8 @@ const ChatMessage = ({
   assistantBubbleColor = 'rgb(245, 245, 245)',
   guestBubbleColor,
   hasAvatar = true,
+  hasFeedback = false,
+  onFeedback,
   onToggleAssistant,
   assistantSidebarOpen = false,
   onRetryMessage,
@@ -182,6 +187,7 @@ const ChatMessage = ({
             }}
             content={body}
             attachments={attachments}
+            interactiveLinks={false}
             timestamp={deliveryNode || timestampNode}
           />
         </Flex>
@@ -246,6 +252,15 @@ const ChatMessage = ({
             content={body}
             attachments={attachments}
             timestamp={timestampNode}
+            feedback={
+              hasFeedback && !isBot && message.id && onFeedback && body ? (
+                <MessageFeedback
+                  message={message}
+                  onFeedback={onFeedback}
+                  ui={ui}
+                />
+              ) : undefined
+            }
             tail
           />
         )}

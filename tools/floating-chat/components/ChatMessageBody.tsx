@@ -155,6 +155,8 @@ type ChatMessageBodyProps = {
   sx?: object;
   attachments?: Array<Attachment>;
   timestamp?: React.ReactNode;
+  feedback?: React.ReactNode;
+  interactiveLinks?: boolean;
   tail?: boolean;
 };
 
@@ -164,6 +166,8 @@ const ChatMessageBody = ({
   sx,
   attachments = [],
   timestamp,
+  feedback,
+  interactiveLinks = true,
   tail,
 }: ChatMessageBodyProps) => {
   const parsedSx: SxStyleProp = {
@@ -201,7 +205,11 @@ const ChatMessageBody = ({
         className={`Text--markdown ${className || ''}`}
         source={content}
         allowedTypes={allowedNodeTypes}
-        renderers={renderers}
+        renderers={
+          interactiveLinks
+            ? renderers
+            : {...renderers, link: ({children}) => <span>{children}</span>}
+        }
         plugins={[gfm, breaks]}
       />
       {attachments && attachments.length > 0 && (
@@ -216,15 +224,20 @@ const ChatMessageBody = ({
           })}
         </Box>
       )}
-      {timestamp && (
+      {(timestamp || feedback) && (
         <Flex
           data-chat-meta="true"
           sx={{
-            alignItems: 'baseline',
-            justifyContent: 'flex-end',
+            alignItems: 'center',
+            justifyContent: feedback
+              ? timestamp
+                ? 'space-between'
+                : 'flex-start'
+              : 'flex-end',
             mt: 1,
           }}
         >
+          {feedback}
           {timestamp}
         </Flex>
       )}

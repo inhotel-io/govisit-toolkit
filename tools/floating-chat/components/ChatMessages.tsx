@@ -4,7 +4,7 @@ import {motion} from 'framer-motion';
 import {PulseLoader} from 'react-spinners';
 import ChatMessage from './ChatMessage';
 import QuickReplies from './QuickReplies';
-import {Message, QuickReply} from '../helpers/types';
+import {FeedbackRating, Message, QuickReply} from '../helpers/types';
 import {MessagesAppearance} from '../helpers/appearance';
 import type {UISettings} from '../helpers/shared-ui';
 
@@ -25,6 +25,7 @@ type Props = {
   onSelectReply: (reply: QuickReply) => void;
   onRetryMessage: (id: string) => void;
   canRetry: boolean;
+  onFeedback?: (id: string, rating: FeedbackRating) => void;
   onToggleAssistant?: () => void;
   assistantSidebarOpen?: boolean;
   scrollRef: (el: HTMLDivElement | null) => void;
@@ -48,6 +49,7 @@ const ChatMessages = ({
   onSelectReply,
   onRetryMessage,
   canRetry,
+  onFeedback,
   onToggleAssistant,
   assistantSidebarOpen,
   scrollRef,
@@ -58,6 +60,8 @@ const ChatMessages = ({
     assistantBubbleColor: look.assistantBubbleColor,
     guestBubbleColor: look.guestBubbleColor,
     hasAvatar: look.hasAvatars,
+    hasFeedback: look.hasFeedback,
+    onFeedback,
     ui,
     onToggleAssistant,
     assistantSidebarOpen,

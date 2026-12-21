@@ -135,6 +135,24 @@
       "description": "Message retry button label",
       "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Retry)."
     },
+    "message_feedback_positive_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Accessible positive feedback control label.",
+      "fallback": "Localized catalog (English: Thumbs up)."
+    },
+    "message_feedback_negative_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Accessible negative feedback control label.",
+      "fallback": "Localized catalog (English: Thumbs down)."
+    },
+    "message_feedback_failed_text": {
+      "type": "texts",
+      "component": "Messages",
+      "description": "Feedback delivery failure text.",
+      "fallback": "Localized catalog."
+    },
     "message_sent_text": {
       "type": "texts",
       "component": "Messages",

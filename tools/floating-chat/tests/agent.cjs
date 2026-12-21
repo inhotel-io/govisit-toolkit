@@ -142,6 +142,26 @@ test('a card gives the agent’s address, name, picture, streaming and example q
   });
 });
 
+test('agent details use the card biography and safe background image', () => {
+  const given = card();
+  given.capabilities.extensions = [
+    {
+      uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+      params: {
+        displayName: 'Alex',
+        bio: 'Profile biography',
+        background_image_url: 'https://agent.example/cover.webp',
+      },
+    },
+  ];
+  const read = parseAgentCard(given, CARD_URL);
+  assert.equal(read.bio, 'Profile biography');
+  assert.equal(read.backgroundImageUrl, 'https://agent.example/cover.webp');
+  given.capabilities.extensions[0].params.background_image_url =
+    'https://192.168.1.10/cover.webp';
+  assert.equal(parseAgentCard(given, CARD_URL).backgroundImageUrl, undefined);
+});
+
 test('the agent is reached over JSON-RPC, at the card’s own address or another interface it names', () => {
   const endpoint = (change) => {
     const given = card();
@@ -1428,6 +1448,105 @@ test('editing a timed-out contact request invalidates its late confirmation', ()
   assert.match(html(instance), /readonly/i);
 });
 
+test('feedback records the completed inHotel response ID and submits only one rating', async () => {
+  const serverId = 'flowise-message-123';
+  await withFetch(
+    async () =>
+      sse([
+        {
+          result: {
+            kind: 'status-update',
+            contextId: 'ctx',
+            status: {
+              state: 'completed',
+              message: {
+                role: 'agent',
+                messageId: serverId,
+                parts: [{kind: 'text', text: 'Answer'}],
+              },
+            },
+          },
+        },
+      ]),
+    async () => {
+      let received;
+      await streamMessage(
+        'https://agent.example/a2a',
+        {message: 'Hi', assistant_id: ''},
+        () => {},
+        (text, context, id) => {
+          received = {text, context, id};
+        },
+        (error) => {
+          throw error;
+        },
+        undefined,
+        {dialect: 'inhotel'}
+      );
+      assert.deepEqual(received, {
+        text: 'Answer',
+        context: 'ctx',
+        id: serverId,
+      });
+    }
+  );
+  await withFetch(
+    async () => ({ok: true, json: async () => ({status_code: 0})}),
+    async (calls) => {
+      const instance = chat(
+        {inboxId: 'f1a4e101-533a-8355-80f0-f448ed950b76'},
+        {
+          messages: [
+            {
+              id: 'local',
+              type: 'agent',
+              body: 'Answer',
+              feedbackMessageId: serverId,
+            },
+          ],
+        }
+      );
+      await instance.handleMessageFeedback('local', 'THUMBS_UP');
+      await instance.handleMessageFeedback('local', 'THUMBS_DOWN');
+      assert.equal(calls.length, 1);
+      assert.equal(
+        calls[0].url,
+        'https://backend.inhotel.io/api/messages/feedback'
+      );
+      assert.deepEqual(JSON.parse(calls[0].options.body), {
+        messageId: serverId,
+        rating: 'THUMBS_UP',
+      });
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_UP');
+      assert.deepEqual(
+        instance.events.find(([name]) => name === 'message:feedback')[1],
+        {messageId: serverId, rating: 'THUMBS_UP'}
+      );
+    }
+  );
+});
+
+test('a local reply offers feedback without making an unsupported backend request', async () => {
+  await withFetch(
+    async () => {
+      throw new Error('Unexpected network request');
+    },
+    async (calls) => {
+      const instance = chat(
+        {},
+        {messages: [{id: 'a', type: 'agent', body: 'Answer'}]}
+      );
+      await instance.handleMessageFeedback('a', 'THUMBS_DOWN');
+      assert.equal(calls.length, 0);
+      assert.equal(instance.state.messages[0].feedbackRating, 'THUMBS_DOWN');
+      assert.deepEqual(
+        instance.events.find(([name]) => name === 'message:feedback')[1],
+        {messageId: 'a', rating: 'THUMBS_DOWN'}
+      );
+    }
+  );
+});
+
 test('the card’s example questions are offered until the guest writes', async () => {
   const offered = (instance) =>
     [...html(instance).matchAll(/<button[^>]*>([^<]*)<\/button>/g)]
@@ -1473,6 +1592,13 @@ test('the card’s example questions are offered until the guest writes', async 
     assert.deepEqual(JSON.parse(calls[0].options.body).params.message.parts, [
       {kind: 'text', text: 'When is breakfast?'},
     ]);
+    instance.handleSelectQuickReply({
+      text: 'When is breakfast?',
+      action: 'suggestion:0',
+    });
+    await settle();
+    assert.equal(calls.length, 1);
+    assert.doesNotMatch(html(instance), /data-component="Suggestions"/);
   });
 });
 

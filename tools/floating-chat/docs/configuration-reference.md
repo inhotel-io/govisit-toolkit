@@ -93,6 +93,9 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `message_sending_text` | `texts` | Message delivery pending label | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending…). | — |
 | `message_failed_text` | `texts` | Message delivery failure label | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Not delivered). | — |
 | `message_retry_text` | `texts` | Message retry button label | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Retry). | — |
+| `message_feedback_positive_text` | `texts` | Accessible positive feedback control label. | Localized catalog (English: Thumbs up). | — |
+| `message_feedback_negative_text` | `texts` | Accessible negative feedback control label. | Localized catalog (English: Thumbs down). | — |
+| `message_feedback_failed_text` | `texts` | Feedback delivery failure text. | Localized catalog. | — |
 | `message_sent_text` | `texts` | Sent timestamp text, with {timestamp} | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp}). | — |
 | `assistant_message_background_color` | `color` | Assistant bubble background | Existing profile bubble color. Default light #F5F5F5, dark #293548. | `assistant_message_bg_color` |
 | `assistant_message_text_color` | `color` | Assistant bubble foreground | Contrast-based foreground for the assistant bubble. | `assistant_message_color` |

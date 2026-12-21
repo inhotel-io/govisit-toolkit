@@ -561,8 +561,10 @@ class Wrapper extends React.Component<Props, State> {
         card?.organization,
       description:
         uiConfig.localized(identity?.description_text, locale) ||
+        card?.bio ||
         card?.description ||
         appearance.header?.subtitle,
+      backgroundImageUrl: card?.backgroundImageUrl,
     };
     // The host resolves privacy settings before the iframe initializes. A
     // slower profile read must not override these initial storage choices.

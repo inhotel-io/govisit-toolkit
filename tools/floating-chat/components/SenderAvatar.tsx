@@ -11,6 +11,7 @@ const SenderAvatar = ({
   avatarURL,
   isAvatarLoading,
   size = 32,
+  rounded = true,
 }: {
   name: string;
   user?: User;
@@ -18,6 +19,7 @@ const SenderAvatar = ({
   avatarURL?: string | null;
   isAvatarLoading?: boolean;
   size?: number;
+  rounded?: boolean;
 }) => {
   const url =
     avatarURL === null ? null : avatarURL || (user && user.profile_photo_url);
@@ -35,7 +37,7 @@ const SenderAvatar = ({
     width: size + 'px',
     flexShrink: 0,
     alignSelf: 'flex-end',
-    borderRadius: '50%',
+    borderRadius: rounded ? '50%' : 0,
   };
   if (isAvatarLoading) {
     return (
@@ -73,7 +75,11 @@ const SenderAvatar = ({
         color: '#fff',
       }}
     >
-      <BotIcon fill="background" height={16} width={16} />
+      <BotIcon
+        fill="background"
+        height={Math.min(48, size / 2)}
+        width={Math.min(48, size / 2)}
+      />
     </Flex>
   );
 };

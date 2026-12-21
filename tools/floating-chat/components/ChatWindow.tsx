@@ -26,6 +26,7 @@ import InhotelBranding, {footerLinkStyle} from './InhotelBranding';
 import {shorten, setupPostMessageHandlers, newId} from '../helpers/utils';
 import {
   Message,
+  FeedbackRating,
   CustomerMetadata,
   WidgetSettings,
   QuickReply,
@@ -139,6 +140,7 @@ type State = {
   shouldDisplayBranding: boolean;
   isMailIconClicked: boolean;
   isAssistantSidebarOpen: boolean;
+  headerHeight: number;
   isContactFormSubmitted: boolean;
   firstName: string;
   lastName: string;
@@ -155,8 +157,13 @@ type State = {
 
 class ChatWindow extends React.Component<Props, State> {
   scrollToEl: any = null;
+  headerObserver: {
+    observe: (element: Element) => void;
+    disconnect: () => void;
+  } | null = null;
   avatarRequest: AbortController | null = null;
   messageRequest: AbortController | null = null;
+  feedbackRequests = new Map<string, AbortController>();
   avatarTimeout: ReturnType<typeof setTimeout> | null = null;
   subscriptions: Array<() => void> = [];
   logger: Logger;
@@ -214,6 +221,7 @@ class ChatWindow extends React.Component<Props, State> {
       shouldDisplayBranding: false,
       isMailIconClicked: false,
       isAssistantSidebarOpen: false,
+      headerHeight: 0,
       isContactFormSubmitted: false,
       firstName: null,
       lastName: null,
@@ -253,6 +261,14 @@ class ChatWindow extends React.Component<Props, State> {
         customer_id: m.role === 'user' ? 'customer' : undefined,
         user_id: m.role === 'assistant' ? 1 : undefined, // Use number for user_id
         created_at: m.timestamp,
+        ...(typeof m.feedbackMessageId === 'string' &&
+        m.feedbackMessageId.length <= 255
+          ? {feedbackMessageId: m.feedbackMessageId}
+          : {}),
+        ...(m.feedbackRating === 'THUMBS_UP' ||
+        m.feedbackRating === 'THUMBS_DOWN'
+          ? {feedbackRating: m.feedbackRating}
+          : {}),
         deliveryStatus:
           m.role === 'user' && m.deliveryStatus === 'failed'
             ? 'failed'
@@ -449,6 +465,9 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   componentWillUnmount() {
+    this.headerObserver?.disconnect();
+    this.feedbackRequests.forEach((request) => request.abort());
+    this.feedbackRequests.clear();
     if (this.messageRequest) this.messageRequest.abort();
     if (this.avatarRequest) this.avatarRequest.abort();
     if (this.avatarTimeout) clearTimeout(this.avatarTimeout);
@@ -614,8 +633,84 @@ class ChatWindow extends React.Component<Props, State> {
       content: m.body || '',
       timestamp: m.created_at || new Date().toISOString(),
       deliveryStatus: m.deliveryStatus === 'failed' ? 'failed' : undefined,
+      ...(m.feedbackMessageId ? {feedbackMessageId: m.feedbackMessageId} : {}),
+      ...(m.feedbackRating ? {feedbackRating: m.feedbackRating} : {}),
     }));
     if (this.usesBrowserStorage()) saveChatHistory(key, stored);
+  };
+
+  handleMessageFeedback = async (id: string, rating: FeedbackRating) => {
+    const message = this.state.messages.find((entry) => entry.id === id);
+    if (
+      !message ||
+      isCustomerMessage(message) ||
+      message.type === 'bot' ||
+      !this.look().messages.hasFeedback ||
+      message.feedbackRating ||
+      this.feedbackRequests.has(id) ||
+      (rating !== 'THUMBS_UP' && rating !== 'THUMBS_DOWN')
+    )
+      return;
+
+    const controller = new AbortController();
+    this.feedbackRequests.set(id, controller);
+    const key = this.conversationKey();
+    const update = (feedback: Partial<Message>, complete?: () => void) => {
+      if (controller.signal.aborted) return;
+      this.setState(
+        (state) => ({
+          messages: state.messages.map((entry) =>
+            entry.id === id ? {...entry, ...feedback} : entry
+          ),
+        }),
+        complete
+      );
+    };
+    const finish = (ok: boolean) => {
+      update(
+        {
+          feedbackPending: false,
+          feedbackError: !ok,
+          ...(ok ? {feedbackRating: rating} : {}),
+        },
+        () => {
+          this.feedbackRequests.delete(id);
+          if (!ok) return;
+          if (key && !this.state.isSending)
+            this.saveMessages(key, this.state.messages);
+          this.emit('message:feedback', {
+            messageId: message.feedbackMessageId || id,
+            rating,
+          });
+        }
+      );
+    };
+
+    // The inHotel backend requires an actual persisted server message ID.
+    // Generic agents can receive feedback via the page's callback.
+    if (!this.props.inboxId || !message.feedbackMessageId) {
+      finish(true);
+      return;
+    }
+    update({feedbackPending: true, feedbackError: false});
+    try {
+      const response = await fetch(
+        'https://backend.inhotel.io/api/messages/feedback',
+        {
+          method: 'POST',
+          credentials: 'omit',
+          signal: controller.signal,
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({messageId: message.feedbackMessageId, rating}),
+        }
+      );
+      const result = await response.json();
+      if (!response.ok || result?.status_code !== 0)
+        throw new Error('Feedback was not stored');
+      finish(true);
+    } catch (_) {
+      finish(false);
+    }
   };
 
   handleRetryMessage = (id: string) => {
@@ -690,7 +785,7 @@ class ChatWindow extends React.Component<Props, State> {
     const markFailed = (error: unknown) => {
       if (controller.signal.aborted) return;
       console.error('Failed to send message:', error);
-      const failedMessages = updatedMessages.map((m) =>
+      const failedMessages = this.state.messages.map((m) =>
         m.id === userMessage.id ? {...m, deliveryStatus: 'failed' as const} : m
       );
       this.setState({
@@ -716,7 +811,7 @@ class ChatWindow extends React.Component<Props, State> {
         // The message bubble renders the completed response.
         () => {},
         // onComplete
-        (finalText, contextId) => {
+        (finalText, contextId, feedbackMessageId) => {
           if (controller.signal.aborted) return;
           // Store contextId for future messages
           if (contextId) {
@@ -726,6 +821,7 @@ class ChatWindow extends React.Component<Props, State> {
 
           const assistantMessage: Message = {
             id: newId('assistant'),
+            ...(feedbackMessageId ? {feedbackMessageId} : {}),
             body: finalText,
             customer_id: undefined,
             user_id: 1, // Agent user (number type)
@@ -741,8 +837,11 @@ class ChatWindow extends React.Component<Props, State> {
           };
 
           const newMessages = [
-            ...remainingMessages,
-            {...userMessage, deliveryStatus: undefined},
+            ...this.state.messages.map((message) =>
+              message.id === userMessage.id
+                ? {...message, deliveryStatus: undefined}
+                : message
+            ),
             assistantMessage,
           ];
           this.setState({
@@ -801,6 +900,12 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   handleSelectQuickReply = ({text, action}: QuickReply) => {
+    const replies = this.getQuickReplies(this.state.messages);
+    const available = replies.length ? replies : this.suggestionReplies();
+    if (
+      !available.some((reply) => reply.action === action && reply.text === text)
+    )
+      return;
     this.handleSendMessage({
       body: text,
       metadata: {
@@ -825,7 +930,13 @@ class ChatWindow extends React.Component<Props, State> {
       message.quick_replies || message.metadata?.quick_replies || [];
 
     return replies.filter(
-      (reply: any): reply is QuickReply => !!reply.text && !!reply.action
+      (reply: any): reply is QuickReply =>
+        !!reply?.text &&
+        !!reply?.action &&
+        !messages.some(
+          (previous) =>
+            isCustomerMessage(previous) && previous.body === reply.text
+        )
     );
   };
 
@@ -862,6 +973,22 @@ class ChatWindow extends React.Component<Props, State> {
 
         return {...msg, body: shorten(body, MAX_CHARS)};
       });
+  };
+
+  observeHeader = (element: HTMLDivElement | null) => {
+    this.headerObserver?.disconnect();
+    if (!element) return;
+    const measure = () => {
+      const headerHeight = element.offsetHeight;
+      if (headerHeight !== this.state.headerHeight)
+        this.setState({headerHeight});
+    };
+    measure();
+    const Observer = (window as any).ResizeObserver;
+    if (typeof Observer === 'function') {
+      this.headerObserver = new Observer(measure);
+      this.headerObserver.observe(element);
+    }
   };
 
   setAssistantSidebar = (isAssistantSidebarOpen: boolean) => {
@@ -1221,7 +1348,7 @@ class ChatWindow extends React.Component<Props, State> {
           flexDirection: 'column',
           ...(sidebarOpen
             ? {
-                '@media screen and (min-width: 700px)': {
+                '@media screen and (min-width: 680px)': {
                   flexDirection: desktopDirection,
                 },
               }
@@ -1254,10 +1381,11 @@ class ChatWindow extends React.Component<Props, State> {
             flex: sidebarOpen ? '0 0 auto' : 1,
             ...(sidebarOpen
               ? {
-                  '@media screen and (min-width: 700px)': {
+                  '@media screen and (min-width: 680px)': {
                     height: '100%',
                     flex: 1,
                     minWidth: 0,
+                    borderRadius: values?.window_border_radius || '16px',
                   },
                 }
               : {}),
@@ -1265,22 +1393,24 @@ class ChatWindow extends React.Component<Props, State> {
             overflow: 'hidden',
           }}
         >
-          <ChatHeader
-            header={look.header}
-            ui={ui}
-            canClose={isCloseable && !this.isOnDeprecatedVersion()}
-            onClose={this.emitCloseWindow}
-            showAgentAvailability={showAgentAvailability}
-            hasAvailableAgents={hasAvailableAgents}
-            agentAvailableText={agentAvailableText}
-            agentUnavailableText={agentUnavailableText}
-          />
+          <Box ref={this.observeHeader} sx={{flexShrink: 0}}>
+            <ChatHeader
+              header={look.header}
+              ui={ui}
+              canClose={isCloseable && !this.isOnDeprecatedVersion()}
+              onClose={this.emitCloseWindow}
+              showAgentAvailability={showAgentAvailability}
+              hasAvailableAgents={hasAvailableAgents}
+              agentAvailableText={agentAvailableText}
+              agentUnavailableText={agentUnavailableText}
+            />
+          </Box>
 
           <Box
             sx={{
               display: sidebarOpen ? 'none' : 'flex',
               ...(sidebarOpen
-                ? {'@media screen and (min-width: 700px)': {display: 'flex'}}
+                ? {'@media screen and (min-width: 680px)': {display: 'flex'}}
                 : {}),
               flex: 1,
               minHeight: 0,
@@ -1305,6 +1435,7 @@ class ChatWindow extends React.Component<Props, State> {
                 isSuggestions={!replies.length && offered.length > 0}
                 onSelectReply={this.handleSelectQuickReply}
                 onRetryMessage={this.handleRetryMessage}
+                onFeedback={this.handleMessageFeedback}
                 canRetry={!isSending && !!this.agentAddress()}
                 scrollRef={(el) => (this.scrollToEl = el)}
                 look={look.messages}
@@ -1391,7 +1522,6 @@ class ChatWindow extends React.Component<Props, State> {
                 px={'20px'}
                 sx={{
                   bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
-                  marginTop: '2px',
                   flexShrink: 0,
                 }}
                 data-component="Contact"
@@ -1419,7 +1549,7 @@ class ChatWindow extends React.Component<Props, State> {
                 bg: ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)',
                 display: sidebarOpen ? 'none' : 'flex',
                 ...(sidebarOpen
-                  ? {'@media screen and (min-width: 700px)': {display: 'flex'}}
+                  ? {'@media screen and (min-width: 680px)': {display: 'flex'}}
                   : {}),
                 justifyContent: 'space-evenly',
                 color:
@@ -1467,6 +1597,7 @@ class ChatWindow extends React.Component<Props, State> {
             avatarURL={assistantAvatarURL}
             ui={ui}
             side={sidebarSide}
+            headerHeight={this.state.headerHeight}
             onClose={() => this.setAssistantSidebar(false)}
           />
         )}

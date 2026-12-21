@@ -394,13 +394,12 @@ const ChatFooterEmail = ({
                       placeItems: 'center',
                       p: 0,
                       lineHeight: 0,
-                      transition: 'background-color 0.2s, color 0.2s',
-                      '&:hover, &:focus-visible': {
-                        bg: 'background',
-                        color: 'primary',
-                      },
+                      '& > svg': {transition: 'transform 0.2s'},
+                      '&:hover > svg': {transform: 'scale(1.1)'},
                       '&:focus-visible': {outline: '2px solid currentColor'},
-                      '&:active': {bg: 'background', color: 'primary'},
+                      '@media (prefers-reduced-motion: reduce)': {
+                        '& > svg': {transition: 'none'},
+                      },
                     }}
                   >
                     <MailIcon />

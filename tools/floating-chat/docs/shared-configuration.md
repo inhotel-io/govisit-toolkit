@@ -254,8 +254,9 @@ Click or tap the assistant’s avatar in a message to open its sidecar. On a wid
 viewport, it expands alongside the chat, toward the center of the page. On
 narrow screens, the assistant details replace the conversation area until the
 visitor closes them. Click the message or details avatar again, or press
-Escape, to close the sidecar. The sidebar uses the selected
-agent’s name, role, organization and description, with card values as fallbacks.
+Escape, to close the sidecar. The sidecar uses the selected agent’s name, role,
+organization, cover image and biography. The inHotel metadata extension supplies
+`background_image_url` and `bio`. Other cards fall back to their public description.
 The optional `description_text` in an `agents` entry supports localized profile
 descriptions. Set `assistant_sidebar_enabled: false` to disable the sidebar, and
 use `assistant_sidebar_background_color` and `assistant_sidebar_text_color` to

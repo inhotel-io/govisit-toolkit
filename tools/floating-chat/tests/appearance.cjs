@@ -1713,7 +1713,9 @@ test('the chat can still be closed when the header is left out', () => {
 test('the message list takes its colours and its parts from the look', () => {
   const plain = html(chat({appearance: whole()}, {messages: conversation()}));
   assert.match(plain, /data-avatar-state=/);
-  assert.equal(count(plain, /class="btn_up_down"/g), 0);
+  assert.equal(count(plain, /data-message-feedback="true"/g), 1);
+  assert.match(plain, /aria-label="Thumbs up"/);
+  assert.match(plain, /aria-label="Thumbs down"/);
   assert.equal(count(plain, /<time/g), 1);
   assert.match(plain, /background-color:#F5F5F5/);
 
@@ -1735,7 +1737,7 @@ test('the message list takes its colours and its parts from the look', () => {
     )
   );
   assert.doesNotMatch(styled, /data-avatar-state=/);
-  assert.equal(count(styled, /class="btn_up_down"/g), 0);
+  assert.doesNotMatch(styled, /data-message-feedback="true"/);
   assert.equal(count(styled, /<time/g), 0);
   assert.match(styled, /background-color:#EEF2FF/);
   assert.match(styled, /background-color:#0B6E4F/);
@@ -1855,28 +1857,23 @@ const offering = (messages = {}) => {
   };
 };
 
-test('a question the chat offers is drawn as the guest’s own message', () => {
+test('suggested questions are distinct from static sent guest messages', () => {
   const {before, after} = offering();
   const question = bubbleLook(declared(before, QUESTION_BUTTON));
-  assert.deepEqual(question, bubbleLook(declared(after, GUEST_BUBBLE)));
-  // As the guest's messages are: white on the accent colour, round, at most
-  // four fifths of the list wide.
-  assert.equal(colour(question.fill), ACCENT);
-  assert.equal(colour(question.text), '#fff');
+  const message = bubbleLook(declared(after, GUEST_BUBBLE));
+  assert.equal(question.fill, 'transparent');
+  assert.equal(colour(message.fill), ACCENT);
   assert.equal(question.corners, '16px');
   assert.equal(question.width, '80%');
+  assert.doesNotMatch(after, QUESTION_BUTTON);
 });
 
-test('a question follows the colour the look gives the guest’s messages', () => {
-  for (const [guestBubbleColor, text] of [
-    ['#FFF4CC', '#141414'],
-    ['#1F2937', '#fff'],
-  ]) {
-    const {before, after} = offering({guestBubbleColor});
-    const question = bubbleLook(declared(before, QUESTION_BUTTON));
-    assert.deepEqual(question, bubbleLook(declared(after, GUEST_BUBBLE)));
-    assert.equal(colour(question.fill), guestBubbleColor);
-    assert.equal(colour(question.text), text);
+test('a suggested question uses the guest message color as its outline', () => {
+  for (const guestBubbleColor of ['#FFF4CC', '#1F2937']) {
+    const {before} = offering({guestBubbleColor});
+    const {values} = declared(before, QUESTION_BUTTON);
+    assert.equal(colour(values['border-color']), guestBubbleColor);
+    assert.equal(values['background-color'], 'transparent');
   }
 });
 
@@ -1885,7 +1882,7 @@ test('a question is still a button: in the chat’s own type, and it answers the
   const {name, values} = declared(before, QUESTION_BUTTON);
   // A button has a frame, a type and a centred text of its own; the question
   // takes the chat's.
-  assert.equal(values.border, '0');
+  assert.equal(values.border, '1px solid');
   assert.equal(values['font-family'], 'inherit');
   assert.equal(values['line-height'], 'inherit');
   assert.equal(values['text-align'], 'left');
@@ -1911,9 +1908,13 @@ test('a reply the assistant offers is drawn the same way', () => {
       }
     )
   );
-  assert.deepEqual(
-    bubbleLook(declared(markup, buttonSaying('Book a table'))),
-    bubbleLook(declared(markup, GUEST_BUBBLE))
+  assert.equal(
+    bubbleLook(declared(markup, buttonSaying('Book a table'))).fill,
+    'transparent'
+  );
+  assert.notEqual(
+    bubbleLook(declared(markup, GUEST_BUBBLE)).fill,
+    'transparent'
   );
 });
 
@@ -4065,7 +4066,7 @@ test('assistant avatar toggles the localized sidebar with the selected identity'
       opened.indexOf('data-component="Branding"') ||
       !opened.includes('data-component="Branding"')
   );
-  assert.match(opened, /min-width:700px/);
+  assert.match(opened, /min-width:680px/);
   assert.match(opened, /Hotelové služby/);
   assert.match(opened, /Skrýt podrobnosti o asistentovi/);
   assert.equal(reads, 1);

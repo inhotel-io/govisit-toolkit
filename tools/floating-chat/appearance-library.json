@@ -151,7 +151,7 @@
           "name": "has_feedback",
           "type": "boolean",
           "default": true,
-          "description": "Reserved for feedback integration; the floating widget hides feedback controls until votes can be delivered."
+          "description": "Display positive and negative feedback controls on completed assistant replies."
         },
         {
           "name": "has_timestamps",

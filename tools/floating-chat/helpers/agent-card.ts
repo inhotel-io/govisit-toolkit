@@ -33,6 +33,8 @@ export type AgentCard = {
   personName?: string;
   role?: string;
   organization?: string;
+  bio?: string;
+  backgroundImageUrl?: string;
   description: string | null;
   iconUrl: string | null;
   // Whether the agent streams its replies.
@@ -159,7 +161,15 @@ export function parseAgentCard(
   const extensions = Array.isArray(capabilities.extensions)
     ? capabilities.extensions
     : [];
+  const metadata = extensions.find(
+    (extension) =>
+      isRecord(extension) &&
+      extension.uri ===
+        'https://www.inhotel.io/agents/extensions/inhotel-metadata' &&
+      isRecord(extension.params)
+  );
   const identity =
+    metadata?.params ||
     extensions
       .map((extension) =>
         isRecord(extension) && isRecord(extension.params)
@@ -174,8 +184,14 @@ export function parseAgentCard(
           params.position ||
           params.jobTitle ||
           params.organization
-      ) || {};
+      ) ||
+    {};
   const personName = text(identity.displayName || identity.fullName, TEXT_MAX);
+  const bio = text(identity.bio, DESCRIPTION_MAX);
+  const backgroundImageUrl = addressInCard(
+    identity.background_image_url || identity.backgroundImageUrl,
+    cardUrl
+  );
   const role = text(
     identity.role || identity.position || identity.jobTitle,
     TEXT_MAX
@@ -198,6 +214,8 @@ export function parseAgentCard(
     ...(personName ? {personName} : {}),
     ...(role ? {role} : {}),
     ...(organization ? {organization} : {}),
+    ...(bio ? {bio} : {}),
+    ...(backgroundImageUrl ? {backgroundImageUrl} : {}),
     description: text(card.description, DESCRIPTION_MAX),
     iconUrl: addressInCard(card.iconUrl, cardUrl),
     streaming: capabilities.streaming === true,

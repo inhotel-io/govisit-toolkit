@@ -210,7 +210,10 @@ below against it.
 | `Branding` | The "Powered by" line at the bottom. | `texts`, `name`, `link_url` |
 <!-- library:end -->
 
-The `has_feedback` value is reserved for a future feedback integration. The floating widget hides rating controls until votes can be delivered.
+The `has_feedback` value controls thumbs-up/down buttons on completed assistant replies.
+inHotel replies with a server message ID submit feedback to the inHotel API.
+Other replies record the selection in the widget and can notify the embedding
+page through the optional `onMessageFeedback({messageId, rating})` callback.
 
 A profile starts at the element named `root`, a `FloatingChat`. A prop that
 takes a component is a slot: its value is the name of another element. The

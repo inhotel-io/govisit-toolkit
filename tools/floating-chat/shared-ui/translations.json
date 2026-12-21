@@ -35,7 +35,10 @@
     "offer_position_text": "Offer {current} of {total}",
     "assistant_sidebar_title_text": "About the assistant",
     "open_assistant_sidebar_text": "Show assistant details",
-    "close_assistant_sidebar_text": "Hide assistant details"
+    "close_assistant_sidebar_text": "Hide assistant details",
+    "message_feedback_positive_text": "Thumbs up",
+    "message_feedback_negative_text": "Thumbs down",
+    "message_feedback_failed_text": "Feedback could not be sent. Try again."
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -73,7 +76,10 @@
     "offer_position_text": "Nabídka {current} z {total}",
     "assistant_sidebar_title_text": "O asistentovi",
     "open_assistant_sidebar_text": "Zobrazit podrobnosti o asistentovi",
-    "close_assistant_sidebar_text": "Skrýt podrobnosti o asistentovi"
+    "close_assistant_sidebar_text": "Skrýt podrobnosti o asistentovi",
+    "message_feedback_positive_text": "Palec nahoru",
+    "message_feedback_negative_text": "Palec dolů",
+    "message_feedback_failed_text": "Zpětnou vazbu se nepodařilo odeslat. Zkuste to znovu."
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -111,7 +117,10 @@
     "offer_position_text": "Angebot {current} von {total}",
     "assistant_sidebar_title_text": "Über den Assistenten",
     "open_assistant_sidebar_text": "Assistentendetails anzeigen",
-    "close_assistant_sidebar_text": "Assistentendetails ausblenden"
+    "close_assistant_sidebar_text": "Assistentendetails ausblenden",
+    "message_feedback_positive_text": "Daumen hoch",
+    "message_feedback_negative_text": "Daumen runter",
+    "message_feedback_failed_text": "Feedback konnte nicht gesendet werden. Bitte erneut versuchen."
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -149,7 +158,10 @@
     "offer_position_text": "Offre {current} sur {total}",
     "assistant_sidebar_title_text": "À propos de l’assistant",
     "open_assistant_sidebar_text": "Afficher les détails de l’assistant",
-    "close_assistant_sidebar_text": "Masquer les détails de l’assistant"
+    "close_assistant_sidebar_text": "Masquer les détails de l’assistant",
+    "message_feedback_positive_text": "Pouce levé",
+    "message_feedback_negative_text": "Pouce baissé",
+    "message_feedback_failed_text": "Le retour n’a pas pu être envoyé. Réessayez."
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -187,6 +199,9 @@
     "offer_position_text": "Oferta {current} de {total}",
     "assistant_sidebar_title_text": "Acerca del asistente",
     "open_assistant_sidebar_text": "Mostrar detalles del asistente",
-    "close_assistant_sidebar_text": "Ocultar detalles del asistente"
+    "close_assistant_sidebar_text": "Ocultar detalles del asistente",
+    "message_feedback_positive_text": "Me gusta",
+    "message_feedback_negative_text": "No me gusta",
+    "message_feedback_failed_text": "No se pudo enviar la opinión. Inténtalo de nuevo."
   }
 }
