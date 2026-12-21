@@ -4499,6 +4499,11 @@ test('language selection is accessible and independent of the information panel'
   assert.match(menu, /id="chatLanguagePanel"/);
   assert.match(menu, /aria-pressed="true" lang="en"/);
   assert.match(menu, /aria-pressed="false" lang="cs"/);
+  assert.equal(count(menu, /data-component="LanguageSelectionMark"/g), 1);
+  assert.match(
+    menu,
+    /<button[^>]*aria-pressed="true" lang="en"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+  );
   const languages = [
     ...menu.matchAll(
       /<button[^>]*aria-pressed="(?:true|false)" lang="([a-z]+)"/g
@@ -4512,6 +4517,14 @@ test('language selection is accessible and independent of the information panel'
   instance.selectLocale('cs');
   assert.deepEqual(selections, ['cs']);
   assert.doesNotMatch(html(instance), /id="chatLanguagePanel"/);
+  const changed = html(
+    chat({...instance.props, locale: 'cs'}, {headerPanel: 'language'})
+  );
+  assert.equal(count(changed, /data-component="LanguageSelectionMark"/g), 1);
+  assert.match(
+    changed,
+    /<button[^>]*aria-pressed="true" lang="cs"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+  );
 });
 
 test('the launcher wires the profile into its settings and the iframe configuration', () => {

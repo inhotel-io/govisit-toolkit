@@ -323,7 +323,7 @@ const ChatHeader = ({
                     onClick={() => onSelectLocale(language)}
                     sx={{
                       display: 'grid',
-                      gridTemplateColumns: '22px minmax(0, 1fr) auto',
+                      gridTemplateColumns: '22px minmax(0, 1fr) auto 16px',
                       alignItems: 'center',
                       gap: '8px',
                       textAlign: 'start',
@@ -358,6 +358,22 @@ const ChatHeader = ({
                     >
                       {language.toUpperCase()}
                     </Text>
+                    {language === currentLanguage && (
+                      <svg
+                        data-component="LanguageSelectionMark"
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 8l3.2 3.2L13 4.5" />
+                      </svg>
+                    )}
                   </Button>
                 ))}
         </Box>
