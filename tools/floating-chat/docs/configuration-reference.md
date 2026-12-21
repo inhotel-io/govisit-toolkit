@@ -18,6 +18,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `accent_color` | `color` | Shared accent | Existing profile or legacy primary color. Fallback #465EA4. | `primaryColor`, `primary_color` |
 | `body_background_color` | `color` | Chat content background | Light #FFFFFF. Dark #111827. | — |
 | `body_text_color` | `color` | Chat foreground | Light #141414. Dark #E5E7EB. | — |
+| `selection_background_color` | `color` | Background color of highlighted text. | Host page selection background when configured, otherwise the browser default. | — |
+| `selection_text_color` | `color` | Foreground color of highlighted text. | Host page selection foreground when configured, otherwise the browser default. | — |
 | `body_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
 | `window_border_radius` | `dimension` | Window corner radius | 16px for the floating window. | — |
 | `font_family` | `font_family` | Base UI font family. | Existing system sans-serif stack. | — |

@@ -1321,6 +1321,9 @@ class ChatWindow extends React.Component<Props, State> {
               font_family: 'fontFamily',
             }),
             colorScheme: ui?.mode || 'light',
+            '--floating-chat-selection-background':
+              values?.selection_background_color,
+            '--floating-chat-selection-text': values?.selection_text_color,
           } as React.CSSProperties
         }
       >

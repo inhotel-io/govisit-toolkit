@@ -155,6 +155,7 @@ type State = {
   // assistant the page shows.
   embed: unknown;
   sharedConfiguration: unknown;
+  hostSelection: unknown;
   sharedMode: 'light' | 'dark' | null;
   sharedAgent: any;
   // Whether the assistant's profile is being read right now.
@@ -192,6 +193,7 @@ class Wrapper extends React.Component<Props, State> {
       profile: null,
       embed: null,
       sharedConfiguration: null,
+      hostSelection: null,
       sharedMode: null,
       sharedAgent: null,
       isReadingProfile: false,
@@ -398,6 +400,11 @@ class Wrapper extends React.Component<Props, State> {
     const isAnotherAssistant =
       config.inbox !== next.inbox || config.agentCard !== next.agentCard;
     const hasShared = isRecord(payload) && 'sharedConfiguration' in payload;
+    const hasHostSelection = isRecord(payload) && 'hostSelection' in payload;
+    const hostSelection =
+      hasHostSelection && isRecord(payload.hostSelection)
+        ? payload.hostSelection
+        : {};
     const sharedAgent =
       isRecord(payload) && payload.sharedAgent
         ? uiConfig.sanitize({agents: [payload.sharedAgent]}).agents?.[0]
@@ -416,6 +423,16 @@ class Wrapper extends React.Component<Props, State> {
       sharedConfiguration: hasShared
         ? uiConfig.sanitize(payload.sharedConfiguration, false)
         : state.sharedConfiguration,
+      hostSelection: hasHostSelection
+        ? uiConfig.sanitize(
+            {
+              selection_background_color:
+                hostSelection.selection_background_color,
+              selection_text_color: hostSelection.selection_text_color,
+            },
+            false
+          )
+        : state.hostSelection,
       sharedMode:
         hasShared &&
         (payload.sharedMode === 'light' || payload.sharedMode === 'dark')
@@ -461,7 +478,10 @@ class Wrapper extends React.Component<Props, State> {
         : this.state.profile);
     const initialProfile = profileFor(profileLocale);
     const shared = uiConfig.overlay(
-      uiConfig.sanitize(initialProfile?.configuration, false),
+      uiConfig.overlay(
+        uiConfig.sanitize(this.state.hostSelection, false),
+        uiConfig.sanitize(initialProfile?.configuration, false)
+      ),
       uiConfig.sanitize(this.state.sharedConfiguration, false)
     );
     const selected =

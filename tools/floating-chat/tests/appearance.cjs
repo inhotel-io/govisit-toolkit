@@ -3740,6 +3740,63 @@ test('the host resolves theme variants and passes localized configuration throug
   );
 });
 
+test('text selection uses host colors unless a profile or embed overrides them', () => {
+  const doc = {body: {}};
+  let selection = {
+    backgroundColor: 'rgba(0, 0, 0, 0)',
+    color: 'rgb(10, 20, 30)',
+  };
+  const hostSelection = bundledLauncherHandler(
+    'hostSelection',
+    {},
+    {
+      sharedUI: uiConfig,
+      getComputedStyle: (_, pseudo) =>
+        pseudo ? selection : {color: 'rgb(10, 20, 30)'},
+    }
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(hostSelection(doc))), {});
+  selection.backgroundColor = 'rgb(25, 50, 75)';
+  assert.equal(hostSelection(doc).selection_text_color, 'rgb(10, 20, 30)');
+  selection = {backgroundColor: 'rgb(25, 50, 75)', color: 'rgb(220, 230, 240)'};
+  const host = JSON.parse(JSON.stringify(hostSelection(doc)));
+  assert.deepEqual(host, {
+    selection_background_color: 'rgb(25, 50, 75)',
+    selection_text_color: 'rgb(220, 230, 240)',
+  });
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+  wrapper.logger = {debug() {}};
+  wrapper.handleConfigUpdate({
+    hostSelection: {...host, body_text_color: '#123456'},
+  });
+  const values = () => wrapper.resolveLook().appearance.ui.values;
+  assert.equal(
+    values().selection_background_color,
+    host.selection_background_color
+  );
+  assert.equal(values().selection_text_color, host.selection_text_color);
+  assert.equal(values().body_text_color, undefined);
+  wrapper.state.profile = {
+    ...profile(),
+    configuration: {
+      selection_background_color: {light: '#345678', dark: '#123456'},
+    },
+  };
+  assert.equal(values().selection_background_color, '#345678');
+  wrapper.handleConfigUpdate({
+    sharedConfiguration: {selection_background_color: '#456789'},
+    sharedMode: 'dark',
+  });
+  const appearance = wrapper.resolveLook().appearance;
+  assert.equal(appearance.ui.values.selection_background_color, '#456789');
+  const markup = html(chat({appearance}));
+  assert.match(markup, /--floating-chat-selection-background:#456789/);
+  assert.match(markup, /--floating-chat-selection-text:rgb\(220, 230, 240\)/);
+  wrapper.handleConfigUpdate({hostSelection: {}});
+  assert.equal(values().selection_text_color, undefined);
+  assert.equal(values().selection_background_color, '#456789');
+});
+
 test('the shared configuration selects a stable agent and merges localized and themed overrides', () => {
   const first = 'https://example.com/concierge.json';
   const second = 'https://example.com/reservations.json';

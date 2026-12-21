@@ -120,6 +120,8 @@ and weight values, and the window supports a radius and box shadow. Unsafe URL
 functions, executable style content and invalid values are discarded. This
 is a typed style interface, with no arbitrary CSS injection.
 
+Text selection inside the chat follows the browser’s native selection styling and the host page’s general `::selection` colors when present. Use `selection_background_color` and `selection_text_color` for explicit theme-aware overrides in an appearance profile or embed configuration.
+
 ## Multiple agents
 
 An installation can describe multiple agents from the start, so the profile

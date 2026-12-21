@@ -1,5 +1,11 @@
 @import '~antd/dist/antd.css';
 
+/* Restore native selection styling, with optional host or profile colors. */
+::selection {
+  background-color: var(--floating-chat-selection-background, revert);
+  color: var(--floating-chat-selection-text, revert);
+}
+
 * {
   box-sizing: border-box;
 }

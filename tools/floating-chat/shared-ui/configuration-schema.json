@@ -295,6 +295,18 @@
       "description": "Chat foreground",
       "fallback": "Light #141414. Dark #E5E7EB."
     },
+    "selection_background_color": {
+      "type": "color",
+      "component": "Chat",
+      "description": "Background color of highlighted text.",
+      "fallback": "Host page selection background when configured, otherwise the browser default."
+    },
+    "selection_text_color": {
+      "type": "color",
+      "component": "Chat",
+      "description": "Foreground color of highlighted text.",
+      "fallback": "Host page selection foreground when configured, otherwise the browser default."
+    },
     "branding_text_color": {
       "type": "color",
       "component": "Branding",
