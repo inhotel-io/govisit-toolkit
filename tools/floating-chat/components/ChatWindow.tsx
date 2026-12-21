@@ -495,6 +495,8 @@ class ChatWindow extends React.Component<Props, State> {
         return this.logger.debug('Pong!');
       case 'contact:result':
         return this.handleContactResult(payload);
+      case 'chat:dismiss-header-panel':
+        return this.dismissHeaderPanel();
       default:
         return null;
     }
@@ -940,6 +942,23 @@ class ChatWindow extends React.Component<Props, State> {
     if (next === 'information') this.props.onReadAssistantDetails?.();
   };
 
+  dismissHeaderPanel = () => {
+    if (this.state.headerPanel) this.setState({headerPanel: null});
+  };
+
+  handleHeaderPanelOutsideClick = (event: React.MouseEvent<HTMLElement>) => {
+    if (!this.state.headerPanel) return;
+    const target = event.target as Element;
+    // The header controls handle their own toggles, and panel contents remain interactive.
+    if (
+      target.closest?.(
+        '#chatInformationPanel, #chatLanguagePanel, [aria-controls="chatInformationPanel"], [aria-controls="chatLanguagePanel"]'
+      )
+    )
+      return;
+    this.dismissHeaderPanel();
+  };
+
   selectLocale = (locale: string) => {
     this.props.onSelectLocale?.(locale);
     this.setState({headerPanel: null});
@@ -1293,9 +1312,9 @@ class ChatWindow extends React.Component<Props, State> {
     return (
       <Box
         id="widgetContainer"
+        onClickCapture={this.handleHeaderPanelOutsideClick}
         onKeyDown={(event) => {
-          if (event.key === 'Escape' && this.state.headerPanel)
-            this.setState({headerPanel: null});
+          if (event.key === 'Escape') this.dismissHeaderPanel();
         }}
         lang={locale}
         dir={direction}

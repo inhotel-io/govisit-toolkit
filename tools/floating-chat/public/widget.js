@@ -22900,6 +22900,18 @@ OD =
                 new URL(n.getIframeUrl()).origin
               );
             }),
+            (n.watchOutsideChatClick = function () {
+              if (!document.addEventListener) return ed;
+              var onClick = function (event) {
+                if (n.state.isOpen && n.state.isLoaded && n.iframeRef && event.target !== n.iframeRef) {
+                  n.send('chat:dismiss-header-panel', {});
+                }
+              };
+              document.addEventListener('click', onClick, true);
+              return function () {
+                document.removeEventListener('click', onClick, true);
+              };
+            }),
             (n.handleMessageReceived = function (e) {
               var t = n.props.onMessageReceived,
                 r = void 0 === t ? ed : t,
@@ -23221,6 +23233,7 @@ OD =
                         yD(window, this.postMessageHandlers),
                         zD(window, this.EVENTS, this.customEventHandlers),
                       ]),
+                      this.watchOutsideChatClick && this.subscriptions.push(this.watchOutsideChatClick()),
                       (this.storage = this.sharedConfig.browser_storage_mode === 'memory' ? Tq(window, {defaultType:'memory', openStateType:'memory'}) : Tq(window)),
                       (X = Bb(Bb({}, Qj(window)), b)),
                       (T = {

@@ -4680,6 +4680,66 @@ test('language selection is accessible and independent of the information panel'
   );
 });
 
+test('header panels dismiss on outside clicks and keep their own controls interactive', () => {
+  const instance = chat();
+  const click = (inside) =>
+    instance.handleHeaderPanelOutsideClick({
+      target: {closest: () => (inside ? {} : null)},
+    });
+  for (const panel of ['language', 'information']) {
+    instance.toggleHeaderPanel(panel);
+    click(true);
+    assert.equal(instance.state.headerPanel, panel);
+    // Clicking the toggle itself still closes it through its own handler.
+    instance.toggleHeaderPanel(panel);
+    assert.equal(instance.state.headerPanel, null);
+    instance.toggleHeaderPanel(panel);
+    click(false);
+    assert.equal(instance.state.headerPanel, null);
+    instance.toggleHeaderPanel(panel);
+    instance.dismissHeaderPanel();
+    assert.equal(instance.state.headerPanel, null);
+  }
+});
+
+test('the launcher forwards outside clicks only to its open, loaded iframe and removes the listener', () => {
+  const sent = [];
+  const listeners = {};
+  const frame = {};
+  const bridge = {
+    iframeRef: frame,
+    state: {isLoaded: true, isOpen: true},
+    send: (...args) => sent.push(args),
+  };
+  const watch = bundledLauncherHandler('watchOutsideChatClick', bridge, {
+    document: {
+      addEventListener(name, callback, capture) {
+        assert.equal(capture, true);
+        listeners[name] = callback;
+      },
+      removeEventListener(name, callback, capture) {
+        assert.equal(capture, true);
+        assert.equal(listeners[name], callback);
+        delete listeners[name];
+      },
+    },
+  });
+  const remove = watch();
+  listeners.click({target: frame});
+  bridge.state.isOpen = false;
+  listeners.click({target: {}});
+  bridge.state.isOpen = true;
+  bridge.state.isLoaded = false;
+  listeners.click({target: {}});
+  bridge.state.isLoaded = true;
+  listeners.click({target: {}});
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [
+    ['chat:dismiss-header-panel', {}],
+  ]);
+  remove();
+  assert.equal(listeners.click, undefined);
+});
+
 test('the launcher wires the profile into its settings and the iframe configuration', () => {
   for (const wiring of [
     // The bootstrap hands the named profile to the launcher component,
