@@ -170,8 +170,9 @@ An explicit script `data-agent-card-url` takes precedence over the global
 when present. Otherwise the widget selects `default_agent`, or the first valid
 agent when there is no matching code. Only that agent's card and messaging
 endpoint are used. The selected identity can supply a message avatar and
-localized ICU variables. The interactive agent selector and customized launcher
-are future UI features. A configuration with the original single card URL
+localized ICU variables. The interactive agent selector is a future UI feature.
+See [Launcher modes](../README.md#launcher-modes) for the standard and custom
+HTML launchers. A configuration with the original single card URL
 uses the same widget behavior as before.
 
 ## Maintenance

@@ -86,6 +86,14 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `open_chat_text` | `texts` | Accessible open control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget). | — |
 | `launcher_background_color` | `color` | Automatic launcher fill | Accent color. | — |
 | `launcher_icon_color` | `color` | Automatic launcher foreground | White (#FFFFFF). | — |
+| `launcher_mode` | `basic`, `flexible` | Basic creates a standard bottom-right launcher. Flexible connects explicit HTML launcher links to the chat window. | Omit to preserve the existing automatic launcher and its legacy customization. | — |
+| `launcher_size` | `dimension` | Launcher width and height in pixels (32 to 88 px). | 60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set. | — |
+| `launcher_closed_icon` | `chat`, `bubbles`, `message`, `sparkle`, `concierge`, `headset`, `avatar`, `custom` | Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar. | Keep the image in the HTML launcher. | — |
+| `launcher_closed_image_url` | `url` | Custom Flexible launcher image URL. | Use the image in the HTML launcher. | — |
+| `launcher_open_icon` | `close`, `same`, `mask` | Visual treatment of the Flexible launcher image when chat is open. | Keep the closed image. | — |
+| `launcher_border_radius` | `dimension` | Flexible launcher image corner radius. | Keep the radius from the HTML launcher. | — |
+| `launcher_label_source` | `none`, `name`, `role`, `custom` | Flexible launcher label source. | Keep the label in the HTML launcher. | — |
+| `launcher_label_text` | `texts` | Localized custom label for a Flexible launcher. | Keep the label in the HTML launcher. | — |
 | `launcher_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
 
 ## Messages
@@ -226,7 +234,7 @@ Each object in `ads` uses the following fields.
 
 ## Existing Floating Chat installation options
 
-The existing community and managed embed options below continue to work. The shared configuration registry will gain additional launcher and context capabilities in later stages.
+The existing community and managed embed options below continue to work. Omitting `launcher_mode` preserves the existing automatic launcher behavior.
 
 | Option | Type | Default or fallback | Purpose |
 | --- | --- | --- | --- |
@@ -246,4 +254,4 @@ The existing community and managed embed options below continue to work. The sha
 | `onChatLoaded`, `onChatOpened`, `onChatClosed`, `onMessageSent`, `onMessageReceived` | JavaScript functions | No callback | Lifecycle and conversation events |
 | `onContactFormSubmit` | JavaScript function | No custom handler | Receive contact submissions for an external agent |
 
-Use `data-agent-card-url` and `data-appearance-profile` on the launcher script for a concise managed embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available.
+Use `data-agent-card-url`, `data-appearance-profile`, and optionally `data-launcher-mode="basic"` or `data-launcher-mode="flexible"` on the launcher script for a concise embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available. See [Launcher modes](../README.md#launcher-modes) for Flexible HTML triggers.

@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const {createUIConfig} = require('../shared-ui/configuration');
+const {createLauncherModes} = require('../shared-ui/launcher-modes');
 const schema = require('../shared-ui/configuration-schema.json');
 const catalog = require('../shared-ui/translations.json');
 const file = path.join(__dirname, '../public/widget.js');
@@ -10,7 +11,9 @@ const start = '    // shared-ui:start';
 const end = '    // shared-ui:end';
 const block = `${start}\n    var sharedUI = (${createUIConfig.toString()})(${JSON.stringify(
   schema
-)}, ${JSON.stringify(catalog)});\n${end}`;
+)}, ${JSON.stringify(
+  catalog
+)});\n    var launcherModes = (${createLauncherModes.toString()})();\n${end}`;
 const before = fs.readFileSync(file, 'utf8');
 const after = before.includes(start)
   ? before.slice(0, before.indexOf(start)) +

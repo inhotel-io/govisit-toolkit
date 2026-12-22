@@ -6,7 +6,7 @@
     "build": "next build",
     "prettier": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
     "start": "next start -p ${PORT:-3000}",
-    "test": "npm run check:configuration && npm run test:security && node tests/appearance.cjs && node tests/agent.cjs && node tests/smoke.cjs",
+    "test": "npm run check:configuration && npm run test:security && node --test tests/launcher-modes.cjs && node tests/appearance.cjs && node tests/agent.cjs && node tests/smoke.cjs",
     "agent:echo": "node dev/echo-agent.cjs",
     "test:security": "node tests/security.cjs",
     "check:configuration": "node scripts/sync-ui-config.cjs --check && node scripts/sync-configuration-reference.cjs --check"

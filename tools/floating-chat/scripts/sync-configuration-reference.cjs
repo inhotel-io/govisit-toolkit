@@ -61,7 +61,7 @@ const page =
       table(schema.agent_fields, true),
     '## Ad entries\n\nEach object in `ads` uses the following fields.\n\n' +
       table(schema.ad_fields, true),
-    '## Existing Floating Chat installation options\n\nThe existing community and managed embed options below continue to work. The shared configuration registry will gain additional launcher and context capabilities in later stages.\n\n' +
+    '## Existing Floating Chat installation options\n\nThe existing community and managed embed options below continue to work. Omitting `launcher_mode` preserves the existing automatic launcher behavior.\n\n' +
       [
         '| Option | Type | Default or fallback | Purpose |',
         '| --- | --- | --- | --- |',
@@ -81,7 +81,7 @@ const page =
         '| `onChatLoaded`, `onChatOpened`, `onChatClosed`, `onMessageSent`, `onMessageReceived` | JavaScript functions | No callback | Lifecycle and conversation events |',
         '| `onContactFormSubmit` | JavaScript function | No custom handler | Receive contact submissions for an external agent |',
       ].join('\n'),
-    'Use `data-agent-card-url` and `data-appearance-profile` on the launcher script for a concise managed embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available.',
+    'Use `data-agent-card-url`, `data-appearance-profile`, and optionally `data-launcher-mode="basic"` or `data-launcher-mode="flexible"` on the launcher script for a concise embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available. See [Launcher modes](../README.md#launcher-modes) for Flexible HTML triggers.',
   ].join('\n\n') + '\n';
 if (process.argv.includes('--check')) {
   if (

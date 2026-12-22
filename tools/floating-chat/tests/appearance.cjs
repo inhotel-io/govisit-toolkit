@@ -4808,11 +4808,11 @@ test('the launcher wires the profile into its settings and the iframe configurat
     // The button is drawn as the profile has it: not at all, or with its
     // picture, unless the page's own embed says otherwise.
     /launcher: this\.state\.launcher,/,
-    /O = t\.hideToggleButton \|\| !1 === e\.launcher,/,
-    /c = t\.iconVariant \|\| \(e\.launcher && e\.launcher\.icon\) \|\| void 0,/,
+    /O = t\.launcherMode === 'flexible' \|\| \(!basic && \(t\.hideToggleButton \|\| !1 === e\.launcher\)\),/,
+    /c = basic \? void 0 : t\.iconVariant \|\| \(e\.launcher && e\.launcher\.icon\) \|\| void 0,/,
     /iconVariant: br,/,
     // and the greeting shows above it when the profile asks for that.
-    /a\.popUpInitialMessage \|\|\s*!\(!n\.state\.launcher \|\| !0 !== n\.state\.launcher\.preview\),/,
+    /a\.launcherMode !== 'flexible' && \(a\.popUpInitialMessage \|\|\s*!\(!n\.state\.launcher \|\| !0 !== n\.state\.launcher\.preview\)\),/,
   ]) {
     assert.match(launcher, wiring);
   }

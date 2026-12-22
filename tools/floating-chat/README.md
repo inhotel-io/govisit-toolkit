@@ -142,6 +142,37 @@ The script's `data-agent-card-url` takes precedence over
 `window.FloatingChatWindow.config.agent_card_url`. It must be an `https`
 address, or `http` on `localhost`.
 
+### Launcher modes
+
+Select `basic` or `flexible` using `data-launcher-mode` on the script or
+`launcher_mode` in `window.FloatingChatWindow.config`. The script attribute
+takes precedence. Existing embeds that omit the mode retain their current
+automatic launcher behavior, including legacy customization.
+
+- **Basic** creates a standard round launcher in the bottom-right corner.
+  Set `launcher_background_color` to a solid hexadecimal color and
+  `launcher_size` to a pixel size between 32 and 88 to customize the button.
+- **Flexible** opens the chat from one or more HTML links on the page. Each
+  link must have `data-floating-chat-trigger` and a real `href` so visitors
+  can continue to follow it if the widget is unavailable. The links control
+  one chat instance. Place and style them with your own HTML and CSS.
+
+```html
+<script defer src="https://floating-chat.govisit.ai/widget.js"
+  data-agent-card-url="https://agent.example/.well-known/agent-card.json"
+  data-launcher-mode="flexible"></script>
+<a href="https://govisit.ai/en/places/YOUR_PLACE" data-floating-chat-trigger>
+  Ask our concierge
+</a>
+```
+
+In a Flexible installation, mark a launcher image with
+`data-floating-chat-launcher-image` and a label with
+`data-floating-chat-launcher-label` to opt into updates from the shared
+launcher configuration. The widget preserves the original link destination and
+only intercepts ordinary activation when it is ready to chat. The website
+controls which links are launchers and where they appear.
+
 What an agent needs:
 
 - **A2A 0.3 over JSON-RPC.** Agents that offer only gRPC or HTTP+JSON, and A2A 1.0

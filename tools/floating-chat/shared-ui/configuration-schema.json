@@ -399,6 +399,67 @@
       "description": "Automatic launcher foreground",
       "fallback": "White (#FFFFFF)."
     },
+    "launcher_mode": {
+      "type": "option",
+      "component": "Launcher",
+      "description": "Basic creates a standard bottom-right launcher. Flexible connects explicit HTML launcher links to the chat window.",
+      "options": ["basic", "flexible"],
+      "fallback": "Omit to preserve the existing automatic launcher and its legacy customization."
+    },
+    "launcher_size": {
+      "type": "dimension",
+      "component": "Launcher",
+      "description": "Launcher width and height in pixels (32 to 88 px).",
+      "fallback": "60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set."
+    },
+    "launcher_closed_icon": {
+      "type": "option",
+      "component": "Launcher",
+      "description": "Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar.",
+      "options": [
+        "chat",
+        "bubbles",
+        "message",
+        "sparkle",
+        "concierge",
+        "headset",
+        "avatar",
+        "custom"
+      ],
+      "fallback": "Keep the image in the HTML launcher."
+    },
+    "launcher_closed_image_url": {
+      "type": "url",
+      "component": "Launcher",
+      "description": "Custom Flexible launcher image URL.",
+      "fallback": "Use the image in the HTML launcher."
+    },
+    "launcher_open_icon": {
+      "type": "option",
+      "component": "Launcher",
+      "description": "Visual treatment of the Flexible launcher image when chat is open.",
+      "options": ["close", "same", "mask"],
+      "fallback": "Keep the closed image."
+    },
+    "launcher_border_radius": {
+      "type": "dimension",
+      "component": "Launcher",
+      "description": "Flexible launcher image corner radius.",
+      "fallback": "Keep the radius from the HTML launcher."
+    },
+    "launcher_label_source": {
+      "type": "option",
+      "component": "Launcher",
+      "description": "Flexible launcher label source.",
+      "options": ["none", "name", "role", "custom"],
+      "fallback": "Keep the label in the HTML launcher."
+    },
+    "launcher_label_text": {
+      "type": "texts",
+      "component": "Launcher",
+      "description": "Localized custom label for a Flexible launcher.",
+      "fallback": "Keep the label in the HTML launcher."
+    },
     "header_background_gradient": {
       "type": "gradient",
       "component": "Header",

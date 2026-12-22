@@ -92,6 +92,8 @@ function createUIConfig(schema, catalog) {
       value && isLocalHost(new URL(value).hostname);
     if (isLocalAddress(configuration.privacy_policy_url))
       delete configuration.privacy_policy_url;
+    if (isLocalAddress(configuration.launcher_closed_image_url))
+      delete configuration.launcher_closed_image_url;
     if (configuration.govisit_place_url) {
       const safe = localizedUrl(configuration.govisit_place_url, (address) =>
         isLocalAddress(address) ? undefined : address
