@@ -32,6 +32,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `agent_card_url` | `url` | The single-agent card URL. | The script’s data-agent-card-url or the selected entry in agents. A usable card is required. | — |
+| `agent_card_required_text` | `texts` | Setup message when no usable agent card is available. | Localized catalog (English: Floating Chat needs a valid agent card URL.). | — |
+| `agent_card_discovery_text` | `texts` | Instructions for finding the agent card URL. | Localized catalog. | — |
 | `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
 | `default_agent` | `code` | Agent code selected when no explicit card URL is provided. | First valid agent in agents when an explicit card URL is absent. | — |
 

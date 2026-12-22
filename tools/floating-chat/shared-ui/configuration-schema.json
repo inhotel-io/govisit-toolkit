@@ -21,6 +21,18 @@
       "description": "The single-agent card URL.",
       "fallback": "The script’s data-agent-card-url or the selected entry in agents. A usable card is required."
     },
+    "agent_card_required_text": {
+      "type": "texts",
+      "component": "Agent",
+      "description": "Setup message when no usable agent card is available.",
+      "fallback": "Localized catalog (English: Floating Chat needs a valid agent card URL.)."
+    },
+    "agent_card_discovery_text": {
+      "type": "texts",
+      "component": "Agent",
+      "description": "Instructions for finding the agent card URL.",
+      "fallback": "Localized catalog."
+    },
     "agents": {
       "type": "agents",
       "component": "Agent",

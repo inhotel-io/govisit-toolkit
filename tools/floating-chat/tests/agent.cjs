@@ -1924,6 +1924,15 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         assert.match(markup, /Floating Chat needs a valid agent card URL/);
         assert.match(markup, /https:\/\/govisit\.ai\/en\/places/);
         assert.doesNotMatch(markup, /data-component="Composer"/);
+        wrapper.handleConfigUpdate({
+          sharedConfiguration: {supported_locales: ['en', 'cs']},
+        });
+        wrapper.selectLocale('cs');
+        const localizedMarkup = html(chat(handed(wrapper), {isOpen: true}));
+        assert.match(
+          localizedMarkup,
+          /Floating Chat potřebuje platnou URL adresu karty agenta/
+        );
         wrapper.componentWillUnmount();
       }
       assert.equal(calls.length, 0);

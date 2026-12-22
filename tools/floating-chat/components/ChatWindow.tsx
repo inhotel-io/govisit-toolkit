@@ -1403,10 +1403,18 @@ class ChatWindow extends React.Component<Props, State> {
             {requiresAgentCard && (
               <Box role="status" sx={{flex: 1, overflowY: 'auto', p: 3}}>
                 <Text as="p" sx={{fontWeight: 'bold'}}>
-                  Floating Chat needs a valid agent card URL.
+                  {uiText(
+                    ui,
+                    'agent_card_required_text',
+                    'Floating Chat needs a valid agent card URL.'
+                  )}
                 </Text>
                 <Text as="p">
-                  Find your agent card URL on{' '}
+                  {uiText(
+                    ui,
+                    'agent_card_discovery_text',
+                    'Find your agent card URL in your place’s AI Business Profile > Overview > AI agents.'
+                  )}{' '}
                   <a
                     href="https://govisit.ai/en/places"
                     target="_blank"
@@ -1414,9 +1422,7 @@ class ChatWindow extends React.Component<Props, State> {
                     style={{color: 'inherit', textDecoration: 'underline'}}
                   >
                     GoVisit Places
-                  </a>{' '}
-                  in your place’s AI Business Profile &gt; Overview &gt; AI
-                  agents.
+                  </a>
                 </Text>
               </Box>
             )}

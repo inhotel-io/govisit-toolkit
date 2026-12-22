@@ -40,7 +40,9 @@
     "close_information_text": "Hide chat information",
     "govisit_place_link_text": "View on GoVisit",
     "language_selector_text": "Change language",
-    "contact_form_confirmation_email_failed_text": "Your message was sent, but we could not email you a confirmation."
+    "contact_form_confirmation_email_failed_text": "Your message was sent, but we could not email you a confirmation.",
+    "agent_card_required_text": "Floating Chat needs a valid agent card URL.",
+    "agent_card_discovery_text": "Find your agent card URL in your place’s AI Business Profile > Overview > AI agents."
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -83,7 +85,9 @@
     "close_information_text": "Skrýt informace o chatu",
     "govisit_place_link_text": "Zobrazit na GoVisit",
     "language_selector_text": "Změnit jazyk",
-    "contact_form_confirmation_email_failed_text": "Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem."
+    "contact_form_confirmation_email_failed_text": "Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem.",
+    "agent_card_required_text": "Floating Chat potřebuje platnou URL adresu karty agenta.",
+    "agent_card_discovery_text": "URL adresu karty agenta najdete v AI Business Profile svého podniku v části Přehled > AI agenti."
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -126,7 +130,9 @@
     "close_information_text": "Chat-Informationen ausblenden",
     "govisit_place_link_text": "Auf GoVisit ansehen",
     "language_selector_text": "Sprache ändern",
-    "contact_form_confirmation_email_failed_text": "Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden."
+    "contact_form_confirmation_email_failed_text": "Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden.",
+    "agent_card_required_text": "Floating Chat benötigt eine gültige Agentenkarten-URL.",
+    "agent_card_discovery_text": "Die URL Ihrer Agentenkarte finden Sie im AI Business Profile Ihres Betriebs unter Übersicht > KI-Agenten."
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -169,7 +175,9 @@
     "close_information_text": "Masquer les informations du chat",
     "govisit_place_link_text": "Voir sur GoVisit",
     "language_selector_text": "Changer de langue",
-    "contact_form_confirmation_email_failed_text": "Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail."
+    "contact_form_confirmation_email_failed_text": "Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail.",
+    "agent_card_required_text": "Floating Chat a besoin d’une URL de carte d’agent valide.",
+    "agent_card_discovery_text": "Retrouvez l’URL de votre carte d’agent dans l’AI Business Profile de votre établissement, sous Aperçu > Agents IA."
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -212,7 +220,9 @@
     "close_information_text": "Ocultar información del chat",
     "govisit_place_link_text": "Ver en GoVisit",
     "language_selector_text": "Cambiar idioma",
-    "contact_form_confirmation_email_failed_text": "Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico."
+    "contact_form_confirmation_email_failed_text": "Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico.",
+    "agent_card_required_text": "Floating Chat necesita una URL válida de la tarjeta del agente.",
+    "agent_card_discovery_text": "Encuentre la URL de su tarjeta de agente en el AI Business Profile de su establecimiento, en Vista general > Agentes de IA."
   },
   "it": {
     "header_title_text": "Benvenuto!",
@@ -255,7 +265,9 @@
     "close_information_text": "Nascondi informazioni sulla chat",
     "govisit_place_link_text": "Visualizza su GoVisit",
     "language_selector_text": "Cambia lingua",
-    "contact_form_confirmation_email_failed_text": "Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email."
+    "contact_form_confirmation_email_failed_text": "Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email.",
+    "agent_card_required_text": "Floating Chat richiede un URL valido della scheda dell’agente.",
+    "agent_card_discovery_text": "Trovi l’URL della scheda dell’agente nell’AI Business Profile della sua struttura, in Panoramica > Agenti IA."
   },
   "pt": {
     "header_title_text": "Bem-vindo!",
@@ -298,7 +310,9 @@
     "close_information_text": "Ocultar informações do chat",
     "govisit_place_link_text": "Ver no GoVisit",
     "language_selector_text": "Alterar idioma",
-    "contact_form_confirmation_email_failed_text": "A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail."
+    "contact_form_confirmation_email_failed_text": "A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail.",
+    "agent_card_required_text": "O Floating Chat necessita de um URL válido do cartão do agente.",
+    "agent_card_discovery_text": "Encontre o URL do cartão do agente no AI Business Profile do seu estabelecimento, em Visão geral > Agentes de IA."
   },
   "nl": {
     "header_title_text": "Welkom!",
@@ -341,7 +355,9 @@
     "close_information_text": "Chatinformatie verbergen",
     "govisit_place_link_text": "Bekijk op GoVisit",
     "language_selector_text": "Taal wijzigen",
-    "contact_form_confirmation_email_failed_text": "Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen."
+    "contact_form_confirmation_email_failed_text": "Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen.",
+    "agent_card_required_text": "Floating Chat heeft een geldige URL van de agentkaart nodig.",
+    "agent_card_discovery_text": "U vindt de URL van de agentkaart in het AI Business Profile van uw bedrijf onder Overzicht > AI-agenten."
   },
   "pl": {
     "header_title_text": "Witamy!",
@@ -384,7 +400,9 @@
     "close_information_text": "Ukryj informacje o czacie",
     "govisit_place_link_text": "Zobacz w GoVisit",
     "language_selector_text": "Zmień język",
-    "contact_form_confirmation_email_failed_text": "Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem."
+    "contact_form_confirmation_email_failed_text": "Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem.",
+    "agent_card_required_text": "Floating Chat wymaga prawidłowego adresu URL karty agenta.",
+    "agent_card_discovery_text": "Adres URL karty agenta znajdziesz w AI Business Profile swojego obiektu w sekcji Przegląd > Agenci AI."
   },
   "sk": {
     "header_title_text": "Vitajte!",
@@ -427,7 +445,9 @@
     "close_information_text": "Skryť informácie o chate",
     "govisit_place_link_text": "Zobraziť na GoVisit",
     "language_selector_text": "Zmeniť jazyk",
-    "contact_form_confirmation_email_failed_text": "Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom."
+    "contact_form_confirmation_email_failed_text": "Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom.",
+    "agent_card_required_text": "Floating Chat potrebuje platnú URL adresu karty agenta.",
+    "agent_card_discovery_text": "URL adresu karty agenta nájdete v AI Business Profile svojho podniku v časti Prehľad > AI agenti."
   },
   "ru": {
     "header_title_text": "Добро пожаловать!",
@@ -470,7 +490,9 @@
     "close_information_text": "Скрыть информацию о чате",
     "govisit_place_link_text": "Посмотреть на GoVisit",
     "language_selector_text": "Изменить язык",
-    "contact_form_confirmation_email_failed_text": "Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте."
+    "contact_form_confirmation_email_failed_text": "Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте.",
+    "agent_card_required_text": "Для Floating Chat нужен действительный URL карточки агента.",
+    "agent_card_discovery_text": "URL карточки агента можно найти в AI Business Profile вашего заведения в разделе Обзор > ИИ-агенты."
   },
   "uk": {
     "header_title_text": "Вітаємо!",
@@ -513,7 +535,9 @@
     "close_information_text": "Приховати інформацію про чат",
     "govisit_place_link_text": "Переглянути на GoVisit",
     "language_selector_text": "Змінити мову",
-    "contact_form_confirmation_email_failed_text": "Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою."
+    "contact_form_confirmation_email_failed_text": "Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою.",
+    "agent_card_required_text": "Для Floating Chat потрібна дійсна URL-адреса картки агента.",
+    "agent_card_discovery_text": "URL-адресу картки агента можна знайти в AI Business Profile вашого закладу в розділі Огляд > ШІ-агенти."
   },
   "tr": {
     "header_title_text": "Hoş geldiniz!",
@@ -556,7 +580,9 @@
     "close_information_text": "Sohbet bilgilerini gizle",
     "govisit_place_link_text": "GoVisit’te görüntüle",
     "language_selector_text": "Dili değiştir",
-    "contact_form_confirmation_email_failed_text": "Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik."
+    "contact_form_confirmation_email_failed_text": "Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik.",
+    "agent_card_required_text": "Floating Chat için geçerli bir ajan kartı URL’si gereklidir.",
+    "agent_card_discovery_text": "Ajan kartınızın URL’sini işletmenizin AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz."
   },
   "ar": {
     "header_title_text": "أهلًا وسهلًا!",
@@ -599,7 +625,9 @@
     "close_information_text": "إخفاء معلومات المحادثة",
     "govisit_place_link_text": "عرض على GoVisit",
     "language_selector_text": "تغيير اللغة",
-    "contact_form_confirmation_email_failed_text": "تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني."
+    "contact_form_confirmation_email_failed_text": "تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني.",
+    "agent_card_required_text": "يحتاج Floating Chat إلى عنوان URL صالح لبطاقة الوكيل.",
+    "agent_card_discovery_text": "يمكنك العثور على عنوان URL لبطاقة الوكيل في AI Business Profile الخاص بمنشأتك ضمن نظرة عامة > وكلاء الذكاء الاصطناعي."
   },
   "ja": {
     "header_title_text": "ようこそ！",
@@ -642,7 +670,9 @@
     "close_information_text": "チャット情報を非表示",
     "govisit_place_link_text": "GoVisitで見る",
     "language_selector_text": "言語を変更",
-    "contact_form_confirmation_email_failed_text": "メッセージは送信されましたが、確認メールを送信できませんでした。"
+    "contact_form_confirmation_email_failed_text": "メッセージは送信されましたが、確認メールを送信できませんでした。",
+    "agent_card_required_text": "Floating Chat には有効なエージェントカードの URL が必要です。",
+    "agent_card_discovery_text": "エージェントカードの URL は、施設の AI Business Profile の「概要 > AI エージェント」で確認できます。"
   },
   "ko": {
     "header_title_text": "환영합니다!",
@@ -685,7 +715,9 @@
     "close_information_text": "채팅 정보 숨기기",
     "govisit_place_link_text": "GoVisit에서 보기",
     "language_selector_text": "언어 변경",
-    "contact_form_confirmation_email_failed_text": "메시지는 전송되었지만 확인 이메일을 보내지 못했습니다."
+    "contact_form_confirmation_email_failed_text": "메시지는 전송되었지만 확인 이메일을 보내지 못했습니다.",
+    "agent_card_required_text": "Floating Chat에는 유효한 에이전트 카드 URL이 필요합니다.",
+    "agent_card_discovery_text": "시설의 AI Business Profile에서 개요 > AI 에이전트로 이동하여 에이전트 카드 URL을 찾으세요."
   },
   "zh": {
     "header_title_text": "欢迎！",
@@ -728,7 +760,9 @@
     "close_information_text": "隐藏聊天信息",
     "govisit_place_link_text": "在 GoVisit 上查看",
     "language_selector_text": "切换语言",
-    "contact_form_confirmation_email_failed_text": "您的消息已发送，但我们未能向您发送确认邮件。"
+    "contact_form_confirmation_email_failed_text": "您的消息已发送，但我们未能向您发送确认邮件。",
+    "agent_card_required_text": "Floating Chat 需要有效的智能体卡片 URL。",
+    "agent_card_discovery_text": "您可以在商家的 AI Business Profile 中的“概览 > AI 智能体”找到智能体卡片 URL。"
   },
   "hi": {
     "header_title_text": "स्वागत है!",
@@ -771,6 +805,8 @@
     "close_information_text": "चैट की जानकारी छिपाएँ",
     "govisit_place_link_text": "GoVisit पर देखें",
     "language_selector_text": "भाषा बदलें",
-    "contact_form_confirmation_email_failed_text": "आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।"
+    "contact_form_confirmation_email_failed_text": "आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।",
+    "agent_card_required_text": "Floating Chat के लिए एक मान्य एजेंट कार्ड URL आवश्यक है।",
+    "agent_card_discovery_text": "अपने प्रतिष्ठान के AI Business Profile में अवलोकन > AI एजेंट पर जाकर एजेंट कार्ड URL खोजें।"
   }
 }
