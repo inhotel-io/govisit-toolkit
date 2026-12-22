@@ -42,7 +42,10 @@
     "language_selector_text": "Change language",
     "contact_form_confirmation_email_failed_text": "Your message was sent, but we could not email you a confirmation.",
     "agent_card_required_text": "Floating Chat needs a valid agent card URL.",
-    "agent_card_discovery_text": "Find your agent card URL in your place’s AI Business Profile > Overview > AI agents."
+    "agent_card_discovery_text": "Find your agent card URL in your place’s AI Business Profile > Overview > AI agents.",
+    "default_agent_greeting_text": "Hello! How can I help you?",
+    "default_admin_role_text": "Admin Assistant",
+    "default_reservations_role_text": "Reservations Assistant"
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -87,7 +90,10 @@
     "language_selector_text": "Změnit jazyk",
     "contact_form_confirmation_email_failed_text": "Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem.",
     "agent_card_required_text": "Floating Chat potřebuje platnou URL adresu karty agenta.",
-    "agent_card_discovery_text": "URL adresu karty agenta najdete v AI Business Profile svého podniku v části Přehled > AI agenti."
+    "agent_card_discovery_text": "URL adresu karty agenta najdete v AI Business Profile svého podniku v části Přehled > AI agenti.",
+    "default_agent_greeting_text": "Dobrý den! Jak vám mohu pomoci?",
+    "default_admin_role_text": "Administrativní asistent",
+    "default_reservations_role_text": "Rezervační asistent"
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -132,7 +138,10 @@
     "language_selector_text": "Sprache ändern",
     "contact_form_confirmation_email_failed_text": "Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden.",
     "agent_card_required_text": "Floating Chat benötigt eine gültige Agentenkarten-URL.",
-    "agent_card_discovery_text": "Die URL Ihrer Agentenkarte finden Sie im AI Business Profile Ihres Betriebs unter Übersicht > KI-Agenten."
+    "agent_card_discovery_text": "Die URL Ihrer Agentenkarte finden Sie im AI Business Profile Ihres Betriebs unter Übersicht > KI-Agenten.",
+    "default_agent_greeting_text": "Hallo! Wie kann ich Ihnen helfen?",
+    "default_admin_role_text": "Verwaltungsassistent",
+    "default_reservations_role_text": "Reservierungsassistent"
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -177,7 +186,10 @@
     "language_selector_text": "Changer de langue",
     "contact_form_confirmation_email_failed_text": "Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail.",
     "agent_card_required_text": "Floating Chat a besoin d’une URL de carte d’agent valide.",
-    "agent_card_discovery_text": "Retrouvez l’URL de votre carte d’agent dans l’AI Business Profile de votre établissement, sous Aperçu > Agents IA."
+    "agent_card_discovery_text": "Retrouvez l’URL de votre carte d’agent dans l’AI Business Profile de votre établissement, sous Aperçu > Agents IA.",
+    "default_agent_greeting_text": "Bonjour ! Comment puis-je vous aider ?",
+    "default_admin_role_text": "Assistant administratif",
+    "default_reservations_role_text": "Assistant de réservation"
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -222,7 +234,10 @@
     "language_selector_text": "Cambiar idioma",
     "contact_form_confirmation_email_failed_text": "Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico.",
     "agent_card_required_text": "Floating Chat necesita una URL válida de la tarjeta del agente.",
-    "agent_card_discovery_text": "Encuentre la URL de su tarjeta de agente en el AI Business Profile de su establecimiento, en Vista general > Agentes de IA."
+    "agent_card_discovery_text": "Encuentre la URL de su tarjeta de agente en el AI Business Profile de su establecimiento, en Vista general > Agentes de IA.",
+    "default_agent_greeting_text": "¡Hola! ¿En qué puedo ayudarle?",
+    "default_admin_role_text": "Asistente administrativo",
+    "default_reservations_role_text": "Asistente de reservas"
   },
   "it": {
     "header_title_text": "Benvenuto!",
@@ -267,7 +282,10 @@
     "language_selector_text": "Cambia lingua",
     "contact_form_confirmation_email_failed_text": "Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email.",
     "agent_card_required_text": "Floating Chat richiede un URL valido della scheda dell’agente.",
-    "agent_card_discovery_text": "Trovi l’URL della scheda dell’agente nell’AI Business Profile della sua struttura, in Panoramica > Agenti IA."
+    "agent_card_discovery_text": "Trovi l’URL della scheda dell’agente nell’AI Business Profile della sua struttura, in Panoramica > Agenti IA.",
+    "default_agent_greeting_text": "Buongiorno! Come posso aiutarla?",
+    "default_admin_role_text": "Assistente amministrativo",
+    "default_reservations_role_text": "Assistente alle prenotazioni"
   },
   "pt": {
     "header_title_text": "Bem-vindo!",
@@ -312,7 +330,10 @@
     "language_selector_text": "Alterar idioma",
     "contact_form_confirmation_email_failed_text": "A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail.",
     "agent_card_required_text": "O Floating Chat necessita de um URL válido do cartão do agente.",
-    "agent_card_discovery_text": "Encontre o URL do cartão do agente no AI Business Profile do seu estabelecimento, em Visão geral > Agentes de IA."
+    "agent_card_discovery_text": "Encontre o URL do cartão do agente no AI Business Profile do seu estabelecimento, em Visão geral > Agentes de IA.",
+    "default_agent_greeting_text": "Olá! Como posso ajudar?",
+    "default_admin_role_text": "Assistente administrativo",
+    "default_reservations_role_text": "Assistente de reservas"
   },
   "nl": {
     "header_title_text": "Welkom!",
@@ -357,7 +378,10 @@
     "language_selector_text": "Taal wijzigen",
     "contact_form_confirmation_email_failed_text": "Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen.",
     "agent_card_required_text": "Floating Chat heeft een geldige URL van de agentkaart nodig.",
-    "agent_card_discovery_text": "U vindt de URL van de agentkaart in het AI Business Profile van uw bedrijf onder Overzicht > AI-agenten."
+    "agent_card_discovery_text": "U vindt de URL van de agentkaart in het AI Business Profile van uw bedrijf onder Overzicht > AI-agenten.",
+    "default_agent_greeting_text": "Hallo! Hoe kan ik u helpen?",
+    "default_admin_role_text": "Administratief assistent",
+    "default_reservations_role_text": "Reserveringsassistent"
   },
   "pl": {
     "header_title_text": "Witamy!",
@@ -402,7 +426,10 @@
     "language_selector_text": "Zmień język",
     "contact_form_confirmation_email_failed_text": "Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem.",
     "agent_card_required_text": "Floating Chat wymaga prawidłowego adresu URL karty agenta.",
-    "agent_card_discovery_text": "Adres URL karty agenta znajdziesz w AI Business Profile swojego obiektu w sekcji Przegląd > Agenci AI."
+    "agent_card_discovery_text": "Adres URL karty agenta znajdziesz w AI Business Profile swojego obiektu w sekcji Przegląd > Agenci AI.",
+    "default_agent_greeting_text": "Dzień dobry! Jak mogę pomóc?",
+    "default_admin_role_text": "Asystent administracyjny",
+    "default_reservations_role_text": "Asystent ds. rezerwacji"
   },
   "sk": {
     "header_title_text": "Vitajte!",
@@ -447,7 +474,10 @@
     "language_selector_text": "Zmeniť jazyk",
     "contact_form_confirmation_email_failed_text": "Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom.",
     "agent_card_required_text": "Floating Chat potrebuje platnú URL adresu karty agenta.",
-    "agent_card_discovery_text": "URL adresu karty agenta nájdete v AI Business Profile svojho podniku v časti Prehľad > AI agenti."
+    "agent_card_discovery_text": "URL adresu karty agenta nájdete v AI Business Profile svojho podniku v časti Prehľad > AI agenti.",
+    "default_agent_greeting_text": "Dobrý deň! Ako vám môžem pomôcť?",
+    "default_admin_role_text": "Administratívny asistent",
+    "default_reservations_role_text": "Rezervačný asistent"
   },
   "ru": {
     "header_title_text": "Добро пожаловать!",
@@ -492,7 +522,10 @@
     "language_selector_text": "Изменить язык",
     "contact_form_confirmation_email_failed_text": "Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте.",
     "agent_card_required_text": "Для Floating Chat нужен действительный URL карточки агента.",
-    "agent_card_discovery_text": "URL карточки агента можно найти в AI Business Profile вашего заведения в разделе Обзор > ИИ-агенты."
+    "agent_card_discovery_text": "URL карточки агента можно найти в AI Business Profile вашего заведения в разделе Обзор > ИИ-агенты.",
+    "default_agent_greeting_text": "Здравствуйте! Чем могу помочь?",
+    "default_admin_role_text": "Административный помощник",
+    "default_reservations_role_text": "Помощник по бронированию"
   },
   "uk": {
     "header_title_text": "Вітаємо!",
@@ -537,7 +570,10 @@
     "language_selector_text": "Змінити мову",
     "contact_form_confirmation_email_failed_text": "Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою.",
     "agent_card_required_text": "Для Floating Chat потрібна дійсна URL-адреса картки агента.",
-    "agent_card_discovery_text": "URL-адресу картки агента можна знайти в AI Business Profile вашого закладу в розділі Огляд > ШІ-агенти."
+    "agent_card_discovery_text": "URL-адресу картки агента можна знайти в AI Business Profile вашого закладу в розділі Огляд > ШІ-агенти.",
+    "default_agent_greeting_text": "Вітаю! Чим можу допомогти?",
+    "default_admin_role_text": "Адміністративний помічник",
+    "default_reservations_role_text": "Помічник з бронювання"
   },
   "tr": {
     "header_title_text": "Hoş geldiniz!",
@@ -582,7 +618,10 @@
     "language_selector_text": "Dili değiştir",
     "contact_form_confirmation_email_failed_text": "Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik.",
     "agent_card_required_text": "Floating Chat için geçerli bir ajan kartı URL’si gereklidir.",
-    "agent_card_discovery_text": "Ajan kartınızın URL’sini işletmenizin AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz."
+    "agent_card_discovery_text": "Ajan kartınızın URL’sini işletmenizin AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz.",
+    "default_agent_greeting_text": "Merhaba! Size nasıl yardımcı olabilirim?",
+    "default_admin_role_text": "İdari asistan",
+    "default_reservations_role_text": "Rezervasyon asistanı"
   },
   "ar": {
     "header_title_text": "أهلًا وسهلًا!",
@@ -627,7 +666,10 @@
     "language_selector_text": "تغيير اللغة",
     "contact_form_confirmation_email_failed_text": "تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني.",
     "agent_card_required_text": "يحتاج Floating Chat إلى عنوان URL صالح لبطاقة الوكيل.",
-    "agent_card_discovery_text": "يمكنك العثور على عنوان URL لبطاقة الوكيل في AI Business Profile الخاص بمنشأتك ضمن نظرة عامة > وكلاء الذكاء الاصطناعي."
+    "agent_card_discovery_text": "يمكنك العثور على عنوان URL لبطاقة الوكيل في AI Business Profile الخاص بمنشأتك ضمن نظرة عامة > وكلاء الذكاء الاصطناعي.",
+    "default_agent_greeting_text": "مرحبًا! كيف يمكنني مساعدتك؟",
+    "default_admin_role_text": "مساعد إداري",
+    "default_reservations_role_text": "مساعد الحجوزات"
   },
   "ja": {
     "header_title_text": "ようこそ！",
@@ -672,7 +714,10 @@
     "language_selector_text": "言語を変更",
     "contact_form_confirmation_email_failed_text": "メッセージは送信されましたが、確認メールを送信できませんでした。",
     "agent_card_required_text": "Floating Chat には有効なエージェントカードの URL が必要です。",
-    "agent_card_discovery_text": "エージェントカードの URL は、施設の AI Business Profile の「概要 > AI エージェント」で確認できます。"
+    "agent_card_discovery_text": "エージェントカードの URL は、施設の AI Business Profile の「概要 > AI エージェント」で確認できます。",
+    "default_agent_greeting_text": "こんにちは！どのようなご用件でしょうか？",
+    "default_admin_role_text": "管理アシスタント",
+    "default_reservations_role_text": "予約アシスタント"
   },
   "ko": {
     "header_title_text": "환영합니다!",
@@ -717,7 +762,10 @@
     "language_selector_text": "언어 변경",
     "contact_form_confirmation_email_failed_text": "메시지는 전송되었지만 확인 이메일을 보내지 못했습니다.",
     "agent_card_required_text": "Floating Chat에는 유효한 에이전트 카드 URL이 필요합니다.",
-    "agent_card_discovery_text": "시설의 AI Business Profile에서 개요 > AI 에이전트로 이동하여 에이전트 카드 URL을 찾으세요."
+    "agent_card_discovery_text": "시설의 AI Business Profile에서 개요 > AI 에이전트로 이동하여 에이전트 카드 URL을 찾으세요.",
+    "default_agent_greeting_text": "안녕하세요! 무엇을 도와드릴까요?",
+    "default_admin_role_text": "관리 지원 담당자",
+    "default_reservations_role_text": "예약 지원 담당자"
   },
   "zh": {
     "header_title_text": "欢迎！",
@@ -762,7 +810,10 @@
     "language_selector_text": "切换语言",
     "contact_form_confirmation_email_failed_text": "您的消息已发送，但我们未能向您发送确认邮件。",
     "agent_card_required_text": "Floating Chat 需要有效的智能体卡片 URL。",
-    "agent_card_discovery_text": "您可以在商家的 AI Business Profile 中的“概览 > AI 智能体”找到智能体卡片 URL。"
+    "agent_card_discovery_text": "您可以在商家的 AI Business Profile 中的“概览 > AI 智能体”找到智能体卡片 URL。",
+    "default_agent_greeting_text": "您好！有什么可以帮您？",
+    "default_admin_role_text": "行政助理",
+    "default_reservations_role_text": "预订助理"
   },
   "hi": {
     "header_title_text": "स्वागत है!",
@@ -807,6 +858,9 @@
     "language_selector_text": "भाषा बदलें",
     "contact_form_confirmation_email_failed_text": "आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।",
     "agent_card_required_text": "Floating Chat के लिए एक मान्य एजेंट कार्ड URL आवश्यक है।",
-    "agent_card_discovery_text": "अपने प्रतिष्ठान के AI Business Profile में अवलोकन > AI एजेंट पर जाकर एजेंट कार्ड URL खोजें।"
+    "agent_card_discovery_text": "अपने प्रतिष्ठान के AI Business Profile में अवलोकन > AI एजेंट पर जाकर एजेंट कार्ड URL खोजें।",
+    "default_agent_greeting_text": "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?",
+    "default_admin_role_text": "प्रशासनिक सहायक",
+    "default_reservations_role_text": "आरक्षण सहायक"
   }
 }

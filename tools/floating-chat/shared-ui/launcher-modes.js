@@ -49,7 +49,15 @@ function createLauncherModes() {
         extension.uri ===
           'https://www.inhotel.io/agents/extensions/inhotel-metadata'
     );
-    const identity = (metadata && metadata.params) || {};
+    const details =
+      metadata ||
+      extensions.find(
+        (extension) =>
+          extension?.params?.displayName ||
+          extension?.params?.fullName ||
+          extension?.params?.role
+      );
+    const identity = (details && details.params) || {};
     let avatar;
     if (typeof card.iconUrl === 'string' && card.iconUrl) {
       try {
@@ -66,13 +74,12 @@ function createLauncherModes() {
       typeof value === 'string' ? value.trim().slice(0, 160) : undefined;
     return {
       avatar,
-      name: text(identity.displayName || identity.fullName || card.name),
-      role: text(
-        identity.role ||
-          identity.position ||
-          identity.jobTitle ||
-          card.description
+      name: text(
+        identity.displayName || identity.fullName || (!details ? card.name : '')
       ),
+      role: text(
+        identity.role || identity.position || identity.jobTitle
+      )?.replace(/\s+Assistant$/i, ''),
     };
   }
 

@@ -41,8 +41,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `header_title_text` | `texts` | Chat title | Existing profile or title, then a generic agent card’s name. Otherwise the localized built-in title. | `title` |
-| `header_subtitle_text` | `texts` | Chat subtitle | Existing profile or subtitle, then a generic agent card’s description. Otherwise the localized built-in subtitle. | `subtitle` |
+| `header_title_text` | `texts` | Chat title | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `title` |
+| `header_subtitle_text` | `texts` | Chat subtitle | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
 | `close_chat_text` | `texts` | Accessible close control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
@@ -58,7 +58,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `greeting_text` | `texts` | Opening message | Existing configured or profile greeting, if present. Otherwise no opening message. | `greeting` |
+| `greeting_text` | `texts` | Opening message | Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback. | `greeting` |
 
 ## Composer
 
@@ -94,7 +94,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `launcher_closed_image_url` | `url` | Custom Flexible launcher image URL. | Use the image in the HTML launcher. | — |
 | `launcher_open_icon` | `close`, `same`, `mask` | Visual treatment of the Flexible launcher image when chat is open. | Keep the closed image. | — |
 | `launcher_border_radius` | `dimension` | Flexible launcher image corner radius. | Keep the radius from the HTML launcher. | — |
-| `launcher_label_source` | `none`, `name`, `role`, `custom` | Flexible launcher label source. | Keep the label in the HTML launcher. | — |
+| `launcher_label_source` | `none`, `name`, `role`, `custom` | Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant. | Keep the label in the HTML launcher. | — |
 | `launcher_label_text` | `texts` | Localized custom label for a Flexible launcher. | Keep the label in the HTML launcher. | — |
 | `launcher_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
 
@@ -164,7 +164,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `suggestion_texts` | `text_list` | Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied. | Example questions from the active agent card. An empty list hides suggested questions. | — |
+| `suggestion_texts` | `text_list` | Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied. | Basic and Flexible hide starter questions by default. Legacy card installations use example questions from the active agent card. An empty list hides suggested questions. | — |
 
 ## Ads
 

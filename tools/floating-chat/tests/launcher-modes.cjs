@@ -48,6 +48,30 @@ test('the bundled launcher reads the explicit script mode before the page config
   );
 });
 
+test('a managed launcher uses the display name and short assistant role', () => {
+  const address = 'https://example.test/card.json';
+  const identity = (displayName) =>
+    modes.cardIdentity(
+      {
+        name: 'Hotel – Admin',
+        capabilities: {
+          extensions: [
+            {
+              uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+              params: {displayName, role: 'Admin Assistant'},
+            },
+          ],
+        },
+      },
+      address,
+      uiConfig.url,
+      uiConfig.isLocalHost
+    );
+  assert.equal(identity('Alex').name, 'Alex');
+  assert.equal(identity('').name, '');
+  assert.equal(identity('Alex').role, 'Admin');
+});
+
 test('Basic and Flexible are explicit modes; omitted and invalid modes preserve the legacy path', () => {
   for (const mode of ['basic', 'flexible']) {
     assert.equal(modes.mode(mode), mode);

@@ -57,21 +57,21 @@
       "component": "Header",
       "description": "Chat title",
       "aliases": ["title"],
-      "fallback": "Existing profile or title, then a generic agent card’s name. Otherwise the localized built-in title."
+      "fallback": "Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback."
     },
     "header_subtitle_text": {
       "type": "texts",
       "component": "Header",
       "description": "Chat subtitle",
       "aliases": ["subtitle"],
-      "fallback": "Existing profile or subtitle, then a generic agent card’s description. Otherwise the localized built-in subtitle."
+      "fallback": "Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback."
     },
     "greeting_text": {
       "type": "texts",
       "component": "Greeting",
       "description": "Opening message",
       "aliases": ["greeting"],
-      "fallback": "Existing configured or profile greeting, if present. Otherwise no opening message."
+      "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback."
     },
     "input_message_placeholder_text": {
       "type": "texts",
@@ -462,7 +462,7 @@
     "launcher_label_source": {
       "type": "option",
       "component": "Launcher",
-      "description": "Flexible launcher label source.",
+      "description": "Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant.",
       "options": ["none", "name", "role", "custom"],
       "fallback": "Keep the label in the HTML launcher."
     },
@@ -636,7 +636,7 @@
       "component": "Suggestions",
       "description": "Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied.",
       "max_items": 6,
-      "fallback": "Example questions from the active agent card. An empty list hides suggested questions."
+      "fallback": "Basic and Flexible hide starter questions by default. Legacy card installations use example questions from the active agent card. An empty list hides suggested questions."
     },
     "ad_label_text": {
       "type": "texts",

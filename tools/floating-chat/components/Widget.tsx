@@ -5,7 +5,11 @@ import {CustomerMetadata} from '../helpers/types';
 import {loadAvatarConfig, setupPostMessageHandlers} from '../helpers/utils';
 import getThemeConfig from '../helpers/theme';
 import {uiConfig} from '../shared-ui/configuration';
-import {applySharedAppearance, legacyUiText} from '../helpers/shared-ui';
+import {
+  applySharedAppearance,
+  legacyUiText,
+  uiText,
+} from '../helpers/shared-ui';
 import Logger from '../helpers/logger';
 import {
   APPEARANCE_LOAD_TIMEOUT_MS,
@@ -79,6 +83,7 @@ type Config = {
   // Any agent that is not inHotel's: the address of its agent card. An
   // inHotel `inbox` stands in front of it.
   agentCard?: string;
+  launcherMode?: string;
   // Set when the page takes the contact form itself, with
   // `onContactFormSubmit`.
   contactHandler?: string;
@@ -258,13 +263,21 @@ class Wrapper extends React.Component<Props, State> {
     );
   };
 
+  usesNewLauncher = (): boolean => {
+    const mode =
+      uiConfig.sanitize(this.state.sharedConfiguration, false).launcher_mode ||
+      this.state.config.launcherMode;
+    return mode === 'basic' || mode === 'flexible';
+  };
+
   // The card the chat needs: a card's chat always needs its own; an inHotel
   // chat needs its card only for the questions its look offers.
   cardAddress = (look: Appearance | null): string | null => {
     const {inbox, agentCard} = this.state.config;
     if (isValidAssistantProfileId(inbox))
       return look &&
-        (look.suggestions ||
+        (this.usesNewLauncher() ||
+          look.suggestions ||
           Object.values(look.ui?.values || {}).some((value) =>
             /\{(?:assistant_name|assistant_role|organization_name)\b/.test(
               value
@@ -506,6 +519,7 @@ class Wrapper extends React.Component<Props, State> {
         : requested;
     const profile =
       language === profileLocale ? initialProfile : profileFor(language);
+    const explicit = embedKeys(config.embedKeys);
     const baseAppearance = resolveAppearance(
       profile,
       {
@@ -523,15 +537,62 @@ class Wrapper extends React.Component<Props, State> {
           : String(config.shouldShowContactForm) === 'true',
         suggestions: isCardMode,
       },
-      embedKeys(config.embedKeys)
+      explicit
     );
     const mode =
       this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
+    if (this.usesNewLauncher()) {
+      // New installations show the business and the assistant’s role. The
+      // explicit embed and shared configuration still take precedence.
+      if (shared.suggestion_texts === undefined) shared.suggestion_texts = [];
+      if (card) {
+        const localeUI = {values: {}, locale: language, mode};
+        const role = card.role;
+        const roleKey = /^(admin|administrative|administration)( assistant)?$/i.test(
+          role || ''
+        )
+          ? 'default_admin_role_text'
+          : /^(reservation|reservations)( assistant)?$/i.test(role || '')
+          ? 'default_reservations_role_text'
+          : undefined;
+        const localizedRole = roleKey ? uiText(localeUI, roleKey, role) : role;
+        if (
+          baseAppearance.header &&
+          !this.state.embed &&
+          !config.appearanceProfile
+        ) {
+          if (!explicit.includes('title') && card.organization)
+            baseAppearance.header.title = card.organization;
+          if (!explicit.includes('subtitle') && localizedRole)
+            baseAppearance.header.subtitle = localizedRole;
+        }
+        if (!baseAppearance.greeting) {
+          const greeting =
+            config.greeting ||
+            uiText(
+              localeUI,
+              'default_agent_greeting_text',
+              'Hello! How can I help you?'
+            );
+          baseAppearance.greeting = {text: greeting};
+          if (shared.greeting_text === undefined)
+            shared.greeting_text = greeting;
+        }
+      }
+    }
     const legacyTextKeys = [];
     if (baseAppearance.source === 'settings') {
-      if (config.title !== undefined || (isCardMode && card?.name))
+      if (
+        config.title !== undefined ||
+        (isCardMode && card?.name) ||
+        (this.usesNewLauncher() && card?.organization)
+      )
         legacyTextKeys.push('header_title_text');
-      if (config.subtitle !== undefined || (isCardMode && card?.description))
+      if (
+        config.subtitle !== undefined ||
+        (isCardMode && card?.description) ||
+        (this.usesNewLauncher() && card?.role)
+      )
         legacyTextKeys.push('header_subtitle_text');
       if (config.greeting !== undefined) legacyTextKeys.push('greeting_text');
       if (config.newMessagePlaceholder !== undefined)

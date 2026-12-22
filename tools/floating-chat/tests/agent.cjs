@@ -1664,6 +1664,69 @@ const LOOK_EXTENSION = (elements) => ({
   },
 });
 
+test('new launcher defaults use business identity and a localized opening greeting', async () => {
+  const businessCard = {
+    ...card(),
+    name: 'Sample Hotel – Admin',
+    capabilities: {
+      extensions: [
+        {
+          uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+          params: {
+            displayName: 'Alex',
+            role: 'Admin Assistant',
+            organization: {name: 'Sample Hotel'},
+          },
+        },
+      ],
+    },
+  };
+  await withFetch(
+    async () => ({ok: true, json: async () => businessCard}),
+    async () => {
+      const wrapper = widget({
+        agentCard: CARD_URL,
+        launcherMode: 'flexible',
+        locale: 'en',
+      });
+      wrapper.componentDidMount();
+      await settle();
+      assert.deepEqual(handed(wrapper).appearance.header, {
+        title: 'Sample Hotel',
+        subtitle: 'Admin Assistant',
+      });
+      assert.equal(
+        handed(wrapper).appearance.greeting.text,
+        'Hello! How can I help you?'
+      );
+      assert.deepEqual(handed(wrapper).suggestions, []);
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {supported_locales: ['en', 'cs']},
+      });
+      wrapper.selectLocale('cs');
+      assert.equal(handed(wrapper).appearance.header.title, 'Sample Hotel');
+      assert.equal(
+        handed(wrapper).appearance.header.subtitle,
+        'Administrativní asistent'
+      );
+      assert.equal(
+        handed(wrapper).appearance.greeting.text,
+        'Dobrý den! Jak vám mohu pomoci?'
+      );
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {
+          supported_locales: ['en', 'cs'],
+          header_title_text: {en: 'Brand', cs: 'Značka'},
+          greeting_text: {en: 'Hi', cs: 'Ahoj'},
+        },
+      });
+      assert.equal(handed(wrapper).appearance.header.title, 'Značka');
+      assert.equal(handed(wrapper).appearance.greeting.text, 'Ahoj');
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('a card’s chat is drawn from its card: its name, its description, its picture', async () => {
   await withFetch(
     async () => ({ok: true, json: async () => card()}),
