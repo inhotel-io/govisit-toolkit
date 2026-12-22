@@ -1905,6 +1905,32 @@ test('a card’s chat offers the card’s questions, three by default; a profile
   );
 });
 
+test('a missing or invalid card shows setup guidance without a conversation', async () => {
+  await withFetch(
+    async () => {
+      throw Error('Unexpected request');
+    },
+    async (calls) => {
+      for (const config of [{}, {agentCard: 'invalid'}]) {
+        const wrapper = widget(config);
+        wrapper.componentDidMount();
+        await settle();
+        const props = handed(wrapper);
+        assert.equal(props.requiresAgentCard, true);
+        assert.equal(props.agent, undefined);
+        assert.equal(props.inboxId, undefined);
+        assert.equal(props.disableAnalyticsTracking, true);
+        const markup = html(chat(props, {isOpen: true}));
+        assert.match(markup, /Floating Chat needs a valid agent card URL/);
+        assert.match(markup, /https:\/\/govisit\.ai\/en\/places/);
+        assert.doesNotMatch(markup, /data-component="Composer"/);
+        wrapper.componentWillUnmount();
+      }
+      assert.equal(calls.length, 0);
+    }
+  );
+});
+
 test('a card that cannot be read leaves the chat drawn, with nothing to send to', async () => {
   await withFetch(
     async () => ({ok: false, json: async () => card()}),
@@ -1914,6 +1940,7 @@ test('a card that cannot be read leaves the chat drawn, with nothing to send to'
       await settle();
       const props = handed(wrapper);
       assert.equal(props.agent.endpoint, null);
+      assert.equal(props.requiresAgentCard, true);
       assert.equal(props.isAppearancePending, false);
       assert.equal(props.appearance.header.title, 'Welcome!');
       assert.deepEqual(props.suggestions, []);

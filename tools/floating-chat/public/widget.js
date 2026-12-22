@@ -24638,9 +24638,10 @@ OD =
     // A2A mode - the agent card names the assistant, account token not required
     if (!DD && !anyCard)
       throw new Error(
-        agentCardUrl
+        (agentCardUrl
           ? 'agent_card_url must be the https address of an A2A agent card, such as https://agent.example/.well-known/agent-card.json'
-          : 'Set data-agent-card-url on the launcher script or set window.FloatingChatWindow.config.agent_card_url.'
+          : 'Set data-agent-card-url on the launcher script or set window.FloatingChatWindow.config.agent_card_url.') +
+          ' Floating Chat needs a valid agent card URL. Find yours on GoVisit Places: https://govisit.ai/en/places'
       );
     var sr = document.createElement('div');
     var jE = za(qs);

@@ -88,6 +88,7 @@ type Props = {
   onSelectLocale?: (locale: string) => void;
   // Any other agent, by its card.
   agent?: CardAgent | null;
+  requiresAgentCard?: boolean;
   // Whether the page takes the contact form itself, for a card's chat.
   hasContactHandler?: boolean;
   // The questions the chat offers before the guest writes.
@@ -1200,6 +1201,7 @@ class ChatWindow extends React.Component<Props, State> {
       isMobile = false,
       isCloseable = true,
       showAgentAvailability = false,
+      requiresAgentCard = false,
     } = this.props;
     const {
       messages = [],
@@ -1251,7 +1253,8 @@ class ChatWindow extends React.Component<Props, State> {
     const canSendForm = inboxId
       ? look.source !== 'profile' || !!this.props.hotelEmail
       : !!this.props.hasContactHandler;
-    const hasContactForm = !!form && form.isOffered && canSendForm;
+    const hasContactForm =
+      !requiresAgentCard && !!form && form.isOffered && canSendForm;
     const contactPhone =
       (look.contact && look.contact.phone) || this.props.hotelPhone;
     const contactEmail =
@@ -1261,6 +1264,7 @@ class ChatWindow extends React.Component<Props, State> {
     // when it has something to show, and the icon with a phone.
     const isSettingsLine = look.source === 'settings' && !!inboxId;
     const hasContactLine =
+      !requiresAgentCard &&
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
     const status = this.state.statusMessageCF;
@@ -1396,7 +1400,27 @@ class ChatWindow extends React.Component<Props, State> {
               overflow: 'hidden',
             }}
           >
-            {!isFormOpen && (
+            {requiresAgentCard && (
+              <Box role="status" sx={{flex: 1, overflowY: 'auto', p: 3}}>
+                <Text as="p" sx={{fontWeight: 'bold'}}>
+                  Floating Chat needs a valid agent card URL.
+                </Text>
+                <Text as="p">
+                  Find your agent card URL on{' '}
+                  <a
+                    href="https://govisit.ai/en/places"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{color: 'inherit', textDecoration: 'underline'}}
+                  >
+                    GoVisit Places
+                  </a>{' '}
+                  in your place’s AI Business Profile &gt; Overview &gt; AI
+                  agents.
+                </Text>
+              </Box>
+            )}
+            {!isFormOpen && !requiresAgentCard && (
               <ChatMessages
                 messages={messages}
                 isMine={(msg) => isCustomerMessage(msg)}
@@ -1435,7 +1459,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {values?.privacy_notice_text && (
+            {!requiresAgentCard && values?.privacy_notice_text && (
               <Box
                 data-component="PrivacyNotice"
                 sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
@@ -1450,7 +1474,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && look.composer && (
+            {!isFormOpen && !requiresAgentCard && look.composer && (
               <Box
                 px={'20px'}
                 sx={{
@@ -1489,7 +1513,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && (
+            {!isFormOpen && !requiresAgentCard && (
               <SupplementalContent
                 ui={ui}
                 direction={direction}

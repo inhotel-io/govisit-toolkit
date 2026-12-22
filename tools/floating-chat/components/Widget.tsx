@@ -572,12 +572,19 @@ class Wrapper extends React.Component<Props, State> {
     const {config = {}} = this.state;
 
     const isCardMode = this.isCardMode();
-    if (
-      Object.keys(config).length === 0 ||
-      !(isValidAssistantProfileId(config.inbox) || isCardMode)
-    ) {
+    if (Object.keys(config).length === 0) return null;
+    const hasInbox = isValidAssistantProfileId(config.inbox);
+    // A hosted, standalone URL must not present an arbitrary third-party agent.
+    if (!hasInbox && !isCardMode && isAgentCardUrl(config.agentCard))
       return null;
-    }
+    const cardAddress = isCardMode ? webAddress(config.agentCard) : null;
+    const requiresAgentCard =
+      !hasInbox &&
+      (!isCardMode ||
+        (!this.state.isReadingCard &&
+          (this.state.cardFor === cardAddress ||
+            this.readingCard === cardAddress) &&
+          !this.state.card?.endpoint));
 
     const {
       inbox,
@@ -652,6 +659,7 @@ class Wrapper extends React.Component<Props, State> {
       <ThemeProvider theme={theme}>
         <ChatWindow
           locale={locale}
+          requiresAgentCard={requiresAgentCard}
           browserStorageMode={browserStorageMode}
           supportedLocales={supportedLocales}
           onSelectLocale={this.selectLocale}
@@ -661,7 +669,7 @@ class Wrapper extends React.Component<Props, State> {
           key={isCardMode ? `card:${webAddress(config.agentCard)}` : inbox}
           assistantRemount={this.state.assistantRemount}
           parentOrigin={this.parentOrigin}
-          inboxId={isCardMode ? undefined : inbox}
+          inboxId={hasInbox ? inbox : undefined}
           agent={
             isCardMode
               ? {
@@ -714,7 +722,9 @@ class Wrapper extends React.Component<Props, State> {
           isMobile={!!Number(mobile)}
           isCloseable={!!Number(closeable)}
           debug={!!Number(debug)}
-          disableAnalyticsTracking={!!Number(disableAnalyticsTracking)}
+          disableAnalyticsTracking={
+            requiresAgentCard || !!Number(disableAnalyticsTracking)
+          }
           customer={customer}
           version={version}
           ts={ts}
