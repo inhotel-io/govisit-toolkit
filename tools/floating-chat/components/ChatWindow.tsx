@@ -1519,7 +1519,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && !requiresAgentCard && (
+            {!isFormOpen && (
               <SupplementalContent
                 ui={ui}
                 direction={direction}

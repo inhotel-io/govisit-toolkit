@@ -1988,6 +1988,20 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         assert.match(markup, /https:\/\/govisit\.ai\/en\/places/);
         assert.doesNotMatch(markup, /data-component="Composer"/);
         wrapper.handleConfigUpdate({
+          sharedConfiguration: {
+            ads: [
+              {
+                code: 'example',
+                text: 'Sample ad',
+                target_url: 'https://example.test/',
+              },
+            ],
+          },
+        });
+        const adMarkup = html(chat(handed(wrapper), {isOpen: true}));
+        assert.match(adMarkup, /data-component="Ads"/);
+        assert.doesNotMatch(adMarkup, /data-component="Composer"/);
+        wrapper.handleConfigUpdate({
           sharedConfiguration: {supported_locales: ['en', 'cs']},
         });
         wrapper.selectLocale('cs');
