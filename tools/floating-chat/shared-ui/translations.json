@@ -45,7 +45,8 @@
     "agent_card_discovery_text": "Find your agent card URL in your place’s AI Business Profile > Overview > AI agents.",
     "default_agent_greeting_text": "Hello! How can I help you?",
     "default_admin_role_text": "Admin Assistant",
-    "default_reservations_role_text": "Reservations Assistant"
+    "default_reservations_role_text": "Reservations Assistant",
+    "contact_preview_confirmation_text": "Thank you! This demo message was received locally."
   },
   "cs": {
     "header_title_text": "Vítejte!",
@@ -93,7 +94,8 @@
     "agent_card_discovery_text": "URL adresu karty agenta najdete v AI Business Profile svého podniku v části Přehled > AI agenti.",
     "default_agent_greeting_text": "Dobrý den! Jak vám mohu pomoci?",
     "default_admin_role_text": "Administrativní asistent",
-    "default_reservations_role_text": "Rezervační asistent"
+    "default_reservations_role_text": "Rezervační asistent",
+    "contact_preview_confirmation_text": "Děkujeme! Tato ukázková zpráva byla přijata pouze v náhledu."
   },
   "de": {
     "header_title_text": "Willkommen!",
@@ -141,7 +143,8 @@
     "agent_card_discovery_text": "Die URL Ihrer Agentenkarte finden Sie im AI Business Profile Ihres Betriebs unter Übersicht > KI-Agenten.",
     "default_agent_greeting_text": "Hallo! Wie kann ich Ihnen helfen?",
     "default_admin_role_text": "Verwaltungsassistent",
-    "default_reservations_role_text": "Reservierungsassistent"
+    "default_reservations_role_text": "Reservierungsassistent",
+    "contact_preview_confirmation_text": "Vielen Dank! Diese Testnachricht wurde lokal empfangen."
   },
   "fr": {
     "header_title_text": "Bienvenue !",
@@ -189,7 +192,8 @@
     "agent_card_discovery_text": "Retrouvez l’URL de votre carte d’agent dans l’AI Business Profile de votre établissement, sous Aperçu > Agents IA.",
     "default_agent_greeting_text": "Bonjour ! Comment puis-je vous aider ?",
     "default_admin_role_text": "Assistant administratif",
-    "default_reservations_role_text": "Assistant de réservation"
+    "default_reservations_role_text": "Assistant de réservation",
+    "contact_preview_confirmation_text": "Merci ! Ce message de démonstration a été reçu localement."
   },
   "es": {
     "header_title_text": "¡Bienvenido!",
@@ -237,7 +241,8 @@
     "agent_card_discovery_text": "Encuentre la URL de su tarjeta de agente en el AI Business Profile de su establecimiento, en Vista general > Agentes de IA.",
     "default_agent_greeting_text": "¡Hola! ¿En qué puedo ayudarle?",
     "default_admin_role_text": "Asistente administrativo",
-    "default_reservations_role_text": "Asistente de reservas"
+    "default_reservations_role_text": "Asistente de reservas",
+    "contact_preview_confirmation_text": "¡Gracias! Este mensaje de demostración se recibió localmente."
   },
   "it": {
     "header_title_text": "Benvenuto!",
@@ -285,7 +290,8 @@
     "agent_card_discovery_text": "Trovi l’URL della scheda dell’agente nell’AI Business Profile della sua struttura, in Panoramica > Agenti IA.",
     "default_agent_greeting_text": "Buongiorno! Come posso aiutarla?",
     "default_admin_role_text": "Assistente amministrativo",
-    "default_reservations_role_text": "Assistente alle prenotazioni"
+    "default_reservations_role_text": "Assistente alle prenotazioni",
+    "contact_preview_confirmation_text": "Grazie! Questo messaggio dimostrativo è stato ricevuto localmente."
   },
   "pt": {
     "header_title_text": "Bem-vindo!",
@@ -333,7 +339,8 @@
     "agent_card_discovery_text": "Encontre o URL do cartão do agente no AI Business Profile do seu estabelecimento, em Visão geral > Agentes de IA.",
     "default_agent_greeting_text": "Olá! Como posso ajudar?",
     "default_admin_role_text": "Assistente administrativo",
-    "default_reservations_role_text": "Assistente de reservas"
+    "default_reservations_role_text": "Assistente de reservas",
+    "contact_preview_confirmation_text": "Obrigado! Esta mensagem de demonstração foi recebida localmente."
   },
   "nl": {
     "header_title_text": "Welkom!",
@@ -381,7 +388,8 @@
     "agent_card_discovery_text": "U vindt de URL van de agentkaart in het AI Business Profile van uw bedrijf onder Overzicht > AI-agenten.",
     "default_agent_greeting_text": "Hallo! Hoe kan ik u helpen?",
     "default_admin_role_text": "Administratief assistent",
-    "default_reservations_role_text": "Reserveringsassistent"
+    "default_reservations_role_text": "Reserveringsassistent",
+    "contact_preview_confirmation_text": "Bedankt! Dit demobericht is lokaal ontvangen."
   },
   "pl": {
     "header_title_text": "Witamy!",
@@ -429,7 +437,8 @@
     "agent_card_discovery_text": "Adres URL karty agenta znajdziesz w AI Business Profile swojego obiektu w sekcji Przegląd > Agenci AI.",
     "default_agent_greeting_text": "Dzień dobry! Jak mogę pomóc?",
     "default_admin_role_text": "Asystent administracyjny",
-    "default_reservations_role_text": "Asystent ds. rezerwacji"
+    "default_reservations_role_text": "Asystent ds. rezerwacji",
+    "contact_preview_confirmation_text": "Dziękujemy! Ta wiadomość demonstracyjna została odebrana lokalnie."
   },
   "sk": {
     "header_title_text": "Vitajte!",
@@ -477,7 +486,8 @@
     "agent_card_discovery_text": "URL adresu karty agenta nájdete v AI Business Profile svojho podniku v časti Prehľad > AI agenti.",
     "default_agent_greeting_text": "Dobrý deň! Ako vám môžem pomôcť?",
     "default_admin_role_text": "Administratívny asistent",
-    "default_reservations_role_text": "Rezervačný asistent"
+    "default_reservations_role_text": "Rezervačný asistent",
+    "contact_preview_confirmation_text": "Ďakujeme! Táto ukážková správa bola prijatá iba v náhľade."
   },
   "ru": {
     "header_title_text": "Добро пожаловать!",
@@ -525,7 +535,8 @@
     "agent_card_discovery_text": "URL карточки агента можно найти в AI Business Profile вашего заведения в разделе Обзор > ИИ-агенты.",
     "default_agent_greeting_text": "Здравствуйте! Чем могу помочь?",
     "default_admin_role_text": "Административный помощник",
-    "default_reservations_role_text": "Помощник по бронированию"
+    "default_reservations_role_text": "Помощник по бронированию",
+    "contact_preview_confirmation_text": "Спасибо! Это демонстрационное сообщение было получено локально."
   },
   "uk": {
     "header_title_text": "Вітаємо!",
@@ -573,7 +584,8 @@
     "agent_card_discovery_text": "URL-адресу картки агента можна знайти в AI Business Profile вашого закладу в розділі Огляд > ШІ-агенти.",
     "default_agent_greeting_text": "Вітаю! Чим можу допомогти?",
     "default_admin_role_text": "Адміністративний помічник",
-    "default_reservations_role_text": "Помічник з бронювання"
+    "default_reservations_role_text": "Помічник з бронювання",
+    "contact_preview_confirmation_text": "Дякуємо! Це демонстраційне повідомлення отримано локально."
   },
   "tr": {
     "header_title_text": "Hoş geldiniz!",
@@ -621,7 +633,8 @@
     "agent_card_discovery_text": "Ajan kartınızın URL’sini işletmenizin AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz.",
     "default_agent_greeting_text": "Merhaba! Size nasıl yardımcı olabilirim?",
     "default_admin_role_text": "İdari asistan",
-    "default_reservations_role_text": "Rezervasyon asistanı"
+    "default_reservations_role_text": "Rezervasyon asistanı",
+    "contact_preview_confirmation_text": "Teşekkürler! Bu örnek mesaj yerel olarak alındı."
   },
   "ar": {
     "header_title_text": "أهلًا وسهلًا!",
@@ -669,7 +682,8 @@
     "agent_card_discovery_text": "يمكنك العثور على عنوان URL لبطاقة الوكيل في AI Business Profile الخاص بمنشأتك ضمن نظرة عامة > وكلاء الذكاء الاصطناعي.",
     "default_agent_greeting_text": "مرحبًا! كيف يمكنني مساعدتك؟",
     "default_admin_role_text": "مساعد إداري",
-    "default_reservations_role_text": "مساعد الحجوزات"
+    "default_reservations_role_text": "مساعد الحجوزات",
+    "contact_preview_confirmation_text": "شكرًا لك! تم استلام هذه الرسالة التجريبية محليًا."
   },
   "ja": {
     "header_title_text": "ようこそ！",
@@ -717,7 +731,8 @@
     "agent_card_discovery_text": "エージェントカードの URL は、施設の AI Business Profile の「概要 > AI エージェント」で確認できます。",
     "default_agent_greeting_text": "こんにちは！どのようなご用件でしょうか？",
     "default_admin_role_text": "管理アシスタント",
-    "default_reservations_role_text": "予約アシスタント"
+    "default_reservations_role_text": "予約アシスタント",
+    "contact_preview_confirmation_text": "ありがとうございます！このデモメッセージはローカルで受信されました。"
   },
   "ko": {
     "header_title_text": "환영합니다!",
@@ -765,7 +780,8 @@
     "agent_card_discovery_text": "시설의 AI Business Profile에서 개요 > AI 에이전트로 이동하여 에이전트 카드 URL을 찾으세요.",
     "default_agent_greeting_text": "안녕하세요! 무엇을 도와드릴까요?",
     "default_admin_role_text": "관리 지원 담당자",
-    "default_reservations_role_text": "예약 지원 담당자"
+    "default_reservations_role_text": "예약 지원 담당자",
+    "contact_preview_confirmation_text": "감사합니다! 이 데모 메시지는 로컬에서 수신되었습니다."
   },
   "zh": {
     "header_title_text": "欢迎！",
@@ -813,7 +829,8 @@
     "agent_card_discovery_text": "您可以在商家的 AI Business Profile 中的“概览 > AI 智能体”找到智能体卡片 URL。",
     "default_agent_greeting_text": "您好！有什么可以帮您？",
     "default_admin_role_text": "行政助理",
-    "default_reservations_role_text": "预订助理"
+    "default_reservations_role_text": "预订助理",
+    "contact_preview_confirmation_text": "谢谢！这条演示消息已在本地接收。"
   },
   "hi": {
     "header_title_text": "स्वागत है!",
@@ -861,6 +878,7 @@
     "agent_card_discovery_text": "अपने प्रतिष्ठान के AI Business Profile में अवलोकन > AI एजेंट पर जाकर एजेंट कार्ड URL खोजें।",
     "default_agent_greeting_text": "नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?",
     "default_admin_role_text": "प्रशासनिक सहायक",
-    "default_reservations_role_text": "आरक्षण सहायक"
+    "default_reservations_role_text": "आरक्षण सहायक",
+    "contact_preview_confirmation_text": "धन्यवाद! यह डेमो संदेश स्थानीय रूप से प्राप्त हुआ है।"
   }
 }

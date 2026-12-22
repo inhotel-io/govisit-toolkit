@@ -89,6 +89,7 @@ type Props = {
   // Any other agent, by its card.
   agent?: CardAgent | null;
   requiresAgentCard?: boolean;
+  previewContact?: boolean;
   // Whether the page takes the contact form itself, for a card's chat.
   hasContactHandler?: boolean;
   // The questions the chat offers before the guest writes.
@@ -1085,6 +1086,18 @@ class ChatWindow extends React.Component<Props, State> {
       return;
     }
 
+    if (this.props.previewContact) {
+      this.setState({
+        isContactFormSubmitted: true,
+        isLoading: false,
+        statusMessageCF: {
+          key: 'contact_preview_confirmation_text',
+          fallback: 'Thank you! This demo message was received locally.',
+        },
+      });
+      return;
+    }
+
     if (!this.props.inboxId) {
       // A card's chat: the page takes the form, when it said it would.
       if (!this.props.hasContactHandler) return;
@@ -1202,6 +1215,7 @@ class ChatWindow extends React.Component<Props, State> {
       isCloseable = true,
       showAgentAvailability = false,
       requiresAgentCard = false,
+      previewContact = false,
     } = this.props;
     const {
       messages = [],
@@ -1250,11 +1264,16 @@ class ChatWindow extends React.Component<Props, State> {
     // so already. A card's chat's form is offered only when the page takes it.
     const form = look.contact ? look.contact.form : null;
     const {inboxId, agent} = this.props;
-    const canSendForm = inboxId
-      ? look.source !== 'profile' || !!this.props.hotelEmail
-      : !!this.props.hasContactHandler;
+    const canSendForm =
+      previewContact ||
+      (inboxId
+        ? look.source !== 'profile' || !!this.props.hotelEmail
+        : !!this.props.hasContactHandler);
     const hasContactForm =
-      !requiresAgentCard && !!form && form.isOffered && canSendForm;
+      (!requiresAgentCard || previewContact) &&
+      !!form &&
+      form.isOffered &&
+      canSendForm;
     const contactPhone =
       (look.contact && look.contact.phone) || this.props.hotelPhone;
     const contactEmail =
@@ -1264,7 +1283,7 @@ class ChatWindow extends React.Component<Props, State> {
     // when it has something to show, and the icon with a phone.
     const isSettingsLine = look.source === 'settings' && !!inboxId;
     const hasContactLine =
-      !requiresAgentCard &&
+      (!requiresAgentCard || previewContact) &&
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
     const status = this.state.statusMessageCF;
@@ -1400,7 +1419,7 @@ class ChatWindow extends React.Component<Props, State> {
               overflow: 'hidden',
             }}
           >
-            {requiresAgentCard && (
+            {requiresAgentCard && !isFormOpen && (
               <Box role="status" sx={{flex: 1, overflowY: 'auto', p: 3}}>
                 <Text as="p" sx={{fontWeight: 'bold'}}>
                   {uiText(

@@ -19,6 +19,7 @@ import {
   embedProfile,
   isAssistantId,
   resolveAppearance,
+  settingsAppearance,
 } from '../helpers/appearance';
 import {fetchAppearanceProfile} from '../helpers/appearance-api';
 import {isDev} from '../helpers/config';
@@ -84,6 +85,8 @@ type Config = {
   // inHotel `inbox` stands in front of it.
   agentCard?: string;
   launcherMode?: string;
+  // Demonstration contact details and local-only submission for the documentation preview.
+  previewContact?: string;
   // Set when the page takes the contact form itself, with
   // `onContactFormSubmit`.
   contactHandler?: string;
@@ -539,6 +542,17 @@ class Wrapper extends React.Component<Props, State> {
       },
       explicit
     );
+    if (config.previewContact === '1') {
+      const sample = settingsAppearance({shouldShowContactForm: true}).contact;
+      const contact = baseAppearance.contact;
+      baseAppearance.contact = {
+        ...sample,
+        ...contact,
+        phone: '+442079460958',
+        email: 'example@govisit.ai',
+        form: {...sample.form, ...contact?.form, isOffered: true},
+      };
+    }
     const mode =
       this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
     if (this.usesNewLauncher()) {
@@ -721,6 +735,7 @@ class Wrapper extends React.Component<Props, State> {
         <ChatWindow
           locale={locale}
           requiresAgentCard={requiresAgentCard}
+          previewContact={config.previewContact === '1'}
           browserStorageMode={browserStorageMode}
           supportedLocales={supportedLocales}
           onSelectLocale={this.selectLocale}

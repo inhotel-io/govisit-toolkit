@@ -1968,6 +1968,41 @@ test('a card’s chat offers the card’s questions, three by default; a profile
   );
 });
 
+test('the documentation contact preview offers sample details and never submits a real message', async () => {
+  await withFetch(
+    async () => {
+      throw Error('Unexpected request');
+    },
+    async (calls) => {
+      const wrapper = widget({previewContact: '1'});
+      wrapper.componentDidMount();
+      const props = handed(wrapper);
+      assert.equal(props.appearance.contact.phone, '+442079460958');
+      assert.equal(props.appearance.contact.email, 'example@govisit.ai');
+      assert.equal(props.appearance.contact.form.isOffered, true);
+      assert.equal(props.requiresAgentCard, true);
+      const instance = chat(
+        {...props, inboxId: 'configured-preview-assistant'},
+        {
+          isOpen: true,
+          isMailIconClicked: true,
+          firstName: 'Example',
+          lastName: 'Guest',
+          email: 'guest@example.test',
+          message: 'Test only',
+        }
+      );
+      assert.match(html(instance), /First Name/);
+      instance.handleSubmitCF();
+      assert.equal(instance.state.isContactFormSubmitted, true);
+      assert.match(html(instance), /This demo message was received locally/);
+      assert.equal(instance.events.length, 0);
+      assert.equal(calls.length, 0);
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('a missing or invalid card shows setup guidance without a conversation', async () => {
   await withFetch(
     async () => {
