@@ -57,12 +57,51 @@ import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
 import SupplementalContent from './SupplementalContent';
 import ChatInformation, {AssistantDetails} from './ChatInformation';
-import {uiText, uiStyle} from '../helpers/shared-ui';
+import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
 // How long the chat waits for the page to say it took the contact form.
 const CONTACT_TIMEOUT_MS = 60000;
 const CONTACT_SEND_ERROR = 'Your message could not be sent. Please try again.';
+
+function agentCardDiscovery(ui: UISettings | undefined) {
+  const marker = '[[govisit_place_link]]';
+  const message = uiText(
+    ui,
+    'agent_card_discovery_text',
+    'You can find it in your {govisit_place_link} AI Business Profile > Overview > AI agents.',
+    {govisit_place_link: marker}
+  );
+  const sections = message
+    .split(marker)
+    .flatMap((part) => part.split('{govisit_place_link}'));
+  const label = uiText(ui, 'agent_card_place_link_text', 'GoVisit Place’s');
+  const link = (
+    <a
+      href="https://govisit.ai/en/places"
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{color: 'inherit', textDecoration: 'underline'}}
+    >
+      {label}
+    </a>
+  );
+  return (
+    <>
+      {sections[0]}
+      {sections.length === 1 ? (
+        <> {link}</>
+      ) : (
+        sections.slice(1).map((section, index) => (
+          <React.Fragment key={index}>
+            {link}
+            {section}
+          </React.Fragment>
+        ))
+      )}
+    </>
+  );
+}
 
 // Any agent that is not inHotel's, as its card describes it.
 export type CardAgent = {
@@ -1425,24 +1464,10 @@ class ChatWindow extends React.Component<Props, State> {
                   {uiText(
                     ui,
                     'agent_card_required_text',
-                    'Floating Chat needs a valid agent card URL.'
+                    'Provide a valid agent card URL.'
                   )}
                 </Text>
-                <Text as="p">
-                  {uiText(
-                    ui,
-                    'agent_card_discovery_text',
-                    'Find your agent card URL in your place’s AI Business Profile > Overview > AI agents.'
-                  )}{' '}
-                  <a
-                    href="https://govisit.ai/en/places"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{color: 'inherit', textDecoration: 'underline'}}
-                  >
-                    GoVisit Places
-                  </a>
-                </Text>
+                <Text as="p">{agentCardDiscovery(ui)}</Text>
               </Box>
             )}
             {!isFormOpen && !requiresAgentCard && (

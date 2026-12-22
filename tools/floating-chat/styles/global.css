@@ -358,6 +358,6 @@ textarea::placeholder {
 }
 
 [data-color-scheme='dark'] .on-focus {
-  color: #e5e7eb;
-  background-color: #293548;
+  color: #f0f0f0;
+  background-color: #232f52;
 }

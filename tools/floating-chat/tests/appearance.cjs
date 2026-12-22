@@ -3944,7 +3944,7 @@ test('a named managed profile and the page use the same shared styles against th
     element.props.children.props.configuredAvatar,
     'https://example.com/alice.png'
   );
-  assert.equal(element.props.theme.colors.background, '#111827');
+  assert.equal(element.props.theme.colors.background, '#111627');
   const markup = quietly(() =>
     renderToStaticMarkup(
       React.createElement(
@@ -4191,7 +4191,7 @@ test('ads and contact share a background and balance vertical spacing', () => {
 test('the contact form back button shares the theme’s muted send color', () => {
   for (const [mode, color] of [
     ['light', '#ebebeb'],
-    ['dark', '#475569'],
+    ['dark', '#34457a'],
   ]) {
     const appearance = applySharedAppearance(
       withForm({discardLabel: 'Back to chat'}),

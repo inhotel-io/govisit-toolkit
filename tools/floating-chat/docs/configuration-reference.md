@@ -15,9 +15,9 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `locale` | `locale` | Explicit UI language, using a BCP 47 language tag. | Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English. | — |
 | `color_scheme` | `light`, `dark`, `system`, `host` | Select the source of the light or dark theme. | `"light"`. Light, preserving the existing widget theme. | — |
 | `appearance_profile` | `code` | Code of a hosted appearance profile. | The selected agent’s profile code, then the assistant’s default profile when available. | — |
-| `accent_color` | `color` | Shared accent | Existing profile or legacy primary color. Fallback #465EA4. | `primaryColor`, `primary_color` |
-| `body_background_color` | `color` | Chat content background | Light #FFFFFF. Dark #111827. | — |
-| `body_text_color` | `color` | Chat foreground | Light #141414. Dark #E5E7EB. | — |
+| `accent_color` | `color` | Shared accent | Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A. | `primaryColor`, `primary_color` |
+| `body_background_color` | `color` | Chat content background | Light #FFFFFF. Dark #111627. | — |
+| `body_text_color` | `color` | Chat foreground | Light #141414. Dark #F0F0F0. | — |
 | `selection_background_color` | `color` | Background color of highlighted text. | Host page selection background when configured, otherwise the browser default. | — |
 | `selection_text_color` | `color` | Foreground color of highlighted text. | Host page selection foreground when configured, otherwise the browser default. | — |
 | `body_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
@@ -32,8 +32,9 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `agent_card_url` | `url` | The single-agent card URL. | The script’s data-agent-card-url or the selected entry in agents. A usable card is required. | — |
-| `agent_card_required_text` | `texts` | Setup message when no usable agent card is available. | Localized catalog (English: Floating Chat needs a valid agent card URL.). | — |
-| `agent_card_discovery_text` | `texts` | Instructions for finding the agent card URL. | Localized catalog. | — |
+| `agent_card_required_text` | `texts` | Setup message when no usable agent card is available. | Localized catalog (English: Provide a valid agent card URL.). | — |
+| `agent_card_discovery_text` | `texts` | Instructions for finding the agent card URL. The {govisit_place_link} variable inserts the GoVisit Places link. | Localized catalog. | — |
+| `agent_card_place_link_text` | `texts` | The clickable GoVisit Place label in the agent card setup instructions. | Localized catalog (English: GoVisit Place’s). | — |
 | `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
 | `default_agent` | `code` | Agent code selected when no explicit card URL is provided. | First valid agent in agents when an explicit card URL is absent. | — |
 
@@ -108,7 +109,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `message_feedback_positive_text` | `texts` | Accessible positive feedback control label. | Localized catalog (English: Thumbs up). | — |
 | `message_feedback_negative_text` | `texts` | Accessible negative feedback control label. | Localized catalog (English: Thumbs down). | — |
 | `message_sent_text` | `texts` | Sent timestamp text, with {timestamp} | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp}). | — |
-| `assistant_message_background_color` | `color` | Assistant bubble background | Existing profile bubble color. Default light #F5F5F5, dark #293548. | `assistant_message_bg_color` |
+| `assistant_message_background_color` | `color` | Assistant bubble background | Existing profile bubble color. Default light #F5F5F5, dark #232F52. | `assistant_message_bg_color` |
 | `assistant_message_text_color` | `color` | Assistant bubble foreground | Contrast-based foreground for the assistant bubble. | `assistant_message_color` |
 | `user_message_background_color` | `color` | Guest bubble background | Existing profile bubble color, otherwise accent color. | `user_message_bg_color` |
 | `user_message_text_color` | `color` | Guest bubble foreground | Contrast-based foreground for the guest bubble. | `user_message_color` |
@@ -150,7 +151,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
-| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #A6ADBB. | `branding_color` |
+| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 
 ## PrivacyNotice
 
@@ -172,13 +173,13 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
 | `ads` | `ads` | Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork. | Empty list. No ads are displayed. | `third_party_offers` |
-| `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #202A38. With a contact line, the contact background is used. | — |
-| `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #2B3749. | — |
+| `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #111627. With a contact line, the contact background is used. | — |
+| `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #232F52. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |
 | `ad_background_image_overlay_gradient` | `gradient` | Optional theme-specific gradient above the background image and below the ad text and badge. | A translucent gradient derived from the ad card background for text contrast. | — |
 | `ad_text_color` | `color` | Ad text foreground. | Chat text color. | — |
-| `ad_label_color` | `color` | Ad label foreground. | Light #596576. Dark #B3BFD0. | — |
-| `ad_border_color` | `color` | Ad card border. | Light #DBE3E9. Dark #42516A. | — |
+| `ad_label_color` | `color` | Ad label foreground. | Light #596576. Dark #BFC8E4. | — |
+| `ad_border_color` | `color` | Ad card border. | Light #DBE3E9. Dark #34457A. | — |
 | `ad_position_text` | `texts` | Accessible selector label with {current} and {total}. | Localized catalog. | — |
 
 ## Information

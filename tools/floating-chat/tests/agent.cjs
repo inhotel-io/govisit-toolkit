@@ -2019,8 +2019,12 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         assert.equal(props.inboxId, undefined);
         assert.equal(props.disableAnalyticsTracking, true);
         const markup = html(chat(props, {isOpen: true}));
-        assert.match(markup, /Floating Chat needs a valid agent card URL/);
-        assert.match(markup, /https:\/\/govisit\.ai\/en\/places/);
+        assert.match(markup, /Provide a valid agent card URL/);
+        assert.match(markup, /You can find it in your/);
+        assert.match(
+          markup,
+          /href="https:\/\/govisit\.ai\/en\/places"[^>]*>GoVisit Place’s<\/a>/
+        );
         assert.doesNotMatch(markup, /data-component="Composer"/);
         wrapper.handleConfigUpdate({
           sharedConfiguration: {
@@ -2043,7 +2047,7 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         const localizedMarkup = html(chat(handed(wrapper), {isOpen: true}));
         assert.match(
           localizedMarkup,
-          /Floating Chat potřebuje platnou URL adresu karty agenta/
+          /Zadejte platnou URL adresu karty agenta/
         );
         wrapper.componentWillUnmount();
       }

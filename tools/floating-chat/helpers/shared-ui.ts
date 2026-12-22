@@ -2,6 +2,7 @@ import IntlMessageFormat from 'intl-messageformat';
 import {uiConfig} from '../shared-ui/configuration';
 import translations from '../shared-ui/translations.json';
 import type {Appearance} from './appearance';
+import {GOVISIT_DARK_PALETTE} from './theme';
 
 export type UIValues = Record<string, string>;
 export type Ad = {
@@ -183,7 +184,7 @@ export function applySharedAppearance(
         values.assistant_message_background_color ||
         (mode === 'dark' &&
         base.messages.assistantBubbleColor.toLowerCase() === '#f5f5f5'
-          ? '#293548'
+          ? GOVISIT_DARK_PALETTE.surface
           : base.messages.assistantBubbleColor),
       guestBubbleColor:
         values.user_message_background_color || base.messages.guestBubbleColor,
