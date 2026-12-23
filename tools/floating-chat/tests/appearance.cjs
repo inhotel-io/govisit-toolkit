@@ -4581,6 +4581,17 @@ test('the runtime selector accepts at most eight distinct two-letter languages',
 
 test('automatic languages include website and prioritized country locales only when translated', () => {
   const swiss = ['de', 'fr', 'it', 'rm'];
+  for (const [page, country, expected] of [
+    ['el', ['el'], ['el', 'en']],
+    ['en', ['fi', 'sv'], ['en', 'fi', 'sv']],
+    ['en', ['th'], ['en', 'th']],
+    ['en', ['vi'], ['en', 'vi']],
+    ['en', ['en', 'cy', 'gd', 'ga', 'sco'], ['en', 'cy', 'ga']],
+    ['en', ['am', 'om', 'so', 'ti', 'aa'], ['en', 'am', 'om', 'so', 'ti']],
+    ['en', ['es', 'ca', 'eu', 'gl', 'oc'], ['en', 'es', 'ca', 'eu', 'gl']],
+    ['en', ['en', 'mi'], ['en', 'mi']],
+  ]) assert.deepEqual(uiConfig.runtimeLocales(page, undefined, [], country), expected);
+
   assert.deepEqual(
     uiConfig.runtimeLocales('fr-FR', undefined, ['en-GB', 'fr'], swiss),
     ['fr', 'en', 'de', 'it']
@@ -4739,7 +4750,7 @@ test('bundled language translations cover every UI label and preserve template v
       );
     }
   }
-  assert.ok(Object.keys(catalog).length >= 18);
+  assert.equal(Object.keys(catalog).length, 36);
 });
 
 test('the language pull-down inherits panel colors and supports themed overrides', () => {
@@ -4846,11 +4857,17 @@ test('the language menu always shows native language names in a stable alphabeti
     it: 'Italiano', ja: '日本語', ko: '한국어', pl: 'Polski',
     pt: 'Português', ru: 'Русский', sk: 'Slovenčina', es: 'Español',
     tr: 'Türkçe', uk: 'Українська',
+    el: 'Ελληνικά', th: 'ไทย', vi: 'Tiếng Việt', sv: 'Svenska', fi: 'Suomi',
+    cy: 'Cymraeg', is: 'Íslenska', lb: 'Lëtzebuergesch', ca: 'Català', eu: 'Euskara',
+    gl: 'Galego', ga: 'Gaeilge', fy: 'Frysk', mi: 'Māori', am: 'አማርኛ',
+    om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ',
   };
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));
   for (const [language, fallback] of Object.entries(labels)) {
-    const name = new Intl.DisplayNames([language], {type: 'language'}).of(language) || fallback;
+    const name = Intl.DisplayNames.supportedLocalesOf([language]).length
+      ? new Intl.DisplayNames([language], {type: 'language'}).of(language) || fallback
+      : fallback;
     const label = name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
     const languages = ['ja', language === 'ja' ? 'en' : language];
     for (const locale of ['en', 'ja']) {

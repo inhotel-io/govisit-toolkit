@@ -102,6 +102,11 @@ installation or specify the same settings directly in a community embed. The
 [configuration reference](docs/configuration-reference.md) lists every shared
 option, accepted aliases, types, and default behavior.
 
+Use the [GoVisit installation configurator](https://govisit.ai/en/docs/products/floating-chat/installation)
+to design and preview a website embed. You can also
+[share a preconfigured installation link](https://govisit.ai/en/docs/products/floating-chat/installation#invite-a-friend)
+with the place and agent card URL already filled in.
+
 Set `data-agent-card-url` on the launcher script to the address of any A2A
 agent's card. This example opens the inHotel Solutions Specialist.
 
