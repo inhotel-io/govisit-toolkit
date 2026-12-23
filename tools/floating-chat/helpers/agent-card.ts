@@ -35,6 +35,7 @@ export type AgentCard = {
   organization?: string;
   bio?: string;
   backgroundImageUrl?: string;
+  location?: {countryCode?: string; gersId?: string};
   description: string | null;
   iconUrl: string | null;
   // Whether the agent streams its replies.
@@ -207,9 +208,27 @@ export function parseAgentCard(
       ? text(card.provider.organization, TEXT_MAX)
       : null);
 
+  // Only the inHotel card's location metadata may trigger discovery against
+  // the public inHotel place and country APIs.
+  const location =
+    inhotelProfileOf(cardUrl) && isRecord(metadata?.params.location)
+      ? metadata.params.location
+      : {};
+  const countryCode =
+    typeof location.country_code === 'string' &&
+    /^[a-z]{2}$/i.test(location.country_code)
+      ? location.country_code.toUpperCase()
+      : undefined;
+  const gersId =
+    typeof location.gers_id === 'string' &&
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(location.gers_id)
+      ? location.gers_id.toLowerCase()
+      : undefined;
+
   return {
     url: cardUrl,
     endpoint: jsonRpcEndpoint(card, cardUrl),
+    ...(countryCode || gersId ? {location: {countryCode, gersId}} : {}),
     name: text(card.name, TEXT_MAX),
     ...(personName ? {personName} : {}),
     ...(role ? {role} : {}),

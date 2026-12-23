@@ -31,6 +31,7 @@ const {
   APPEARANCE_EXTENSION,
   CARD_LOAD_TIMEOUT_MS,
   inhotelProfileOf,
+  inhotelCardUrl,
   isAgentCardUrl,
   parseAgentCard,
   readAgentCard,
@@ -160,6 +161,73 @@ test('agent details use the card biography and safe background image', () => {
   given.capabilities.extensions[0].params.background_image_url =
     'https://192.168.1.10/cover.webp';
   assert.equal(parseAgentCard(given, CARD_URL).backgroundImageUrl, undefined);
+});
+
+test('country discovery uses trusted inHotel location metadata and public APIs', async () => {
+  const {readCountryLanguages} = require('../helpers/country-languages.ts');
+  const gersId = 'd8c909b1-53aa-4933-b65f-53a82cd030a0';
+  const raw = {
+    ...card(),
+    capabilities: {
+      extensions: [
+        {
+          uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+          params: {location: {gers_id: gersId}},
+        },
+      ],
+    },
+  };
+  const inhotelUrl = inhotelCardUrl('f1a4e101-d3d9-857d-86e4-d601022963e5');
+  const trusted = parseAgentCard(raw, inhotelUrl);
+  assert.equal(trusted.location.gersId, gersId);
+  assert.equal(parseAgentCard(raw, CARD_URL).location, undefined);
+  const calls = [];
+  await withFetch(
+    async (url, options) => {
+      calls.push(url);
+      assert.equal(options.credentials, 'omit');
+      return {
+        ok: true,
+        json: async () =>
+          url.includes('/v2/places/')
+            ? {gers_id: gersId, country: {country_code: 'CH'}}
+            : {
+                country_code: 'CH',
+                languages: [
+                  {language_tag: 'rm', usage: 'official', priority: 4},
+                  {language_tag: 'fr', usage: 'official', priority: 2},
+                  {language_tag: 'it', usage: 'common', priority: null},
+                  {language_tag: 'de', usage: 'official', priority: 1},
+                  {language_tag: 'es', usage: 'other', priority: 0},
+                ],
+              },
+      };
+    },
+    async () => {
+      assert.deepEqual(await readCountryLanguages(trusted.location), [
+        'de',
+        'fr',
+        'rm',
+        'it',
+      ]);
+      assert.deepEqual(await readCountryLanguages({countryCode: 'CH'}), [
+        'de',
+        'fr',
+        'rm',
+        'it',
+      ]);
+    }
+  );
+  assert.deepEqual(calls, [
+    `https://backend.inhotel.io/v2/places/${gersId}?related_limit=1&locale=en`,
+    'https://backend.inhotel.io/api/v2/countries/CH?locale=en',
+    'https://backend.inhotel.io/api/v2/countries/CH?locale=en',
+  ]);
+  await withFetch(
+    async () => ({ok: false}),
+    async () =>
+      assert.deepEqual(await readCountryLanguages(trusted.location), [])
+  );
 });
 
 test('the agent is reached over JSON-RPC, at the card’s own address or another interface it names', () => {
@@ -2142,7 +2210,7 @@ test('a card the page does not give as a web address is not taken, and another c
   );
 });
 
-test('an inHotel chat reads its card only when its look offers the card’s questions', async () => {
+test('an inHotel chat with explicit languages reads its card only when its look offers the card’s questions', async () => {
   const id = 'f1a4e101-533a-8355-80f0-f448ed950b76';
   const inhotelCard = `https://${id}.agents.inhotel.io/.well-known/agent-card.json`;
   const profiles = (withSuggestions) => ({
@@ -2170,6 +2238,7 @@ test('an inHotel chat reads its card only when its look offers the card’s ques
           : {ok: true, json: async () => profiles(withSuggestions)},
       async (calls) => {
         const wrapper = widget({inbox: id});
+        wrapper.state.sharedConfiguration = {supported_locales: ['en']};
         wrapper.componentDidMount();
         await settle();
         wrapper.componentDidUpdate(wrapper.props, wrapper.state);
