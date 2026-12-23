@@ -1,6 +1,6 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
-import {Box, Flex, Text} from 'theme-ui';
+import {Box, Flex, Link, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -77,14 +77,14 @@ function agentCardDiscovery(ui: UISettings | undefined) {
     .flatMap((part) => part.split('{govisit_place_link}'));
   const label = uiText(ui, 'agent_card_place_link_text', 'GoVisit Place’s');
   const link = (
-    <a
+    <Link
       href="https://govisit.ai/en/places"
       target="_blank"
       rel="noopener noreferrer"
-      style={{color: 'inherit', textDecoration: 'underline'}}
+      sx={{color: 'text', textDecoration: 'underline', '&:hover': {color: 'text', textDecoration: 'underline'}}}
     >
       {label}
-    </a>
+    </Link>
   );
   return (
     <>
@@ -1129,10 +1129,8 @@ class ChatWindow extends React.Component<Props, State> {
       this.setState({
         isContactFormSubmitted: true,
         isLoading: false,
-        statusMessageCF: {
-          key: 'contact_preview_confirmation_text',
-          fallback: 'Thank you! This demo message was received locally.',
-        },
+        clickedSubmit: false,
+        statusMessageCF: null,
       });
       return;
     }
@@ -1459,15 +1457,17 @@ class ChatWindow extends React.Component<Props, State> {
             }}
           >
             {requiresAgentCard && !isFormOpen && (
-              <Box role="status" sx={{flex: 1, overflowY: 'auto', p: 3}}>
-                <Text as="p" sx={{fontWeight: 'bold'}}>
-                  {uiText(
-                    ui,
-                    'agent_card_required_text',
-                    'Provide a valid agent card URL.'
-                  )}
-                </Text>
-                <Text as="p">{agentCardDiscovery(ui)}</Text>
+              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
+                <Box role="status" sx={{width: '100%', maxWidth: 320, boxSizing: 'border-box', textAlign: 'center', borderRadius: 12, p: 3, bg: 'muted'}}>
+                  <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
+                    {uiText(
+                      ui,
+                      'agent_card_required_text',
+                      'Provide a valid agent card URL.'
+                    )}
+                  </Text>
+                  <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
+                </Box>
               </Box>
             )}
             {!isFormOpen && !requiresAgentCard && (

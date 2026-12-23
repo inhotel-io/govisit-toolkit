@@ -1995,7 +1995,7 @@ test('the documentation contact preview offers sample details and never submits 
       assert.match(html(instance), /First Name/);
       instance.handleSubmitCF();
       assert.equal(instance.state.isContactFormSubmitted, true);
-      assert.match(html(instance), /This demo message was received locally/);
+      assert.match(html(instance), /Thank you for your message/);
       assert.equal(instance.events.length, 0);
       assert.equal(calls.length, 0);
       wrapper.componentWillUnmount();
