@@ -207,7 +207,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `supported_locales` | `locales` | Up to eight distinct two-letter BCP 47 primary language codes offered in the language selector. | `["en","cs","de","fr","es"]`. The default five languages plus the detected page language when it has a two-letter code. A single explicitly configured language hides the selector. | — |
+| `supported_locales` | `locales` | Up to eight distinct two-letter BCP 47 primary language codes offered in the language selector. | The detected page language, English, website hreflang languages, and the place country's official and common languages, filtered to the built-in translation catalog and capped at eight. A single available language hides the selector. | — |
 | `language_selector_background_color` | `color` | Language pull-down panel background. | Information panel background, then chat body background. | — |
 | `language_selector_text_color` | `color` | Language pull-down panel foreground. | Information panel text color, then chat body text color. | — |
 | `language_selector_hover_background_color` | `color` | Background of a language option on pointer hover. | A subtle translucent tint derived from the panel text color and theme. | — |

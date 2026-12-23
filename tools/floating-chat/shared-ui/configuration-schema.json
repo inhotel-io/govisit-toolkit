@@ -810,8 +810,7 @@
       "component": "Language",
       "description": "Up to eight distinct two-letter BCP 47 primary language codes offered in the language selector.",
       "max_items": 8,
-      "default": ["en", "cs", "de", "fr", "es"],
-      "fallback": "The default five languages plus the detected page language when it has a two-letter code. A single explicitly configured language hides the selector."
+      "fallback": "The detected page language, English, website hreflang languages, and the place country's official and common languages, filtered to the built-in translation catalog and capped at eight. A single available language hides the selector."
     },
     "language_selector_background_color": {
       "type": "color",

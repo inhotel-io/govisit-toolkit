@@ -22,6 +22,10 @@ import {
   settingsAppearance,
 } from '../helpers/appearance';
 import {fetchAppearanceProfile} from '../helpers/appearance-api';
+import {
+  readCountryLanguages,
+  COUNTRY_LANGUAGES_TIMEOUT_MS,
+} from '../helpers/country-languages';
 import {isDev} from '../helpers/config';
 import {
   AgentCard,
@@ -71,6 +75,7 @@ type Config = {
   assistantType?: string;
   // The page's language, for the texts of the appearance profile.
   locale?: string;
+  pageLocales?: string;
   browserStorageMode?: string;
   // The code of the appearance profile the embed names, when it names one.
   appearanceProfile?: string;
@@ -135,6 +140,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'hotelEmail',
     'assistantType',
     'locale',
+    'pageLocales',
     'browserStorageMode',
     'appearanceProfile',
     'embedKeys',
@@ -173,6 +179,7 @@ type State = {
   card: AgentCard | null;
   cardFor: string | null;
   isReadingCard: boolean;
+  countryLocales: string[];
 };
 
 class Wrapper extends React.Component<Props, State> {
@@ -186,6 +193,9 @@ class Wrapper extends React.Component<Props, State> {
   cardTimeout: ReturnType<typeof setTimeout> | null = null;
   // The address of the card being read.
   readingCard: string | null = null;
+  countryRequest: AbortController | null = null;
+  countryReadCard: string | null = null;
+  countryTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(props: Props) {
     super(props);
@@ -208,6 +218,7 @@ class Wrapper extends React.Component<Props, State> {
       card: null,
       cardFor: null,
       isReadingCard: false,
+      countryLocales: [],
     };
   }
 
@@ -221,6 +232,7 @@ class Wrapper extends React.Component<Props, State> {
     );
     this.loadAppearance();
     this.loadCard();
+    this.loadCountryLanguages();
   }
 
   componentDidUpdate(_: Props, previous: State) {
@@ -244,12 +256,14 @@ class Wrapper extends React.Component<Props, State> {
       this.loadAppearance();
     }
     this.loadCard();
+    this.loadCountryLanguages();
   }
 
   componentWillUnmount() {
     this.unsubscribe && this.unsubscribe();
     this.cancelAppearance();
     this.cancelCard();
+    this.cancelCountryLanguages();
   }
 
   // Whether the chat talks to any agent by its card, rather than to an
@@ -329,6 +343,54 @@ class Wrapper extends React.Component<Props, State> {
       if (this.cardRequest !== controller || controller.signal.aborted) return;
       this.cancelCard();
       this.setState({card, cardFor: address, isReadingCard: false});
+    });
+  };
+
+  cancelCountryLanguages = () => {
+    this.countryRequest?.abort();
+    if (this.countryTimeout) clearTimeout(this.countryTimeout);
+    this.countryRequest = null;
+    this.countryTimeout = null;
+  };
+
+  loadCountryLanguages = () => {
+    const {card, appearance} = this.resolveLook();
+    // A legacy assistant without a visible card can still discover its country.
+    // This optional read is independent of the card/appearance loading state.
+    const address =
+      card?.url ||
+      (isAssistantId(this.state.config.inbox)
+        ? inhotelCardUrl(this.state.config.inbox)
+        : null);
+    if (
+      !address ||
+      appearance.ui?.supportedLocales?.length ||
+      this.countryReadCard === address ||
+      this.readingCard === address ||
+      (!card && (this.state.isReadingProfile || this.state.cardFor === address))
+    )
+      return;
+    if (card && !card.location) return;
+
+    this.cancelCountryLanguages();
+    this.countryReadCard = address;
+    const controller = new AbortController();
+    this.countryRequest = controller;
+    this.countryTimeout = setTimeout(
+      () => this.cancelCountryLanguages(),
+      COUNTRY_LANGUAGES_TIMEOUT_MS
+    );
+    const discover = async () => {
+      const source = card || (await readAgentCard(address, controller.signal));
+      return source?.location
+        ? readCountryLanguages(source.location, controller.signal)
+        : [];
+    };
+    discover().then((countryLocales) => {
+      if (this.countryRequest !== controller || controller.signal.aborted)
+        return;
+      this.cancelCountryLanguages();
+      this.setState({countryLocales});
     });
   };
 
@@ -425,7 +487,11 @@ class Wrapper extends React.Component<Props, State> {
       isRecord(payload) && payload.sharedAgent
         ? uiConfig.sanitize({agents: [payload.sharedAgent]}).agents?.[0]
         : null;
-    if (isAnotherAssistant) this.cancelCard();
+    if (isAnotherAssistant) {
+      this.cancelCard();
+      this.cancelCountryLanguages();
+      this.countryReadCard = null;
+    }
     this.setState((state) => ({
       config: {...state.config, ...updates},
       assistantRemount: state.assistantRemount || isAnotherAssistant,
@@ -435,6 +501,7 @@ class Wrapper extends React.Component<Props, State> {
       card: isAnotherAssistant ? null : state.card,
       cardFor: isAnotherAssistant ? null : state.cardFor,
       isReadingCard: isAnotherAssistant ? false : state.isReadingCard,
+      countryLocales: isAnotherAssistant ? [] : state.countryLocales,
       embed: hasEmbed ? payload.appearance : state.embed,
       sharedConfiguration: hasShared
         ? uiConfig.sanitize(payload.sharedConfiguration, false)
@@ -511,15 +578,17 @@ class Wrapper extends React.Component<Props, State> {
     const supported = shared.supported_locales as string[] | undefined;
     const supportedLocales = uiConfig.runtimeLocales(
       shared.locale || config.locale,
-      supported
+      supported,
+      typeof config.pageLocales === 'string'
+        ? config.pageLocales.split(',')
+        : [],
+      this.state.countryLocales
     );
-    const language =
-      supported?.length &&
-      !uiConfig
-        .languageCandidates(requested)
-        .some((tag: string) => supported.includes(tag))
-        ? supported[0]
-        : requested;
+    const language = uiConfig
+      .languageCandidates(requested)
+      .some((tag: string) => supportedLocales.includes(tag))
+      ? requested
+      : supportedLocales[0];
     const profile =
       language === profileLocale ? initialProfile : profileFor(language);
     const explicit = embedKeys(config.embedKeys);

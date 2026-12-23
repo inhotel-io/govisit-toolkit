@@ -2350,6 +2350,7 @@ test('the chat is told while its profile is being read, and when the read is ove
         {inbox: ASSISTANT, appearanceInline: '1'},
       ]) {
         const idle = widget(config);
+        idle.state.sharedConfiguration = {supported_locales: ['en']};
         idle.componentDidMount();
         assert.equal(pending(idle), false);
         idle.componentWillUnmount();
@@ -2425,6 +2426,7 @@ test('a profile the page gives in its embed is drawn in the page’s language, w
         locale: 'cs',
         appearanceInline: '1',
       });
+      wrapper.state.sharedConfiguration = {supported_locales: ['en', 'cs']};
       try {
         wrapper.componentDidMount();
         await settle();
@@ -4558,33 +4560,12 @@ test('the runtime selector accepts at most eight distinct two-letter languages',
     expected
   );
   assert.deepEqual(uiConfig.runtimeLocales('ar-EG', configured), expected);
-  assert.deepEqual(uiConfig.runtimeLocales('it-IT'), [
-    'it',
-    'en',
-    'cs',
-    'de',
-    'fr',
-    'es',
-  ]);
+  assert.deepEqual(uiConfig.runtimeLocales('it-IT'), ['it', 'en']);
   assert.deepEqual(uiConfig.runtimeLocales('en', ['ja']), ['ja']);
   const wrapper = widget({inbox: ASSISTANT, locale: 'it-IT'});
-  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
-    'it',
-    'en',
-    'cs',
-    'de',
-    'fr',
-    'es',
-  ]);
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, ['it', 'en']);
   wrapper.selectLocale('en');
-  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
-    'it',
-    'en',
-    'cs',
-    'de',
-    'fr',
-    'es',
-  ]);
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, ['it', 'en']);
   wrapper.selectLocale('it');
   assert.equal(shown(wrapper).ui.locale, 'it');
   wrapper.state.sharedConfiguration = {supported_locales: configured};
@@ -4595,6 +4576,127 @@ test('the runtime selector accepts at most eight distinct two-letter languages',
   assert.equal(
     uiText(shown(wrapper).ui, 'language_selector_text', ''),
     '言語を変更'
+  );
+});
+
+test('automatic languages include website and prioritized country locales only when translated', () => {
+  const swiss = ['de', 'fr', 'it', 'rm'];
+  assert.deepEqual(
+    uiConfig.runtimeLocales('fr-FR', undefined, ['en-GB', 'fr'], swiss),
+    ['fr', 'en', 'de', 'it']
+  );
+  assert.deepEqual(
+    uiConfig.runtimeLocales('rm', undefined, ['rm', 'x-default'], swiss),
+    ['en', 'de', 'fr', 'it']
+  );
+  assert.deepEqual(uiConfig.runtimeLocales('fr', ['cs', 'en'], ['de'], swiss), [
+    'cs',
+    'en',
+  ]);
+  assert.deepEqual(
+    uiConfig.runtimeLocales(
+      'de',
+      undefined,
+      ['ja', 'fr'],
+      ['it', 'ar', 'zh', 'nl', 'pl', 'es']
+    ),
+    ['de', 'en', 'ja', 'fr', 'it', 'ar', 'zh', 'nl']
+  );
+  const document = {
+    querySelectorAll: () =>
+      ['fr-FR', 'en-GB', 'fr', 'rm', 'x-default'].map((tag) => ({
+        getAttribute: () => tag,
+      })),
+  };
+  assert.deepEqual(uiConfig.pageLocales(document), ['fr', 'en']);
+  const wrapper = widget({
+    inbox: ASSISTANT,
+    locale: 'fr-FR',
+    pageLocales: 'fr,en',
+  });
+  wrapper.state.countryLocales = swiss;
+  assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+    'fr',
+    'en',
+    'de',
+    'it',
+  ]);
+  wrapper.selectLocale('it');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+  wrapper.selectLocale('rm');
+  assert.equal(shown(wrapper).ui.locale, 'it');
+});
+
+test('legacy assistants discover country defaults without replacing their appearance or explicit languages', async () => {
+  const gersId = 'd8c909b1-53aa-4933-b65f-53a82cd030a0';
+  const address = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  const data = {
+    capabilities: {
+      extensions: [
+        {
+          uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+          params: {location: {gers_id: gersId}},
+        },
+      ],
+    },
+  };
+  await withFetch(
+    async (url) => {
+      if (url === address) return {ok: true, json: async () => data};
+      if (url.includes('/v2/places/'))
+        return {
+          ok: true,
+          json: async () => ({gers_id: gersId, country: {country_code: 'CH'}}),
+        };
+      if (url.includes('/api/v2/countries/CH'))
+        return {
+          ok: true,
+          json: async () => ({
+            country_code: 'CH',
+            languages: ['de', 'fr', 'it', 'rm'].map((language_tag, index) => ({
+              language_tag,
+              usage: 'official',
+              priority: index + 1,
+            })),
+          }),
+        };
+      throw new Error(`Unexpected request ${url}`);
+    },
+    async (calls) => {
+      const wrapper = widget({
+        inbox: ASSISTANT,
+        locale: 'fr-FR',
+        pageLocales: 'fr,en',
+        appearanceInline: '1',
+        title: 'Caveau Fullmoon',
+      });
+      wrapper.componentDidMount();
+      await settle();
+      assert.equal(calls.length, 3);
+      assert.deepEqual(wrapper.resolveLook().supportedLocales, [
+        'fr',
+        'en',
+        'de',
+        'it',
+      ]);
+      assert.equal(shown(wrapper).header.title, 'Caveau Fullmoon');
+      assert.equal(wrapper.state.card, null);
+      wrapper.loadCountryLanguages();
+      assert.equal(calls.length, 3);
+      wrapper.componentWillUnmount();
+
+      const configured = widget({
+        inbox: ASSISTANT,
+        locale: 'fr-FR',
+        appearanceInline: '1',
+      });
+      configured.state.sharedConfiguration = {supported_locales: ['fr', 'es']};
+      configured.componentDidMount();
+      await settle();
+      assert.equal(calls.length, 3);
+      assert.deepEqual(configured.resolveLook().supportedLocales, ['fr', 'es']);
+      configured.componentWillUnmount();
+    }
   );
 });
 

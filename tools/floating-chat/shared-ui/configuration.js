@@ -57,12 +57,27 @@ function createUIConfig(schema, catalog) {
     ].slice(0, properties.supported_locales.max_items);
     return result.length ? result : undefined;
   };
-  const runtimeLocales = (language, configured) =>
+  const supportedPrimaryLocales = (values) => [
+    ...new Set(
+      values
+        .map((value) => locale(value)?.split('-')[0])
+        .filter((tag) => tag && /^[a-z]{2}$/.test(tag) && own(catalog, tag))
+    ),
+  ];
+  const runtimeLocales = (language, configured, website = [], country = []) =>
     locales(configured) ||
-    locales([
-      (locale(language) || 'en').split('-')[0],
-      ...properties.supported_locales.default,
-    ]);
+    supportedPrimaryLocales([language, 'en', ...website, ...country]).slice(
+      0,
+      properties.supported_locales.max_items
+    );
+  function pageLocales(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return [];
+    return supportedPrimaryLocales(
+      Array.from(
+        doc.querySelectorAll('link[rel="alternate"][hreflang][href]')
+      ).map((link) => link.getAttribute('hreflang'))
+    );
+  }
   // Preserve the public-agent boundary for destinations and automatically
   // loaded ad images, on both sides of the iframe.
   function isLocalHost(hostname) {
@@ -598,6 +613,7 @@ function createUIConfig(schema, catalog) {
     overlay,
     mode,
     pageLanguage,
+    pageLocales,
     localized,
     locale,
     runtimeLocales,
