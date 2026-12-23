@@ -154,6 +154,8 @@ function createLauncherModes() {
           );
           if (values.launcher_background_color)
             image.style.backgroundColor = values.launcher_background_color;
+          if (values.launcher_background_gradient)
+            image.style.backgroundImage = values.launcher_background_gradient;
           if (values.launcher_border_radius)
             image.style.borderRadius = values.launcher_border_radius;
           if (values.launcher_size)
@@ -170,6 +172,7 @@ function createLauncherModes() {
             image.style.boxSizing = 'border-box';
             image.style.filter =
               values.launcher_background_color === 'transparent' &&
+              (!values.launcher_background_gradient || values.launcher_background_gradient === 'none') &&
               state.colorMode === 'light'
                 ? 'brightness(.3)'
                 : 'none';

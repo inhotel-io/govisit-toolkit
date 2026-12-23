@@ -58,9 +58,10 @@
       "description": "Code of a hosted appearance profile.",
       "fallback": "The selected agent’s profile code, then the assistant’s default profile when available."
     },
-    "branding_profile": {
+    "brand_profile": {
       "type": "code",
       "component": "Branding",
+      "aliases": ["branding_profile"],
       "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence.",
       "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
     },
@@ -517,8 +518,21 @@
     "body_watermark_width": {
       "type": "dimension",
       "component": "Chat",
-      "description": "Watermark width within the body area. The original image aspect ratio is preserved.",
+      "description": "Maximum watermark width within the body area, preserving the original image aspect ratio.",
       "fallback": "52% of the body width."
+    },
+    "body_watermark_height": {
+      "type": "dimension",
+      "component": "Chat",
+      "description": "Maximum watermark height within the body area, preserving the original image aspect ratio.",
+      "fallback": "72% of the body height."
+    },
+    "body_watermark_position": {
+      "type": "option",
+      "component": "Chat",
+      "description": "Position of the watermark within the body area.",
+      "options": ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"],
+      "fallback": "center."
     },
     "assistant_message_background_gradient": {
       "type": "gradient",
@@ -535,7 +549,7 @@
     "launcher_background_gradient": {
       "type": "gradient",
       "component": "Launcher",
-      "description": "Gradient overlay on the solid background color.",
+      "description": "Gradient overlay on the solid launcher background in Basic and Flexible mode.",
       "fallback": "None. Use the solid background color."
     },
     "send_button_background_gradient": {
@@ -660,6 +674,12 @@
       "component": "ContactForm",
       "description": "Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values.",
       "fallback": "Shared input_background_color when set, otherwise the existing contact form colors."
+    },
+    "contact_form_discard_button_background_color": {
+      "type": "color",
+      "component": "ContactForm",
+      "description": "Background color of the contact form discard/back button. Supports light and dark variants.",
+      "fallback": "Existing theme muted button color."
     },
     "contact_background_color": {
       "type": "color",

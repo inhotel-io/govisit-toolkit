@@ -174,7 +174,7 @@ const ChatFooterEmail = ({
                     width: '36px',
                     padding: 0,
                     border: 0,
-                    bg: 'mutedButton',
+                    bg: values?.contact_form_discard_button_background_color || 'mutedButton',
                     color: 'text',
                     cursor: 'pointer',
                     transition: 'filter 0.2s',

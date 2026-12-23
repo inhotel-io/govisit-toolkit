@@ -136,6 +136,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     open: false,
     values: {
       launcher_open_icon: 'close',
+      launcher_background_gradient: 'linear-gradient(145deg, #465ea4, #232f52)',
       launcher_label_source: 'custom',
       launcher_label_text: 'Ask us',
     },
@@ -165,6 +166,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   state.ready = true;
   controller.sync();
   assert.equal(links[0].getAttribute('aria-expanded'), 'false');
+  assert.equal(image.style.backgroundImage, state.values.launcher_background_gradient);
   assert.equal(click(null), false);
   assert.equal(click(links[0], {ctrlKey: true}), false);
   assert.equal(click(links[0]), true);
@@ -211,19 +213,22 @@ test('a hosted brand supplies visual defaults before website overrides', async (
   assert.deepEqual(await uiConfig.fetchBrandProfile('missing', async () => ({ok: false})), {});
 });
 
-test('the real bundled launcher reads data-branding-profile and applies hosted settings', async () => {
+test('the real bundled launcher accepts both brand profile attribute spellings and configuration codes', async () => {
   const script = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
   const bootstrap = script.slice(script.indexOf('    // shared-ui:start'), script.lastIndexOf('  })();'));
+  for (const [attribute, config] of [['data-brand-profile', {}], ['data-branding-profile', {}], [null, {brand_profile: 'govisit_demo'}], [null, {branding_profile: 'govisit_demo'}]]) {
   const props = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(Error('launcher did not render')), 1000);
     vm.runInNewContext(bootstrap, {
       URL, AbortController, setTimeout, clearTimeout, ACCOUNT_ID: -1, ND: '', OD: '', Zq: {}, qs: {},
-      window: {FloatingChatWindow: {config: {agent_card_url: 'https://example.test/card.json', header_title_font_size: '24px'}}, fetch: async () => ({ok: true, json: async () => ({code: 'govisit_demo', configuration: {header_title_font_size: '22px', header_background_color: '#334455'}})})},
-      document: {currentScript: {getAttribute: name => name === 'data-branding-profile' ? 'govisit_demo' : null}, createElement: () => ({}), body: {appendChild() {}}, getElementById: () => ({})},
+      window: {FloatingChatWindow: {config: {agent_card_url: 'https://example.test/card.json', header_title_font_size: '24px', ...config}}, fetch: async () => ({ok: true, json: async () => ({code: 'govisit_demo', configuration: {header_title_font_size: '22px', header_background_color: '#334455'}})})},
+      document: {currentScript: {getAttribute: name => name === attribute ? 'govisit_demo' : null}, createElement: () => ({}), body: {appendChild() {}}, getElementById: () => ({})},
       za: () => ({d: {render: value => {clearTimeout(timer); resolve(value);}}}),
       Q: {d: {createElement: (_, value) => value}},
     });
   });
   assert.equal(props.sharedConfig.header_title_font_size, '24px');
   assert.equal(props.sharedConfig.header_background_color, '#334455');
+  }
+  assert.equal(uiConfig.sanitize({brand_profile: 'new', branding_profile: 'old'}).brand_profile, 'new');
 });

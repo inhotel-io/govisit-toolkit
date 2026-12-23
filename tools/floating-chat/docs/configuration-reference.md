@@ -23,7 +23,9 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `body_background_gradient` | `gradient` | Gradient overlay on the solid body background for the conversation and contact form. | None. Use the solid background color. | — |
 | `body_watermark_image_url` | `themed_url` | Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants. | No watermark. | — |
 | `body_watermark_opacity` | `opacity` | Watermark opacity from 0 to 1. Supports light and dark values. | 0.08. | — |
-| `body_watermark_width` | `dimension` | Watermark width within the body area. The original image aspect ratio is preserved. | 52% of the body width. | — |
+| `body_watermark_width` | `dimension` | Maximum watermark width within the body area, preserving the original image aspect ratio. | 52% of the body width. | — |
+| `body_watermark_height` | `dimension` | Maximum watermark height within the body area, preserving the original image aspect ratio. | 72% of the body height. | — |
+| `body_watermark_position` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` | Position of the watermark within the body area. | center. | — |
 | `window_border_radius` | `dimension` | Window corner radius | 16px for the floating window. | — |
 | `font_family` | `font_family` | Base UI font family. | Existing system sans-serif stack. | — |
 | `window_box_shadow` | `shadow` | Outer window shadow. | rgba(0, 0, 0, 0.16) 0px 5px 40px. | — |
@@ -45,7 +47,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `branding_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | — |
+| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
 | `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
 | `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 
@@ -109,7 +111,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `launcher_border_radius` | `dimension` | Flexible launcher image corner radius. | Keep the radius from the HTML launcher. | — |
 | `launcher_label_source` | `none`, `name`, `role`, `custom` | Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant. | Keep the label in the HTML launcher. | — |
 | `launcher_label_text` | `texts` | Localized custom label for a Flexible launcher. | Keep the label in the HTML launcher. | — |
-| `launcher_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
+| `launcher_background_gradient` | `gradient` | Gradient overlay on the solid launcher background in Basic and Flexible mode. | None. Use the solid background color. | — |
 
 ## Messages
 
@@ -158,6 +160,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `contact_form_timeout_text` | `texts` | Submission timeout notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.). | — |
 | `contact_form_required_fields_text` | `texts` | Required fields validation notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.). | — |
 | `contact_form_input_background_color` | `color` | Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values. | Shared input_background_color when set, otherwise the existing contact form colors. | — |
+| `contact_form_discard_button_background_color` | `color` | Background color of the contact form discard/back button. Supports light and dark variants. | Existing theme muted button color. | — |
 
 ## PrivacyNotice
 

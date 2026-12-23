@@ -1290,6 +1290,13 @@ class ChatWindow extends React.Component<Props, State> {
     const ui = look.ui;
     const values = ui?.values;
     const locale = uiConfig.locale(this.props.locale) || 'en';
+    const watermarkPosition = values?.body_watermark_position || 'center';
+    const watermarkVertical = watermarkPosition.startsWith('top')
+      ? 'top'
+      : watermarkPosition.startsWith('bottom') ? 'bottom' : 'center';
+    const watermarkHorizontal = watermarkPosition.endsWith('left')
+      ? 'left'
+      : watermarkPosition.endsWith('right') ? 'right' : 'center';
     const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
       ? 'rtl'
       : 'ltr';
@@ -1467,25 +1474,36 @@ class ChatWindow extends React.Component<Props, State> {
               }}
             >
               {values?.body_watermark_image_url && (
-                <Image
-                  data-component="BodyWatermark"
-                  src={values.body_watermark_image_url}
-                  alt=""
+                <Box
                   aria-hidden="true"
                   sx={{
                     position: 'absolute',
                     inset: 0,
-                    m: 'auto',
                     zIndex: -1,
                     pointerEvents: 'none',
                     userSelect: 'none',
-                    objectFit: 'contain',
-                    width: values.body_watermark_width || '52%',
-                    height: '72%',
-                    maxWidth: '100%',
-                    opacity: values.body_watermark_opacity ?? '0.08',
+                    display: 'grid',
+                    direction: 'ltr',
+                    alignItems: watermarkVertical === 'top' ? 'start' : watermarkVertical === 'bottom' ? 'end' : 'center',
+                    justifyItems: watermarkHorizontal === 'left' ? 'start' : watermarkHorizontal === 'right' ? 'end' : 'center',
+                    p: '16px',
                   }}
-                />
+                >
+                  <Image
+                    data-component="BodyWatermark"
+                    src={values.body_watermark_image_url}
+                    alt=""
+                    sx={{
+                      objectFit: 'contain',
+                      objectPosition: `${watermarkHorizontal} ${watermarkVertical}`,
+                      width: values.body_watermark_width || '52%',
+                      height: values.body_watermark_height || '72%',
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      opacity: values.body_watermark_opacity ?? '0.08',
+                    }}
+                  />
+                </Box>
               )}
               {requiresAgentCard && !isFormOpen && (
                 <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
