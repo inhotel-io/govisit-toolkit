@@ -104,7 +104,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `open_chat_text` | `texts` | Accessible open control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget). | — |
 | `launcher_background_color` | `color` | Automatic launcher fill | Accent color. | — |
 | `launcher_icon_color` | `color` | Automatic launcher foreground | White (#FFFFFF). | — |
-| `launcher_mode` | `basic`, `flexible` | Basic creates a standard bottom-right launcher. Flexible connects explicit HTML launcher links to the chat window. | Omit to preserve the existing automatic launcher and its legacy customization. | — |
+| `launcher_mode` | `basic`, `flexible` | Basic creates a standard bottom-right launcher. Flexible connects HTML links marked by data-floating-chat-trigger or a GoVisit place URL with launch=floating-chat to the chat window. | Omit to preserve the existing automatic launcher and its legacy customization. | — |
 | `launcher_size` | `dimension` | Launcher width and height in pixels (32 to 88 px). | 60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set. | — |
 | `launcher_closed_icon` | `chat`, `bubbles`, `message`, `sparkle`, `concierge`, `headset`, `avatar`, `custom` | Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar. | Keep the image in the HTML launcher. | — |
 | `launcher_closed_image_url` | `url` | Custom Flexible launcher image URL. | Use the image in the HTML launcher. | — |

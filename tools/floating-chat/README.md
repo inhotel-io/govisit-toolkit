@@ -153,15 +153,18 @@ automatic launcher behavior, including legacy customization.
   Set `launcher_background_color` to a solid hexadecimal color and
   `launcher_size` to a pixel size between 32 and 88 to customize the button.
 - **Flexible** opens the chat from one or more HTML links on the page. Each
-  link must have `data-floating-chat-trigger` and a real `href` so visitors
-  can continue to follow it if the widget is unavailable. The links control
-  one chat instance. Place and style them with your own HTML and CSS.
+  link needs a real `href` and either `data-floating-chat-trigger` or, for a
+  GoVisit place link, the query parameter `launch=floating-chat`. Use both
+  markers for website builders that strip custom HTML attributes. Ordinary
+  GoVisit links remain navigable. The launchers control one chat instance and
+  continue to work as links if the widget is unavailable. Place and style them
+  with your own HTML and CSS.
 
 ```html
 <script defer src="https://floating-chat.govisit.ai/widget.js"
   data-agent-card-url="https://agent.example/.well-known/agent-card.json"
   data-launcher-mode="flexible"></script>
-<a href="https://govisit.ai/en/places/YOUR_PLACE" data-floating-chat-trigger>
+<a href="https://govisit.ai/en/places/YOUR_PLACE?launch=floating-chat" data-floating-chat-trigger>
   Ask our concierge
 </a>
 ```

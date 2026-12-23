@@ -110,9 +110,10 @@ function element(attributes = {}) {
 test('Flexible links retain normal navigation before readiness, and marked launchers share the chat state', () => {
   const href = 'https://govisit.ai/en/places/example-hotel';
   const links = [
-    element({href, 'aria-label': 'Visit the hotel'}),
-    element({href, target: '_blank'}),
+    element({href, 'data-floating-chat-trigger': '', 'aria-label': 'Visit the hotel'}),
+    element({href: href + '?launch=floating-chat', target: '_blank'}),
   ];
+  const ordinary = element({href});
   const image = element({src: 'https://example.test/chat.svg'});
   const label = element();
   links[0].querySelector = (selector) =>
@@ -120,7 +121,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   links[1].querySelector = () => null;
   let listener;
   const doc = {
-    querySelectorAll: () => links,
+    querySelectorAll: () => [...links, ordinary],
     addEventListener: (event, fn) => {
       assert.equal(event, 'click');
       listener = fn;
@@ -168,6 +169,8 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   assert.equal(links[0].getAttribute('aria-expanded'), 'false');
   assert.equal(image.style.backgroundImage, state.values.launcher_background_gradient);
   assert.equal(click(null), false);
+  assert.equal(click(ordinary), false);
+  assert.equal(ordinary.getAttribute('aria-expanded'), null);
   assert.equal(click(links[0], {ctrlKey: true}), false);
   assert.equal(click(links[0]), true);
   assert.ok(
@@ -180,7 +183,12 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     links.every((link) => link.getAttribute('aria-expanded') === 'false')
   );
   assert.equal(image.getAttribute('src'), 'https://example.test/chat.svg');
-  assert.ok(links.every((link) => link.getAttribute('href') === href));
+  assert.equal(links[0].getAttribute('href'), href);
+  assert.equal(links[1].getAttribute('href'), href + '?launch=floating-chat');
+  links[1].setAttribute('href', href);
+  controller.sync();
+  assert.equal(links[1].getAttribute('aria-expanded'), null);
+  assert.equal(click(links[1]), false);
   assert.equal(links[1].getAttribute('target'), '_blank');
   controller.dispose();
   assert.equal(links[0].getAttribute('aria-label'), 'Visit the hotel');
@@ -189,6 +197,34 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   assert.equal(listener, undefined);
 });
 
+
+test('URL launch markers require a real HTTPS GoVisit place and the exact query value', () => {
+  const id = '2cc8dcaa-a919-4735-9dd4-31d2a891b82b';
+  const trigger = (href, attrs = {}) => {
+    const link = element({href, ...attrs});
+    return modes.getTrigger({target: {closest: () => link}, button: 0}) === link;
+  };
+  for (const url of [
+    'https://govisit.ai/en/places/example?launch=floating-chat',
+    'https://www.govisit.ai/de/places/example/?ref=web&launch=floating-chat#contact',
+    `https://govisit.ai/places/gers/${id}/en?launch=floating-chat`,
+    `https://govisit.ai/places/${id}?launch=floating-chat`,
+  ]) assert.equal(trigger(url), true, url);
+  for (const url of [
+    'https://govisit.ai/en/places/example',
+    'https://govisit.ai/en/places/example?launch=other',
+    'https://govisit.ai/en/places/example#launch=floating-chat',
+    'https://govisit.ai/en/places/example?next=launch=floating-chat',
+    'https://govisit.ai/en/places/example/blog?launch=floating-chat',
+    'https://govisit.ai/en/destinations/ch?launch=floating-chat',
+    'https://govisit.ai.example.org/en/places/example?launch=floating-chat',
+    'https://govisit.ai@example.org/en/places/example?launch=floating-chat',
+    'https://example.org/?next=https://govisit.ai/en/places/example&launch=floating-chat',
+    'http://govisit.ai/en/places/example?launch=floating-chat',
+  ]) assert.equal(trigger(url), false, url);
+  assert.equal(trigger('https://example.org/custom-chat', {'data-floating-chat-trigger': ''}), true);
+  assert.equal(trigger('https://govisit.ai/en/places/example?launch=floating-chat', {download: ''}), false);
+});
 
 test('a hosted brand supplies visual defaults before website overrides', async () => {
   const calls = [];
