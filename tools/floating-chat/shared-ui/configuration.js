@@ -8,6 +8,12 @@ function createUIConfig(schema, catalog) {
     typeof value === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(value)
       ? value
       : undefined;
+  const brandProfileCode = (value) =>
+    code(value) ||
+    (typeof value === 'string' &&
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}_default$/.test(value)
+      ? value
+      : undefined);
   const locale = (value) => {
     if (typeof value !== 'string' || value.toLowerCase() === 'all')
       return undefined;
@@ -286,7 +292,8 @@ function createUIConfig(schema, catalog) {
           checked = locale(value);
           break;
         case 'code':
-          checked = code(value);
+          checked =
+            key === 'brand_profile' ? brandProfileCode(value) : code(value);
           break;
         case 'url':
           checked = url(value);
@@ -402,7 +409,7 @@ function createUIConfig(schema, catalog) {
     return settings;
   }
   async function fetchBrandProfile(profile, fetchImpl) {
-    if (!code(profile) || typeof fetchImpl !== 'function') return {};
+    if (!brandProfileCode(profile) || typeof fetchImpl !== 'function') return {};
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
     try {

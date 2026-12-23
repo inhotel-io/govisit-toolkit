@@ -4801,12 +4801,12 @@ test('language selection is accessible and independent of the information panel'
   instance.toggleHeaderPanel('language');
   const menu = html(instance);
   assert.match(menu, /id="chatLanguagePanel"/);
-  assert.match(menu, /aria-pressed="true" lang="en"/);
-  assert.match(menu, /aria-pressed="false" lang="cs"/);
+  assert.match(menu, /aria-pressed="true" lang="en" value="en"/);
+  assert.match(menu, /aria-pressed="false" lang="en" value="cs"/);
   for (const lang of ['en', 'cs']) {
     const row = declared(
       menu,
-      new RegExp(`<button[^>]*lang="${lang}"[^>]*class="([^"]+)"`)
+      new RegExp(`<button[^>]*value="${lang}"[^>]*class="([^"]+)"`)
     ).values;
     assert.equal(row['font-weight'], '400');
   }
@@ -4814,14 +4814,14 @@ test('language selection is accessible and independent of the information panel'
   assert.equal(count(menu, /data-component="LanguageSelectionMark"/g), 1);
   assert.match(
     menu,
-    /<button[^>]*aria-pressed="true" lang="en"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+    /<button[^>]*aria-pressed="true" lang="en" value="en"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
   );
   const languages = [
     ...menu.matchAll(
-      /<button[^>]*aria-pressed="(?:true|false)" lang="([a-z]+)"/g
+      /<button[^>]*aria-pressed="(?:true|false)" lang="en" value="([a-z]+)"/g
     ),
   ].map((match) => match[1]);
-  assert.deepEqual(languages, ['cs', 'de', 'en', 'es', 'fr']);
+  assert.deepEqual(languages, ['cs', 'en', 'fr', 'de', 'es']);
   for (const flag of ['🇨🇿', '🇩🇪', '🇬🇧', '🇪🇸', '🇫🇷'])
     assert.ok(menu.includes(flag));
   assert.match(menu, /background-color:transparent/);
@@ -4835,8 +4835,56 @@ test('language selection is accessible and independent of the information panel'
   assert.equal(count(changed, /data-component="LanguageSelectionMark"/g), 1);
   assert.match(
     changed,
-    /<button[^>]*aria-pressed="true" lang="cs"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
+    /<button[^>]*aria-pressed="true" lang="cs" value="cs"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
   );
+});
+
+test('the language menu uses language names in the active interface language', () => {
+  const labels = {
+    ar: 'Arabic',
+    zh: 'Chinese',
+    cs: 'Czech',
+    nl: 'Dutch',
+    en: 'English',
+    fr: 'French',
+    de: 'German',
+    hi: 'Hindi',
+    it: 'Italian',
+    ja: 'Japanese',
+    ko: 'Korean',
+    pl: 'Polish',
+    pt: 'Portuguese',
+    ru: 'Russian',
+    sk: 'Slovak',
+    es: 'Spanish',
+    tr: 'Turkish',
+    uk: 'Ukrainian',
+  };
+  const renderMenu = (locale, supportedLocales) =>
+    html(
+      chat(
+        {locale, supportedLocales, onSelectLocale() {}},
+        {headerPanel: 'language'}
+      )
+    );
+  for (const [language, label] of Object.entries(labels)) {
+    const english = renderMenu('en', [
+      'en',
+      language === 'en' ? 'nl' : language,
+    ]);
+    const row = english.match(
+      new RegExp(
+        '<button[^>]*value="' + language + '"[^>]*>([\\s\\S]*?)</button>'
+      )
+    )[1];
+    assert.ok(
+      row.includes('>' + label + '<'),
+      language + ' should display ' + label
+    );
+  }
+  const dutch = renderMenu('nl', ['en', 'nl']);
+  assert.match(dutch, />Nederlands</);
+  assert.match(dutch, />Engels</);
 });
 
 test('header control tooltips follow the selected language and information panel state', () => {

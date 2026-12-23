@@ -55,9 +55,8 @@ const LanguageIcon = () => (
     <path d="M3 5h12M9 3v2M6 8c1.8 3.8 4 5.7 7.5 7.5M13.4 5c-.9 4-4.2 8.1-10.5 11M14 21l4.2-10 4.2 10M15.3 18h5.8" />
   </svg>
 );
-// Match GoVisit's alphabetical ordering of native language names and its
-// representative country for a language without an explicit region.
-const languageOrder = new Intl.Collator('en', {sensitivity: 'base'});
+// Use the interface language for names and a representative country
+// for flags when a language has no explicit region.
 const defaultRegions: Record<string, string> = {
   en: 'GB',
   cs: 'CZ',
@@ -65,7 +64,7 @@ const defaultRegions: Record<string, string> = {
   fr: 'FR',
   es: 'ES',
 };
-const languageOption = (language: string) => {
+const languageOption = (language: string, displayLanguage: string) => {
   let label = language;
   let region: string | undefined;
   try {
@@ -73,8 +72,9 @@ const languageOption = (language: string) => {
     const Locale = (Intl as any).Locale;
     if (DisplayNames)
       label =
-        new DisplayNames([language], {type: 'language'}).of(language) ||
-        language;
+        new DisplayNames([displayLanguage, 'en'], {type: 'language'}).of(
+          language
+        ) || language;
     if (Locale) {
       const locale = new Locale(language);
       region = /^[A-Z]{2}$/.test(locale.region || '')
@@ -93,7 +93,7 @@ const languageOption = (language: string) => {
       : undefined;
   return {
     language,
-    label: label.charAt(0).toLocaleUpperCase(language) + label.slice(1),
+    label: label.charAt(0).toLocaleUpperCase(displayLanguage) + label.slice(1),
     flag,
   };
 };
@@ -168,6 +168,10 @@ const ChatHeader = ({
   );
   const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
   const currentLanguage = locale?.split('-')[0];
+  const displayLanguage = currentLanguage || 'en';
+  const languageOrder = new Intl.Collator(displayLanguage, {
+    sensitivity: 'base',
+  });
   if (!header && !count) return null;
   return (
     <Box
@@ -327,7 +331,7 @@ const ChatHeader = ({
           {panel === 'information'
             ? information
             : locales
-                .map(languageOption)
+                .map((language) => languageOption(language, displayLanguage))
                 .sort((left, right) =>
                   languageOrder.compare(left.label, right.label)
                 )
@@ -337,7 +341,8 @@ const ChatHeader = ({
                     variant="unstyled"
                     type="button"
                     aria-pressed={language === currentLanguage}
-                    lang={language}
+                    lang={displayLanguage}
+                    value={language}
                     onClick={() => onSelectLocale(language)}
                     sx={{
                       display: 'grid',

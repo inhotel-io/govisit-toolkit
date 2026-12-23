@@ -48,7 +48,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
+| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
 | `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
 | `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 

@@ -68,7 +68,7 @@
       "type": "code",
       "component": "Branding",
       "aliases": ["branding_profile"],
-      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence.",
+      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Only visual settings are applied; explicit website settings take precedence.",
       "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
     },
     "header_title_text": {

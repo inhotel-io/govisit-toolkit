@@ -232,3 +232,28 @@ test('the real bundled launcher accepts both brand profile attribute spellings a
   }
   assert.equal(uiConfig.sanitize({brand_profile: 'new', branding_profile: 'old'}).brand_profile, 'new');
 });
+
+test('place-specific default brand profile codes resolve without relaxing other code fields', async () => {
+  const profile = '12a45678-abcd-1234-abcd-123456789abc_default';
+  assert.equal(
+    uiConfig.sanitize({brand_profile: profile}).brand_profile,
+    profile
+  );
+  assert.equal(
+    uiConfig.sanitize({appearance_profile: profile}).appearance_profile,
+    undefined
+  );
+  assert.deepEqual(
+    await uiConfig.fetchBrandProfile(profile, async (url) => {
+      assert.equal(url, 'https://govisit.ai/api/brand-profiles/' + profile);
+      return {
+        ok: true,
+        json: async () => ({
+          code: profile,
+          configuration: {header_background_color: '#334455'},
+        }),
+      };
+    }),
+    {header_background_color: '#334455'}
+  );
+});
