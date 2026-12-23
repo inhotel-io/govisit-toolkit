@@ -4245,6 +4245,45 @@ test('the open contact form divider adapts to its background brightness', () => 
   }
 });
 
+test('the branded body and header are shared by conversation and contact form', () => {
+  const profile = {
+    body_background_gradient: {light: 'linear-gradient(120deg, #ffffff, #dfe3f1)', dark: 'linear-gradient(120deg, #111627, #34457a)'},
+    body_watermark_image_url: {light: 'https://hotel.example/watermark-light.svg', dark: 'https://hotel.example/watermark-dark.svg'},
+    body_watermark_opacity: {light: 0.12, dark: 0.18},
+    body_watermark_width: '52%',
+    header_logo_image_url: 'https://hotel.example/logo.svg',
+    contact_form_input_background_color: {light: '#f8f8fc', dark: '#20283e'},
+    input_text_color: '#465ea4',
+    input_border_color: '#445577',
+    input_border_radius: '18px',
+    send_button_background_color: '#465ea4',
+    send_button_icon_color: '#ffffff',
+  };
+  for (const mode of ['light', 'dark']) {
+    const appearance = applySharedAppearance(withForm(), profile, 'en', mode);
+    const conversation = html(chat({appearance, hotelEmail: HOTEL_EMAIL}));
+    const contact = html(openForm(appearance));
+    for (const markup of [conversation, contact]) {
+      assert.match(markup, /data-component="HeaderLogo"[^>]*src="https:\/\/hotel.example\/logo.svg"/);
+      assert.ok(markup.includes(`https://hotel.example/watermark-${mode}.svg`));
+      assert.match(markup, /data-component="BodyWatermark"/);
+      const body = declared(markup, /<div data-component="ChatBody"[^>]*class="([^"]+)"/).values;
+      assert.equal(body['background-image'].replace(/\s/g, ''), profile.body_background_gradient[mode].replace(/\s/g, ''));
+    }
+    assert.ok(contact.includes(`background-color:${profile.contact_form_input_background_color[mode]}`));
+    assert.match(contact, /data-component="ContactForm"/);
+  }
+  const sanitized = uiConfig.brandingSettings(profile);
+  assert.equal(uiConfig.resolve(sanitized, 'en', 'dark').body_watermark_opacity, '0.18');
+  assert.equal(uiConfig.sanitize({body_watermark_opacity: 2}).body_watermark_opacity, undefined);
+  assert.equal(uiConfig.sanitize({body_watermark_opacity: 0}).body_watermark_opacity, '0');
+  const images = {header_logo_image_url: 'https://127.0.0.1/logo.svg', body_watermark_image_url: {light: 'https://hotel.example/logo.svg', dark: 'https://127.0.0.1/watermark.svg'}};
+  for (const safe of [uiConfig.brandingSettings(images), uiConfig.cardConfiguration(images, 'https://agent.example/card.json')]) {
+    assert.equal(safe.header_logo_image_url, undefined);
+    assert.deepEqual(safe.body_watermark_image_url, {light: 'https://hotel.example/logo.svg'});
+  }
+});
+
 test('ad dot selectors appear only for multiple ads, capped at five', () => {
   const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
     code: 'offer_' + number,

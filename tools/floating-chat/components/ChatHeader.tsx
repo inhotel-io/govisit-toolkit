@@ -1,6 +1,6 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
-import {Box, Button, Flex, Heading, Text} from 'theme-ui';
+import {Box, Button, Flex, Heading, Image, Text} from 'theme-ui';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
@@ -235,30 +235,46 @@ const ChatHeader = ({
           )}
         </Flex>
         {header && (
-          <>
-            <Heading
-              as="h2"
-              className="Inhotel-heading"
-              sx={{
-                color:
-                  headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
-                my: 1,
-                ...(count
-                  ? {
-                      marginInlineEnd: `${Math.max(0, count * 36 - 8)}px`,
-                      minHeight: '24px',
-                    }
-                  : {}),
-                ...uiStyle(values, {
-                  header_title_font_size: 'fontSize',
-                  header_title_font_weight: 'fontWeight',
-                }),
-              }}
-            >
-              {header.title}
-            </Heading>
-            <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
-          </>
+          <Flex sx={{alignItems: 'flex-start', gap: '8px'}}>
+            {values?.header_logo_image_url && (
+              <Image
+                data-component="HeaderLogo"
+                src={values.header_logo_image_url}
+                alt=""
+                sx={{
+                  width: '32px',
+                  height: '32px',
+                  flexShrink: 0,
+                  objectFit: 'contain',
+                  mt: '4px',
+                }}
+              />
+            )}
+            <Box sx={{minWidth: 0, flex: 1}}>
+              <Heading
+                as="h2"
+                className="Inhotel-heading"
+                sx={{
+                  color:
+                    headerText || (ui?.mode === 'dark' ? '#fff' : 'background'),
+                  my: 1,
+                  ...(count
+                    ? {
+                        marginInlineEnd: `${Math.max(0, count * 36 - 8)}px`,
+                        minHeight: '24px',
+                      }
+                    : {}),
+                  ...uiStyle(values, {
+                    header_title_font_size: 'fontSize',
+                    header_title_font_weight: 'fontWeight',
+                  }),
+                }}
+              >
+                {header.title}
+              </Heading>
+              <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
+            </Box>
+          </Flex>
         )}
       </Box>
       {header && showAgentAvailability && (

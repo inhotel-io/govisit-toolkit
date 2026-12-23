@@ -20,7 +20,10 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `body_text_color` | `color` | Chat foreground | Light #141414. Dark #F0F0F0. | — |
 | `selection_background_color` | `color` | Background color of highlighted text. | Host page selection background when configured, otherwise the browser default. | — |
 | `selection_text_color` | `color` | Foreground color of highlighted text. | Host page selection foreground when configured, otherwise the browser default. | — |
-| `body_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
+| `body_background_gradient` | `gradient` | Gradient overlay on the solid body background for the conversation and contact form. | None. Use the solid background color. | — |
+| `body_watermark_image_url` | `themed_url` | Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants. | No watermark. | — |
+| `body_watermark_opacity` | `opacity` | Watermark opacity from 0 to 1. Supports light and dark values. | 0.08. | — |
+| `body_watermark_width` | `dimension` | Watermark width within the body area. The original image aspect ratio is preserved. | 52% of the body width. | — |
 | `window_border_radius` | `dimension` | Window corner radius | 16px for the floating window. | — |
 | `font_family` | `font_family` | Base UI font family. | Existing system sans-serif stack. | — |
 | `window_box_shadow` | `shadow` | Outer window shadow. | rgba(0, 0, 0, 0.16) 0px 5px 40px. | — |
@@ -55,6 +58,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
 | `close_chat_text` | `texts` | Accessible close control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
+| `header_logo_image_url` | `themed_url` | Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants. | No logo. | — |
 | `header_text_color` | `color` | Header foreground | Existing theme foreground (white header text in the default theme. Subtitle uses translucent white). | `header_color`, `title_color` |
 | `header_background_color` | `color` | Header background | The accent color. | `title_background_color` |
 | `header_icon_hover_background_color` | `color` | Header icon hover fill | rgba(255, 255, 255, 0.15). | `header_icon_hover_color` |
@@ -76,17 +80,17 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `input_message_placeholder_text` | `texts` | Message input placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
 | `email_input_placeholder_text` | `texts` | Guest email placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email). | `emailInputPlaceholder` |
 | `send_message_button_text` | `texts` | Accessible send button name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message). | — |
-| `input_background_color` | `color` | Input background | Existing transparent message input over the composer background. | `input_color` |
-| `input_text_color` | `color` | Input foreground | Light black. Dark theme text color. | — |
-| `input_message_placeholder_color` | `color` | Input placeholder foreground | Browser/theme placeholder color. | — |
-| `send_button_background_color` | `color` | Send button fill | Accent color. | — |
-| `send_button_hover_background_color` | `color` | Send button hover fill | Lightened accent color from the theme. | `send_hover_background_color` |
+| `input_background_color` | `color` | Message input and contact form field background. The contact form may override it separately. | Existing transparent message input over the composer background. | `input_color` |
+| `input_text_color` | `color` | Message input and contact form field text color. | Light black. Dark theme text color. | — |
+| `input_message_placeholder_color` | `color` | Message input and contact form placeholder color. | Browser/theme placeholder color. | — |
+| `send_button_background_color` | `color` | Send button fill in the conversation and contact form. | Accent color. | — |
+| `send_button_hover_background_color` | `color` | Send button hover fill in the conversation and contact form. | Lightened accent color from the theme. | `send_hover_background_color` |
 | `send_button_icon_color` | `color` | Send button icon foreground | White (#FFFFFF). | — |
 | `input_border_color` | `color` | Input border color | No input border unless a border width is configured. Then currentColor. | — |
 | `send_button_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
-| `input_font_size` | `dimension` | Message input text size | Existing theme textarea size. | — |
-| `input_border_radius` | `dimension` | Input corner radius | Existing textarea radius (theme/browser default). | — |
-| `input_border_width` | `dimension` | Input border width | No border. Specifying only input_border_color enables a 1px border. | — |
+| `input_font_size` | `dimension` | Message input and contact form field text size. | Existing theme textarea size. | — |
+| `input_border_radius` | `dimension` | Message input and contact form field corner radius. | Existing textarea radius (theme/browser default). | — |
+| `input_border_width` | `dimension` | Message input and contact form field border width. | No border. Specifying only input_border_color enables a 1px border. | — |
 | `composer_background_color` | `color` | Background of the message composer area. | Chat content background. | — |
 
 ## Launcher
@@ -153,6 +157,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `contact_form_error_text` | `texts` | Submission failure notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.). | — |
 | `contact_form_timeout_text` | `texts` | Submission timeout notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.). | — |
 | `contact_form_required_fields_text` | `texts` | Required fields validation notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.). | — |
+| `contact_form_input_background_color` | `color` | Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values. | Shared input_background_color when set, otherwise the existing contact form colors. | — |
 
 ## PrivacyNotice
 

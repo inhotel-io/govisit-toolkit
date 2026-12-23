@@ -1,6 +1,7 @@
 import React from 'react';
 import {Box, Input, Textarea, Flex, Heading} from 'theme-ui';
 import {ContactFormAppearance} from '../helpers/appearance';
+import {UISettings, uiStyle} from '../helpers/shared-ui';
 
 type Props = {
   handleChange: (
@@ -15,6 +16,7 @@ type Props = {
   readOnly: boolean;
   // What the look gives the form: its heading and the fields it has.
   form: ContactFormAppearance;
+  ui?: UISettings;
 };
 
 const ContactForm = ({
@@ -26,6 +28,7 @@ const ContactForm = ({
   clickedSubmit,
   readOnly,
   form,
+  ui,
 }: Props) => {
   // A field is marked once the guest tries to send the form without what it
   // requires.
@@ -34,9 +37,41 @@ const ContactForm = ({
     value: string
   ): boolean => !!field && field.isRequired && !value?.trim() && clickedSubmit;
 
+  const values = ui?.values;
+  const fieldStyle = {
+    borderStyle: 'solid',
+    borderRadius: '16px',
+    bg: 'white',
+    borderWidth: '2px',
+    ...uiStyle(values, {
+      input_border_radius: 'borderRadius',
+      input_border_width: 'borderWidth',
+      input_font_size: 'fontSize',
+    }),
+    ...(values?.input_border_color && !values.input_border_width
+      ? {borderWidth: '1px'}
+      : {}),
+    ...(values?.input_message_placeholder_color
+      ? {'&::placeholder': {color: values.input_message_placeholder_color}}
+      : {}),
+  };
+  const fieldColors = {
+    ...uiStyle(values, {
+      input_background_color: 'backgroundColor',
+      input_text_color: 'color',
+    }),
+    ...(values?.contact_form_input_background_color
+      ? {backgroundColor: values.contact_form_input_background_color}
+      : {}),
+  };
+  const borderColor = (missing: boolean) =>
+    missing ? 'red' : values?.input_border_color || 'transparent';
+
   return (
     <Box
       as="form"
+      data-component="ContactForm"
+      style={{'--floating-chat-contact-focus-color': values?.accent_color} as React.CSSProperties}
       // The form is sent by the button under it, never by the browser: a form
       // with one single-line field would be submitted on Enter, to the chat's
       // own address with what the guest wrote in it.
@@ -53,8 +88,8 @@ const ContactForm = ({
         mb={3}
         sx={{
           fontFamily: 'body',
-          color: 'rgba(148, 148, 156, 1.0)',
-          fontWeight: 400,
+          color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
+          fontWeight: values?.body_text_color ? 500 : 400,
           fontSize: '18px',
         }}
       >
@@ -72,6 +107,7 @@ const ContactForm = ({
           {form.firstName && (
             <Input
               className="on-focus"
+          style={fieldColors}
               name="firstName"
               id="firstName"
               mb={3}
@@ -79,13 +115,8 @@ const ContactForm = ({
               px="12px"
               py="4px"
               sx={{
-                borderStyle: 'solid',
-                borderRadius: '16px',
-                bg: 'white',
-                borderWidth: '2px',
-                borderColor: isMissing(form.firstName, firstName)
-                  ? 'red'
-                  : 'transparent',
+                ...fieldStyle,
+                borderColor: borderColor(isMissing(form.firstName, firstName)),
               }}
               value={firstName}
               placeholder={form.firstName.label}
@@ -98,14 +129,10 @@ const ContactForm = ({
           {form.lastName && (
             <Input
               className="on-focus"
+          style={fieldColors}
               sx={{
-                borderStyle: 'solid',
-                borderRadius: '16px',
-                bg: 'white',
-                borderWidth: '2px',
-                borderColor: isMissing(form.lastName, lastName)
-                  ? 'red'
-                  : 'transparent',
+                ...fieldStyle,
+                borderColor: borderColor(isMissing(form.lastName, lastName)),
               }}
               px="12px"
               py="4px"
@@ -125,12 +152,10 @@ const ContactForm = ({
       {form.email && (
         <Input
           className="on-focus"
+          style={fieldColors}
           sx={{
-            borderStyle: 'solid',
-            borderRadius: '16px',
-            bg: 'white',
-            borderWidth: '2px',
-            borderColor: isMissing(form.email, email) ? 'red' : 'transparent',
+            ...fieldStyle,
+            borderColor: borderColor(isMissing(form.email, email)),
           }}
           px="12px"
           py="4px"
@@ -153,14 +178,10 @@ const ContactForm = ({
         >
           <Textarea
             className="on-focus"
+          style={fieldColors}
             sx={{
-              borderStyle: 'solid',
-              borderRadius: '16px',
-              bg: 'white',
-              borderWidth: '2px',
-              borderColor: isMissing(form.message, message)
-                ? 'red'
-                : 'transparent',
+              ...fieldStyle,
+              borderColor: borderColor(isMissing(form.message, message)),
               resize: 'none',
             }}
             px="12px"

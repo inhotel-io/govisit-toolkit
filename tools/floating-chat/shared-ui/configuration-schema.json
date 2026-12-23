@@ -287,6 +287,12 @@
       "aliases": ["primaryColor", "primary_color"],
       "fallback": "Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A."
     },
+    "header_logo_image_url": {
+      "type": "themed_url",
+      "component": "Header",
+      "description": "Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants.",
+      "fallback": "No logo."
+    },
     "header_text_color": {
       "type": "color",
       "component": "Header",
@@ -370,32 +376,32 @@
     "input_background_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input background",
+      "description": "Message input and contact form field background. The contact form may override it separately.",
       "aliases": ["input_color"],
       "fallback": "Existing transparent message input over the composer background."
     },
     "input_text_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input foreground",
+      "description": "Message input and contact form field text color.",
       "fallback": "Light black. Dark theme text color."
     },
     "input_message_placeholder_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Input placeholder foreground",
+      "description": "Message input and contact form placeholder color.",
       "fallback": "Browser/theme placeholder color."
     },
     "send_button_background_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Send button fill",
+      "description": "Send button fill in the conversation and contact form.",
       "fallback": "Accent color."
     },
     "send_button_hover_background_color": {
       "type": "color",
       "component": "Composer",
-      "description": "Send button hover fill",
+      "description": "Send button hover fill in the conversation and contact form.",
       "aliases": ["send_hover_background_color"],
       "fallback": "Lightened accent color from the theme."
     },
@@ -493,8 +499,26 @@
     "body_background_gradient": {
       "type": "gradient",
       "component": "Chat",
-      "description": "Gradient overlay on the solid background color.",
+      "description": "Gradient overlay on the solid body background for the conversation and contact form.",
       "fallback": "None. Use the solid background color."
+    },
+    "body_watermark_image_url": {
+      "type": "themed_url",
+      "component": "Chat",
+      "description": "Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants.",
+      "fallback": "No watermark."
+    },
+    "body_watermark_opacity": {
+      "type": "opacity",
+      "component": "Chat",
+      "description": "Watermark opacity from 0 to 1. Supports light and dark values.",
+      "fallback": "0.08."
+    },
+    "body_watermark_width": {
+      "type": "dimension",
+      "component": "Chat",
+      "description": "Watermark width within the body area. The original image aspect ratio is preserved.",
+      "fallback": "52% of the body width."
     },
     "assistant_message_background_gradient": {
       "type": "gradient",
@@ -536,7 +560,7 @@
     "input_font_size": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Message input text size",
+      "description": "Message input and contact form field text size.",
       "fallback": "Existing theme textarea size."
     },
     "message_border_radius": {
@@ -548,13 +572,13 @@
     "input_border_radius": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Input corner radius",
+      "description": "Message input and contact form field corner radius.",
       "fallback": "Existing textarea radius (theme/browser default)."
     },
     "input_border_width": {
       "type": "dimension",
       "component": "Composer",
-      "description": "Input border width",
+      "description": "Message input and contact form field border width.",
       "fallback": "No border. Specifying only input_border_color enables a 1px border."
     },
     "header_padding": {
@@ -630,6 +654,12 @@
         "disableAnalyticsTracking"
       ],
       "fallback": "Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization."
+    },
+    "contact_form_input_background_color": {
+      "type": "color",
+      "component": "ContactForm",
+      "description": "Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values.",
+      "fallback": "Shared input_background_color when set, otherwise the existing contact form colors."
     },
     "contact_background_color": {
       "type": "color",

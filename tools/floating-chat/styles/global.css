@@ -316,7 +316,7 @@ textarea::placeholder {
 
 .on-focus:focus {
   outline: none !important;
-  border-color: rgba(148, 148, 156, 0.8) !important;
+  border-color: var(--floating-chat-contact-focus-color, rgba(148, 148, 156, 0.8)) !important;
 }
 
 :root {

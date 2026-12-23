@@ -1,6 +1,6 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
-import {Box, Flex, Link, Text} from 'theme-ui';
+import {Box, Flex, Image, Link, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -1411,13 +1411,10 @@ class ChatWindow extends React.Component<Props, State> {
           className={isMobile ? 'Mobile' : ''}
           sx={{
             bg:
-              isFormOpen && ui?.mode !== 'dark'
+              isFormOpen && ui?.mode !== 'dark' && !values?.body_background_color
                 ? 'rgb(239, 239, 239)'
                 : 'background',
             color: 'text',
-            ...(!isFormOpen
-              ? uiStyle(values, {body_background_gradient: 'backgroundImage'})
-              : {}),
             flexDirection: 'column',
             height: '100%',
             width: '100%',
@@ -1456,58 +1453,95 @@ class ChatWindow extends React.Component<Props, State> {
               overflow: 'hidden',
             }}
           >
-            {requiresAgentCard && !isFormOpen && (
-              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
-                <Box role="status" sx={{width: '100%', maxWidth: 320, boxSizing: 'border-box', textAlign: 'center', borderRadius: 12, p: 3, bg: 'muted'}}>
-                  <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
-                    {uiText(
-                      ui,
-                      'agent_card_required_text',
-                      'Provide a valid agent card URL.'
-                    )}
-                  </Text>
-                  <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
-                </Box>
-              </Box>
-            )}
-            {!isFormOpen && !requiresAgentCard && (
-              <ChatMessages
-                messages={messages}
-                isMine={(msg) => isCustomerMessage(msg)}
-                companyName={companyName}
-                isReplying={this.state.shouldShowMessageLoading}
-                avatarURL={assistantAvatarURL}
-                isAvatarLoading={assistantAvatarLoading}
-                replyingAvatarURL={this.state.avatarURL}
-                replies={replies.length ? replies : offered}
-                isSuggestions={!replies.length && offered.length > 0}
-                onSelectReply={this.handleSelectQuickReply}
-                onRetryMessage={this.handleRetryMessage}
-                onFeedback={this.handleMessageFeedback}
-                canRetry={!isSending && !!this.agentAddress()}
-                scrollRef={(el) => (this.scrollToEl = el)}
-                look={look.messages}
-                ui={ui}
-              />
-            )}
-
-            {isFormOpen && (
-              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
-                <ContactForm
-                  handleChange={this.handleChangeCF}
-                  handleSubmit={this.handleSubmitCF}
-                  firstName={this.state.firstName}
-                  lastName={this.state.lastName}
-                  email={this.state.email}
-                  message={this.state.message}
-                  clickedSubmit={this.state.clickedSubmit}
-                  readOnly={
-                    this.state.isLoading || this.state.isContactFormSubmitted
-                  }
-                  form={form}
+            <Box
+              data-component="ChatBody"
+              sx={{
+                display: 'flex',
+                flex: 1,
+                minHeight: 0,
+                flexDirection: 'column',
+                position: 'relative',
+                isolation: 'isolate',
+                overflow: 'hidden',
+                ...uiStyle(values, {body_background_gradient: 'backgroundImage'}),
+              }}
+            >
+              {values?.body_watermark_image_url && (
+                <Image
+                  data-component="BodyWatermark"
+                  src={values.body_watermark_image_url}
+                  alt=""
+                  aria-hidden="true"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    m: 'auto',
+                    zIndex: -1,
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                    objectFit: 'contain',
+                    width: values.body_watermark_width || '52%',
+                    height: '72%',
+                    maxWidth: '100%',
+                    opacity: values.body_watermark_opacity ?? '0.08',
+                  }}
                 />
-              </Box>
-            )}
+              )}
+              {requiresAgentCard && !isFormOpen && (
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
+                  <Box role="status" sx={{width: '100%', maxWidth: 320, boxSizing: 'border-box', textAlign: 'center', borderRadius: 12, p: 3, bg: 'muted'}}>
+                    <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
+                      {uiText(
+                        ui,
+                        'agent_card_required_text',
+                        'Provide a valid agent card URL.'
+                      )}
+                    </Text>
+                    <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
+                  </Box>
+                </Box>
+              )}
+              {!isFormOpen && !requiresAgentCard && (
+                <ChatMessages
+                  messages={messages}
+                  isMine={(msg) => isCustomerMessage(msg)}
+                  companyName={companyName}
+                  isReplying={this.state.shouldShowMessageLoading}
+                  avatarURL={assistantAvatarURL}
+                  isAvatarLoading={assistantAvatarLoading}
+                  replyingAvatarURL={this.state.avatarURL}
+                  replies={replies.length ? replies : offered}
+                  isSuggestions={!replies.length && offered.length > 0}
+                  onSelectReply={this.handleSelectQuickReply}
+                  onRetryMessage={this.handleRetryMessage}
+                  onFeedback={this.handleMessageFeedback}
+                  canRetry={!isSending && !!this.agentAddress()}
+                  scrollRef={(el) => (this.scrollToEl = el)}
+                  look={look.messages}
+                  ui={ui}
+                />
+              )}
+
+              {isFormOpen && (
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
+                  <ContactForm
+                    handleChange={this.handleChangeCF}
+                    handleSubmit={this.handleSubmitCF}
+                    firstName={this.state.firstName}
+                    lastName={this.state.lastName}
+                    email={this.state.email}
+                    message={this.state.message}
+                    clickedSubmit={this.state.clickedSubmit}
+                    readOnly={
+                      this.state.isLoading || this.state.isContactFormSubmitted
+                    }
+                    form={form}
+                    ui={ui}
+                  />
+                </Box>
+              )}
+
+            </Box>
 
             {!requiresAgentCard && values?.privacy_notice_text && (
               <Box
@@ -1595,6 +1629,7 @@ class ChatWindow extends React.Component<Props, State> {
                   statusMessageCF={contactStatus}
                   dividerColor={contactDividerColor}
                   look={look.contact}
+                  ui={ui}
                 />
               </Box>
             )}

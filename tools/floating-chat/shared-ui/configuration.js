@@ -94,6 +94,13 @@ function createUIConfig(schema, catalog) {
       delete configuration.privacy_policy_url;
     if (isLocalAddress(configuration.launcher_closed_image_url))
       delete configuration.launcher_closed_image_url;
+    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+      const asset = themedUrl(configuration[field], (address) =>
+        address && !isLocalAddress(address) ? address : undefined
+      );
+      if (asset) configuration[field] = asset;
+      else delete configuration[field];
+    }
     if (configuration.govisit_place_url) {
       const safe = localizedUrl(configuration.govisit_place_url, (address) =>
         isLocalAddress(address) ? undefined : address
@@ -161,7 +168,7 @@ function createUIConfig(schema, catalog) {
   };
   const cssValue = (value, type) => {
     if (typeof value === 'number' && type === 'dimension') value = `${value}px`;
-    if (typeof value === 'number' && type === 'font_weight')
+    if (typeof value === 'number' && ['font_weight', 'opacity'].includes(type))
       value = String(value);
     if (
       typeof value !== 'string' ||
@@ -179,6 +186,7 @@ function createUIConfig(schema, catalog) {
       font_family: 'font-family',
       font_weight: 'font-weight',
       shadow: 'box-shadow',
+      opacity: 'opacity',
     }[type];
     if (
       type === 'gradient' &&
@@ -193,6 +201,7 @@ function createUIConfig(schema, catalog) {
       )
     )
       return undefined;
+    if (type === 'opacity' && !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value)) return undefined;
     if (type === 'font_weight' && !/^(?:normal|bold|[1-9]00)$/.test(value))
       return undefined;
     if (
@@ -251,6 +260,9 @@ function createUIConfig(schema, catalog) {
           break;
         case 'localized_url':
           checked = localizedUrl(value);
+          break;
+        case 'themed_url':
+          checked = themedUrl(value);
           break;
         case 'locales':
           checked = locales(value);
@@ -359,11 +371,20 @@ function createUIConfig(schema, catalog) {
   };
   function brandingSettings(raw) {
     const configuration = sanitize(raw, false);
-    const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow'];
+    const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow', 'opacity', 'themed_url'];
     const launcherVisuals = ['launcher_closed_icon', 'launcher_closed_image_url', 'launcher_open_icon', 'launcher_label_source', 'launcher_label_text'];
-    return Object.fromEntries(Object.entries(configuration).filter(([key]) =>
+    const settings = Object.fromEntries(Object.entries(configuration).filter(([key]) =>
       visualTypes.includes(properties[key].type) || launcherVisuals.includes(key)
     ));
+    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+      const asset = themedUrl(settings[field], (value) => {
+        const address = url(value);
+        return address && !isLocalHost(new URL(address).hostname) ? address : undefined;
+      });
+      if (asset) settings[field] = asset;
+      else delete settings[field];
+    }
+    return settings;
   }
   async function fetchBrandProfile(profile, fetchImpl) {
     if (!code(profile) || typeof fetchImpl !== 'function') return {};
@@ -488,7 +509,8 @@ function createUIConfig(schema, catalog) {
               .map((tag) => value[tag])
               .find(Boolean)
           : value;
-      } else if (prop.type === 'ads')
+      } else if (prop.type === 'themed_url') result[key] = themeValue(value, colorMode);
+      else if (prop.type === 'ads')
         result[key] = value
           .map((ad) => ({
             ...ad,
@@ -519,6 +541,7 @@ function createUIConfig(schema, catalog) {
           'font_family',
           'font_weight',
           'shadow',
+          'opacity',
         ].includes(prop.type)
       ) {
         let chosen = themeValue(value, colorMode);
