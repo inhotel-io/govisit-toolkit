@@ -63,6 +63,24 @@ const defaultRegions: Record<string, string> = {
   de: 'DE',
   fr: 'FR',
   es: 'ES',
+  el: 'GR',
+  th: 'TH',
+  vi: 'VN',
+  sv: 'SE',
+  fi: 'FI',
+  cy: 'GB',
+  is: 'IS',
+  lb: 'LU',
+  ca: 'ES',
+  eu: 'ES',
+  gl: 'ES',
+  ga: 'IE',
+  fy: 'NL',
+  mi: 'NZ',
+  am: 'ET',
+  om: 'ET',
+  so: 'SO',
+  ti: 'ET',
 };
 const nativeLanguageNames: Record<string, string> = {
   ar: 'العربية',
@@ -83,6 +101,24 @@ const nativeLanguageNames: Record<string, string> = {
   tr: 'Türkçe',
   uk: 'Українська',
   zh: '中文',
+  el: 'Ελληνικά',
+  th: 'ไทย',
+  vi: 'Tiếng Việt',
+  sv: 'Svenska',
+  fi: 'Suomi',
+  cy: 'Cymraeg',
+  is: 'Íslenska',
+  lb: 'Lëtzebuergesch',
+  ca: 'Català',
+  eu: 'Euskara',
+  gl: 'Galego',
+  ga: 'Gaeilge',
+  fy: 'Frysk',
+  mi: 'Māori',
+  am: 'አማርኛ',
+  om: 'Afaan Oromoo',
+  so: 'Soomaali',
+  ti: 'ትግርኛ',
 };
 const languageOption = (language: string) => {
   let label = nativeLanguageNames[language] || language;
@@ -90,7 +126,7 @@ const languageOption = (language: string) => {
   try {
     const DisplayNames = (Intl as any).DisplayNames;
     const Locale = (Intl as any).Locale;
-    if (DisplayNames)
+    if (DisplayNames && DisplayNames.supportedLocalesOf([language]).length)
       label =
         new DisplayNames([language], {type: 'language', fallback: 'none'}).of(
           language
