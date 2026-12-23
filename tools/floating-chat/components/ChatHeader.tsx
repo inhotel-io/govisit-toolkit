@@ -1,6 +1,7 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
 import {Box, Button, Flex, Heading, Image, Text} from 'theme-ui';
+import Tippy from '@tippyjs/react';
 import AgentAvailability from './AgentAvailability';
 import CloseIcon from './CloseIcon';
 import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
@@ -159,6 +160,13 @@ const ChatHeader = ({
       : ui?.mode === 'dark'
       ? 'rgba(255,255,255,.08)'
       : 'rgba(0,0,0,.06)');
+  const languageLabel = uiText(ui, 'language_selector_text', 'Change language');
+  const informationLabel = uiText(
+    ui,
+    panel === 'information' ? 'close_information_text' : 'open_information_text',
+    panel === 'information' ? 'Hide chat information' : 'Show chat information'
+  );
+  const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
   const currentLanguage = locale?.split('-')[0];
   if (!header && !count) return null;
   return (
@@ -185,53 +193,47 @@ const ChatHeader = ({
           }}
         >
           {hasLanguages && (
-            <Button
-              variant="unstyled"
-              type="button"
-              sx={buttonStyle}
-              aria-label={uiText(
-                ui,
-                'language_selector_text',
-                'Change language'
-              )}
-              aria-expanded={panel === 'language'}
-              aria-controls="chatLanguagePanel"
-              onClick={() => onTogglePanel?.('language')}
-            >
-              <LanguageIcon />
-            </Button>
+            <Tippy content={languageLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+              <Button
+                variant="unstyled"
+                type="button"
+                sx={buttonStyle}
+                aria-label={languageLabel}
+                aria-expanded={panel === 'language'}
+                aria-controls="chatLanguagePanel"
+                onClick={() => onTogglePanel?.('language')}
+              >
+                <LanguageIcon />
+              </Button>
+            </Tippy>
           )}
           {information && (
-            <Button
-              variant="unstyled"
-              type="button"
-              sx={buttonStyle}
-              aria-label={uiText(
-                ui,
-                panel === 'information'
-                  ? 'close_information_text'
-                  : 'open_information_text',
-                panel === 'information'
-                  ? 'Hide chat information'
-                  : 'Show chat information'
-              )}
-              aria-expanded={panel === 'information'}
-              aria-controls="chatInformationPanel"
-              onClick={() => onTogglePanel?.('information')}
-            >
-              <InfoIcon />
-            </Button>
+            <Tippy content={informationLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+              <Button
+                variant="unstyled"
+                type="button"
+                sx={buttonStyle}
+                aria-label={informationLabel}
+                aria-expanded={panel === 'information'}
+                aria-controls="chatInformationPanel"
+                onClick={() => onTogglePanel?.('information')}
+              >
+                <InfoIcon />
+              </Button>
+            </Tippy>
           )}
           {canClose && (
-            <Button
-              variant="unstyled"
-              type="button"
-              sx={buttonStyle}
-              aria-label={uiText(ui, 'close_chat_text', 'Close chat widget')}
-              onClick={onClose}
-            >
-              <CloseIcon width={24} height={24} />
-            </Button>
+            <Tippy content={closeLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+              <Button
+                variant="unstyled"
+                type="button"
+                sx={buttonStyle}
+                aria-label={closeLabel}
+                onClick={onClose}
+              >
+                <CloseIcon width={24} height={24} />
+              </Button>
+            </Tippy>
           )}
         </Flex>
         {header && (

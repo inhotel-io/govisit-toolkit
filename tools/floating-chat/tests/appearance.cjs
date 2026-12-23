@@ -1635,8 +1635,8 @@ test('the contact form is never sent by the browser itself', () => {
   }
 });
 
-const hints = (markup) =>
-  [...markup.matchAll(/data-hint="([^"]*)"/g)].map((hint) => hint[1]);
+const contactHints = (markup) =>
+  [...markup.slice(markup.indexOf('data-component="Contact"')).matchAll(/data-hint="([^"]*)"/g)].map((hint) => hint[1]);
 
 test('what the contact line and its form say on hover is the look’s', () => {
   const own = {hotelEmail: HOTEL_EMAIL, hotelPhone: '+420 111 111 111'};
@@ -1645,19 +1645,19 @@ test('what the contact line and its form say on hover is the look’s', () => {
     {firstCopyHint: 'Kliknutím zkopírujete'}
   );
   // The phone, the e-mail and the control that opens the form.
-  assert.deepEqual(hints(html(chat({appearance: look, ...own}))), [
+  assert.deepEqual(contactHints(html(chat({appearance: look, ...own}))), [
     'Kliknutím zkopírujete',
     'Kliknutím zkopírujete',
     'Napište nám',
   ]);
   // Open, the form's two buttons come first.
-  assert.deepEqual(hints(html(openForm(look))).slice(0, 2), [
+  assert.deepEqual(contactHints(html(openForm(look))).slice(0, 2), [
     'Zahodit',
     'Odeslat',
   ]);
   // Without a profile they say what they always have.
   assert.deepEqual(
-    hints(
+    contactHints(
       html(
         chat({shouldShowContactForm: true, ...own}, {isMailIconClicked: true})
       )
@@ -4735,6 +4735,26 @@ test('language selection is accessible and independent of the information panel'
     changed,
     /<button[^>]*aria-pressed="true" lang="cs"[^>]*>(?:(?!<\/button>)[\s\S])*data-component="LanguageSelectionMark"/
   );
+});
+
+test('header control tooltips follow the selected language and information panel state', () => {
+  const catalog = require('../shared-ui/translations.json');
+  for (const locale of ['en', 'cs', 'de']) {
+    const appearance = applySharedAppearance(whole(), {}, locale, 'light');
+    const instance = chat({
+      appearance, locale, supportedLocales: ['en', 'cs', 'de'],
+      onSelectLocale() {}, assistantDetails: {name: 'Assistant'},
+    });
+    const assertHint = (markup, key) => {
+      const label = catalog[locale][key];
+      assert.ok(markup.includes(`aria-label="${label}"`));
+      assert.ok(markup.includes(`data-hint="${label}"`));
+    };
+    const markup = html(instance);
+    for (const key of ['language_selector_text', 'open_information_text', 'close_chat_text']) assertHint(markup, key);
+    instance.toggleHeaderPanel('information');
+    assertHint(html(instance), 'close_information_text');
+  }
 });
 
 test('header panels dismiss on outside clicks and keep their own controls interactive', () => {

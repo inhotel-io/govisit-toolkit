@@ -59,7 +59,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `header_subtitle_text` | `texts` | Chat subtitle | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
-| `close_chat_text` | `texts` | Accessible close control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
+| `close_chat_text` | `texts` | Accessible close control name and header button tooltip. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
 | `header_logo_image_url` | `themed_url` | Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants. | No logo. | — |
 | `header_text_color` | `color` | Header foreground | Existing theme foreground (white header text in the default theme. Subtitle uses translucent white). | `header_color`, `title_color` |
 | `header_background_color` | `color` | Header background | The accent color. | `title_background_color` |
@@ -196,8 +196,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `information_title_text` | `texts` | Accessible heading of the chat information panel. | Localized catalog. | — |
-| `open_information_text` | `texts` | Accessible label for opening chat information. | Localized catalog. | — |
-| `close_information_text` | `texts` | Accessible label for closing chat information. | Localized catalog. | — |
+| `open_information_text` | `texts` | Accessible label for opening chat information and header button tooltip. | Localized catalog. | — |
+| `close_information_text` | `texts` | Accessible label for closing chat information and header button tooltip. | Localized catalog. | — |
 | `information_background_color` | `color` | Information panel background. | Chat background color. | — |
 | `information_text_color` | `color` | Information panel foreground. | Chat text color. | — |
 | `govisit_place_url` | `localized_url` | Place page URL on GoVisit, optionally supplied per language as a BCP 47 map. | No GoVisit link if omitted. | — |
@@ -211,7 +211,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `language_selector_background_color` | `color` | Language pull-down panel background. | Information panel background, then chat body background. | — |
 | `language_selector_text_color` | `color` | Language pull-down panel foreground. | Information panel text color, then chat body text color. | — |
 | `language_selector_hover_background_color` | `color` | Background of a language option on pointer hover. | A subtle translucent tint derived from the panel text color and theme. | — |
-| `language_selector_text` | `texts` | Accessible label for the language selector. | Localized catalog. | — |
+| `language_selector_text` | `texts` | Accessible label for the language selector and header button tooltip. | Localized catalog. | — |
 
 ## Agent entries
 

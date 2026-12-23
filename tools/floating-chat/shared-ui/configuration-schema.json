@@ -134,7 +134,7 @@
     "close_chat_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Accessible close control name",
+      "description": "Accessible close control name and header button tooltip.",
       "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget)."
     },
     "send_message_button_text": {
@@ -772,13 +772,13 @@
     "open_information_text": {
       "type": "texts",
       "component": "Information",
-      "description": "Accessible label for opening chat information.",
+      "description": "Accessible label for opening chat information and header button tooltip.",
       "fallback": "Localized catalog."
     },
     "close_information_text": {
       "type": "texts",
       "component": "Information",
-      "description": "Accessible label for closing chat information.",
+      "description": "Accessible label for closing chat information and header button tooltip.",
       "fallback": "Localized catalog."
     },
     "information_background_color": {
@@ -834,7 +834,7 @@
     "language_selector_text": {
       "type": "texts",
       "component": "Language",
-      "description": "Accessible label for the language selector.",
+      "description": "Accessible label for the language selector and header button tooltip.",
       "fallback": "Localized catalog."
     }
   },
