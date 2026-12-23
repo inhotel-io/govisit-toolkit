@@ -44,39 +44,50 @@ configuration service required. The schema covers the foundational text,
 identity and style properties. The existing appearance component graph remains
 available to control which blocks the widget renders.
 
-## Centrally managed appearance profiles
+## Centrally managed brand profiles
 
-An inHotel/GoVisit installation can keep its HTML to a single script with an
-agent card and an optional named appearance profile. It needs no list of
-individual styling and text settings:
+A brand profile lets a GoVisit installation keep its website code concise while
+reusing centrally managed visual settings. Choose the connected assistant with
+its agent card URL and the product brand with a profile code:
 
 ```html
 <script
   defer
   src="https://floating-chat.govisit.ai/widget.js"
   data-agent-card-url="https://ASSISTANT_ID.agents.inhotel.io/.well-known/agent-card.json"
-  data-appearance-profile="hotel_brand"
+  data-brand-profile="govisit_demo"
+  data-launcher-mode="basic"
 ></script>
 ```
 
-Without a code, the existing default profile for `floating_chat` is read from
-inHotel's public v2 endpoint. Existing component-based profiles and their
-localized texts continue to work. The shared schema additionally accepts a
-`configuration` object on a returned appearance profile (alongside `elements`)
-using exactly the public embed codes. This is an additive client contract for
-richer managed profiles, pending storage and API support in
+Set `brand_profile` in `window.FloatingChatWindow.config` to select the same
+profile in JSON-based installations. The public profile is loaded from GoVisit
+and supplies shared visual settings including theme colors, gradients,
+typography, images and launcher styling. Explicit website settings can override
+individual values. See the [brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
+and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
+
+## Assistant appearance profiles
+
+The assistant's appearance profile is a separate existing configuration source.
+For inHotel assistants, `appearance_profile` or `data-appearance-profile`
+selects an assistant-specific profile; without a code, its default
+`floating_chat` profile is read from inHotel's public v2 endpoint. Existing
+component-based profiles and their localized texts continue to work. The shared
+schema additionally accepts a `configuration` object on a returned assistant
+appearance profile (alongside `elements`) using the public embed codes. This is
+an additive client contract for richer assistant appearance profiles, pending
+storage and API support in
 [data-platform #532](https://github.com/inhotel-io/data-platform/issues/532).
 The same property is accepted in an A2A card's Floating Chat appearance
-extension or in the legacy `appearance` object supplied by a page. A hosted
-profile can supply all styling and text supported by the shared schema. The
-page can override individual values without replacing the component graph.
+extension or in the legacy `appearance` object supplied by a page.
 
-The effective order is existing built-in settings, the profile (which can
-provide its component graph and shared configuration), the page's explicit
-shared configuration, and any overrides for the selected agent. For theme and
-language maps, an override merges keys so another theme or locale is preserved.
-The page's existing `appearance` graph continues to take precedence over an
-agent-provided graph. Canonical codes win over aliases in the same input.
+The effective order is built-in settings, assistant appearance settings, the
+shared visual settings from the selected brand profile, explicit website
+configuration, and overrides for the selected agent. Theme and language maps
+merge keys so another theme or locale is preserved. The page's existing
+`appearance` graph continues to take precedence over an agent-provided graph.
+Canonical codes win over aliases in the same input.
 
 ## Language and texts
 
@@ -127,7 +138,7 @@ and weight values, and the window supports a radius and box shadow. Unsafe URL
 functions, executable style content and invalid values are discarded. This
 is a typed style interface, with no arbitrary CSS injection.
 
-Text selection inside the chat follows the browser’s native selection styling and the host page’s general `::selection` colors when present. Use `selection_background_color` and `selection_text_color` for explicit theme-aware overrides in an appearance profile or embed configuration.
+Text selection inside the chat follows the browser’s native selection styling and the host page’s general `::selection` colors when present. Use `selection_background_color` and `selection_text_color` for explicit theme-aware overrides in a brand profile, assistant appearance profile or embed configuration.
 
 ## Multiple agents
 
@@ -211,7 +222,7 @@ services.
 
 ## Ads
 
-A page or managed appearance profile can supply `ads`, a list
+A page or managed assistant appearance profile can supply `ads`, a list
 of website or third-party promotions and recommendations to surface inside the open chat. Each entry has
 a stable `code`, a required localized `text`, an HTTPS `target_url`, and
 optional `tooltip_text`, `disclosure_text`, `background_image_url`, `icon_image_url` and
