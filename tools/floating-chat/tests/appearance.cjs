@@ -4802,7 +4802,7 @@ test('language selection is accessible and independent of the information panel'
   const menu = html(instance);
   assert.match(menu, /id="chatLanguagePanel"/);
   assert.match(menu, /aria-pressed="true" lang="en" value="en"/);
-  assert.match(menu, /aria-pressed="false" lang="en" value="cs"/);
+  assert.match(menu, /aria-pressed="false" lang="cs" value="cs"/);
   for (const lang of ['en', 'cs']) {
     const row = declared(
       menu,
@@ -4818,10 +4818,10 @@ test('language selection is accessible and independent of the information panel'
   );
   const languages = [
     ...menu.matchAll(
-      /<button[^>]*aria-pressed="(?:true|false)" lang="en" value="([a-z]+)"/g
+      /<button[^>]*aria-pressed="(?:true|false)" lang="[a-z]+" value="([a-z]+)"/g
     ),
   ].map((match) => match[1]);
-  assert.deepEqual(languages, ['cs', 'en', 'fr', 'de', 'es']);
+  assert.deepEqual(languages, ['cs', 'de', 'en', 'es', 'fr']);
   for (const flag of ['🇨🇿', '🇩🇪', '🇬🇧', '🇪🇸', '🇫🇷'])
     assert.ok(menu.includes(flag));
   assert.match(menu, /background-color:transparent/);
@@ -4839,52 +4839,31 @@ test('language selection is accessible and independent of the information panel'
   );
 });
 
-test('the language menu uses language names in the active interface language', () => {
+test('the language menu always shows native language names in a stable alphabetical order', () => {
   const labels = {
-    ar: 'Arabic',
-    zh: 'Chinese',
-    cs: 'Czech',
-    nl: 'Dutch',
-    en: 'English',
-    fr: 'French',
-    de: 'German',
-    hi: 'Hindi',
-    it: 'Italian',
-    ja: 'Japanese',
-    ko: 'Korean',
-    pl: 'Polish',
-    pt: 'Portuguese',
-    ru: 'Russian',
-    sk: 'Slovak',
-    es: 'Spanish',
-    tr: 'Turkish',
-    uk: 'Ukrainian',
+    ar: 'العربية', zh: '中文', cs: 'Čeština', nl: 'Nederlands',
+    en: 'English', fr: 'Français', de: 'Deutsch', hi: 'हिन्दी',
+    it: 'Italiano', ja: '日本語', ko: '한국어', pl: 'Polski',
+    pt: 'Português', ru: 'Русский', sk: 'Slovenčina', es: 'Español',
+    tr: 'Türkçe', uk: 'Українська',
   };
   const renderMenu = (locale, supportedLocales) =>
-    html(
-      chat(
-        {locale, supportedLocales, onSelectLocale() {}},
-        {headerPanel: 'language'}
-      )
-    );
-  for (const [language, label] of Object.entries(labels)) {
-    const english = renderMenu('en', [
-      'en',
-      language === 'en' ? 'nl' : language,
-    ]);
-    const row = english.match(
-      new RegExp(
-        '<button[^>]*value="' + language + '"[^>]*>([\\s\\S]*?)</button>'
-      )
-    )[1];
-    assert.ok(
-      row.includes('>' + label + '<'),
-      language + ' should display ' + label
-    );
+    html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));
+  for (const [language, fallback] of Object.entries(labels)) {
+    const name = new Intl.DisplayNames([language], {type: 'language'}).of(language) || fallback;
+    const label = name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
+    const languages = ['ja', language === 'ja' ? 'en' : language];
+    for (const locale of ['en', 'ja']) {
+      const markup = renderMenu(locale, languages);
+      const row = markup.match(new RegExp('<button[^>]*lang="' + language + '"[^>]*value="' + language + '"[^>]*>([\\s\\S]*?)</button>'))[1];
+      assert.ok(row.includes('>' + label + '<'), language + ' should display ' + label);
+    }
   }
-  const dutch = renderMenu('nl', ['en', 'nl']);
-  assert.match(dutch, />Nederlands</);
-  assert.match(dutch, />Engels</);
+  const languages = ['nl', 'ja', 'de', 'en'];
+  const codes = (markup) => [...markup.matchAll(/<button[^>]*lang="[a-z]{2}"[^>]*value="([a-z]{2})"/g)].map(match => match[1]);
+  const english = renderMenu('en', languages);
+  assert.deepEqual(codes(english), ['de', 'en', 'nl', 'ja']);
+  assert.deepEqual(codes(renderMenu('ja', languages)), codes(english));
 });
 
 test('header control tooltips follow the selected language and information panel state', () => {
