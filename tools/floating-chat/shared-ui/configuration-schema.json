@@ -439,7 +439,7 @@
     "launcher_mode": {
       "type": "option",
       "component": "Launcher",
-      "description": "Basic creates a standard bottom-right launcher. Flexible connects explicit HTML launcher links to the chat window.",
+      "description": "Basic creates a standard bottom-right launcher. Flexible connects HTML links marked by data-floating-chat-trigger or a GoVisit place URL with launch=floating-chat to the chat window.",
       "options": ["basic", "flexible"],
       "fallback": "Omit to preserve the existing automatic launcher and its legacy customization."
     },

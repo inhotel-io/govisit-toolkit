@@ -1,6 +1,8 @@
 // This factory is embedded in the host bundle by sync-ui-config.cjs.
 function createLauncherModes() {
-  const marker = 'a[data-floating-chat-trigger][href]';
+  const marker = 'a[data-floating-chat-trigger][href], a[href*="govisit.ai" i]';
+  const localizedPlace = /^\/[a-z]{2}\/places\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i;
+  const placeById = /^\/places\/(?:gers\/)?[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/[a-z]{2})?\/?$/i;
   const closeImage =
     'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E';
 
@@ -21,6 +23,24 @@ function createLauncherModes() {
       : '#465ea4';
   }
 
+  function isTrigger(link) {
+    if (!link || !link.hasAttribute('href') || link.hasAttribute('download'))
+      return false;
+    if (link.hasAttribute('data-floating-chat-trigger')) return true;
+    try {
+      const url = new URL(link.getAttribute('href'), link.baseURI);
+      return (
+        url.protocol === 'https:' &&
+        (url.hostname === 'govisit.ai' || url.hostname === 'www.govisit.ai') &&
+        !url.port && !url.username && !url.password &&
+        (localizedPlace.test(url.pathname) || placeById.test(url.pathname)) &&
+        url.searchParams.get('launch') === 'floating-chat'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   function getTrigger(event) {
     if (
       event.defaultPrevented ||
@@ -33,7 +53,7 @@ function createLauncherModes() {
       return null;
     const link =
       event.target && event.target.closest && event.target.closest(marker);
-    return link && !link.hasAttribute('download') ? link : null;
+    return isTrigger(link) ? link : null;
   }
 
   function cardIdentity(card, cardUrl, webAddress, isLocalHost) {
@@ -122,13 +142,14 @@ function createLauncherModes() {
     const sync = () => {
       const state = getState();
       for (const [link, saved] of originals) {
-        if (!link.isConnected || !state.ready) {
+        if (!link.isConnected || !state.ready || !isTrigger(link)) {
           restore(link, saved);
           originals.delete(link);
         }
       }
       if (!state.ready) return;
       for (const link of doc.querySelectorAll(marker)) {
+        if (!isTrigger(link)) continue;
         const saved = originals.get(link) || remember(link);
         const values = state.values || {};
         link.setAttribute('aria-expanded', String(state.open));
@@ -203,17 +224,24 @@ function createLauncherModes() {
       new Observer((records) => {
         if (
           records.some((record) =>
-            Array.from(record.addedNodes).some(
-              (node) =>
-                node.nodeType === 1 &&
-                (node.matches(marker) || node.querySelector(marker))
-            )
+            record.type === 'attributes'
+              ? originals.has(record.target) || record.target.matches(marker)
+              : [...record.addedNodes, ...record.removedNodes].some(
+                  (node) =>
+                    node.nodeType === 1 &&
+                    (node.matches(marker) || node.querySelector(marker))
+                )
           )
         )
           sync();
       });
     if (observer)
-      observer.observe(doc.documentElement, {childList: true, subtree: true});
+      observer.observe(doc.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href', 'data-floating-chat-trigger', 'download'],
+      });
     return {
       sync,
       dispose() {
