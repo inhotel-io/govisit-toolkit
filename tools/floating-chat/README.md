@@ -31,7 +31,7 @@ The launcher takes one input, the address of the agent's card,
 - the example questions of its skills, which the chat can offer before the guest
   writes;
 - the look of the chat, when the card publishes one (see
-  [Appearance profiles](#appearance-profiles)).
+  [Assistant appearance profiles](#assistant-appearance-profiles)).
 
 An agent of inHotel's, whose card is at
 `https://<profile-id>.agents.inhotel.io/.well-known/agent-card.json`, is reached
@@ -97,7 +97,7 @@ both the launcher and iframe. Valid customer colors take precedence.
 
 The [shared chat UI configuration](docs/shared-configuration.md) defines the
 portable settings, localization, light/dark/system/host themes, styling, and
-multi-agent definitions. Use a named managed profile for a concise hosted
+multi-agent definitions. Use a named [brand profile](#brand-profiles) for a concise hosted
 installation or specify the same settings directly in a community embed. The
 [configuration reference](docs/configuration-reference.md) lists every shared
 option, accepted aliases, types, and default behavior.
@@ -125,8 +125,8 @@ loading the launcher. You can also supply the agent card in this configuration.
       subtitle: 'How can we help with your visit?',
       primaryColor: '#465EA4',
       position: 'right',
-      // The look of the chat, every part of it: see Appearance profiles.
-      appearance: {elements: [/* ... */]},
+      // Optional brand profile for centrally managed interface styling.
+      brand_profile: 'govisit_demo',
       // The contact form, sent to your own code.
       onContactFormSubmit: async (form) => {
         await sendToYourInbox(form); // {firstName, lastName, email, message}
@@ -210,12 +210,41 @@ conversation of its own: switching agents creates a fresh chat component
 instead of reusing the previous conversation state. inHotel profile IDs must fit
 one DNS label (UUID profile IDs are supported).
 
-## Appearance profiles
+## Brand profiles
 
-The chat is drawn from an appearance profile: a list of elements that says
-which parts the chat has and what each part says. A part the profile leaves out
-is not drawn. Without a profile, an inHotel agent's chat is drawn from the legacy
-widget settings, as before, and any other agent's from its card.
+A brand profile defines the visual identity of the Floating Chat interface. Use
+its code to apply centrally managed colors, gradients, typography, images,
+launcher styling and other shared visual settings to your website. The connected
+assistant retains its own identity and behavior.
+
+For a Basic installation with the GoVisit demo brand profile:
+
+```html
+<script
+  defer
+  src="https://floating-chat.govisit.ai/widget.js"
+  data-agent-card-url="https://b6739ac5-af3d-4cf0-a980-6ad34122f58d.agents.inhotel.io/.well-known/agent-card.json"
+  data-brand-profile="govisit_demo"
+  data-launcher-mode="basic"
+></script>
+```
+
+Use `brand_profile` in `window.FloatingChatWindow.config` for JSON-based
+installations. The launcher loads the public profile from GoVisit, and explicit
+website configuration can override its visual settings. The same profile code
+can be used with a Flexible launcher and other compatible products. See the
+[GoVisit brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
+and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
+
+<a id="appearance-profiles"></a>
+
+## Assistant appearance profiles
+
+An assistant appearance profile describes the UI elements an assistant provides
+and their values. A part the profile leaves out is not drawn. Without an
+assistant profile, an inHotel agent's chat uses the legacy widget settings and
+any other agent's uses its card. A selected brand profile supplies the shared
+visual styling for the resulting product interface.
 
 ### The library
 
@@ -299,9 +328,10 @@ Each part the iframe draws carries its component's name as `data-component`.
 
 ### Where the profile comes from
 
-The page's own profile comes first. Without one, an inHotel agent's chat draws
-the assistant's profile, and any other agent's chat draws the look its card
-publishes.
+The page's own appearance component graph comes first. Otherwise, an inHotel
+agent's chat uses the assistant's appearance profile, and any other agent's chat
+uses the appearance its card publishes. A product brand profile supplies shared
+visual settings independently of that graph.
 
 - **An inHotel assistant's.** An inHotel assistant can carry profiles for this UI,
   `floating_chat`, in the inHotel v2 API. The launcher and the iframe both read

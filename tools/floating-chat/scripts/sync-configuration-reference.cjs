@@ -76,12 +76,12 @@ const page =
         '| `requireEmailUpfront` | Boolean | `false` or existing server setting | Require an email before sending |',
         '| `showAgentAvailability` | Boolean | `false` or existing server setting | Display availability status |',
         '| `customer` | Object | Empty object | Explicit customer metadata supplied by the website |',
-        '| `appearance` | Object | Existing hosted/default appearance | Legacy component graph. See the [appearance guide](../README.md#appearance-profiles) |',
+        '| `appearance` | Object | Existing hosted/default appearance | Legacy component graph. See the [assistant appearance guide](../README.md#assistant-appearance-profiles) |',
         '| `debug` | Boolean | `false` | Enable debug logging |',
         '| `onChatLoaded`, `onChatOpened`, `onChatClosed`, `onMessageSent`, `onMessageReceived` | JavaScript functions | No callback | Lifecycle and conversation events |',
         '| `onContactFormSubmit` | JavaScript function | No custom handler | Receive contact submissions for an external agent |',
       ].join('\n'),
-    'Use `data-agent-card-url`, `data-appearance-profile`, and optionally `data-launcher-mode="basic"` or `data-launcher-mode="flexible"` on the launcher script for a concise embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available. See [Launcher modes](../README.md#launcher-modes) for Flexible HTML triggers.',
+    'Use `data-agent-card-url`, the optional `data-brand-profile`, and `data-launcher-mode="basic"` or `data-launcher-mode="flexible"` on the launcher script for a concise embed. The corresponding configuration keys are `agent_card_url`, `brand_profile`, and `launcher_mode`. Existing `data-appearance-profile` and `appearance_profile` remain available to select an assistant appearance profile. See [Brand profiles](../README.md#brand-profiles) and [Launcher modes](../README.md#launcher-modes).',
   ].join('\n\n') + '\n';
 if (process.argv.includes('--check')) {
   if (
