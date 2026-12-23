@@ -27,6 +27,12 @@
       "description": "Setup message when no usable agent card is available.",
       "fallback": "Localized catalog (English: Provide a valid agent card URL.)."
     },
+    "agent_card_required_background_color": {
+      "type": "color",
+      "component": "Agent",
+      "description": "Background of the setup guidance shown when no usable agent card is available.",
+      "fallback": "The configured chat body background color, or the theme's muted surface."
+    },
     "agent_card_discovery_text": {
       "type": "texts",
       "component": "Agent",
