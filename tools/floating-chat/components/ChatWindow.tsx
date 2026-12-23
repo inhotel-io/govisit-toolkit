@@ -1512,7 +1512,21 @@ class ChatWindow extends React.Component<Props, State> {
               )}
               {requiresAgentCard && !isFormOpen && (
                 <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
-                  <Box role="status" sx={{width: '100%', maxWidth: 320, boxSizing: 'border-box', textAlign: 'center', borderRadius: 12, p: 3, bg: 'muted'}}>
+                  <Box
+                    role="status"
+                    data-component="AgentCardSetup"
+                    sx={{
+                      width: '100%',
+                      maxWidth: 320,
+                      boxSizing: 'border-box',
+                      textAlign: 'center',
+                      borderRadius: 12,
+                      p: 3,
+                      bg: values?.agent_card_required_background_color || values?.body_background_color || 'muted',
+                      border: '1px solid',
+                      borderColor: 'color-mix(in srgb, currentColor 10%, transparent)',
+                    }}
+                  >
                     <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
                       {uiText(
                         ui,

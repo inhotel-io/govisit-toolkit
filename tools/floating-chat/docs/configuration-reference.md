@@ -38,6 +38,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | --- | --- | --- | --- | --- |
 | `agent_card_url` | `url` | The single-agent card URL. | The script’s data-agent-card-url or the selected entry in agents. A usable card is required. | — |
 | `agent_card_required_text` | `texts` | Setup message when no usable agent card is available. | Localized catalog (English: Provide a valid agent card URL.). | — |
+| `agent_card_required_background_color` | `color` | Background of the setup guidance shown when no usable agent card is available. | The configured chat body background color, or the theme's muted surface. | — |
 | `agent_card_discovery_text` | `texts` | Instructions for finding the agent card URL. The {govisit_place_link} variable inserts the GoVisit Places link. | Localized catalog. | — |
 | `agent_card_place_link_text` | `texts` | The clickable GoVisit Place label in the agent card setup instructions. | Localized catalog (English: GoVisit Place’s). | — |
 | `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
