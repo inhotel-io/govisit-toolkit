@@ -38,6 +38,14 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
 | `default_agent` | `code` | Agent code selected when no explicit card URL is provided. | First valid agent in agents when an explicit card URL is absent. | — |
 
+## Branding
+
+| Code | Type | Purpose | Default or fallback | Legacy aliases |
+| --- | --- | --- | --- | --- |
+| `branding_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | — |
+| `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
+| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
+
 ## Header
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
@@ -145,13 +153,6 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `contact_form_error_text` | `texts` | Submission failure notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.). | — |
 | `contact_form_timeout_text` | `texts` | Submission timeout notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.). | — |
 | `contact_form_required_fields_text` | `texts` | Required fields validation notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.). | — |
-
-## Branding
-
-| Code | Type | Purpose | Default or fallback | Legacy aliases |
-| --- | --- | --- | --- | --- |
-| `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
-| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 
 ## PrivacyNotice
 

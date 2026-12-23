@@ -58,6 +58,12 @@
       "description": "Code of a hosted appearance profile.",
       "fallback": "The selected agent’s profile code, then the assistant’s default profile when available."
     },
+    "branding_profile": {
+      "type": "code",
+      "component": "Branding",
+      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence.",
+      "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
+    },
     "header_title_text": {
       "type": "texts",
       "component": "Header",

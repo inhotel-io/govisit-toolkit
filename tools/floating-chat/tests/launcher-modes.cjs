@@ -186,3 +186,44 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   assert.equal(label.textContent, '');
   assert.equal(listener, undefined);
 });
+
+
+test('a hosted brand supplies visual defaults before website overrides', async () => {
+  const calls = [];
+  const brand = await uiConfig.fetchBrandProfile('govisit_demo', async (url, options) => {
+    calls.push({url, credentials: options.credentials});
+    return {ok: true, json: async () => ({code: 'govisit_demo', configuration: {
+      header_background_color: {light: '#334455', dark: '#112233'},
+      launcher_size: '64px',
+      launcher_closed_icon: 'avatar',
+      agent_card_url: 'https://other.example/card.json',
+      greeting_text: 'A different greeting',
+      analytics_tracking_enabled: true,
+    }})};
+  });
+  assert.deepEqual(calls, [{url: 'https://govisit.ai/api/brand-profiles/govisit_demo', credentials: 'omit'}]);
+  assert.deepEqual(brand, {
+    header_background_color: {light: '#334455', dark: '#112233'},
+    launcher_size: '64px', launcher_closed_icon: 'avatar',
+  });
+  assert.deepEqual(uiConfig.overlay(brand, {header_background_color: {light: '#ffffff'}}).header_background_color, {light: '#ffffff', dark: '#112233'});
+  assert.deepEqual(await uiConfig.fetchBrandProfile('invalid/path', () => {throw Error('unexpected request');}), {});
+  assert.deepEqual(await uiConfig.fetchBrandProfile('missing', async () => ({ok: false})), {});
+});
+
+test('the real bundled launcher reads data-branding-profile and applies hosted settings', async () => {
+  const script = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
+  const bootstrap = script.slice(script.indexOf('    // shared-ui:start'), script.lastIndexOf('  })();'));
+  const props = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('launcher did not render')), 1000);
+    vm.runInNewContext(bootstrap, {
+      URL, AbortController, setTimeout, clearTimeout, ACCOUNT_ID: -1, ND: '', OD: '', Zq: {}, qs: {},
+      window: {FloatingChatWindow: {config: {agent_card_url: 'https://example.test/card.json', header_title_font_size: '24px'}}, fetch: async () => ({ok: true, json: async () => ({code: 'govisit_demo', configuration: {header_title_font_size: '22px', header_background_color: '#334455'}})})},
+      document: {currentScript: {getAttribute: name => name === 'data-branding-profile' ? 'govisit_demo' : null}, createElement: () => ({}), body: {appendChild() {}}, getElementById: () => ({})},
+      za: () => ({d: {render: value => {clearTimeout(timer); resolve(value);}}}),
+      Q: {d: {createElement: (_, value) => value}},
+    });
+  });
+  assert.equal(props.sharedConfig.header_title_font_size, '24px');
+  assert.equal(props.sharedConfig.header_background_color, '#334455');
+});

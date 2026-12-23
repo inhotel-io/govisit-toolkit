@@ -357,6 +357,31 @@ function createUIConfig(schema, catalog) {
     }
     return result;
   };
+  function brandingSettings(raw) {
+    const configuration = sanitize(raw, false);
+    const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow'];
+    const launcherVisuals = ['launcher_closed_icon', 'launcher_closed_image_url', 'launcher_open_icon', 'launcher_label_source', 'launcher_label_text'];
+    return Object.fromEntries(Object.entries(configuration).filter(([key]) =>
+      visualTypes.includes(properties[key].type) || launcherVisuals.includes(key)
+    ));
+  }
+  async function fetchBrandProfile(profile, fetchImpl) {
+    if (!code(profile) || typeof fetchImpl !== 'function') return {};
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetchImpl(`https://govisit.ai/api/brand-profiles/${profile}`, {
+        credentials: 'omit', signal: controller.signal,
+      });
+      if (!response.ok) return {};
+      const data = await response.json();
+      return data?.code === profile ? brandingSettings(data.configuration) : {};
+    } catch (_) {
+      return {};
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   function select(raw, explicitUrl) {
     // The original flat Floating Chat settings are already passed through the
     // legacy loader, with their original precedence and literal text. Do not
@@ -543,6 +568,8 @@ function createUIConfig(schema, catalog) {
   }
   return {
     sanitize,
+    brandingSettings,
+    fetchBrandProfile,
     select,
     resolve,
     overlay,
