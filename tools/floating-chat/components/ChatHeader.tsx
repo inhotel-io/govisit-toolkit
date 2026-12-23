@@ -55,8 +55,8 @@ const LanguageIcon = () => (
     <path d="M3 5h12M9 3v2M6 8c1.8 3.8 4 5.7 7.5 7.5M13.4 5c-.9 4-4.2 8.1-10.5 11M14 21l4.2-10 4.2 10M15.3 18h5.8" />
   </svg>
 );
-// Use the interface language for names and a representative country
-// for flags when a language has no explicit region.
+// Show every language in its own language so visitors can identify it.
+// Use a representative country for flags when no region is specified.
 const defaultRegions: Record<string, string> = {
   en: 'GB',
   cs: 'CZ',
@@ -64,17 +64,37 @@ const defaultRegions: Record<string, string> = {
   fr: 'FR',
   es: 'ES',
 };
-const languageOption = (language: string, displayLanguage: string) => {
-  let label = language;
+const nativeLanguageNames: Record<string, string> = {
+  ar: 'العربية',
+  cs: 'Čeština',
+  de: 'Deutsch',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  hi: 'हिन्दी',
+  it: 'Italiano',
+  ja: '日本語',
+  ko: '한국어',
+  nl: 'Nederlands',
+  pl: 'Polski',
+  pt: 'Português',
+  ru: 'Русский',
+  sk: 'Slovenčina',
+  tr: 'Türkçe',
+  uk: 'Українська',
+  zh: '中文',
+};
+const languageOption = (language: string) => {
+  let label = nativeLanguageNames[language] || language;
   let region: string | undefined;
   try {
     const DisplayNames = (Intl as any).DisplayNames;
     const Locale = (Intl as any).Locale;
     if (DisplayNames)
       label =
-        new DisplayNames([displayLanguage, 'en'], {type: 'language'}).of(
+        new DisplayNames([language], {type: 'language', fallback: 'none'}).of(
           language
-        ) || language;
+        ) || label;
     if (Locale) {
       const locale = new Locale(language);
       region = /^[A-Z]{2}$/.test(locale.region || '')
@@ -93,7 +113,7 @@ const languageOption = (language: string, displayLanguage: string) => {
       : undefined;
   return {
     language,
-    label: label.charAt(0).toLocaleUpperCase(displayLanguage) + label.slice(1),
+    label: label.charAt(0).toLocaleUpperCase(language) + label.slice(1),
     flag,
   };
 };
@@ -168,8 +188,7 @@ const ChatHeader = ({
   );
   const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
   const currentLanguage = locale?.split('-')[0];
-  const displayLanguage = currentLanguage || 'en';
-  const languageOrder = new Intl.Collator(displayLanguage, {
+  const languageOrder = new Intl.Collator('en', {
     sensitivity: 'base',
   });
   if (!header && !count) return null;
@@ -331,7 +350,7 @@ const ChatHeader = ({
           {panel === 'information'
             ? information
             : locales
-                .map((language) => languageOption(language, displayLanguage))
+                .map(languageOption)
                 .sort((left, right) =>
                   languageOrder.compare(left.label, right.label)
                 )
@@ -341,7 +360,7 @@ const ChatHeader = ({
                     variant="unstyled"
                     type="button"
                     aria-pressed={language === currentLanguage}
-                    lang={displayLanguage}
+                    lang={language}
                     value={language}
                     onClick={() => onSelectLocale(language)}
                     sx={{

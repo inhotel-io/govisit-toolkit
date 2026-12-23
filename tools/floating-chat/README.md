@@ -234,8 +234,10 @@ For a Basic installation with the GoVisit demo brand profile:
 
 Use `brand_profile` in `window.FloatingChatWindow.config` for JSON-based
 installations. The launcher loads the public profile from GoVisit, and explicit
-website configuration can override its visual settings. The same profile code
-can be used with a Flexible launcher and other compatible products. See the
+website configuration can override its visual settings. To replace an inherited
+header gradient with a solid color, set `header_background_gradient` to `none`
+alongside `header_background_color`. The same pattern applies to the other
+background gradients. The same profile code can be used with a Flexible launcher and other compatible products. See the
 [GoVisit brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
 and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
 
