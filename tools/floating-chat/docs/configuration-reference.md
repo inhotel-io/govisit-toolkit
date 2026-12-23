@@ -15,12 +15,17 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `locale` | `locale` | Explicit UI language, using a BCP 47 language tag. | Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English. | — |
 | `color_scheme` | `light`, `dark`, `system`, `host` | Select the source of the light or dark theme. | `"light"`. Light, preserving the existing widget theme. | — |
 | `appearance_profile` | `code` | Code of a hosted appearance profile. | The selected agent’s profile code, then the assistant’s default profile when available. | — |
-| `accent_color` | `color` | Shared accent | Existing profile or legacy primary color. Fallback #465EA4. | `primaryColor`, `primary_color` |
-| `body_background_color` | `color` | Chat content background | Light #FFFFFF. Dark #111827. | — |
-| `body_text_color` | `color` | Chat foreground | Light #141414. Dark #E5E7EB. | — |
+| `accent_color` | `color` | Shared accent | Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A. | `primaryColor`, `primary_color` |
+| `body_background_color` | `color` | Chat content background | Light #FFFFFF. Dark #111627. | — |
+| `body_text_color` | `color` | Chat foreground | Light #141414. Dark #F0F0F0. | — |
 | `selection_background_color` | `color` | Background color of highlighted text. | Host page selection background when configured, otherwise the browser default. | — |
 | `selection_text_color` | `color` | Foreground color of highlighted text. | Host page selection foreground when configured, otherwise the browser default. | — |
-| `body_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
+| `body_background_gradient` | `gradient` | Gradient overlay on the solid body background for the conversation and contact form. | None. Use the solid background color. | — |
+| `body_watermark_image_url` | `themed_url` | Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants. | No watermark. | — |
+| `body_watermark_opacity` | `opacity` | Watermark opacity from 0 to 1. Supports light and dark values. | 0.08. | — |
+| `body_watermark_width` | `dimension` | Maximum watermark width within the body area, preserving the original image aspect ratio. | 52% of the body width. | — |
+| `body_watermark_height` | `dimension` | Maximum watermark height within the body area, preserving the original image aspect ratio. | 72% of the body height. | — |
+| `body_watermark_position` | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` | Position of the watermark within the body area. | center. | — |
 | `window_border_radius` | `dimension` | Window corner radius | 16px for the floating window. | — |
 | `font_family` | `font_family` | Base UI font family. | Existing system sans-serif stack. | — |
 | `window_box_shadow` | `shadow` | Outer window shadow. | rgba(0, 0, 0, 0.16) 0px 5px 40px. | — |
@@ -32,18 +37,30 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `agent_card_url` | `url` | The single-agent card URL. | The script’s data-agent-card-url or the selected entry in agents. A usable card is required. | — |
+| `agent_card_required_text` | `texts` | Setup message when no usable agent card is available. | Localized catalog (English: Provide a valid agent card URL.). | — |
+| `agent_card_discovery_text` | `texts` | Instructions for finding the agent card URL. The {govisit_place_link} variable inserts the GoVisit Places link. | Localized catalog. | — |
+| `agent_card_place_link_text` | `texts` | The clickable GoVisit Place label in the agent card setup instructions. | Localized catalog (English: GoVisit Place’s). | — |
 | `agents` | `agents` | Up to 50 available agent definitions, keyed by their stable code. | Single-agent installation. No list is required. | — |
 | `default_agent` | `code` | Agent code selected when no explicit card URL is provided. | First valid agent in agents when an explicit card URL is absent. | — |
+
+## Branding
+
+| Code | Type | Purpose | Default or fallback | Legacy aliases |
+| --- | --- | --- | --- | --- |
+| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
+| `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
+| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 
 ## Header
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `header_title_text` | `texts` | Chat title | Existing profile or title, then a generic agent card’s name. Otherwise the localized built-in title. | `title` |
-| `header_subtitle_text` | `texts` | Chat subtitle | Existing profile or subtitle, then a generic agent card’s description. Otherwise the localized built-in subtitle. | `subtitle` |
+| `header_title_text` | `texts` | Chat title | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `title` |
+| `header_subtitle_text` | `texts` | Chat subtitle | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
-| `close_chat_text` | `texts` | Accessible close control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
+| `close_chat_text` | `texts` | Accessible close control name and header button tooltip. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
+| `header_logo_image_url` | `themed_url` | Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants. | No logo. | — |
 | `header_text_color` | `color` | Header foreground | Existing theme foreground (white header text in the default theme. Subtitle uses translucent white). | `header_color`, `title_color` |
 | `header_background_color` | `color` | Header background | The accent color. | `title_background_color` |
 | `header_icon_hover_background_color` | `color` | Header icon hover fill | rgba(255, 255, 255, 0.15). | `header_icon_hover_color` |
@@ -56,7 +73,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `greeting_text` | `texts` | Opening message | Existing configured or profile greeting, if present. Otherwise no opening message. | `greeting` |
+| `greeting_text` | `texts` | Opening message | Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback. | `greeting` |
 
 ## Composer
 
@@ -65,17 +82,17 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `input_message_placeholder_text` | `texts` | Message input placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
 | `email_input_placeholder_text` | `texts` | Guest email placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email). | `emailInputPlaceholder` |
 | `send_message_button_text` | `texts` | Accessible send button name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message). | — |
-| `input_background_color` | `color` | Input background | Existing transparent message input over the composer background. | `input_color` |
-| `input_text_color` | `color` | Input foreground | Light black. Dark theme text color. | — |
-| `input_message_placeholder_color` | `color` | Input placeholder foreground | Browser/theme placeholder color. | — |
-| `send_button_background_color` | `color` | Send button fill | Accent color. | — |
-| `send_button_hover_background_color` | `color` | Send button hover fill | Lightened accent color from the theme. | `send_hover_background_color` |
+| `input_background_color` | `color` | Message input and contact form field background. The contact form may override it separately. | Existing transparent message input over the composer background. | `input_color` |
+| `input_text_color` | `color` | Message input and contact form field text color. | Light black. Dark theme text color. | — |
+| `input_message_placeholder_color` | `color` | Message input and contact form placeholder color. | Browser/theme placeholder color. | — |
+| `send_button_background_color` | `color` | Send button fill in the conversation and contact form. | Accent color. | — |
+| `send_button_hover_background_color` | `color` | Send button hover fill in the conversation and contact form. | Lightened accent color from the theme. | `send_hover_background_color` |
 | `send_button_icon_color` | `color` | Send button icon foreground | White (#FFFFFF). | — |
 | `input_border_color` | `color` | Input border color | No input border unless a border width is configured. Then currentColor. | — |
 | `send_button_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
-| `input_font_size` | `dimension` | Message input text size | Existing theme textarea size. | — |
-| `input_border_radius` | `dimension` | Input corner radius | Existing textarea radius (theme/browser default). | — |
-| `input_border_width` | `dimension` | Input border width | No border. Specifying only input_border_color enables a 1px border. | — |
+| `input_font_size` | `dimension` | Message input and contact form field text size. | Existing theme textarea size. | — |
+| `input_border_radius` | `dimension` | Message input and contact form field corner radius. | Existing textarea radius (theme/browser default). | — |
+| `input_border_width` | `dimension` | Message input and contact form field border width. | No border. Specifying only input_border_color enables a 1px border. | — |
 | `composer_background_color` | `color` | Background of the message composer area. | Chat content background. | — |
 
 ## Launcher
@@ -86,7 +103,15 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `open_chat_text` | `texts` | Accessible open control name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget). | — |
 | `launcher_background_color` | `color` | Automatic launcher fill | Accent color. | — |
 | `launcher_icon_color` | `color` | Automatic launcher foreground | White (#FFFFFF). | — |
-| `launcher_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
+| `launcher_mode` | `basic`, `flexible` | Basic creates a standard bottom-right launcher. Flexible connects explicit HTML launcher links to the chat window. | Omit to preserve the existing automatic launcher and its legacy customization. | — |
+| `launcher_size` | `dimension` | Launcher width and height in pixels (32 to 88 px). | 60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set. | — |
+| `launcher_closed_icon` | `chat`, `bubbles`, `message`, `sparkle`, `concierge`, `headset`, `avatar`, `custom` | Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar. | Keep the image in the HTML launcher. | — |
+| `launcher_closed_image_url` | `url` | Custom Flexible launcher image URL. | Use the image in the HTML launcher. | — |
+| `launcher_open_icon` | `close`, `same`, `mask` | Visual treatment of the Flexible launcher image when chat is open. | Keep the closed image. | — |
+| `launcher_border_radius` | `dimension` | Flexible launcher image corner radius. | Keep the radius from the HTML launcher. | — |
+| `launcher_label_source` | `none`, `name`, `role`, `custom` | Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant. | Keep the label in the HTML launcher. | — |
+| `launcher_label_text` | `texts` | Localized custom label for a Flexible launcher. | Keep the label in the HTML launcher. | — |
+| `launcher_background_gradient` | `gradient` | Gradient overlay on the solid launcher background in Basic and Flexible mode. | None. Use the solid background color. | — |
 
 ## Messages
 
@@ -98,7 +123,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `message_feedback_positive_text` | `texts` | Accessible positive feedback control label. | Localized catalog (English: Thumbs up). | — |
 | `message_feedback_negative_text` | `texts` | Accessible negative feedback control label. | Localized catalog (English: Thumbs down). | — |
 | `message_sent_text` | `texts` | Sent timestamp text, with {timestamp} | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp}). | — |
-| `assistant_message_background_color` | `color` | Assistant bubble background | Existing profile bubble color. Default light #F5F5F5, dark #293548. | `assistant_message_bg_color` |
+| `assistant_message_background_color` | `color` | Assistant bubble background | Existing profile bubble color. Default light #F5F5F5, dark #232F52. | `assistant_message_bg_color` |
 | `assistant_message_text_color` | `color` | Assistant bubble foreground | Contrast-based foreground for the assistant bubble. | `assistant_message_color` |
 | `user_message_background_color` | `color` | Guest bubble background | Existing profile bubble color, otherwise accent color. | `user_message_bg_color` |
 | `user_message_text_color` | `color` | Guest bubble foreground | Contrast-based foreground for the guest bubble. | `user_message_color` |
@@ -134,13 +159,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `contact_form_error_text` | `texts` | Submission failure notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.). | — |
 | `contact_form_timeout_text` | `texts` | Submission timeout notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.). | — |
 | `contact_form_required_fields_text` | `texts` | Required fields validation notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.). | — |
-
-## Branding
-
-| Code | Type | Purpose | Default or fallback | Legacy aliases |
-| --- | --- | --- | --- | --- |
-| `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
-| `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #A6ADBB. | `branding_color` |
+| `contact_form_input_background_color` | `color` | Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values. | Shared input_background_color when set, otherwise the existing contact form colors. | — |
+| `contact_form_discard_button_background_color` | `color` | Background color of the contact form discard/back button. Supports light and dark variants. | Existing theme muted button color. | — |
 
 ## PrivacyNotice
 
@@ -154,7 +174,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `suggestion_texts` | `text_list` | Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied. | Example questions from the active agent card. An empty list hides suggested questions. | — |
+| `suggestion_texts` | `text_list` | Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied. | Basic and Flexible hide starter questions by default. Legacy card installations use example questions from the active agent card. An empty list hides suggested questions. | — |
 
 ## Ads
 
@@ -162,13 +182,13 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
 | `ads` | `ads` | Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork. | Empty list. No ads are displayed. | `third_party_offers` |
-| `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #202A38. With a contact line, the contact background is used. | — |
-| `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #2B3749. | — |
+| `ads_background_color` | `color` | Background of the ads area, independently of the message composer and contact area. | Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627. | — |
+| `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #232F52. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |
 | `ad_background_image_overlay_gradient` | `gradient` | Optional theme-specific gradient above the background image and below the ad text and badge. | A translucent gradient derived from the ad card background for text contrast. | — |
 | `ad_text_color` | `color` | Ad text foreground. | Chat text color. | — |
-| `ad_label_color` | `color` | Ad label foreground. | Light #596576. Dark #B3BFD0. | — |
-| `ad_border_color` | `color` | Ad card border. | Light #DBE3E9. Dark #42516A. | — |
+| `ad_label_color` | `color` | Ad label foreground. | Light #596576. Dark #BFC8E4. | — |
+| `ad_border_color` | `color` | Ad card border. | Light #DBE3E9. Dark #34457A. | — |
 | `ad_position_text` | `texts` | Accessible selector label with {current} and {total}. | Localized catalog. | — |
 
 ## Information
@@ -176,8 +196,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
 | `information_title_text` | `texts` | Accessible heading of the chat information panel. | Localized catalog. | — |
-| `open_information_text` | `texts` | Accessible label for opening chat information. | Localized catalog. | — |
-| `close_information_text` | `texts` | Accessible label for closing chat information. | Localized catalog. | — |
+| `open_information_text` | `texts` | Accessible label for opening chat information and header button tooltip. | Localized catalog. | — |
+| `close_information_text` | `texts` | Accessible label for closing chat information and header button tooltip. | Localized catalog. | — |
 | `information_background_color` | `color` | Information panel background. | Chat background color. | — |
 | `information_text_color` | `color` | Information panel foreground. | Chat text color. | — |
 | `govisit_place_url` | `localized_url` | Place page URL on GoVisit, optionally supplied per language as a BCP 47 map. | No GoVisit link if omitted. | — |
@@ -191,7 +211,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `language_selector_background_color` | `color` | Language pull-down panel background. | Information panel background, then chat body background. | — |
 | `language_selector_text_color` | `color` | Language pull-down panel foreground. | Information panel text color, then chat body text color. | — |
 | `language_selector_hover_background_color` | `color` | Background of a language option on pointer hover. | A subtle translucent tint derived from the panel text color and theme. | — |
-| `language_selector_text` | `texts` | Accessible label for the language selector. | Localized catalog. | — |
+| `language_selector_text` | `texts` | Accessible label for the language selector and header button tooltip. | Localized catalog. | — |
 
 ## Agent entries
 
@@ -226,7 +246,7 @@ Each object in `ads` uses the following fields.
 
 ## Existing Floating Chat installation options
 
-The existing community and managed embed options below continue to work. The shared configuration registry will gain additional launcher and context capabilities in later stages.
+The existing community and managed embed options below continue to work. Omitting `launcher_mode` preserves the existing automatic launcher behavior.
 
 | Option | Type | Default or fallback | Purpose |
 | --- | --- | --- | --- |
@@ -246,4 +266,4 @@ The existing community and managed embed options below continue to work. The sha
 | `onChatLoaded`, `onChatOpened`, `onChatClosed`, `onMessageSent`, `onMessageReceived` | JavaScript functions | No callback | Lifecycle and conversation events |
 | `onContactFormSubmit` | JavaScript function | No custom handler | Receive contact submissions for an external agent |
 
-Use `data-agent-card-url` and `data-appearance-profile` on the launcher script for a concise managed embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available.
+Use `data-agent-card-url`, `data-appearance-profile`, and optionally `data-launcher-mode="basic"` or `data-launcher-mode="flexible"` on the launcher script for a concise embed. The original `agent_card_url` and `appearance_profile` configuration keys remain available. See [Launcher modes](../README.md#launcher-modes) for Flexible HTML triggers.

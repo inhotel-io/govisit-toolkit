@@ -155,6 +155,18 @@ async function runPresentationChecks() {
       }
     }
   });
+  test('iframe dark mode defaults to the GoVisit brand palette', () => {
+    const ui = {values: {}, locale: 'en', mode: 'dark'};
+    const {colors} = getThemeConfig({ui});
+    assert.equal(colors.primary, '#34457a');
+    assert.equal(colors.background, '#111627');
+    assert.equal(colors.text, '#f0f0f0');
+    assert.equal(colors.muted, '#232f52');
+    assert.equal(
+      getThemeConfig({ui, primary: '#123456'}).colors.primary,
+      '#123456'
+    );
+  });
   test('iframe uses GoVisit blue-600 for missing or invalid colors', () => {
     for (const primary of [undefined, null, '', 'not-a-color']) {
       assert.equal(getThemeConfig({primary}).colors.primary, '#465ea4');

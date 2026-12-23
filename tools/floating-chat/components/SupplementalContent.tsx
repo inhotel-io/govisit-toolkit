@@ -2,6 +2,7 @@ import React from 'react';
 import tinycolor from 'tinycolor2';
 import {Box, Button, Flex, Link, Text} from 'theme-ui';
 import {UISettings, uiText} from '../helpers/shared-ui';
+import {GOVISIT_DARK_PALETTE} from '../helpers/theme';
 import {uiConfig} from '../shared-ui/configuration';
 
 const rotationInterval = 8000;
@@ -27,10 +28,12 @@ const controlStyle = {
 const SupplementalContent = ({
   ui,
   contactBackground,
+  hasComposer = false,
   direction = 'ltr',
 }: {
   ui?: UISettings;
   contactBackground?: string;
+  hasComposer?: boolean;
   direction?: 'ltr' | 'rtl';
 }) => {
   const ads = (ui?.ads || []).slice(0, uiConfig.maxAds);
@@ -63,13 +66,17 @@ const SupplementalContent = ({
 
   if (!ads.length) return null;
 
-  const controlColor = values?.ad_label_color || (dark ? '#b3bfd0' : '#596576');
-  const background = values?.ad_background_color || (dark ? '#2b3749' : '#fff');
+  const controlColor =
+    values?.ad_label_color ||
+    (dark ? GOVISIT_DARK_PALETTE.mutedText : '#596576');
+  const background =
+    values?.ad_background_color ||
+    (dark ? GOVISIT_DARK_PALETTE.surface : '#fff');
   const tint = tinycolor(background);
   const tintColor = tint.isValid()
     ? tint.toRgbString()
     : dark
-    ? '#2b3749'
+    ? GOVISIT_DARK_PALETTE.surface
     : '#fff';
   const shade = (alpha: number) =>
     tinycolor(tintColor).setAlpha(alpha).toRgbString();
@@ -91,12 +98,14 @@ const SupplementalContent = ({
       sx={{
         flexShrink: 0,
         bg:
-          contactBackground ||
           values?.ads_background_color ||
-          (dark ? '#202a38' : '#f1f4f5'),
+          contactBackground ||
+          (dark ? GOVISIT_DARK_PALETTE.background : '#f1f4f5'),
         px: 3,
-        pt: contactBackground ? '20px' : 2,
-        pb: 2,
+        // Each neighboring row already supplies about 10px around its controls.
+        // Supply that inset here when the corresponding row is absent.
+        pt: hasComposer || !contactBackground ? '8px' : '18px',
+        pb: contactBackground || !hasComposer ? '8px' : '18px',
         fontSize: 1,
       }}
     >
@@ -137,7 +146,8 @@ const SupplementalContent = ({
                   p: 2,
                   border: '1px solid',
                   borderColor:
-                    values?.ad_border_color || (dark ? '#42516a' : '#dbe3e9'),
+                    values?.ad_border_color ||
+                    (dark ? GOVISIT_DARK_PALETTE.primary : '#dbe3e9'),
                   borderRadius: 8,
                   display: 'flex',
                   position: 'relative',

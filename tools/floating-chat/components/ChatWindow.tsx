@@ -1,6 +1,6 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
-import {Box, Flex, Text} from 'theme-ui';
+import {Box, Flex, Image, Link, Text} from 'theme-ui';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -57,12 +57,51 @@ import ContactForm from './ContactForm';
 import ChatFooterEmail from './ChatFooterEmail';
 import SupplementalContent from './SupplementalContent';
 import ChatInformation, {AssistantDetails} from './ChatInformation';
-import {uiText, uiStyle} from '../helpers/shared-ui';
+import {UISettings, uiText, uiStyle} from '../helpers/shared-ui';
 import {uiConfig} from '../shared-ui/configuration';
 
 // How long the chat waits for the page to say it took the contact form.
 const CONTACT_TIMEOUT_MS = 60000;
 const CONTACT_SEND_ERROR = 'Your message could not be sent. Please try again.';
+
+function agentCardDiscovery(ui: UISettings | undefined) {
+  const marker = '[[govisit_place_link]]';
+  const message = uiText(
+    ui,
+    'agent_card_discovery_text',
+    'You can find it in your {govisit_place_link} AI Business Profile > Overview > AI agents.',
+    {govisit_place_link: marker}
+  );
+  const sections = message
+    .split(marker)
+    .flatMap((part) => part.split('{govisit_place_link}'));
+  const label = uiText(ui, 'agent_card_place_link_text', 'GoVisit Place’s');
+  const link = (
+    <Link
+      href="https://govisit.ai/en/places"
+      target="_blank"
+      rel="noopener noreferrer"
+      sx={{color: 'text', textDecoration: 'underline', '&:hover': {color: 'text', textDecoration: 'underline'}}}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <>
+      {sections[0]}
+      {sections.length === 1 ? (
+        <> {link}</>
+      ) : (
+        sections.slice(1).map((section, index) => (
+          <React.Fragment key={index}>
+            {link}
+            {section}
+          </React.Fragment>
+        ))
+      )}
+    </>
+  );
+}
 
 // Any agent that is not inHotel's, as its card describes it.
 export type CardAgent = {
@@ -88,6 +127,8 @@ type Props = {
   onSelectLocale?: (locale: string) => void;
   // Any other agent, by its card.
   agent?: CardAgent | null;
+  requiresAgentCard?: boolean;
+  previewContact?: boolean;
   // Whether the page takes the contact form itself, for a card's chat.
   hasContactHandler?: boolean;
   // The questions the chat offers before the guest writes.
@@ -1084,6 +1125,16 @@ class ChatWindow extends React.Component<Props, State> {
       return;
     }
 
+    if (this.props.previewContact) {
+      this.setState({
+        isContactFormSubmitted: true,
+        isLoading: false,
+        clickedSubmit: false,
+        statusMessageCF: null,
+      });
+      return;
+    }
+
     if (!this.props.inboxId) {
       // A card's chat: the page takes the form, when it said it would.
       if (!this.props.hasContactHandler) return;
@@ -1200,6 +1251,8 @@ class ChatWindow extends React.Component<Props, State> {
       isMobile = false,
       isCloseable = true,
       showAgentAvailability = false,
+      requiresAgentCard = false,
+      previewContact = false,
     } = this.props;
     const {
       messages = [],
@@ -1237,6 +1290,13 @@ class ChatWindow extends React.Component<Props, State> {
     const ui = look.ui;
     const values = ui?.values;
     const locale = uiConfig.locale(this.props.locale) || 'en';
+    const watermarkPosition = values?.body_watermark_position || 'center';
+    const watermarkVertical = watermarkPosition.startsWith('top')
+      ? 'top'
+      : watermarkPosition.startsWith('bottom') ? 'bottom' : 'center';
+    const watermarkHorizontal = watermarkPosition.endsWith('left')
+      ? 'left'
+      : watermarkPosition.endsWith('right') ? 'right' : 'center';
     const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
       ? 'rtl'
       : 'ltr';
@@ -1248,10 +1308,16 @@ class ChatWindow extends React.Component<Props, State> {
     // so already. A card's chat's form is offered only when the page takes it.
     const form = look.contact ? look.contact.form : null;
     const {inboxId, agent} = this.props;
-    const canSendForm = inboxId
-      ? look.source !== 'profile' || !!this.props.hotelEmail
-      : !!this.props.hasContactHandler;
-    const hasContactForm = !!form && form.isOffered && canSendForm;
+    const canSendForm =
+      previewContact ||
+      (inboxId
+        ? look.source !== 'profile' || !!this.props.hotelEmail
+        : !!this.props.hasContactHandler);
+    const hasContactForm =
+      (!requiresAgentCard || previewContact) &&
+      !!form &&
+      form.isOffered &&
+      canSendForm;
     const contactPhone =
       (look.contact && look.contact.phone) || this.props.hotelPhone;
     const contactEmail =
@@ -1261,6 +1327,7 @@ class ChatWindow extends React.Component<Props, State> {
     // when it has something to show, and the icon with a phone.
     const isSettingsLine = look.source === 'settings' && !!inboxId;
     const hasContactLine =
+      (!requiresAgentCard || previewContact) &&
       !!look.contact &&
       (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
     const status = this.state.statusMessageCF;
@@ -1282,6 +1349,7 @@ class ChatWindow extends React.Component<Props, State> {
     const isFormOpen =
       this.state.isMailIconClicked &&
       (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
+    const hasComposer = !isFormOpen && !requiresAgentCard && !!look.composer;
     const offered = replies.length ? [] : this.suggestionReplies();
     // A profile lists the branding or leaves it out, whether it is the
     // assistant's own or one the page gives itself. For a chat drawn from its
@@ -1351,13 +1419,10 @@ class ChatWindow extends React.Component<Props, State> {
           className={isMobile ? 'Mobile' : ''}
           sx={{
             bg:
-              isFormOpen && ui?.mode !== 'dark'
+              isFormOpen && ui?.mode !== 'dark' && !values?.body_background_color
                 ? 'rgb(239, 239, 239)'
                 : 'background',
             color: 'text',
-            ...(!isFormOpen
-              ? uiStyle(values, {body_background_gradient: 'backgroundImage'})
-              : {}),
             flexDirection: 'column',
             height: '100%',
             width: '100%',
@@ -1396,46 +1461,112 @@ class ChatWindow extends React.Component<Props, State> {
               overflow: 'hidden',
             }}
           >
-            {!isFormOpen && (
-              <ChatMessages
-                messages={messages}
-                isMine={(msg) => isCustomerMessage(msg)}
-                companyName={companyName}
-                isReplying={this.state.shouldShowMessageLoading}
-                avatarURL={assistantAvatarURL}
-                isAvatarLoading={assistantAvatarLoading}
-                replyingAvatarURL={this.state.avatarURL}
-                replies={replies.length ? replies : offered}
-                isSuggestions={!replies.length && offered.length > 0}
-                onSelectReply={this.handleSelectQuickReply}
-                onRetryMessage={this.handleRetryMessage}
-                onFeedback={this.handleMessageFeedback}
-                canRetry={!isSending && !!this.agentAddress()}
-                scrollRef={(el) => (this.scrollToEl = el)}
-                look={look.messages}
-                ui={ui}
-              />
-            )}
-
-            {isFormOpen && (
-              <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
-                <ContactForm
-                  handleChange={this.handleChangeCF}
-                  handleSubmit={this.handleSubmitCF}
-                  firstName={this.state.firstName}
-                  lastName={this.state.lastName}
-                  email={this.state.email}
-                  message={this.state.message}
-                  clickedSubmit={this.state.clickedSubmit}
-                  readOnly={
-                    this.state.isLoading || this.state.isContactFormSubmitted
-                  }
-                  form={form}
+            <Box
+              data-component="ChatBody"
+              sx={{
+                display: 'flex',
+                flex: 1,
+                minHeight: 0,
+                flexDirection: 'column',
+                position: 'relative',
+                isolation: 'isolate',
+                overflow: 'hidden',
+                ...uiStyle(values, {body_background_gradient: 'backgroundImage'}),
+              }}
+            >
+              {values?.body_watermark_image_url && (
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: -1,
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                    display: 'grid',
+                    gridTemplateRows: 'minmax(0, 1fr)',
+                    gridTemplateColumns: 'minmax(0, 1fr)',
+                    direction: 'ltr',
+                    alignItems: watermarkVertical === 'top' ? 'start' : watermarkVertical === 'bottom' ? 'end' : 'center',
+                    justifyItems: watermarkHorizontal === 'left' ? 'start' : watermarkHorizontal === 'right' ? 'end' : 'center',
+                    p: '16px',
+                  }}
+                >
+                  <Image
+                    data-component="BodyWatermark"
+                    src={values.body_watermark_image_url}
+                    alt=""
+                    sx={{
+                      objectFit: 'contain',
+                      objectPosition: `${watermarkHorizontal} ${watermarkVertical}`,
+                      width: values.body_watermark_width || '52%',
+                      height: values.body_watermark_height || '72%',
+                      maxWidth: '100%',
+                      maxHeight: '100%',
+                      minWidth: 0,
+                      minHeight: 0,
+                      opacity: values.body_watermark_opacity ?? '0.08',
+                    }}
+                  />
+                </Box>
+              )}
+              {requiresAgentCard && !isFormOpen && (
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
+                  <Box role="status" sx={{width: '100%', maxWidth: 320, boxSizing: 'border-box', textAlign: 'center', borderRadius: 12, p: 3, bg: 'muted'}}>
+                    <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
+                      {uiText(
+                        ui,
+                        'agent_card_required_text',
+                        'Provide a valid agent card URL.'
+                      )}
+                    </Text>
+                    <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
+                  </Box>
+                </Box>
+              )}
+              {!isFormOpen && !requiresAgentCard && (
+                <ChatMessages
+                  messages={messages}
+                  isMine={(msg) => isCustomerMessage(msg)}
+                  companyName={companyName}
+                  isReplying={this.state.shouldShowMessageLoading}
+                  avatarURL={assistantAvatarURL}
+                  isAvatarLoading={assistantAvatarLoading}
+                  replyingAvatarURL={this.state.avatarURL}
+                  replies={replies.length ? replies : offered}
+                  isSuggestions={!replies.length && offered.length > 0}
+                  onSelectReply={this.handleSelectQuickReply}
+                  onRetryMessage={this.handleRetryMessage}
+                  onFeedback={this.handleMessageFeedback}
+                  canRetry={!isSending && !!this.agentAddress()}
+                  scrollRef={(el) => (this.scrollToEl = el)}
+                  look={look.messages}
+                  ui={ui}
                 />
-              </Box>
-            )}
+              )}
 
-            {values?.privacy_notice_text && (
+              {isFormOpen && (
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
+                  <ContactForm
+                    handleChange={this.handleChangeCF}
+                    handleSubmit={this.handleSubmitCF}
+                    firstName={this.state.firstName}
+                    lastName={this.state.lastName}
+                    email={this.state.email}
+                    message={this.state.message}
+                    clickedSubmit={this.state.clickedSubmit}
+                    readOnly={
+                      this.state.isLoading || this.state.isContactFormSubmitted
+                    }
+                    form={form}
+                    ui={ui}
+                  />
+                </Box>
+              )}
+
+            </Box>
+
+            {!requiresAgentCard && values?.privacy_notice_text && (
               <Box
                 data-component="PrivacyNotice"
                 sx={{px: 3, py: 1, fontSize: '12px', flexShrink: 0}}
@@ -1450,7 +1581,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && look.composer && (
+            {hasComposer && look.composer && (
               <Box
                 px={'20px'}
                 sx={{
@@ -1493,6 +1624,7 @@ class ChatWindow extends React.Component<Props, State> {
               <SupplementalContent
                 ui={ui}
                 direction={direction}
+                hasComposer={hasComposer}
                 contactBackground={
                   hasContactLine ? contactBackground : undefined
                 }
@@ -1521,6 +1653,7 @@ class ChatWindow extends React.Component<Props, State> {
                   statusMessageCF={contactStatus}
                   dividerColor={contactDividerColor}
                   look={look.contact}
+                  ui={ui}
                 />
               </Box>
             )}

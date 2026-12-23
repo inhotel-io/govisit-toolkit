@@ -9,6 +9,7 @@ import {Instance} from 'tippy.js';
 import {FadeLoader} from 'react-spinners';
 import {ContactAppearance} from '../helpers/appearance';
 import {copyContactText} from '../helpers/clipboard';
+import {UISettings, uiStyle} from '../helpers/shared-ui';
 
 // Where the hint of the phone, or of the e-mail, stands: before the first
 // copy, after one, or just after a copy that worked or failed.
@@ -110,6 +111,7 @@ const ChatFooterEmail = ({
   statusMessageCF,
   dividerColor,
   look,
+  ui,
 }: {
   onClickMailIcon: () => void;
   isMailIconClicked: boolean;
@@ -127,8 +129,10 @@ const ChatFooterEmail = ({
   // What the look gives the contact line: its hints, and the words of its
   // form when it has one.
   look: ContactAppearance;
+  ui?: UISettings;
 }) => {
   const {form} = look;
+  const values = ui?.values;
 
   return (
     <Box sx={{}}>
@@ -170,7 +174,7 @@ const ChatFooterEmail = ({
                     width: '36px',
                     padding: 0,
                     border: 0,
-                    bg: 'mutedButton',
+                    bg: values?.contact_form_discard_button_background_color || 'mutedButton',
                     color: 'text',
                     cursor: 'pointer',
                     transition: 'filter 0.2s',
@@ -186,7 +190,7 @@ const ChatFooterEmail = ({
                 <Box
                   sx={{
                     display: 'flex',
-                    color: 'rgba(148, 148, 156, 1.0)',
+                    color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
                     marginLeft: '8px',
                   }}
                 >
@@ -215,7 +219,7 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: 'rgba(148, 148, 156, 1.0)',
+                      color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
@@ -226,7 +230,7 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: 'rgba(148, 148, 156, 1.0)',
+                      color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
@@ -256,10 +260,17 @@ const ChatFooterEmail = ({
                       width: '36px',
                       padding: '2px',
                       borderWidth: '2px',
-                      ml: 'auto', // Push it to the right if needed, or adjust as per design
+                      ml: 'auto',
+                      ...uiStyle(values, {
+                        send_button_background_color: 'backgroundColor',
+                        send_button_background_gradient: 'backgroundImage',
+                      }),
+                      ...(values?.send_button_hover_background_color
+                        ? {'&:hover': {backgroundColor: values.send_button_hover_background_color, backgroundImage: 'none'}}
+                        : {}),
                     }}
                   >
-                    {!isLoading && <SendIcon fill="background" />}
+                    {!isLoading && <SendIcon fill={values?.send_button_icon_color || 'background'} />}
                     {isLoading && (
                       <div
                         style={{

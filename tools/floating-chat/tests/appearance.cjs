@@ -1635,8 +1635,8 @@ test('the contact form is never sent by the browser itself', () => {
   }
 });
 
-const hints = (markup) =>
-  [...markup.matchAll(/data-hint="([^"]*)"/g)].map((hint) => hint[1]);
+const contactHints = (markup) =>
+  [...markup.slice(markup.indexOf('data-component="Contact"')).matchAll(/data-hint="([^"]*)"/g)].map((hint) => hint[1]);
 
 test('what the contact line and its form say on hover is the look’s', () => {
   const own = {hotelEmail: HOTEL_EMAIL, hotelPhone: '+420 111 111 111'};
@@ -1645,19 +1645,19 @@ test('what the contact line and its form say on hover is the look’s', () => {
     {firstCopyHint: 'Kliknutím zkopírujete'}
   );
   // The phone, the e-mail and the control that opens the form.
-  assert.deepEqual(hints(html(chat({appearance: look, ...own}))), [
+  assert.deepEqual(contactHints(html(chat({appearance: look, ...own}))), [
     'Kliknutím zkopírujete',
     'Kliknutím zkopírujete',
     'Napište nám',
   ]);
   // Open, the form's two buttons come first.
-  assert.deepEqual(hints(html(openForm(look))).slice(0, 2), [
+  assert.deepEqual(contactHints(html(openForm(look))).slice(0, 2), [
     'Zahodit',
     'Odeslat',
   ]);
   // Without a profile they say what they always have.
   assert.deepEqual(
-    hints(
+    contactHints(
       html(
         chat({shouldShowContactForm: true, ...own}, {isMailIconClicked: true})
       )
@@ -3944,7 +3944,7 @@ test('a named managed profile and the page use the same shared styles against th
     element.props.children.props.configuredAvatar,
     'https://example.com/alice.png'
   );
-  assert.equal(element.props.theme.colors.background, '#111827');
+  assert.equal(element.props.theme.colors.background, '#111627');
   const markup = quietly(() =>
     renderToStaticMarkup(
       React.createElement(
@@ -4144,10 +4144,10 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.equal(slot['min-width'], '0');
 });
 
-test('ads and contact share a background and balance vertical spacing', () => {
+test('ad spacing stays balanced and the three footer backgrounds can be configured independently', () => {
   const configuration = {
     contact_background_color: {light: '#e2eae4', dark: '#273931'},
-    ads_background_color: '#b2bba3',
+    composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
     ads: [
       {
         code: 'reward',
@@ -4156,42 +4156,50 @@ test('ads and contact share a background and balance vertical spacing', () => {
       },
     ],
   };
-  for (const [mode, color] of [
-    ['light', '#e2eae4'],
-    ['dark', '#273931'],
+  for (const [mode, contactColor, composerColor, adColor] of [
+    ['light', '#e2eae4', '#e9ecf8', '#b2bba3'],
+    ['dark', '#273931', '#1c253b', '#34457a'],
   ]) {
-    const appearance = applySharedAppearance(
-      settingsAppearance({}),
-      configuration,
-      'en',
-      mode
-    );
-    const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
-    const ads = declared(
-      markup,
-      /<div data-component="Ads"[^>]*class="([^"]+)"/
-    ).values;
-    const contact = declared(
-      markup,
-      /<div data-component="Contact"[^>]*class="([^"]+)"/
-    ).values;
-    assert.equal(ads['background-color'], color);
-    assert.equal(contact['background-color'], color);
-    assert.equal(ads['padding-top'], '20px');
-    assert.equal(ads['padding-bottom'], '8px');
+    for (const configuredAdColor of [undefined, adColor, composerColor]) {
+      const appearance = applySharedAppearance(
+        settingsAppearance({}),
+        {...configuration, ads_background_color: configuredAdColor},
+        'en',
+        mode
+      );
+      const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
+      const ads = declared(markup, /<div data-component="Ads"[^>]*class="([^"]+)"/).values;
+      const contact = declared(markup, /<div data-component="Contact"[^>]*class="([^"]+)"/).values;
+      const composer = declared(markup, /<div data-component="Composer"[^>]*class="([^"]+)"/).values;
+      const row = declared(markup, /<div data-component="ComposerInputRow"[^>]*class="([^"]+)"/).values;
+      assert.equal(ads['background-color'], configuredAdColor || contactColor);
+      assert.equal(contact['background-color'], contactColor);
+      assert.equal(composer['background-color'], composerColor);
+      assert.equal(ads['padding-top'], '8px');
+      assert.equal(ads['padding-bottom'], '8px');
+      assert.equal(row['padding-top'], '10px');
+      assert.equal(row['padding-bottom'], '10px');
+    }
+    const standaloneAppearance = applySharedAppearance(settingsAppearance({}), {...configuration, ads_background_color: adColor}, 'en', mode);
     const standalone = declared(
-      html(chat({appearance: {...appearance, contact: null}})),
+      html(chat({appearance: {...standaloneAppearance, contact: null}})),
       /<div data-component="Ads"[^>]*class="([^"]+)"/
     ).values;
-    assert.equal(standalone['background-color'], '#b2bba3');
+    assert.equal(standalone['background-color'], adColor);
     assert.equal(standalone['padding-top'], '8px');
+    assert.equal(standalone['padding-bottom'], '18px');
+    const withoutAds = applySharedAppearance(settingsAppearance({}), {...configuration, ads: []}, 'en', mode);
+    const noAdsMarkup = html(chat({appearance: withoutAds, hotelPhone: '+420 111 111 111'}));
+    assert.doesNotMatch(noAdsMarkup, /data-component="Ads"/);
+    assert.equal(declared(noAdsMarkup, /<div data-component="Composer"[^>]*class="([^"]+)"/).values['background-color'], composerColor);
+    assert.equal(declared(noAdsMarkup, /<div data-component="Contact"[^>]*class="([^"]+)"/).values['background-color'], contactColor);
   }
 });
 
 test('the contact form back button shares the theme’s muted send color', () => {
   for (const [mode, color] of [
     ['light', '#ebebeb'],
-    ['dark', '#475569'],
+    ['dark', '#34457a'],
   ]) {
     const appearance = applySharedAppearance(
       withForm({discardLabel: 'Back to chat'}),
@@ -4242,6 +4250,55 @@ test('the open contact form divider adapts to its background brightness', () => 
       `${mode} ${background}: ${openMarkup.match(/border-top:[^;}]*/g)}`
     );
     assert.ok(!closedMarkup.includes(border));
+  }
+});
+
+test('the branded body and header are shared by conversation and contact form', () => {
+  const profile = {
+    body_background_gradient: {light: 'linear-gradient(120deg, #ffffff, #dfe3f1)', dark: 'linear-gradient(120deg, #111627, #34457a)'},
+    body_watermark_image_url: {light: 'https://hotel.example/watermark-light.svg', dark: 'https://hotel.example/watermark-dark.svg'},
+    body_watermark_opacity: {light: 0.12, dark: 0.18},
+    body_watermark_width: '38%',
+    body_watermark_height: '56%',
+    body_watermark_position: 'bottom-right',
+    contact_form_discard_button_background_color: '#dbe3f3',
+    header_logo_image_url: 'https://hotel.example/logo.svg',
+    contact_form_input_background_color: {light: '#f8f8fc', dark: '#20283e'},
+    input_text_color: '#465ea4',
+    input_border_color: '#445577',
+    input_border_radius: '18px',
+    send_button_background_color: '#465ea4',
+    send_button_icon_color: '#ffffff',
+  };
+  for (const mode of ['light', 'dark']) {
+    const appearance = applySharedAppearance(withForm(), profile, 'en', mode);
+    const conversation = html(chat({appearance, hotelEmail: HOTEL_EMAIL}));
+    const contact = html(openForm(appearance));
+    for (const markup of [conversation, contact]) {
+      assert.match(markup, /data-component="HeaderLogo"[^>]*src="https:\/\/hotel.example\/logo.svg"/);
+      assert.ok(markup.includes(`https://hotel.example/watermark-${mode}.svg`));
+      assert.match(markup, /data-component="BodyWatermark"/);
+      const watermark = declared(markup, /<img[^>]*data-component="BodyWatermark"[^>]*class="([^"]+)"/).values;
+      assert.equal(watermark['object-position'], 'right bottom');
+      assert.equal(watermark.width, '38%');
+      assert.equal(watermark.height, '56%');
+      const body = declared(markup, /<div data-component="ChatBody"[^>]*class="([^"]+)"/).values;
+      assert.equal(body['background-image'].replace(/\s/g, ''), profile.body_background_gradient[mode].replace(/\s/g, ''));
+    }
+    assert.ok(contact.includes(`background-color:${profile.contact_form_input_background_color[mode]}`));
+    assert.match(contact, /data-component="ContactForm"/);
+    assert.ok(contact.includes('#dbe3f3'));
+  }
+  const sanitized = uiConfig.brandingSettings(profile);
+  assert.equal(uiConfig.resolve(sanitized, 'en', 'dark').body_watermark_opacity, '0.18');
+  assert.equal(sanitized.body_watermark_position, 'bottom-right');
+  assert.equal(uiConfig.sanitize({body_watermark_position: 'unknown'}).body_watermark_position, undefined);
+  assert.equal(uiConfig.sanitize({body_watermark_opacity: 2}).body_watermark_opacity, undefined);
+  assert.equal(uiConfig.sanitize({body_watermark_opacity: 0}).body_watermark_opacity, '0');
+  const images = {header_logo_image_url: 'https://127.0.0.1/logo.svg', body_watermark_image_url: {light: 'https://hotel.example/logo.svg', dark: 'https://127.0.0.1/watermark.svg'}};
+  for (const safe of [uiConfig.brandingSettings(images), uiConfig.cardConfiguration(images, 'https://agent.example/card.json')]) {
+    assert.equal(safe.header_logo_image_url, undefined);
+    assert.deepEqual(safe.body_watermark_image_url, {light: 'https://hotel.example/logo.svg'});
   }
 });
 
@@ -4680,6 +4737,26 @@ test('language selection is accessible and independent of the information panel'
   );
 });
 
+test('header control tooltips follow the selected language and information panel state', () => {
+  const catalog = require('../shared-ui/translations.json');
+  for (const locale of ['en', 'cs', 'de']) {
+    const appearance = applySharedAppearance(whole(), {}, locale, 'light');
+    const instance = chat({
+      appearance, locale, supportedLocales: ['en', 'cs', 'de'],
+      onSelectLocale() {}, assistantDetails: {name: 'Assistant'},
+    });
+    const assertHint = (markup, key) => {
+      const label = catalog[locale][key];
+      assert.ok(markup.includes(`aria-label="${label}"`));
+      assert.ok(markup.includes(`data-hint="${label}"`));
+    };
+    const markup = html(instance);
+    for (const key of ['language_selector_text', 'open_information_text', 'close_chat_text']) assertHint(markup, key);
+    instance.toggleHeaderPanel('information');
+    assertHint(html(instance), 'close_information_text');
+  }
+});
+
 test('header panels dismiss on outside clicks and keep their own controls interactive', () => {
   const instance = chat();
   const click = (inside) =>
@@ -4808,11 +4885,11 @@ test('the launcher wires the profile into its settings and the iframe configurat
     // The button is drawn as the profile has it: not at all, or with its
     // picture, unless the page's own embed says otherwise.
     /launcher: this\.state\.launcher,/,
-    /O = t\.hideToggleButton \|\| !1 === e\.launcher,/,
-    /c = t\.iconVariant \|\| \(e\.launcher && e\.launcher\.icon\) \|\| void 0,/,
+    /O = t\.launcherMode === 'flexible' \|\| \(!basic && \(t\.hideToggleButton \|\| !1 === e\.launcher\)\),/,
+    /c = basic \? void 0 : t\.iconVariant \|\| \(e\.launcher && e\.launcher\.icon\) \|\| void 0,/,
     /iconVariant: br,/,
     // and the greeting shows above it when the profile asks for that.
-    /a\.popUpInitialMessage \|\|\s*!\(!n\.state\.launcher \|\| !0 !== n\.state\.launcher\.preview\),/,
+    /a\.launcherMode !== 'flexible' && \(a\.popUpInitialMessage \|\|\s*!\(!n\.state\.launcher \|\| !0 !== n\.state\.launcher\.preview\)\),/,
   ]) {
     assert.match(launcher, wiring);
   }

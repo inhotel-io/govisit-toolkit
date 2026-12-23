@@ -1664,6 +1664,69 @@ const LOOK_EXTENSION = (elements) => ({
   },
 });
 
+test('new launcher defaults use business identity and a localized opening greeting', async () => {
+  const businessCard = {
+    ...card(),
+    name: 'Sample Hotel – Admin',
+    capabilities: {
+      extensions: [
+        {
+          uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+          params: {
+            displayName: 'Alex',
+            role: 'Admin Assistant',
+            organization: {name: 'Sample Hotel'},
+          },
+        },
+      ],
+    },
+  };
+  await withFetch(
+    async () => ({ok: true, json: async () => businessCard}),
+    async () => {
+      const wrapper = widget({
+        agentCard: CARD_URL,
+        launcherMode: 'flexible',
+        locale: 'en',
+      });
+      wrapper.componentDidMount();
+      await settle();
+      assert.deepEqual(handed(wrapper).appearance.header, {
+        title: 'Sample Hotel',
+        subtitle: 'Admin Assistant',
+      });
+      assert.equal(
+        handed(wrapper).appearance.greeting.text,
+        'Hello! How can I help you?'
+      );
+      assert.deepEqual(handed(wrapper).suggestions, []);
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {supported_locales: ['en', 'cs']},
+      });
+      wrapper.selectLocale('cs');
+      assert.equal(handed(wrapper).appearance.header.title, 'Sample Hotel');
+      assert.equal(
+        handed(wrapper).appearance.header.subtitle,
+        'Administrativní asistent'
+      );
+      assert.equal(
+        handed(wrapper).appearance.greeting.text,
+        'Dobrý den! Jak vám mohu pomoci?'
+      );
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {
+          supported_locales: ['en', 'cs'],
+          header_title_text: {en: 'Brand', cs: 'Značka'},
+          greeting_text: {en: 'Hi', cs: 'Ahoj'},
+        },
+      });
+      assert.equal(handed(wrapper).appearance.header.title, 'Značka');
+      assert.equal(handed(wrapper).appearance.greeting.text, 'Ahoj');
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('a card’s chat is drawn from its card: its name, its description, its picture', async () => {
   await withFetch(
     async () => ({ok: true, json: async () => card()}),
@@ -1905,6 +1968,94 @@ test('a card’s chat offers the card’s questions, three by default; a profile
   );
 });
 
+test('the documentation contact preview offers sample details and never submits a real message', async () => {
+  await withFetch(
+    async () => {
+      throw Error('Unexpected request');
+    },
+    async (calls) => {
+      const wrapper = widget({previewContact: '1'});
+      wrapper.componentDidMount();
+      const props = handed(wrapper);
+      assert.equal(props.appearance.contact.phone, '+442079460958');
+      assert.equal(props.appearance.contact.email, 'example@govisit.ai');
+      assert.equal(props.appearance.contact.form.isOffered, true);
+      assert.equal(props.requiresAgentCard, true);
+      const instance = chat(
+        {...props, inboxId: 'configured-preview-assistant'},
+        {
+          isOpen: true,
+          isMailIconClicked: true,
+          firstName: 'Example',
+          lastName: 'Guest',
+          email: 'guest@example.test',
+          message: 'Test only',
+        }
+      );
+      assert.match(html(instance), /First Name/);
+      instance.handleSubmitCF();
+      assert.equal(instance.state.isContactFormSubmitted, true);
+      assert.match(html(instance), /Thank you for your message/);
+      assert.equal(instance.events.length, 0);
+      assert.equal(calls.length, 0);
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
+test('a missing or invalid card shows setup guidance without a conversation', async () => {
+  await withFetch(
+    async () => {
+      throw Error('Unexpected request');
+    },
+    async (calls) => {
+      for (const config of [{}, {agentCard: 'invalid'}]) {
+        const wrapper = widget(config);
+        wrapper.componentDidMount();
+        await settle();
+        const props = handed(wrapper);
+        assert.equal(props.requiresAgentCard, true);
+        assert.equal(props.agent, undefined);
+        assert.equal(props.inboxId, undefined);
+        assert.equal(props.disableAnalyticsTracking, true);
+        const markup = html(chat(props, {isOpen: true}));
+        assert.match(markup, /Provide a valid agent card URL/);
+        assert.match(markup, /You can find it in your/);
+        assert.match(
+          markup,
+          /href="https:\/\/govisit\.ai\/en\/places"[^>]*>GoVisit Place’s<\/a>/
+        );
+        assert.doesNotMatch(markup, /data-component="Composer"/);
+        wrapper.handleConfigUpdate({
+          sharedConfiguration: {
+            ads: [
+              {
+                code: 'example',
+                text: 'Sample ad',
+                target_url: 'https://example.test/',
+              },
+            ],
+          },
+        });
+        const adMarkup = html(chat(handed(wrapper), {isOpen: true}));
+        assert.match(adMarkup, /data-component="Ads"/);
+        assert.doesNotMatch(adMarkup, /data-component="Composer"/);
+        wrapper.handleConfigUpdate({
+          sharedConfiguration: {supported_locales: ['en', 'cs']},
+        });
+        wrapper.selectLocale('cs');
+        const localizedMarkup = html(chat(handed(wrapper), {isOpen: true}));
+        assert.match(
+          localizedMarkup,
+          /Zadejte platnou URL adresu karty agenta/
+        );
+        wrapper.componentWillUnmount();
+      }
+      assert.equal(calls.length, 0);
+    }
+  );
+});
+
 test('a card that cannot be read leaves the chat drawn, with nothing to send to', async () => {
   await withFetch(
     async () => ({ok: false, json: async () => card()}),
@@ -1914,6 +2065,7 @@ test('a card that cannot be read leaves the chat drawn, with nothing to send to'
       await settle();
       const props = handed(wrapper);
       assert.equal(props.agent.endpoint, null);
+      assert.equal(props.requiresAgentCard, true);
       assert.equal(props.isAppearancePending, false);
       assert.equal(props.appearance.header.title, 'Welcome!');
       assert.deepEqual(props.suggestions, []);

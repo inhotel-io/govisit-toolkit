@@ -3,6 +3,15 @@ import type {UISettings} from './shared-ui';
 
 // GoVisit brand token: blue-600.
 export const GOVISIT_BLUE_600 = '#465ea4';
+// GoVisit blue-700/800/900, neutral-040, blue-200 and green-300.
+export const GOVISIT_DARK_PALETTE = {
+  primary: '#34457a',
+  surface: '#232f52',
+  background: '#111627',
+  text: '#f0f0f0',
+  mutedText: '#bfc8e4',
+  success: '#a1d3ba',
+};
 
 type ThemeSettings = {primary?: string; ui?: UISettings};
 
@@ -22,15 +31,17 @@ export const guestBubbleColors = (bubbleColor?: string | null) => {
 };
 
 export const getThemeConfig = (settings: ThemeSettings) => {
+  const dark = settings.ui?.mode === 'dark';
   const baseColor = tinycolor(settings.primary);
-  const base = baseColor.isValid() ? baseColor : tinycolor(GOVISIT_BLUE_600);
+  const base = baseColor.isValid()
+    ? baseColor
+    : tinycolor(dark ? GOVISIT_DARK_PALETTE.primary : GOVISIT_BLUE_600);
   const overrides = {
     primary: settings.ui?.values.accent_color || base.toString(),
     light: base.lighten().toString(),
     dark: base.darken().toString(),
   };
 
-  const dark = settings.ui?.mode === 'dark';
   const values = settings.ui?.values || {};
 
   return {
@@ -56,20 +67,24 @@ export const getThemeConfig = (settings: ThemeSettings) => {
       heading: 1.125,
     },
     colors: {
-      text: values.body_text_color || (dark ? '#e5e7eb' : '#141414'),
-      background: values.body_background_color || (dark ? '#111827' : '#fff'),
+      text:
+        values.body_text_color ||
+        (dark ? GOVISIT_DARK_PALETTE.text : '#141414'),
+      background:
+        values.body_background_color ||
+        (dark ? GOVISIT_DARK_PALETTE.background : '#fff'),
       primary: overrides.primary,
       darker: overrides.dark,
       lighter: overrides.light,
       secondary: '#722ed1',
       green: '#52c41a',
-      successText: dark ? '#a1d6b6' : '#397959',
+      successText: dark ? GOVISIT_DARK_PALETTE.success : '#397959',
       red: '#ff4d4f',
-      muted: dark ? '#263244' : '#f0f0f0',
-      mutedButton: dark ? '#475569' : '#ebebeb',
-      gray: dark ? '#a6adbb' : 'rgba(0, 0, 0, 0.45)',
+      muted: dark ? GOVISIT_DARK_PALETTE.surface : '#f0f0f0',
+      mutedButton: dark ? GOVISIT_DARK_PALETTE.primary : '#ebebeb',
+      gray: dark ? GOVISIT_DARK_PALETTE.mutedText : 'rgba(0, 0, 0, 0.45)',
       // TODO: come up with better names!
-      input: dark ? '#e5e7eb' : 'rgba(0, 0, 0, 0.65)',
+      input: dark ? GOVISIT_DARK_PALETTE.text : 'rgba(0, 0, 0, 0.65)',
       offset: 'rgba(255, 255, 255, 0.8)',
     },
     text: {

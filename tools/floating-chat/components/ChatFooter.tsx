@@ -84,7 +84,7 @@ const ChatFooter = ({
       </form>
 
       <form onSubmit={handleSendMessage}>
-        <Flex sx={{alignItems: 'center'}} py={2}>
+        <Flex data-component="ComposerInputRow" sx={{alignItems: 'center'}} py="10px">
           <Box mr={2} sx={{flex: 1}}>
             <ResizableTextArea
               sx={{
