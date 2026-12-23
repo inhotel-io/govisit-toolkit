@@ -1349,6 +1349,7 @@ class ChatWindow extends React.Component<Props, State> {
     const isFormOpen =
       this.state.isMailIconClicked &&
       (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
+    const hasComposer = !isFormOpen && !requiresAgentCard && !!look.composer;
     const offered = replies.length ? [] : this.suggestionReplies();
     // A profile lists the branding or leaves it out, whether it is the
     // assistant's own or one the page gives itself. For a chat drawn from its
@@ -1483,6 +1484,8 @@ class ChatWindow extends React.Component<Props, State> {
                     pointerEvents: 'none',
                     userSelect: 'none',
                     display: 'grid',
+                    gridTemplateRows: 'minmax(0, 1fr)',
+                    gridTemplateColumns: 'minmax(0, 1fr)',
                     direction: 'ltr',
                     alignItems: watermarkVertical === 'top' ? 'start' : watermarkVertical === 'bottom' ? 'end' : 'center',
                     justifyItems: watermarkHorizontal === 'left' ? 'start' : watermarkHorizontal === 'right' ? 'end' : 'center',
@@ -1500,6 +1503,8 @@ class ChatWindow extends React.Component<Props, State> {
                       height: values.body_watermark_height || '72%',
                       maxWidth: '100%',
                       maxHeight: '100%',
+                      minWidth: 0,
+                      minHeight: 0,
                       opacity: values.body_watermark_opacity ?? '0.08',
                     }}
                   />
@@ -1576,7 +1581,7 @@ class ChatWindow extends React.Component<Props, State> {
               </Box>
             )}
 
-            {!isFormOpen && !requiresAgentCard && look.composer && (
+            {hasComposer && look.composer && (
               <Box
                 px={'20px'}
                 sx={{
@@ -1619,6 +1624,7 @@ class ChatWindow extends React.Component<Props, State> {
               <SupplementalContent
                 ui={ui}
                 direction={direction}
+                hasComposer={hasComposer}
                 contactBackground={
                   hasContactLine ? contactBackground : undefined
                 }

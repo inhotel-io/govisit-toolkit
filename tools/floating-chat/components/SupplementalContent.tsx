@@ -28,10 +28,12 @@ const controlStyle = {
 const SupplementalContent = ({
   ui,
   contactBackground,
+  hasComposer = false,
   direction = 'ltr',
 }: {
   ui?: UISettings;
   contactBackground?: string;
+  hasComposer?: boolean;
   direction?: 'ltr' | 'rtl';
 }) => {
   const ads = (ui?.ads || []).slice(0, uiConfig.maxAds);
@@ -96,12 +98,14 @@ const SupplementalContent = ({
       sx={{
         flexShrink: 0,
         bg:
-          contactBackground ||
           values?.ads_background_color ||
+          contactBackground ||
           (dark ? GOVISIT_DARK_PALETTE.background : '#f1f4f5'),
         px: 3,
-        pt: contactBackground ? '20px' : 2,
-        pb: 2,
+        // Each neighboring row already supplies about 10px around its controls.
+        // Supply that inset here when the corresponding row is absent.
+        pt: hasComposer || !contactBackground ? '8px' : '18px',
+        pb: contactBackground || !hasComposer ? '8px' : '18px',
         fontSize: 1,
       }}
     >

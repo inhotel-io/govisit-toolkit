@@ -4144,10 +4144,10 @@ test('ads resolve independent theme colors and image variants', () => {
   assert.equal(slot['min-width'], '0');
 });
 
-test('ads and contact share a background and balance vertical spacing', () => {
+test('ad spacing stays balanced and the three footer backgrounds can be configured independently', () => {
   const configuration = {
     contact_background_color: {light: '#e2eae4', dark: '#273931'},
-    ads_background_color: '#b2bba3',
+    composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
     ads: [
       {
         code: 'reward',
@@ -4156,35 +4156,43 @@ test('ads and contact share a background and balance vertical spacing', () => {
       },
     ],
   };
-  for (const [mode, color] of [
-    ['light', '#e2eae4'],
-    ['dark', '#273931'],
+  for (const [mode, contactColor, composerColor, adColor] of [
+    ['light', '#e2eae4', '#e9ecf8', '#b2bba3'],
+    ['dark', '#273931', '#1c253b', '#34457a'],
   ]) {
-    const appearance = applySharedAppearance(
-      settingsAppearance({}),
-      configuration,
-      'en',
-      mode
-    );
-    const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
-    const ads = declared(
-      markup,
-      /<div data-component="Ads"[^>]*class="([^"]+)"/
-    ).values;
-    const contact = declared(
-      markup,
-      /<div data-component="Contact"[^>]*class="([^"]+)"/
-    ).values;
-    assert.equal(ads['background-color'], color);
-    assert.equal(contact['background-color'], color);
-    assert.equal(ads['padding-top'], '20px');
-    assert.equal(ads['padding-bottom'], '8px');
+    for (const configuredAdColor of [undefined, adColor, composerColor]) {
+      const appearance = applySharedAppearance(
+        settingsAppearance({}),
+        {...configuration, ads_background_color: configuredAdColor},
+        'en',
+        mode
+      );
+      const markup = html(chat({appearance, hotelPhone: '+420 111 111 111'}));
+      const ads = declared(markup, /<div data-component="Ads"[^>]*class="([^"]+)"/).values;
+      const contact = declared(markup, /<div data-component="Contact"[^>]*class="([^"]+)"/).values;
+      const composer = declared(markup, /<div data-component="Composer"[^>]*class="([^"]+)"/).values;
+      const row = declared(markup, /<div data-component="ComposerInputRow"[^>]*class="([^"]+)"/).values;
+      assert.equal(ads['background-color'], configuredAdColor || contactColor);
+      assert.equal(contact['background-color'], contactColor);
+      assert.equal(composer['background-color'], composerColor);
+      assert.equal(ads['padding-top'], '8px');
+      assert.equal(ads['padding-bottom'], '8px');
+      assert.equal(row['padding-top'], '10px');
+      assert.equal(row['padding-bottom'], '10px');
+    }
+    const standaloneAppearance = applySharedAppearance(settingsAppearance({}), {...configuration, ads_background_color: adColor}, 'en', mode);
     const standalone = declared(
-      html(chat({appearance: {...appearance, contact: null}})),
+      html(chat({appearance: {...standaloneAppearance, contact: null}})),
       /<div data-component="Ads"[^>]*class="([^"]+)"/
     ).values;
-    assert.equal(standalone['background-color'], '#b2bba3');
+    assert.equal(standalone['background-color'], adColor);
     assert.equal(standalone['padding-top'], '8px');
+    assert.equal(standalone['padding-bottom'], '18px');
+    const withoutAds = applySharedAppearance(settingsAppearance({}), {...configuration, ads: []}, 'en', mode);
+    const noAdsMarkup = html(chat({appearance: withoutAds, hotelPhone: '+420 111 111 111'}));
+    assert.doesNotMatch(noAdsMarkup, /data-component="Ads"/);
+    assert.equal(declared(noAdsMarkup, /<div data-component="Composer"[^>]*class="([^"]+)"/).values['background-color'], composerColor);
+    assert.equal(declared(noAdsMarkup, /<div data-component="Contact"[^>]*class="([^"]+)"/).values['background-color'], contactColor);
   }
 });
 

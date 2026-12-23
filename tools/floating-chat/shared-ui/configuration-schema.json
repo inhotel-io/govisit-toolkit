@@ -718,8 +718,8 @@
     "ads_background_color": {
       "type": "color",
       "component": "Ads",
-      "description": "Background of the ads area when no contact line is displayed.",
-      "fallback": "Light #F1F4F5. Dark #111627. With a contact line, the contact background is used."
+      "description": "Background of the ads area, independently of the message composer and contact area.",
+      "fallback": "Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627."
     },
     "ad_background_color": {
       "type": "color",

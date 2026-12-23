@@ -182,7 +182,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | --- | --- | --- | --- | --- |
 | `ad_label_text` | `texts` | Default localized label for promotional or recommended content. | Localized catalog (English: Ad). | `partner_offer_text` |
 | `ads` | `ads` | Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork. | Empty list. No ads are displayed. | `third_party_offers` |
-| `ads_background_color` | `color` | Background of the ads area when no contact line is displayed. | Light #F1F4F5. Dark #111627. With a contact line, the contact background is used. | — |
+| `ads_background_color` | `color` | Background of the ads area, independently of the message composer and contact area. | Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627. | — |
 | `ad_background_color` | `color` | Individual ad card background. | Light #FFFFFF. Dark #232F52. | — |
 | `ad_background_gradient` | `gradient` | Optional individual ad card background gradient. | No gradient. | — |
 | `ad_background_image_overlay_gradient` | `gradient` | Optional theme-specific gradient above the background image and below the ad text and badge. | A translucent gradient derived from the ad card background for text contrast. | — |
