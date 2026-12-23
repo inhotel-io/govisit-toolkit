@@ -4865,7 +4865,9 @@ test('the language menu always shows native language names in a stable alphabeti
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));
   for (const [language, fallback] of Object.entries(labels)) {
-    const name = new Intl.DisplayNames([language], {type: 'language'}).of(language) || fallback;
+    const name = Intl.DisplayNames.supportedLocalesOf([language]).length
+      ? new Intl.DisplayNames([language], {type: 'language'}).of(language) || fallback
+      : fallback;
     const label = name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
     const languages = ['ja', language === 'ja' ? 'en' : language];
     for (const locale of ['en', 'ja']) {
