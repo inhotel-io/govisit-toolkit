@@ -583,6 +583,12 @@
       "description": "Message input and contact form field text size.",
       "fallback": "Existing theme textarea size."
     },
+    "chat_input_message_padding": {
+      "type": "dimension",
+      "component": "Composer",
+      "description": "Inner spacing of the conversation message input.",
+      "fallback": "8px."
+    },
     "chat_message_border_radius": {
       "type": "dimension",
       "component": "Messages",

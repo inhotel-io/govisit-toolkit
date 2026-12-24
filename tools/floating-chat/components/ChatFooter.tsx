@@ -95,6 +95,7 @@ const ChatFooter = ({
                   chat_input_text_color: 'color',
                   chat_input_background_color: 'backgroundColor',
                   chat_input_font_size: 'fontSize',
+                  chat_input_message_padding: 'padding',
                   chat_input_border_color: 'borderColor',
                   chat_input_border_width: 'borderWidth',
                   chat_input_border_radius: 'borderRadius',
