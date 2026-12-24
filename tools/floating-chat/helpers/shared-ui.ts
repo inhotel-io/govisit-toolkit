@@ -147,7 +147,7 @@ export function applySharedAppearance(
       template(key, locale) &&
       (existing === undefined ||
         Object.values(catalog).some((messages) => messages[key] === existing) ||
-        (key === 'input_message_placeholder_text' &&
+        (key === 'chat_input_message_placeholder_text' &&
           legacyTextKeys.includes(key)))
     )
       return template(key, locale);
@@ -172,8 +172,8 @@ export function applySharedAppearance(
     ui,
     accentColor: values.accent_color || base.accentColor,
     header: base.header && {
-      title: display('header_title_text', base.header.title),
-      subtitle: display('header_subtitle_text', base.header.subtitle),
+      title: display('chat_header_title_text', base.header.title),
+      subtitle: display('chat_header_subtitle_text', base.header.subtitle),
     },
     greeting:
       base.greeting || (base.source === 'settings' && values.greeting_text)
@@ -181,7 +181,7 @@ export function applySharedAppearance(
         : null,
     composer: base.composer && {
       placeholder: display(
-        'input_message_placeholder_text',
+        'chat_input_message_placeholder_text',
         base.composer.placeholder
       ),
     },

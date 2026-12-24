@@ -200,9 +200,9 @@ export function parseAgentCard(
     TEXT_MAX
   );
   const roleText = uiConfig.sanitize(
-    {header_subtitle_text: identity.role_text},
+    {chat_header_subtitle_text: identity.role_text},
     false
-  ).header_subtitle_text;
+  ).chat_header_subtitle_text;
   const greetingText = uiConfig.sanitize(
     {greeting_text: identity.greeting_text},
     false

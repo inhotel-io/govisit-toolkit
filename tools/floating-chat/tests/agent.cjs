@@ -1784,7 +1784,7 @@ test('new launcher defaults use business identity and a localized opening greeti
       wrapper.handleConfigUpdate({
         sharedConfiguration: {
           supported_locales: ['en', 'cs'],
-          header_title_text: {en: 'Brand', cs: 'Značka'},
+          chat_header_title_text: {en: 'Brand', cs: 'Značka'},
           greeting_text: {en: 'Hi', cs: 'Ahoj'},
         },
       });
@@ -1818,9 +1818,9 @@ test('brand identity templates and assistant-owned greeting update with the sele
       wrapper.handleConfigUpdate({
         sharedConfiguration: {
           supported_locales: ['en', 'cs'],
-          header_title_text: '{organization_name}',
-          header_subtitle_text: '{assistant_role}',
-          input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
+          chat_header_title_text: '{organization_name}',
+          chat_header_subtitle_text: '{assistant_role}',
+          chat_input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
         },
       });
       assert.deepEqual(handed(wrapper).appearance.header, {

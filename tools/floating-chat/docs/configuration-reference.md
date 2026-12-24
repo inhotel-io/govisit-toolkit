@@ -56,8 +56,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `header_title_text` | `texts` | Localized chat title, configurable in a brand profile. Supports {organization_name}. | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `title` |
-| `header_subtitle_text` | `texts` | Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}. | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
+| `chat_header_title_text` | `texts` | Localized chat title, configurable in a brand profile. Supports {organization_name}. | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `header_title_text`, `title` |
+| `chat_header_subtitle_text` | `texts` | Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}. | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `header_subtitle_text`, `subtitle` |
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
 | `close_chat_text` | `texts` | Accessible close control name and header button tooltip. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
@@ -80,7 +80,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `input_message_placeholder_text` | `texts` | Localized message input placeholder, configurable in a brand profile. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
+| `chat_input_message_placeholder_text` | `texts` | Localized message input placeholder, configurable in a brand profile. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder_text`, `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
 | `email_input_placeholder_text` | `texts` | Guest email placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email). | `emailInputPlaceholder` |
 | `send_message_button_text` | `texts` | Accessible send button name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message). | — |
 | `input_background_color` | `color` | Message input and contact form field background. The contact form may override it separately. | Existing transparent message input over the composer background. | `input_color` |

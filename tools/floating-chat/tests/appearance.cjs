@@ -2056,7 +2056,7 @@ test('legacy scalar embed texts and older iframe query settings remain literal a
   wrapper.logger = {debug() {}};
   wrapper.handleConfigUpdate({
     sharedConfiguration: {
-      header_title_text: {cs: 'Nový titul'},
+      chat_header_title_text: {cs: 'Nový titul'},
       email_input_placeholder_text: {cs: 'E-mail'},
     },
     sharedMode: 'light',
@@ -3658,7 +3658,7 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
     color_scheme: 'system',
     greeting_text: {en: 'Hello', 'cs-CZ': 'Dobrý den', cs: 'Ahoj'},
     title: 'Legacy title',
-    header_title_text: {en: 'New title'},
+    chat_header_title_text: {en: 'New title'},
     header_background_color: {light: '#465ea4', dark: '#1f2937'},
     header_background_gradient: {
       light: 'linear-gradient(90deg, #465ea4, #7e91c8)',
@@ -3674,7 +3674,7 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
     key === '--hotel-accent' ? '#123456' : undefined
   );
   assert.equal(dark.greeting_text, 'Dobrý den');
-  assert.equal(dark.header_title_text, 'New title');
+  assert.equal(dark.chat_header_title_text, 'New title');
   assert.equal(dark.header_background_color, '#1f2937');
   assert.equal(dark.user_message_background_color, '#123456');
   assert.equal(
@@ -3920,7 +3920,7 @@ test('a named managed profile and the page use the same shared styles against th
   wrapper.handleConfigUpdate({
     sharedConfiguration: {
       header_background_color: {dark: '#334455'},
-      input_message_placeholder_text: {cs: 'Napište dotaz'},
+      chat_input_message_placeholder_text: {cs: 'Napište dotaz'},
       input_message_placeholder_color: '#8a8a8a',
     },
     sharedMode: 'dark',
@@ -3968,7 +3968,7 @@ test('a named managed profile and the page use the same shared styles against th
   const localized = applySharedAppearance(
     settingsAppearance({}),
     {
-      header_title_text: {
+      chat_header_title_text: {
         en:
           '{assistant_name} has {count, plural, one {# message} other {# messages}}',
       },
@@ -3978,7 +3978,7 @@ test('a named managed profile and the page use the same shared styles against th
     {name: 'Alice'}
   );
   assert.equal(
-    uiText(localized.ui, 'header_title_text', '', {count: '2'}),
+    uiText(localized.ui, 'chat_header_title_text', '', {count: '2'}),
     'Alice has 2 messages'
   );
 });
@@ -4306,11 +4306,22 @@ test('the branded body and header are shared by conversation and contact form', 
 
 test('brand profiles accept localized product text and exclude agent greetings', () => {
   const profile = {
+    chat_header_title_text: '{organization_name}',
+    chat_header_subtitle_text: '{assistant_role}',
+    chat_input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
+  };
+  const settings = uiConfig.brandingSettings({...profile, greeting_text: 'Welcome'});
+  const legacy = {
     header_title_text: '{organization_name}',
     header_subtitle_text: '{assistant_role}',
     input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
   };
-  const settings = uiConfig.brandingSettings({...profile, greeting_text: 'Welcome'});
+  assert.deepEqual(uiConfig.brandingSettings(legacy), profile);
+  assert.deepEqual(uiConfig.sanitize(legacy), profile);
+  assert.equal(
+    uiConfig.sanitize({...legacy, chat_header_title_text: 'New title'}).chat_header_title_text,
+    'New title'
+  );
   assert.deepEqual(settings, profile);
   const appearance = applySharedAppearance(withForm(), settings, 'en', 'light');
   assert.equal(appearance.header.title, withForm().header.title);
@@ -4402,7 +4413,7 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   wrapper.state.sharedConfiguration = {
     locale: 'en',
     supported_locales: ['en', 'cs'],
-    header_title_text: {en: 'Welcome', cs: 'Vítejte'},
+    chat_header_title_text: {en: 'Welcome', cs: 'Vítejte'},
     govisit_place_url: {
       en: 'https://govisit.ai/en/places/example',
       cs: 'https://govisit.ai/cs/places/example',
@@ -4541,7 +4552,7 @@ test('manual language changes refresh default and localized profile labels, plac
   wrapper.state.sharedConfiguration = {
     supported_locales: ['en', 'de'],
     privacy_policy_url: 'https://hotel.example/privacy',
-    input_message_placeholder_text: {en: 'Write here'},
+    chat_input_message_placeholder_text: {en: 'Write here'},
     suggestion_texts: [
       {en: 'What can you do?', de: 'Was können Sie tun?'},
       {en: 'Tell me more'},
@@ -4771,7 +4782,7 @@ test('a supported primary language preserves regional page locale overrides', ()
   const wrapper = widget({inbox: ASSISTANT, locale: 'en-GB'});
   wrapper.state.sharedConfiguration = {
     supported_locales: ['en', 'cs'],
-    header_title_text: {'en-GB': 'British English', en: 'English'},
+    chat_header_title_text: {'en-GB': 'British English', en: 'English'},
     govisit_place_url: {
       'en-GB': 'https://example.com/en-gb/place',
       en: 'https://example.com/en/place',

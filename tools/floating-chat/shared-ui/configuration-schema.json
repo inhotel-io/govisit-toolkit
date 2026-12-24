@@ -71,18 +71,18 @@
       "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence.",
       "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
     },
-    "header_title_text": {
+    "chat_header_title_text": {
       "type": "texts",
       "component": "Header",
       "description": "Localized chat title, configurable in a brand profile. Supports {organization_name}.",
-      "aliases": ["title"],
+      "aliases": ["header_title_text", "title"],
       "fallback": "Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback."
     },
-    "header_subtitle_text": {
+    "chat_header_subtitle_text": {
       "type": "texts",
       "component": "Header",
       "description": "Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}.",
-      "aliases": ["subtitle"],
+      "aliases": ["header_subtitle_text", "subtitle"],
       "fallback": "Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback."
     },
     "greeting_text": {
@@ -92,11 +92,12 @@
       "aliases": ["greeting"],
       "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback."
     },
-    "input_message_placeholder_text": {
+    "chat_input_message_placeholder_text": {
       "type": "texts",
       "component": "Composer",
       "description": "Localized message input placeholder, configurable in a brand profile.",
       "aliases": [
+        "input_message_placeholder_text",
         "input_message_placeholder",
         "newMessagePlaceholder",
         "new_message_placeholder"

@@ -29,7 +29,7 @@ in `window.FloatingChatWindow.config` before the script loads.
         en: 'Hello! How can I help?',
         cs: 'Dobrý den! Jak vám mohu pomoci?',
       },
-      input_message_placeholder_text: {
+      chat_input_message_placeholder_text: {
         en: 'Ask a question…',
         cs: 'Položte dotaz…',
       },
@@ -109,9 +109,9 @@ same shared configuration codes. For example:
 
 ```json
 {
-  "header_title_text": "{organization_name}",
-  "header_subtitle_text": "{assistant_role}",
-  "input_message_placeholder_text": {
+  "chat_header_title_text": "{organization_name}",
+  "chat_header_subtitle_text": "{assistant_role}",
+  "chat_input_message_placeholder_text": {
     "en": "Ask a question…",
     "cs": "Zeptejte se…"
   }

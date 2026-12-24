@@ -675,16 +675,16 @@ class Wrapper extends React.Component<Props, State> {
         (isCardMode && card?.name) ||
         (this.usesNewLauncher() && card?.organization)
       )
-        legacyTextKeys.push('header_title_text');
+        legacyTextKeys.push('chat_header_title_text');
       if (
         config.subtitle !== undefined ||
         (isCardMode && card?.description) ||
         (this.usesNewLauncher() && card?.role)
       )
-        legacyTextKeys.push('header_subtitle_text');
+        legacyTextKeys.push('chat_header_subtitle_text');
       if (config.greeting !== undefined) legacyTextKeys.push('greeting_text');
       if (config.newMessagePlaceholder !== undefined)
-        legacyTextKeys.push('input_message_placeholder_text');
+        legacyTextKeys.push('chat_input_message_placeholder_text');
     }
     const appearance = applySharedAppearance(
       baseAppearance,

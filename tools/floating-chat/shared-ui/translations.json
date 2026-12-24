@@ -1,8 +1,8 @@
 {
   "en": {
-    "header_title_text": "Welcome!",
-    "header_subtitle_text": "How can we help you?",
-    "input_message_placeholder_text": "Start typing...",
+    "chat_header_title_text": "Welcome!",
+    "chat_header_subtitle_text": "How can we help you?",
+    "chat_input_message_placeholder_text": "Start typing...",
     "email_input_placeholder_text": "Enter your email",
     "new_messages_notification_text": "View new messages",
     "agent_available_text": "We're online right now!",
@@ -50,9 +50,9 @@
     "agent_card_place_link_text": "GoVisit Place’s"
   },
   "cs": {
-    "header_title_text": "Vítejte!",
-    "header_subtitle_text": "Jak vám můžeme pomoci?",
-    "input_message_placeholder_text": "Napište zprávu…",
+    "chat_header_title_text": "Vítejte!",
+    "chat_header_subtitle_text": "Jak vám můžeme pomoci?",
+    "chat_input_message_placeholder_text": "Napište zprávu…",
     "email_input_placeholder_text": "Zadejte svůj e-mail",
     "new_messages_notification_text": "Zobrazit nové zprávy",
     "agent_available_text": "Právě jsme online!",
@@ -100,9 +100,9 @@
     "agent_card_place_link_text": "profilu svého podniku na GoVisit"
   },
   "de": {
-    "header_title_text": "Willkommen!",
-    "header_subtitle_text": "Wie können wir Ihnen helfen?",
-    "input_message_placeholder_text": "Nachricht schreiben…",
+    "chat_header_title_text": "Willkommen!",
+    "chat_header_subtitle_text": "Wie können wir Ihnen helfen?",
+    "chat_input_message_placeholder_text": "Nachricht schreiben…",
     "email_input_placeholder_text": "E-Mail-Adresse eingeben",
     "new_messages_notification_text": "Neue Nachrichten anzeigen",
     "agent_available_text": "Wir sind gerade online!",
@@ -150,9 +150,9 @@
     "agent_card_place_link_text": "GoVisit-Betriebs"
   },
   "fr": {
-    "header_title_text": "Bienvenue !",
-    "header_subtitle_text": "Comment pouvons-nous vous aider ?",
-    "input_message_placeholder_text": "Écrivez votre message…",
+    "chat_header_title_text": "Bienvenue !",
+    "chat_header_subtitle_text": "Comment pouvons-nous vous aider ?",
+    "chat_input_message_placeholder_text": "Écrivez votre message…",
     "email_input_placeholder_text": "Saisissez votre e-mail",
     "new_messages_notification_text": "Voir les nouveaux messages",
     "agent_available_text": "Nous sommes en ligne !",
@@ -200,9 +200,9 @@
     "agent_card_place_link_text": "établissement GoVisit"
   },
   "es": {
-    "header_title_text": "¡Bienvenido!",
-    "header_subtitle_text": "¿Cómo podemos ayudarte?",
-    "input_message_placeholder_text": "Escribe tu mensaje…",
+    "chat_header_title_text": "¡Bienvenido!",
+    "chat_header_subtitle_text": "¿Cómo podemos ayudarte?",
+    "chat_input_message_placeholder_text": "Escribe tu mensaje…",
     "email_input_placeholder_text": "Introduce tu correo electrónico",
     "new_messages_notification_text": "Ver mensajes nuevos",
     "agent_available_text": "¡Estamos en línea!",
@@ -250,9 +250,9 @@
     "agent_card_place_link_text": "establecimiento en GoVisit"
   },
   "it": {
-    "header_title_text": "Benvenuto!",
-    "header_subtitle_text": "Come possiamo aiutarti?",
-    "input_message_placeholder_text": "Inizia a scrivere...",
+    "chat_header_title_text": "Benvenuto!",
+    "chat_header_subtitle_text": "Come possiamo aiutarti?",
+    "chat_input_message_placeholder_text": "Inizia a scrivere...",
     "email_input_placeholder_text": "Inserisci la tua email",
     "new_messages_notification_text": "Visualizza i nuovi messaggi",
     "agent_available_text": "Siamo online in questo momento!",
@@ -300,9 +300,9 @@
     "agent_card_place_link_text": "struttura su GoVisit"
   },
   "pt": {
-    "header_title_text": "Bem-vindo!",
-    "header_subtitle_text": "Como podemos ajudar?",
-    "input_message_placeholder_text": "Comece a escrever...",
+    "chat_header_title_text": "Bem-vindo!",
+    "chat_header_subtitle_text": "Como podemos ajudar?",
+    "chat_input_message_placeholder_text": "Comece a escrever...",
     "email_input_placeholder_text": "Introduza o seu e-mail",
     "new_messages_notification_text": "Ver novas mensagens",
     "agent_available_text": "Estamos online agora!",
@@ -350,9 +350,9 @@
     "agent_card_place_link_text": "estabelecimento no GoVisit"
   },
   "nl": {
-    "header_title_text": "Welkom!",
-    "header_subtitle_text": "Hoe kunnen we je helpen?",
-    "input_message_placeholder_text": "Begin met typen...",
+    "chat_header_title_text": "Welkom!",
+    "chat_header_subtitle_text": "Hoe kunnen we je helpen?",
+    "chat_input_message_placeholder_text": "Begin met typen...",
     "email_input_placeholder_text": "Voer je e-mailadres in",
     "new_messages_notification_text": "Bekijk nieuwe berichten",
     "agent_available_text": "We zijn nu online!",
@@ -400,9 +400,9 @@
     "agent_card_place_link_text": "bedrijf op GoVisit"
   },
   "pl": {
-    "header_title_text": "Witamy!",
-    "header_subtitle_text": "W czym możemy pomóc?",
-    "input_message_placeholder_text": "Zacznij pisać...",
+    "chat_header_title_text": "Witamy!",
+    "chat_header_subtitle_text": "W czym możemy pomóc?",
+    "chat_input_message_placeholder_text": "Zacznij pisać...",
     "email_input_placeholder_text": "Wpisz adres e-mail",
     "new_messages_notification_text": "Zobacz nowe wiadomości",
     "agent_available_text": "Jesteśmy teraz online!",
@@ -450,9 +450,9 @@
     "agent_card_place_link_text": "obiektu na GoVisit"
   },
   "sk": {
-    "header_title_text": "Vitajte!",
-    "header_subtitle_text": "Ako vám môžeme pomôcť?",
-    "input_message_placeholder_text": "Začnite písať...",
+    "chat_header_title_text": "Vitajte!",
+    "chat_header_subtitle_text": "Ako vám môžeme pomôcť?",
+    "chat_input_message_placeholder_text": "Začnite písať...",
     "email_input_placeholder_text": "Zadajte svoj e-mail",
     "new_messages_notification_text": "Zobraziť nové správy",
     "agent_available_text": "Práve sme online!",
@@ -500,9 +500,9 @@
     "agent_card_place_link_text": "profile svojho podniku na GoVisit"
   },
   "ru": {
-    "header_title_text": "Добро пожаловать!",
-    "header_subtitle_text": "Чем мы можем помочь?",
-    "input_message_placeholder_text": "Начните вводить сообщение...",
+    "chat_header_title_text": "Добро пожаловать!",
+    "chat_header_subtitle_text": "Чем мы можем помочь?",
+    "chat_input_message_placeholder_text": "Начните вводить сообщение...",
     "email_input_placeholder_text": "Введите адрес электронной почты",
     "new_messages_notification_text": "Просмотреть новые сообщения",
     "agent_available_text": "Мы сейчас онлайн!",
@@ -550,9 +550,9 @@
     "agent_card_place_link_text": "заведения на GoVisit"
   },
   "uk": {
-    "header_title_text": "Вітаємо!",
-    "header_subtitle_text": "Чим ми можемо допомогти?",
-    "input_message_placeholder_text": "Почніть вводити повідомлення...",
+    "chat_header_title_text": "Вітаємо!",
+    "chat_header_subtitle_text": "Чим ми можемо допомогти?",
+    "chat_input_message_placeholder_text": "Почніть вводити повідомлення...",
     "email_input_placeholder_text": "Введіть електронну адресу",
     "new_messages_notification_text": "Переглянути нові повідомлення",
     "agent_available_text": "Ми зараз онлайн!",
@@ -600,9 +600,9 @@
     "agent_card_place_link_text": "закладу на GoVisit"
   },
   "tr": {
-    "header_title_text": "Hoş geldiniz!",
-    "header_subtitle_text": "Size nasıl yardımcı olabiliriz?",
-    "input_message_placeholder_text": "Yazmaya başlayın...",
+    "chat_header_title_text": "Hoş geldiniz!",
+    "chat_header_subtitle_text": "Size nasıl yardımcı olabiliriz?",
+    "chat_input_message_placeholder_text": "Yazmaya başlayın...",
     "email_input_placeholder_text": "E-posta adresinizi girin",
     "new_messages_notification_text": "Yeni mesajları görüntüle",
     "agent_available_text": "Şu anda çevrimiçiyiz!",
@@ -650,9 +650,9 @@
     "agent_card_place_link_text": "GoVisit işletmenizin"
   },
   "ar": {
-    "header_title_text": "أهلًا وسهلًا!",
-    "header_subtitle_text": "كيف يمكننا مساعدتك؟",
-    "input_message_placeholder_text": "ابدأ الكتابة...",
+    "chat_header_title_text": "أهلًا وسهلًا!",
+    "chat_header_subtitle_text": "كيف يمكننا مساعدتك؟",
+    "chat_input_message_placeholder_text": "ابدأ الكتابة...",
     "email_input_placeholder_text": "أدخل بريدك الإلكتروني",
     "new_messages_notification_text": "عرض الرسائل الجديدة",
     "agent_available_text": "نحن متصلون الآن!",
@@ -700,9 +700,9 @@
     "agent_card_place_link_text": "منشأتك على GoVisit"
   },
   "ja": {
-    "header_title_text": "ようこそ！",
-    "header_subtitle_text": "どのようなご用件でしょうか？",
-    "input_message_placeholder_text": "メッセージを入力...",
+    "chat_header_title_text": "ようこそ！",
+    "chat_header_subtitle_text": "どのようなご用件でしょうか？",
+    "chat_input_message_placeholder_text": "メッセージを入力...",
     "email_input_placeholder_text": "メールアドレスを入力",
     "new_messages_notification_text": "新着メッセージを表示",
     "agent_available_text": "ただいまオンラインです！",
@@ -750,9 +750,9 @@
     "agent_card_place_link_text": "GoVisit 上の施設"
   },
   "ko": {
-    "header_title_text": "환영합니다!",
-    "header_subtitle_text": "무엇을 도와드릴까요?",
-    "input_message_placeholder_text": "메시지를 입력하세요...",
+    "chat_header_title_text": "환영합니다!",
+    "chat_header_subtitle_text": "무엇을 도와드릴까요?",
+    "chat_input_message_placeholder_text": "메시지를 입력하세요...",
     "email_input_placeholder_text": "이메일 주소를 입력하세요",
     "new_messages_notification_text": "새 메시지 보기",
     "agent_available_text": "지금 온라인입니다!",
@@ -800,9 +800,9 @@
     "agent_card_place_link_text": "GoVisit에 등록된 시설"
   },
   "zh": {
-    "header_title_text": "欢迎！",
-    "header_subtitle_text": "有什么可以帮您？",
-    "input_message_placeholder_text": "开始输入...",
+    "chat_header_title_text": "欢迎！",
+    "chat_header_subtitle_text": "有什么可以帮您？",
+    "chat_input_message_placeholder_text": "开始输入...",
     "email_input_placeholder_text": "请输入您的电子邮箱",
     "new_messages_notification_text": "查看新消息",
     "agent_available_text": "我们现在在线！",
@@ -850,9 +850,9 @@
     "agent_card_place_link_text": "GoVisit 商家"
   },
   "hi": {
-    "header_title_text": "स्वागत है!",
-    "header_subtitle_text": "हम आपकी कैसे मदद कर सकते हैं?",
-    "input_message_placeholder_text": "लिखना शुरू करें...",
+    "chat_header_title_text": "स्वागत है!",
+    "chat_header_subtitle_text": "हम आपकी कैसे मदद कर सकते हैं?",
+    "chat_input_message_placeholder_text": "लिखना शुरू करें...",
     "email_input_placeholder_text": "अपना ईमेल दर्ज करें",
     "new_messages_notification_text": "नए संदेश देखें",
     "agent_available_text": "हम अभी ऑनलाइन हैं!",
@@ -900,9 +900,9 @@
     "agent_card_place_link_text": "GoVisit प्रतिष्ठान"
   },
   "el": {
-    "header_title_text": "Καλώς ήρθατε!",
-    "header_subtitle_text": "Πώς μπορούμε να σας βοηθήσουμε;",
-    "input_message_placeholder_text": "Πληκτρολογήστε το μήνυμά σας…",
+    "chat_header_title_text": "Καλώς ήρθατε!",
+    "chat_header_subtitle_text": "Πώς μπορούμε να σας βοηθήσουμε;",
+    "chat_input_message_placeholder_text": "Πληκτρολογήστε το μήνυμά σας…",
     "email_input_placeholder_text": "Εισαγάγετε το email σας",
     "new_messages_notification_text": "Προβολή νέων μηνυμάτων",
     "agent_available_text": "Είμαστε διαθέσιμοι τώρα!",
@@ -950,9 +950,9 @@
     "agent_card_place_link_text": "χώρου σας στο GoVisit"
   },
   "th": {
-    "header_title_text": "ยินดีต้อนรับ!",
-    "header_subtitle_text": "เราช่วยอะไรคุณได้บ้าง?",
-    "input_message_placeholder_text": "พิมพ์ข้อความ…",
+    "chat_header_title_text": "ยินดีต้อนรับ!",
+    "chat_header_subtitle_text": "เราช่วยอะไรคุณได้บ้าง?",
+    "chat_input_message_placeholder_text": "พิมพ์ข้อความ…",
     "email_input_placeholder_text": "กรอกอีเมลของคุณ",
     "new_messages_notification_text": "ดูข้อความใหม่",
     "agent_available_text": "เราพร้อมให้บริการแล้ว!",
@@ -1000,9 +1000,9 @@
     "agent_card_place_link_text": "สถานที่ของคุณบน GoVisit"
   },
   "vi": {
-    "header_title_text": "Chào mừng!",
-    "header_subtitle_text": "Chúng tôi có thể giúp gì cho bạn?",
-    "input_message_placeholder_text": "Nhập tin nhắn…",
+    "chat_header_title_text": "Chào mừng!",
+    "chat_header_subtitle_text": "Chúng tôi có thể giúp gì cho bạn?",
+    "chat_input_message_placeholder_text": "Nhập tin nhắn…",
     "email_input_placeholder_text": "Nhập email của bạn",
     "new_messages_notification_text": "Xem tin nhắn mới",
     "agent_available_text": "Chúng tôi đang trực tuyến!",
@@ -1050,9 +1050,9 @@
     "agent_card_place_link_text": "địa điểm của bạn trên GoVisit"
   },
   "sv": {
-    "header_title_text": "Välkommen!",
-    "header_subtitle_text": "Hur kan vi hjälpa dig?",
-    "input_message_placeholder_text": "Skriv ett meddelande…",
+    "chat_header_title_text": "Välkommen!",
+    "chat_header_subtitle_text": "Hur kan vi hjälpa dig?",
+    "chat_input_message_placeholder_text": "Skriv ett meddelande…",
     "email_input_placeholder_text": "Ange din e-postadress",
     "new_messages_notification_text": "Visa nya meddelanden",
     "agent_available_text": "Vi är online just nu!",
@@ -1100,9 +1100,9 @@
     "agent_card_place_link_text": "din plats på GoVisit"
   },
   "fi": {
-    "header_title_text": "Tervetuloa!",
-    "header_subtitle_text": "Kuinka voimme auttaa?",
-    "input_message_placeholder_text": "Kirjoita viesti…",
+    "chat_header_title_text": "Tervetuloa!",
+    "chat_header_subtitle_text": "Kuinka voimme auttaa?",
+    "chat_input_message_placeholder_text": "Kirjoita viesti…",
     "email_input_placeholder_text": "Anna sähköpostiosoitteesi",
     "new_messages_notification_text": "Näytä uudet viestit",
     "agent_available_text": "Olemme nyt verkossa!",
@@ -1150,9 +1150,9 @@
     "agent_card_place_link_text": "oma GoVisit-kohteesi"
   },
   "cy": {
-    "header_title_text": "Croeso!",
-    "header_subtitle_text": "Sut gallwn ni eich helpu?",
-    "input_message_placeholder_text": "Teipiwch neges…",
+    "chat_header_title_text": "Croeso!",
+    "chat_header_subtitle_text": "Sut gallwn ni eich helpu?",
+    "chat_input_message_placeholder_text": "Teipiwch neges…",
     "email_input_placeholder_text": "Rhowch eich cyfeiriad e-bost",
     "new_messages_notification_text": "Gweld negeseuon newydd",
     "agent_available_text": "Rydym ar-lein ar hyn o bryd!",
@@ -1200,9 +1200,9 @@
     "agent_card_place_link_text": "eich lle ar GoVisit"
   },
   "is": {
-    "header_title_text": "Velkomin!",
-    "header_subtitle_text": "Hvernig getum við aðstoðað þig?",
-    "input_message_placeholder_text": "Skrifaðu skilaboð…",
+    "chat_header_title_text": "Velkomin!",
+    "chat_header_subtitle_text": "Hvernig getum við aðstoðað þig?",
+    "chat_input_message_placeholder_text": "Skrifaðu skilaboð…",
     "email_input_placeholder_text": "Sláðu inn netfangið þitt",
     "new_messages_notification_text": "Skoða ný skilaboð",
     "agent_available_text": "Við erum á netinu núna!",
@@ -1250,9 +1250,9 @@
     "agent_card_place_link_text": "staðinn þinn á GoVisit"
   },
   "lb": {
-    "header_title_text": "Wëllkomm!",
-    "header_subtitle_text": "Wéi kënne mir Iech hëllefen?",
-    "input_message_placeholder_text": "Schreift e Message…",
+    "chat_header_title_text": "Wëllkomm!",
+    "chat_header_subtitle_text": "Wéi kënne mir Iech hëllefen?",
+    "chat_input_message_placeholder_text": "Schreift e Message…",
     "email_input_placeholder_text": "Gitt Är E-Mail-Adress an",
     "new_messages_notification_text": "Nei Messagë weisen",
     "agent_available_text": "Mir sinn elo online!",
@@ -1300,9 +1300,9 @@
     "agent_card_place_link_text": "Ärer Plaz op GoVisit"
   },
   "ca": {
-    "header_title_text": "Et donem la benvinguda!",
-    "header_subtitle_text": "Com et podem ajudar?",
-    "input_message_placeholder_text": "Escriu un missatge…",
+    "chat_header_title_text": "Et donem la benvinguda!",
+    "chat_header_subtitle_text": "Com et podem ajudar?",
+    "chat_input_message_placeholder_text": "Escriu un missatge…",
     "email_input_placeholder_text": "Introdueix el teu correu electrònic",
     "new_messages_notification_text": "Mostra els missatges nous",
     "agent_available_text": "Ara mateix estem en línia!",
@@ -1350,9 +1350,9 @@
     "agent_card_place_link_text": "la teva empresa a GoVisit"
   },
   "eu": {
-    "header_title_text": "Ongi etorri!",
-    "header_subtitle_text": "Nola lagun zaitzakegu?",
-    "input_message_placeholder_text": "Idatzi mezua…",
+    "chat_header_title_text": "Ongi etorri!",
+    "chat_header_subtitle_text": "Nola lagun zaitzakegu?",
+    "chat_input_message_placeholder_text": "Idatzi mezua…",
     "email_input_placeholder_text": "Sartu zure helbide elektronikoa",
     "new_messages_notification_text": "Ikusi mezu berriak",
     "agent_available_text": "Une honetan konektatuta gaude!",
@@ -1400,9 +1400,9 @@
     "agent_card_place_link_text": "Zure GoVisit lekua"
   },
   "gl": {
-    "header_title_text": "Dámosche a benvida!",
-    "header_subtitle_text": "Como podemos axudarche?",
-    "input_message_placeholder_text": "Escribe unha mensaxe…",
+    "chat_header_title_text": "Dámosche a benvida!",
+    "chat_header_subtitle_text": "Como podemos axudarche?",
+    "chat_input_message_placeholder_text": "Escribe unha mensaxe…",
     "email_input_placeholder_text": "Introduce o teu correo electrónico",
     "new_messages_notification_text": "Ver mensaxes novas",
     "agent_available_text": "Estamos en liña agora mesmo!",
@@ -1450,9 +1450,9 @@
     "agent_card_place_link_text": "o teu negocio en GoVisit"
   },
   "ga": {
-    "header_title_text": "Fáilte!",
-    "header_subtitle_text": "Conas is féidir linn cabhrú leat?",
-    "input_message_placeholder_text": "Clóscríobh teachtaireacht…",
+    "chat_header_title_text": "Fáilte!",
+    "chat_header_subtitle_text": "Conas is féidir linn cabhrú leat?",
+    "chat_input_message_placeholder_text": "Clóscríobh teachtaireacht…",
     "email_input_placeholder_text": "Cuir isteach do sheoladh ríomhphoist",
     "new_messages_notification_text": "Féach ar theachtaireachtaí nua",
     "agent_available_text": "Táimid ar líne faoi láthair!",
@@ -1500,9 +1500,9 @@
     "agent_card_place_link_text": "d'áite ar GoVisit"
   },
   "fy": {
-    "header_title_text": "Wolkom!",
-    "header_subtitle_text": "Hoe kinne wy jo helpe?",
-    "input_message_placeholder_text": "Typ in berjocht…",
+    "chat_header_title_text": "Wolkom!",
+    "chat_header_subtitle_text": "Hoe kinne wy jo helpe?",
+    "chat_input_message_placeholder_text": "Typ in berjocht…",
     "email_input_placeholder_text": "Fier jo e-mailadres yn",
     "new_messages_notification_text": "Nije berjochten besjen",
     "agent_available_text": "Wy binne no online!",
@@ -1550,9 +1550,9 @@
     "agent_card_place_link_text": "jo plak op GoVisit"
   },
   "mi": {
-    "header_title_text": "Nau mai!",
-    "header_subtitle_text": "Me pēhea mātou e āwhina ai i a koe?",
-    "input_message_placeholder_text": "Patohia tō karere…",
+    "chat_header_title_text": "Nau mai!",
+    "chat_header_subtitle_text": "Me pēhea mātou e āwhina ai i a koe?",
+    "chat_input_message_placeholder_text": "Patohia tō karere…",
     "email_input_placeholder_text": "Tāurua tō wāhitau īmēra",
     "new_messages_notification_text": "Tirohia ngā karere hou",
     "agent_available_text": "Kei te ipurangi mātou ināianei!",
@@ -1600,9 +1600,9 @@
     "agent_card_place_link_text": "tō wāhi i GoVisit"
   },
   "am": {
-    "header_title_text": "እንኳን ደህና መጡ!",
-    "header_subtitle_text": "እንዴት ልንረዳዎት እንችላለን?",
-    "input_message_placeholder_text": "መልዕክት ይጻፉ…",
+    "chat_header_title_text": "እንኳን ደህና መጡ!",
+    "chat_header_subtitle_text": "እንዴት ልንረዳዎት እንችላለን?",
+    "chat_input_message_placeholder_text": "መልዕክት ይጻፉ…",
     "email_input_placeholder_text": "የኢሜል አድራሻዎን ያስገቡ",
     "new_messages_notification_text": "አዳዲስ መልዕክቶችን ይመልከቱ",
     "agent_available_text": "አሁን ኦንላይን ነን!",
@@ -1650,9 +1650,9 @@
     "agent_card_place_link_text": "GoVisit ላይ ያለው ቦታዎ"
   },
   "om": {
-    "header_title_text": "Baga nagaan dhuftan!",
-    "header_subtitle_text": "Akkamitti isin gargaaruu dandeenya?",
-    "input_message_placeholder_text": "Ergaa barreessaa…",
+    "chat_header_title_text": "Baga nagaan dhuftan!",
+    "chat_header_subtitle_text": "Akkamitti isin gargaaruu dandeenya?",
+    "chat_input_message_placeholder_text": "Ergaa barreessaa…",
     "email_input_placeholder_text": "Teessoo imeelii keessanii galchaa",
     "new_messages_notification_text": "Ergaawwan haaraa ilaalaa",
     "agent_available_text": "Amma toora interneetii irra jirra!",
@@ -1700,9 +1700,9 @@
     "agent_card_place_link_text": "bakka keessan GoVisit irratti"
   },
   "so": {
-    "header_title_text": "Soo dhowow!",
-    "header_subtitle_text": "Sideen kuu caawin karnaa?",
-    "input_message_placeholder_text": "Qor farriin…",
+    "chat_header_title_text": "Soo dhowow!",
+    "chat_header_subtitle_text": "Sideen kuu caawin karnaa?",
+    "chat_input_message_placeholder_text": "Qor farriin…",
     "email_input_placeholder_text": "Geli cinwaanka iimaylkaaga",
     "new_messages_notification_text": "Eeg farriimaha cusub",
     "agent_available_text": "Hadda khadka ayaan ku jirnaa!",
@@ -1750,9 +1750,9 @@
     "agent_card_place_link_text": "goobtaada GoVisit"
   },
   "ti": {
-    "header_title_text": "እንቋዕ ብደሓን መጻእኩም!",
-    "header_subtitle_text": "ከመይ ጌርና ክንሕግዘኩም ንኽእል?",
-    "input_message_placeholder_text": "መልእኽቲ ጸሓፉ…",
+    "chat_header_title_text": "እንቋዕ ብደሓን መጻእኩም!",
+    "chat_header_subtitle_text": "ከመይ ጌርና ክንሕግዘኩም ንኽእል?",
+    "chat_input_message_placeholder_text": "መልእኽቲ ጸሓፉ…",
     "email_input_placeholder_text": "ኣድራሻ ኢመይልኩም ኣእትዉ",
     "new_messages_notification_text": "ሓደስቲ መልእኽትታት ርኣዩ",
     "agent_available_text": "ሕጂ ኣብ ኦንላይን ኣለና!",
@@ -1800,9 +1800,9 @@
     "agent_card_place_link_text": "ኣብ GoVisit ዘሎ ቦታኹም"
   },
   "mt": {
-    "header_title_text": "Merħba!",
-    "header_subtitle_text": "Kif nistgħu ngħinuk?",
-    "input_message_placeholder_text": "Ikteb messaġġ…",
+    "chat_header_title_text": "Merħba!",
+    "chat_header_subtitle_text": "Kif nistgħu ngħinuk?",
+    "chat_input_message_placeholder_text": "Ikteb messaġġ…",
     "email_input_placeholder_text": "Daħħal l-indirizz tal-email tiegħek",
     "new_messages_notification_text": "Ara messaġġi ġodda",
     "agent_available_text": "Bħalissa qegħdin online!",
