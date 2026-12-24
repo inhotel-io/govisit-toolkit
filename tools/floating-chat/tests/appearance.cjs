@@ -2056,7 +2056,7 @@ test('legacy scalar embed texts and older iframe query settings remain literal a
   wrapper.logger = {debug() {}};
   wrapper.handleConfigUpdate({
     sharedConfiguration: {
-      header_title_text: {cs: 'Nový titul'},
+      chat_header_title_text: {cs: 'Nový titul'},
       email_input_placeholder_text: {cs: 'E-mail'},
     },
     sharedMode: 'light',
@@ -3658,48 +3658,48 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
     color_scheme: 'system',
     greeting_text: {en: 'Hello', 'cs-CZ': 'Dobrý den', cs: 'Ahoj'},
     title: 'Legacy title',
-    header_title_text: {en: 'New title'},
-    header_background_color: {light: '#465ea4', dark: '#1f2937'},
-    header_background_gradient: {
+    chat_header_title_text: {en: 'New title'},
+    chat_header_background_color: {light: '#465ea4', dark: '#1f2937'},
+    chat_header_background_gradient: {
       light: 'linear-gradient(90deg, #465ea4, #7e91c8)',
       dark: 'linear-gradient(90deg, #111827, #334155)',
     },
-    user_message_background_color: 'var(--hotel-accent)',
-    input_font_size: 16,
-    assistant_message_background_gradient: 'url(https://evil.example/pixel)',
-    send_button_background_color: '#12345',
+    chat_user_message_background_color: 'var(--hotel-accent)',
+    chat_input_font_size: 16,
+    chat_assistant_message_background_gradient: 'url(https://evil.example/pixel)',
+    chat_send_button_background_color: '#12345',
   };
   assert.equal(schema.version, 1);
   const dark = uiConfig.resolve(config, 'cs-CZ', 'dark', (key) =>
     key === '--hotel-accent' ? '#123456' : undefined
   );
   assert.equal(dark.greeting_text, 'Dobrý den');
-  assert.equal(dark.header_title_text, 'New title');
-  assert.equal(dark.header_background_color, '#1f2937');
-  assert.equal(dark.user_message_background_color, '#123456');
+  assert.equal(dark.chat_header_title_text, 'New title');
+  assert.equal(dark.chat_header_background_color, '#1f2937');
+  assert.equal(dark.chat_user_message_background_color, '#123456');
   assert.equal(
     uiConfig.resolve(
       {
-        header_background_gradient:
+        chat_header_background_gradient:
           'linear-gradient(90deg, var(--hotel-accent), var(--fallback, #ffffff))',
       },
       'en',
       'light',
       (key) => (key === '--hotel-accent' ? '#123456' : undefined)
-    ).header_background_gradient,
+    ).chat_header_background_gradient,
     'linear-gradient(90deg, #123456, #ffffff)'
   );
-  assert.equal(dark.input_font_size, '16px');
-  assert.equal(dark.assistant_message_background_gradient, undefined);
-  assert.equal(dark.send_button_background_color, undefined);
+  assert.equal(dark.chat_input_font_size, '16px');
+  assert.equal(dark.chat_assistant_message_background_gradient, undefined);
+  assert.equal(dark.chat_send_button_background_color, undefined);
   assert.equal(
     uiConfig.resolve(config, 'cs-SK', 'light').greeting_text,
     'Ahoj'
   );
   assert.equal(uiConfig.resolve(config, 'de', 'light').greeting_text, 'Hello');
   assert.equal(
-    uiConfig.resolve(config, 'en', 'light').header_background_gradient,
-    config.header_background_gradient.light
+    uiConfig.resolve(config, 'en', 'light').chat_header_background_gradient,
+    config.chat_header_background_gradient.light
   );
   assert.equal(uiConfig.mode('system', true), 'dark');
   assert.equal(uiConfig.mode('host', true, 'light'), 'light');
@@ -3724,20 +3724,20 @@ test('the host resolves theme variants and passes localized configuration throug
   );
   const configuration = {
     color_scheme: 'system',
-    header_background_color: {light: '#ffffff', dark: 'var(--brand)'},
+    chat_header_background_color: {light: '#ffffff', dark: 'var(--brand)'},
     greeting_text: {en: 'Hello', cs: 'Ahoj'},
   };
   const first = sharedLook(configuration, 'cs');
   assert.equal(first.mode, 'dark');
-  assert.equal(first.values.header_background_color, '#123456');
-  assert.equal(first.configuration.header_background_color, '#123456');
+  assert.equal(first.values.chat_header_background_color, '#123456');
+  assert.equal(first.configuration.chat_header_background_color, '#123456');
   assert.deepEqual(
     first.configuration.greeting_text,
     configuration.greeting_text
   );
   dark = false;
   assert.equal(
-    sharedLook(configuration, 'cs').values.header_background_color,
+    sharedLook(configuration, 'cs').values.chat_header_background_color,
     '#ffffff'
   );
 });
@@ -3759,44 +3759,44 @@ test('text selection uses host colors unless a profile or embed overrides them',
   );
   assert.deepEqual(JSON.parse(JSON.stringify(hostSelection(doc))), {});
   selection.backgroundColor = 'rgb(25, 50, 75)';
-  assert.equal(hostSelection(doc).selection_text_color, 'rgb(10, 20, 30)');
+  assert.equal(hostSelection(doc).chat_selection_text_color, 'rgb(10, 20, 30)');
   selection = {backgroundColor: 'rgb(25, 50, 75)', color: 'rgb(220, 230, 240)'};
   const host = JSON.parse(JSON.stringify(hostSelection(doc)));
   assert.deepEqual(host, {
-    selection_background_color: 'rgb(25, 50, 75)',
-    selection_text_color: 'rgb(220, 230, 240)',
+    chat_selection_background_color: 'rgb(25, 50, 75)',
+    chat_selection_text_color: 'rgb(220, 230, 240)',
   });
   const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
   wrapper.logger = {debug() {}};
   wrapper.handleConfigUpdate({
-    hostSelection: {...host, body_text_color: '#123456'},
+    hostSelection: {...host, chat_body_text_color: '#123456'},
   });
   const values = () => wrapper.resolveLook().appearance.ui.values;
   assert.equal(
-    values().selection_background_color,
-    host.selection_background_color
+    values().chat_selection_background_color,
+    host.chat_selection_background_color
   );
-  assert.equal(values().selection_text_color, host.selection_text_color);
-  assert.equal(values().body_text_color, undefined);
+  assert.equal(values().chat_selection_text_color, host.chat_selection_text_color);
+  assert.equal(values().chat_body_text_color, undefined);
   wrapper.state.profile = {
     ...profile(),
     configuration: {
-      selection_background_color: {light: '#345678', dark: '#123456'},
+      chat_selection_background_color: {light: '#345678', dark: '#123456'},
     },
   };
-  assert.equal(values().selection_background_color, '#345678');
+  assert.equal(values().chat_selection_background_color, '#345678');
   wrapper.handleConfigUpdate({
-    sharedConfiguration: {selection_background_color: '#456789'},
+    sharedConfiguration: {chat_selection_background_color: '#456789'},
     sharedMode: 'dark',
   });
   const appearance = wrapper.resolveLook().appearance;
-  assert.equal(appearance.ui.values.selection_background_color, '#456789');
+  assert.equal(appearance.ui.values.chat_selection_background_color, '#456789');
   const markup = html(chat({appearance}));
   assert.match(markup, /--floating-chat-selection-background:#456789/);
   assert.match(markup, /--floating-chat-selection-text:rgb\(220, 230, 240\)/);
   wrapper.handleConfigUpdate({hostSelection: {}});
-  assert.equal(values().selection_text_color, undefined);
-  assert.equal(values().selection_background_color, '#456789');
+  assert.equal(values().chat_selection_text_color, undefined);
+  assert.equal(values().chat_selection_background_color, '#456789');
 });
 
 test('the shared configuration selects a stable agent and merges localized and themed overrides', () => {
@@ -3805,7 +3805,7 @@ test('the shared configuration selects a stable agent and merges localized and t
   const config = {
     greeting_text: {en: 'Hello', cs: 'Dobrý den'},
     default_agent: 'reservations',
-    header_background_color: {light: '#ffffff', dark: '#222222'},
+    chat_header_background_color: {light: '#ffffff', dark: '#222222'},
     agents: [
       {
         code: 'concierge',
@@ -3819,7 +3819,7 @@ test('the shared configuration selects a stable agent and merges localized and t
         role_text: {en: 'Reservations', cs: 'Rezervace'},
         configuration: {
           greeting_text: {cs: 'Rezervace'},
-          header_background_color: {dark: '#111111'},
+          chat_header_background_color: {dark: '#111111'},
         },
         appearance_profile: 'reservations',
       },
@@ -3839,7 +3839,7 @@ test('the shared configuration selects a stable agent and merges localized and t
     en: 'Hello',
     cs: 'Rezervace',
   });
-  assert.deepEqual(selected.configuration.header_background_color, {
+  assert.deepEqual(selected.configuration.chat_header_background_color, {
     light: '#ffffff',
     dark: '#111111',
   });
@@ -3907,21 +3907,21 @@ test('a named managed profile and the page use the same shared styles against th
   wrapper.state.profile = {
     ...profile(),
     configuration: {
-      header_background_color: {light: '#ffffff', dark: '#223344'},
-      header_background_gradient: {
+      chat_header_background_color: {light: '#ffffff', dark: '#223344'},
+      chat_header_background_gradient: {
         dark: 'linear-gradient(90deg, #223344, #334455)',
       },
       greeting_text: {cs: 'Vítejte: {assistant_name} ({assistant_role})'},
-      header_text_color: '#fefefe',
-      assistant_message_background_color: '#665544',
+      chat_header_text_color: '#fefefe',
+      chat_assistant_message_background_color: '#665544',
     },
   };
   wrapper.logger = {debug() {}};
   wrapper.handleConfigUpdate({
     sharedConfiguration: {
-      header_background_color: {dark: '#334455'},
-      input_message_placeholder_text: {cs: 'Napište dotaz'},
-      input_message_placeholder_color: '#8a8a8a',
+      chat_header_background_color: {dark: '#334455'},
+      chat_input_message_placeholder_text: {cs: 'Napište dotaz'},
+      chat_input_message_placeholder_color: '#8a8a8a',
     },
     sharedMode: 'dark',
     sharedAgent: {
@@ -3935,9 +3935,9 @@ test('a named managed profile and the page use the same shared styles against th
   const element = quietly(() => wrapper.render());
   const look = element.props.children.props.appearance;
   assert.equal(look.greeting.text, 'Vítejte: Alice (Recepce)');
-  assert.equal(look.ui.values.header_background_color, '#334455');
+  assert.equal(look.ui.values.chat_header_background_color, '#334455');
   assert.equal(
-    look.ui.values.header_background_gradient,
+    look.ui.values.chat_header_background_gradient,
     'linear-gradient(90deg, #223344, #334455)'
   );
   assert.equal(look.messages.assistantBubbleColor, '#665544');
@@ -3968,7 +3968,7 @@ test('a named managed profile and the page use the same shared styles against th
   const localized = applySharedAppearance(
     settingsAppearance({}),
     {
-      header_title_text: {
+      chat_header_title_text: {
         en:
           '{assistant_name} has {count, plural, one {# message} other {# messages}}',
       },
@@ -3978,7 +3978,7 @@ test('a named managed profile and the page use the same shared styles against th
     {name: 'Alice'}
   );
   assert.equal(
-    uiText(localized.ui, 'header_title_text', '', {count: '2'}),
+    uiText(localized.ui, 'chat_header_title_text', '', {count: '2'}),
     'Alice has 2 messages'
   );
 });
@@ -4076,8 +4076,8 @@ test('ads resolve independent theme colors and image variants', () => {
         badge_image_url: {dark: 'https://hotel.example/breakfast-badge.svg'},
       },
     ],
-    ad_background_color: {light: '#ffffff', dark: '#123456'},
-    composer_background_color: {light: '#fafafa', dark: '#142536'},
+    chat_ad_background_color: {light: '#ffffff', dark: '#123456'},
+    chat_composer_background_color: {light: '#fafafa', dark: '#142536'},
   };
   const light = applySharedAppearance(
     settingsAppearance({}),
@@ -4117,8 +4117,8 @@ test('ads resolve independent theme colors and image variants', () => {
     dark.ui.ads[0].background_image_url,
     'https://hotel.example/banner-dark.webp'
   );
-  assert.equal(dark.ui.values.ad_background_color, '#123456');
-  assert.equal(dark.ui.values.composer_background_color, '#142536');
+  assert.equal(dark.ui.values.chat_ad_background_color, '#123456');
+  assert.equal(dark.ui.values.chat_composer_background_color, '#142536');
   const markup = html(chat({appearance: dark}));
   assert.match(markup, /Ad 1 of 2/);
   assert.match(markup, /aria-label="Ad 1 of 2" aria-pressed="true"/);
@@ -4148,8 +4148,8 @@ test('ads resolve independent theme colors and image variants', () => {
 
 test('ad spacing stays balanced and the three footer backgrounds can be configured independently', () => {
   const configuration = {
-    contact_background_color: {light: '#e2eae4', dark: '#273931'},
-    composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
+    chat_contact_background_color: {light: '#e2eae4', dark: '#273931'},
+    chat_composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
     ads: [
       {
         code: 'reward',
@@ -4165,7 +4165,7 @@ test('ad spacing stays balanced and the three footer backgrounds can be configur
     for (const configuredAdColor of [undefined, adColor, composerColor]) {
       const appearance = applySharedAppearance(
         settingsAppearance({}),
-        {...configuration, ads_background_color: configuredAdColor},
+        {...configuration, chat_ads_background_color: configuredAdColor},
         'en',
         mode
       );
@@ -4182,7 +4182,7 @@ test('ad spacing stays balanced and the three footer backgrounds can be configur
       assert.equal(row['padding-top'], '10px');
       assert.equal(row['padding-bottom'], '10px');
     }
-    const standaloneAppearance = applySharedAppearance(settingsAppearance({}), {...configuration, ads_background_color: adColor}, 'en', mode);
+    const standaloneAppearance = applySharedAppearance(settingsAppearance({}), {...configuration, chat_ads_background_color: adColor}, 'en', mode);
     const standalone = declared(
       html(chat({appearance: {...standaloneAppearance, contact: null}})),
       /<div data-component="Ads"[^>]*class="([^"]+)"/
@@ -4238,7 +4238,7 @@ test('the open contact form divider adapts to its background brightness', () => 
   ]) {
     const appearance = applySharedAppearance(
       withForm(),
-      {contact_background_color: background},
+      {chat_contact_background_color: background},
       'en',
       mode
     );
@@ -4257,20 +4257,20 @@ test('the open contact form divider adapts to its background brightness', () => 
 
 test('the branded body and header are shared by conversation and contact form', () => {
   const profile = {
-    body_background_gradient: {light: 'linear-gradient(120deg, #ffffff, #dfe3f1)', dark: 'linear-gradient(120deg, #111627, #34457a)'},
-    body_watermark_image_url: {light: 'https://hotel.example/watermark-light.svg', dark: 'https://hotel.example/watermark-dark.svg'},
-    body_watermark_opacity: {light: 0.12, dark: 0.18},
-    body_watermark_width: '38%',
-    body_watermark_height: '56%',
-    body_watermark_position: 'bottom-right',
-    contact_form_discard_button_background_color: '#dbe3f3',
-    header_logo_image_url: 'https://hotel.example/logo.svg',
-    contact_form_input_background_color: {light: '#f8f8fc', dark: '#20283e'},
-    input_text_color: '#465ea4',
-    input_border_color: '#445577',
-    input_border_radius: '18px',
-    send_button_background_color: '#465ea4',
-    send_button_icon_color: '#ffffff',
+    chat_body_background_gradient: {light: 'linear-gradient(120deg, #ffffff, #dfe3f1)', dark: 'linear-gradient(120deg, #111627, #34457a)'},
+    chat_body_watermark_image_url: {light: 'https://hotel.example/watermark-light.svg', dark: 'https://hotel.example/watermark-dark.svg'},
+    chat_body_watermark_opacity: {light: 0.12, dark: 0.18},
+    chat_body_watermark_width: '38%',
+    chat_body_watermark_height: '56%',
+    chat_body_watermark_position: 'bottom-right',
+    chat_contact_form_discard_button_background_color: '#dbe3f3',
+    chat_header_logo_image_url: 'https://hotel.example/logo.svg',
+    chat_contact_form_input_background_color: {light: '#f8f8fc', dark: '#20283e'},
+    chat_input_text_color: '#465ea4',
+    chat_input_border_color: '#445577',
+    chat_input_border_radius: '18px',
+    chat_send_button_background_color: '#465ea4',
+    chat_send_button_icon_color: '#ffffff',
   };
   for (const mode of ['light', 'dark']) {
     const appearance = applySharedAppearance(withForm(), profile, 'en', mode);
@@ -4285,23 +4285,63 @@ test('the branded body and header are shared by conversation and contact form', 
       assert.equal(watermark.width, '38%');
       assert.equal(watermark.height, '56%');
       const body = declared(markup, /<div data-component="ChatBody"[^>]*class="([^"]+)"/).values;
-      assert.equal(body['background-image'].replace(/\s/g, ''), profile.body_background_gradient[mode].replace(/\s/g, ''));
+      assert.equal(body['background-image'].replace(/\s/g, ''), profile.chat_body_background_gradient[mode].replace(/\s/g, ''));
     }
-    assert.ok(contact.includes(`background-color:${profile.contact_form_input_background_color[mode]}`));
+    assert.ok(contact.includes(`background-color:${profile.chat_contact_form_input_background_color[mode]}`));
     assert.match(contact, /data-component="ContactForm"/);
     assert.ok(contact.includes('#dbe3f3'));
   }
   const sanitized = uiConfig.brandingSettings(profile);
-  assert.equal(uiConfig.resolve(sanitized, 'en', 'dark').body_watermark_opacity, '0.18');
-  assert.equal(sanitized.body_watermark_position, 'bottom-right');
-  assert.equal(uiConfig.sanitize({body_watermark_position: 'unknown'}).body_watermark_position, undefined);
-  assert.equal(uiConfig.sanitize({body_watermark_opacity: 2}).body_watermark_opacity, undefined);
-  assert.equal(uiConfig.sanitize({body_watermark_opacity: 0}).body_watermark_opacity, '0');
-  const images = {header_logo_image_url: 'https://127.0.0.1/logo.svg', body_watermark_image_url: {light: 'https://hotel.example/logo.svg', dark: 'https://127.0.0.1/watermark.svg'}};
+  assert.equal(uiConfig.resolve(sanitized, 'en', 'dark').chat_body_watermark_opacity, '0.18');
+  assert.equal(sanitized.chat_body_watermark_position, 'bottom-right');
+  assert.equal(uiConfig.sanitize({chat_body_watermark_position: 'unknown'}).chat_body_watermark_position, undefined);
+  assert.equal(uiConfig.sanitize({chat_body_watermark_opacity: 2}).chat_body_watermark_opacity, undefined);
+  assert.equal(uiConfig.sanitize({chat_body_watermark_opacity: 0}).chat_body_watermark_opacity, '0');
+  const images = {chat_header_logo_image_url: 'https://127.0.0.1/logo.svg', chat_body_watermark_image_url: {light: 'https://hotel.example/logo.svg', dark: 'https://127.0.0.1/watermark.svg'}};
   for (const safe of [uiConfig.brandingSettings(images), uiConfig.cardConfiguration(images, 'https://agent.example/card.json')]) {
-    assert.equal(safe.header_logo_image_url, undefined);
-    assert.deepEqual(safe.body_watermark_image_url, {light: 'https://hotel.example/logo.svg'});
+    assert.equal(safe.chat_header_logo_image_url, undefined);
+    assert.deepEqual(safe.chat_body_watermark_image_url, {light: 'https://hotel.example/logo.svg'});
   }
+});
+
+test('sparse brand text maps use the same defaults on initial load and language selection', () => {
+  const configuration = {
+    chat_header_title_text: {en: 'Our hotel'},
+    chat_header_subtitle_text: {en: 'Ask our team'},
+    chat_input_message_placeholder_text: {en: 'Write here'},
+  };
+  const identity = {organization: 'Sample Hotel', role: 'Recepce'};
+  const base = settingsAppearance({});
+  for (const languageSelected of [false, true]) {
+    const localized = applySharedAppearance(
+      base, configuration, 'cs', 'light', identity, [], languageSelected
+    );
+    assert.deepEqual(localized.header, {
+      title: 'Sample Hotel',
+      subtitle: 'Recepce',
+    });
+    assert.equal(localized.composer.placeholder, 'Napište zprávu…');
+  }
+  const english = applySharedAppearance(base, configuration, 'en', 'light', identity);
+  assert.equal(english.header.title, 'Our hotel');
+  const inherited = applySharedAppearance(
+    base, {...configuration, chat_header_title_text: {en: 'Our hotel', und: 'Shared title'}},
+    'cs', 'light', identity, [], true
+  );
+  assert.equal(inherited.header.title, 'Shared title');
+});
+
+test('brand profiles accept localized product text and exclude agent greetings', () => {
+  const profile = {
+    chat_header_title_text: '{organization_name}',
+    chat_header_subtitle_text: '{assistant_role}',
+    chat_input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
+  };
+  const settings = uiConfig.brandingSettings({...profile, greeting_text: 'Welcome'});
+  assert.deepEqual(settings, profile);
+  const appearance = applySharedAppearance(withForm(), settings, 'en', 'light');
+  assert.equal(appearance.header.title, withForm().header.title);
+  assert.equal(appearance.header.subtitle, withForm().header.subtitle);
 });
 
 test('ad dot selectors appear only for multiple ads, capped at five', () => {
@@ -4389,7 +4429,7 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   wrapper.state.sharedConfiguration = {
     locale: 'en',
     supported_locales: ['en', 'cs'],
-    header_title_text: {en: 'Welcome', cs: 'Vítejte'},
+    chat_header_title_text: {en: 'Welcome', cs: 'Vítejte'},
     govisit_place_url: {
       en: 'https://govisit.ai/en/places/example',
       cs: 'https://govisit.ai/cs/places/example',
@@ -4397,30 +4437,71 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   };
   assert.equal(shown(wrapper).header.title, 'Welcome');
   assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
+    shown(wrapper).ui.values.about_place_url,
     'https://govisit.ai/en/places/example'
   );
   wrapper.selectLocale('cs');
   assert.equal(shown(wrapper).ui.locale, 'cs');
   assert.equal(shown(wrapper).header.title, 'Vítejte');
   assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
+    shown(wrapper).ui.values.about_place_url,
     'https://govisit.ai/cs/places/example'
   );
   wrapper.selectLocale('fr');
   assert.equal(shown(wrapper).ui.locale, 'cs');
+  const legacy = uiConfig.sanitize({
+    supported_locales: ['EN', 'cs', 'en', 'not a locale'],
+    govisit_place_url: {
+      en: 'https://govisit.ai/en/places/example',
+      cs: 'javascript:alert(1)',
+    },
+  });
+  assert.deepEqual(legacy.supported_locales, ['en', 'cs']);
+  assert.deepEqual(legacy.about_place_url, {en: 'https://govisit.ai/en/places/example'});
+  assert.equal(legacy.about_place_label.en, 'View on GoVisit');
+  assert.equal(legacy.about_place_label.cs, 'Zobrazit na GoVisit');
+  assert.equal(legacy.govisit_place_url, undefined);
+});
+
+test('generic place links use only explicitly configured URLs and labels', () => {
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+  const cardAddress = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  wrapper.state.cardFor = cardAddress;
+  wrapper.state.card = {
+    location: {gersId: '94a68698-eba7-4e36-9cac-fb95fe8d9da2'},
+  };
+  wrapper.state.sharedConfiguration = {supported_locales: ['en', 'cs']};
+  assert.equal(shown(wrapper).ui.values.about_place_url, undefined);
+
+  wrapper.state.sharedConfiguration = {
+    supported_locales: ['en', 'cs'],
+    about_place_url: 'https://hotel.example/about',
+    about_place_label: 'About our hotel',
+  };
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/about');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'About our hotel');
+  wrapper.selectLocale('cs');
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/about');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'About our hotel');
+
+  wrapper.state.sharedConfiguration.about_place_url = {
+    en: 'https://hotel.example/en/about',
+    cs: 'https://hotel.example/cs/o-nas',
+  };
+  wrapper.state.sharedConfiguration.about_place_label = {
+    en: 'About our hotel',
+    cs: 'O našem hotelu',
+  };
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/cs/o-nas');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'O našem hotelu');
   assert.deepEqual(
     uiConfig.sanitize({
-      supported_locales: ['EN', 'cs', 'en', 'not a locale'],
-      govisit_place_url: {
-        en: 'https://govisit.ai/en/places/example',
-        cs: 'javascript:alert(1)',
-      },
+      about_place_url: 'https://hotel.example/',
+      govisit_place_url: 'https://govisit.ai/en/places/hotel',
+      about_place_label: 'About',
+      govisit_place_link_text: 'View on GoVisit',
     }),
-    {
-      supported_locales: ['en', 'cs'],
-      govisit_place_url: {en: 'https://govisit.ai/en/places/example'},
-    }
+    {about_place_url: 'https://hotel.example/', about_place_label: 'About'}
   );
 });
 
@@ -4487,7 +4568,7 @@ test('manual language changes refresh default and localized profile labels, plac
   wrapper.state.sharedConfiguration = {
     supported_locales: ['en', 'de'],
     privacy_policy_url: 'https://hotel.example/privacy',
-    input_message_placeholder_text: {en: 'Write here'},
+    chat_input_message_placeholder_text: {en: 'Write here'},
     suggestion_texts: [
       {en: 'What can you do?', de: 'Was können Sie tun?'},
       {en: 'Tell me more'},
@@ -4590,6 +4671,8 @@ test('automatic languages include website and prioritized country locales only w
     ['en', ['am', 'om', 'so', 'ti', 'aa'], ['en', 'am', 'om', 'so', 'ti']],
     ['en', ['es', 'ca', 'eu', 'gl', 'oc'], ['en', 'es', 'ca', 'eu', 'gl']],
     ['en', ['en', 'mi'], ['en', 'mi']],
+    ['en', ['mt', 'en'], ['en', 'mt']],
+    ['mt', ['mt', 'en'], ['mt', 'en']],
   ]) assert.deepEqual(uiConfig.runtimeLocales(page, undefined, [], country), expected);
 
   assert.deepEqual(
@@ -4715,7 +4798,7 @@ test('a supported primary language preserves regional page locale overrides', ()
   const wrapper = widget({inbox: ASSISTANT, locale: 'en-GB'});
   wrapper.state.sharedConfiguration = {
     supported_locales: ['en', 'cs'],
-    header_title_text: {'en-GB': 'British English', en: 'English'},
+    chat_header_title_text: {'en-GB': 'British English', en: 'English'},
     govisit_place_url: {
       'en-GB': 'https://example.com/en-gb/place',
       en: 'https://example.com/en/place',
@@ -4725,7 +4808,7 @@ test('a supported primary language preserves regional page locale overrides', ()
   assert.equal(appearance.ui.locale, 'en-GB');
   assert.equal(appearance.header.title, 'British English');
   assert.equal(
-    appearance.ui.values.govisit_place_url,
+    appearance.ui.values.about_place_url,
     'https://example.com/en-gb/place'
   );
   wrapper.selectLocale('cs');
@@ -4750,13 +4833,13 @@ test('bundled language translations cover every UI label and preserve template v
       );
     }
   }
-  assert.equal(Object.keys(catalog).length, 36);
+  assert.equal(Object.keys(catalog).length, 37);
 });
 
 test('the language pull-down inherits panel colors and supports themed overrides', () => {
   const configuration = {
-    information_background_color: {light: '#fafbf5', dark: '#253a34'},
-    information_text_color: {light: '#254238', dark: '#e9f2e8'},
+    chat_information_background_color: {light: '#fafbf5', dark: '#253a34'},
+    chat_information_text_color: {light: '#254238', dark: '#e9f2e8'},
   };
   const render = (mode) => {
     const appearance = applySharedAppearance(
@@ -4764,9 +4847,9 @@ test('the language pull-down inherits panel colors and supports themed overrides
       mode === 'dark'
         ? {
             ...configuration,
-            language_selector_background_color: '#182b25',
-            language_selector_text_color: '#d1eadf',
-            language_selector_hover_background_color: '#30473d',
+            chat_language_selector_background_color: '#182b25',
+            chat_language_selector_text_color: '#d1eadf',
+            chat_language_selector_hover_background_color: '#30473d',
           }
         : configuration,
       'en',
@@ -4860,7 +4943,7 @@ test('the language menu always shows native language names in a stable alphabeti
     el: 'Ελληνικά', th: 'ไทย', vi: 'Tiếng Việt', sv: 'Svenska', fi: 'Suomi',
     cy: 'Cymraeg', is: 'Íslenska', lb: 'Lëtzebuergesch', ca: 'Català', eu: 'Euskara',
     gl: 'Galego', ga: 'Gaeilge', fy: 'Frysk', mi: 'Māori', am: 'አማርኛ',
-    om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ',
+    om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ', mt: 'Malti',
   };
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));

@@ -113,21 +113,21 @@ function createUIConfig(schema, catalog) {
       value && isLocalHost(new URL(value).hostname);
     if (isLocalAddress(configuration.privacy_policy_url))
       delete configuration.privacy_policy_url;
-    if (isLocalAddress(configuration.launcher_closed_image_url))
-      delete configuration.launcher_closed_image_url;
-    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+    if (isLocalAddress(configuration.chat_launcher_closed_image_url))
+      delete configuration.chat_launcher_closed_image_url;
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
       const asset = themedUrl(configuration[field], (address) =>
         address && !isLocalAddress(address) ? address : undefined
       );
       if (asset) configuration[field] = asset;
       else delete configuration[field];
     }
-    if (configuration.govisit_place_url) {
-      const safe = localizedUrl(configuration.govisit_place_url, (address) =>
+    if (configuration.about_place_url) {
+      const safe = localizedUrl(configuration.about_place_url, (address) =>
         isLocalAddress(address) ? undefined : address
       );
-      if (safe) configuration.govisit_place_url = safe;
-      else delete configuration.govisit_place_url;
+      if (safe) configuration.about_place_url = safe;
+      else delete configuration.about_place_url;
     }
     if (configuration.ads) {
       configuration.ads = configuration.ads
@@ -181,6 +181,7 @@ function createUIConfig(schema, catalog) {
     if (!record(map)) return map;
     for (const tag of [
       ...languageCandidates(language),
+      'und',
       ...languageCandidates(fallback),
     ]) {
       if (own(map, tag)) return map[tag];
@@ -320,6 +321,20 @@ function createUIConfig(schema, catalog) {
       }
       if (checked !== undefined) result[key] = checked;
     }
+    // Existing GoVisit-specific embeds used a translated product label by default.
+    if (
+      result.about_place_url &&
+      !own(raw, 'about_place_url') &&
+      own(raw, 'govisit_place_url') &&
+      result.about_place_label === undefined
+    ) {
+      result.about_place_label = Object.fromEntries(
+        Object.entries(catalog).map(([language, messages]) => [
+          language,
+          messages.govisit_place_link_text,
+        ])
+      );
+    }
     return result;
   }
   function agents(value) {
@@ -384,21 +399,30 @@ function createUIConfig(schema, catalog) {
     const result = {...base};
     for (const key of Object.keys(overrides)) {
       const value = overrides[key];
-      result[key] =
-        record(value) && record(result[key])
-          ? {...result[key], ...value}
-          : value;
+      const previous = result[key];
+      if (record(value) && record(previous))
+        result[key] = {...previous, ...value};
+      else if (
+        record(value) &&
+        typeof previous === 'string' &&
+        properties[key]?.type === 'texts'
+      )
+        result[key] = {und: previous, ...value};
+      else result[key] = value;
     }
     return result;
   };
   function brandingSettings(raw) {
-    const configuration = sanitize(raw, false);
+    const chatSettings = record(raw)
+      ? Object.fromEntries(Object.entries(raw).filter(([key]) => key.startsWith('chat_')))
+      : {};
+    const configuration = sanitize(chatSettings, false);
     const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow', 'opacity', 'themed_url'];
-    const visualOptions = ['launcher_closed_icon', 'launcher_closed_image_url', 'launcher_open_icon', 'launcher_label_source', 'launcher_label_text', 'body_watermark_position'];
+    const visualOptions = ['chat_launcher_closed_icon', 'chat_launcher_closed_image_url', 'chat_launcher_open_icon', 'chat_launcher_label_source', 'chat_launcher_label_text', 'chat_body_watermark_position', 'chat_header_title_text', 'chat_header_subtitle_text', 'chat_input_message_placeholder_text'];
     const settings = Object.fromEntries(Object.entries(configuration).filter(([key]) =>
       visualTypes.includes(properties[key].type) || visualOptions.includes(key)
     ));
-    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
       const asset = themedUrl(settings[field], (value) => {
         const address = url(value);
         return address && !isLocalHost(new URL(address).hostname) ? address : undefined;

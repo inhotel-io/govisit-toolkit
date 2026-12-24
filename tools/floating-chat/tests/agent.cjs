@@ -1784,12 +1784,59 @@ test('new launcher defaults use business identity and a localized opening greeti
       wrapper.handleConfigUpdate({
         sharedConfiguration: {
           supported_locales: ['en', 'cs'],
-          header_title_text: {en: 'Brand', cs: 'Značka'},
+          chat_header_title_text: {en: 'Brand', cs: 'Značka'},
           greeting_text: {en: 'Hi', cs: 'Ahoj'},
         },
       });
       assert.equal(handed(wrapper).appearance.header.title, 'Značka');
       assert.equal(handed(wrapper).appearance.greeting.text, 'Ahoj');
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
+test('brand identity templates and assistant-owned greeting update with the selected locale', async () => {
+  const businessCard = {
+    ...card(),
+    capabilities: {
+      extensions: [{
+        uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+        params: {
+          displayName: 'Alex',
+          role: 'Admin Assistant',
+          organization: {name: 'Sample Hotel'},
+          greeting_text: {en: 'Welcome to our hotel!', cs: 'Vítejte v našem hotelu!'},
+        },
+      }],
+    },
+  };
+  await withFetch(
+    async () => ({ok: true, json: async () => businessCard}),
+    async () => {
+      const wrapper = widget({agentCard: CARD_URL, launcherMode: 'flexible', locale: 'en'});
+      wrapper.componentDidMount();
+      await settle();
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {
+          supported_locales: ['en', 'cs'],
+          chat_header_title_text: '{organization_name}',
+          chat_header_subtitle_text: '{assistant_role}',
+          chat_input_message_placeholder_text: {en: 'Ask {assistant_name}', cs: 'Zeptejte se asistenta {assistant_name}'},
+        },
+      });
+      assert.deepEqual(handed(wrapper).appearance.header, {
+        title: 'Sample Hotel',
+        subtitle: 'Admin Assistant',
+      });
+      assert.equal(handed(wrapper).appearance.greeting.text, 'Welcome to our hotel!');
+      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Ask Alex');
+      wrapper.selectLocale('cs');
+      assert.deepEqual(handed(wrapper).appearance.header, {
+        title: 'Sample Hotel',
+        subtitle: 'Administrativní asistent',
+      });
+      assert.equal(handed(wrapper).appearance.greeting.text, 'Vítejte v našem hotelu!');
+      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Zeptejte se asistenta Alex');
       wrapper.componentWillUnmount();
     }
   );
@@ -2071,6 +2118,36 @@ test('the documentation contact preview offers sample details and never submits 
   );
 });
 
+test('identity templates stay visible until an agent card is selected', async () => {
+  await withFetch(
+    async () => { throw Error('Unexpected request'); },
+    async (calls) => {
+      const wrapper = widget({launcherMode: 'flexible', locale: 'en'});
+      wrapper.componentDidMount();
+      await settle();
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {
+          chat_header_title_text: '{organization_name}',
+          chat_header_subtitle_text: 'Ask {assistant_name}, {assistant_role}',
+          chat_input_message_placeholder_text: '{assistant_name}',
+        },
+      });
+      const props = handed(wrapper);
+      assert.deepEqual(props.appearance.header, {
+        title: '{organization_name}',
+        subtitle: 'Ask {assistant_name}, {assistant_role}',
+      });
+      assert.equal(props.appearance.composer.placeholder, '{assistant_name}');
+      const markup = html(chat(props, {isOpen: true}));
+      assert.match(markup, /\{organization_name\}/);
+      assert.match(markup, /Ask \{assistant_name\}, \{assistant_role\}/);
+      assert.match(markup, /Provide a valid agent card URL/);
+      assert.equal(calls.length, 0);
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('a missing or invalid card shows setup guidance without a conversation', async () => {
   await withFetch(
     async () => {
@@ -2095,8 +2172,8 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         );
         assert.doesNotMatch(markup, /data-component="Composer"/);
         const themed = {
-          body_background_color: {light: '#e4eaf7', dark: '#111627'},
-          agent_card_required_background_color: {light: '#ffffff', dark: '#263656'},
+          chat_body_background_color: {light: '#e4eaf7', dark: '#111627'},
+          chat_agent_card_required_background_color: {light: '#ffffff', dark: '#263656'},
         };
         for (const [mode, color] of [['light', '#ffffff'], ['dark', '#263656']]) {
           wrapper.handleConfigUpdate({sharedConfiguration: themed, sharedMode: mode});
@@ -2105,7 +2182,7 @@ test('a missing or invalid card shows setup guidance without a conversation', as
           assert.match(styled, new RegExp(`background-color:${color}`));
         }
         wrapper.handleConfigUpdate({
-          sharedConfiguration: {body_background_color: '#e4eaf7'}, sharedMode: 'light',
+          sharedConfiguration: {chat_body_background_color: '#e4eaf7'}, sharedMode: 'light',
         });
         assert.match(html(chat(handed(wrapper), {isOpen: true})), /background-color:#e4eaf7/);
         wrapper.handleConfigUpdate({

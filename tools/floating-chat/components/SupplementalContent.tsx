@@ -67,10 +67,10 @@ const SupplementalContent = ({
   if (!ads.length) return null;
 
   const controlColor =
-    values?.ad_label_color ||
+    values?.chat_ad_label_color ||
     (dark ? GOVISIT_DARK_PALETTE.mutedText : '#596576');
   const background =
-    values?.ad_background_color ||
+    values?.chat_ad_background_color ||
     (dark ? GOVISIT_DARK_PALETTE.surface : '#fff');
   const tint = tinycolor(background);
   const tintColor = tint.isValid()
@@ -81,7 +81,7 @@ const SupplementalContent = ({
   const shade = (alpha: number) =>
     tinycolor(tintColor).setAlpha(alpha).toRgbString();
   const overlay =
-    values?.ad_background_image_overlay_gradient ||
+    values?.chat_ad_background_image_overlay_gradient ||
     `linear-gradient(${direction === 'rtl' ? '270deg' : '90deg'}, ${shade(
       0.94
     )} 0%, ${shade(0.84)} 65%, ${shade(0.45)} 100%)`;
@@ -98,7 +98,7 @@ const SupplementalContent = ({
       sx={{
         flexShrink: 0,
         bg:
-          values?.ads_background_color ||
+          values?.chat_ads_background_color ||
           contactBackground ||
           (dark ? GOVISIT_DARK_PALETTE.background : '#f1f4f5'),
         px: 3,
@@ -139,14 +139,14 @@ const SupplementalContent = ({
                   transition: reducedMotion
                     ? 'none'
                     : 'opacity 0.35s ease, filter 0.15s ease',
-                  color: values?.ad_text_color || 'text',
+                  color: values?.chat_ad_text_color || 'text',
                   bg: background,
-                  backgroundImage: values?.ad_background_gradient,
+                  backgroundImage: values?.chat_ad_background_gradient,
                   textDecoration: 'none',
                   p: 2,
                   border: '1px solid',
                   borderColor:
-                    values?.ad_border_color ||
+                    values?.chat_ad_border_color ||
                     (dark ? GOVISIT_DARK_PALETTE.primary : '#dbe3e9'),
                   borderRadius: 8,
                   display: 'flex',
@@ -158,7 +158,7 @@ const SupplementalContent = ({
                   gap: 2,
                   minWidth: 0,
                   '&:hover': {
-                    color: values?.ad_text_color || 'text',
+                    color: values?.chat_ad_text_color || 'text',
                     filter: dark ? 'brightness(1.035)' : 'brightness(0.985)',
                   },
                   '&:focus-visible': {

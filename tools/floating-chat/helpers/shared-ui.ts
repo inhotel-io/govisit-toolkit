@@ -86,19 +86,27 @@ export function applySharedAppearance(
     ...resolved
   } = uiConfig.resolve(configured, locale, mode, undefined, languageSelected);
   const values = resolved as UIValues;
-  // A configured language map with no translation for the guest's chosen
-  // language uses the corresponding localized UI default, when one exists.
-  // Scalar text remains a deliberately language-independent override.
-  if (languageSelected) {
-    for (const key of Object.keys(catalog.en)) {
-      const raw = configured[key];
-      if (
-        raw &&
-        typeof raw === 'object' &&
-        !uiConfig.localized(raw, locale, locale)
-      )
-        values[key] = template(key, locale);
-    }
+  // Brand texts use the same defaults on initial render and guest language
+  // changes. Other labels retain their existing localized fallback on a
+  // manual language change. Scalar text and the und locale stay independent
+  // of the selected language.
+  const brandTextDefaults: Record<string, string> = {
+    chat_header_title_text: '{organization_name}',
+    chat_header_subtitle_text: '{assistant_role}',
+    chat_input_message_placeholder_text: template(
+      'chat_input_message_placeholder_text',
+      locale
+    ),
+  };
+  for (const key of Object.keys(catalog.en)) {
+    if (!languageSelected && !brandTextDefaults[key]) continue;
+    const raw = configured[key];
+    if (
+      raw &&
+      typeof raw === 'object' &&
+      !uiConfig.localized(raw, locale, locale)
+    )
+      values[key] = brandTextDefaults[key] || template(key, locale);
   }
   if (
     !languageSelected &&
@@ -128,19 +136,26 @@ export function applySharedAppearance(
     languageSelected,
   };
   const display = (key: string, existing?: string) => {
-    if (values[key])
-      return uiText(
+    if (values[key]) {
+      const formatted = uiText(
         ui,
         key,
         existing ?? template(key, locale) ?? '',
         variables
       );
+      // A pure identity template may be empty before the agent card loads.
+      if (
+        formatted ||
+        !/^\{(?:assistant_name|assistant_role|organization_name)\}$/.test(values[key])
+      )
+        return formatted;
+    }
     if (
       languageSelected &&
       template(key, locale) &&
       (existing === undefined ||
         Object.values(catalog).some((messages) => messages[key] === existing) ||
-        (key === 'input_message_placeholder_text' &&
+        (key === 'chat_input_message_placeholder_text' &&
           legacyTextKeys.includes(key)))
     )
       return template(key, locale);
@@ -163,10 +178,10 @@ export function applySharedAppearance(
   return {
     ...base,
     ui,
-    accentColor: values.accent_color || base.accentColor,
+    accentColor: values.chat_accent_color || base.accentColor,
     header: base.header && {
-      title: display('header_title_text', base.header.title),
-      subtitle: display('header_subtitle_text', base.header.subtitle),
+      title: display('chat_header_title_text', base.header.title),
+      subtitle: display('chat_header_subtitle_text', base.header.subtitle),
     },
     greeting:
       base.greeting || (base.source === 'settings' && values.greeting_text)
@@ -174,20 +189,20 @@ export function applySharedAppearance(
         : null,
     composer: base.composer && {
       placeholder: display(
-        'input_message_placeholder_text',
+        'chat_input_message_placeholder_text',
         base.composer.placeholder
       ),
     },
     messages: {
       ...base.messages,
       assistantBubbleColor:
-        values.assistant_message_background_color ||
+        values.chat_assistant_message_background_color ||
         (mode === 'dark' &&
         base.messages.assistantBubbleColor.toLowerCase() === '#f5f5f5'
           ? GOVISIT_DARK_PALETTE.surface
           : base.messages.assistantBubbleColor),
       guestBubbleColor:
-        values.user_message_background_color || base.messages.guestBubbleColor,
+        values.chat_user_message_background_color || base.messages.guestBubbleColor,
     },
     contact: contact && {
       ...contact,

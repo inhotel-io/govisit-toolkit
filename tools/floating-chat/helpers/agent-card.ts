@@ -32,6 +32,8 @@ export type AgentCard = {
   name: string | null;
   personName?: string;
   role?: string;
+  roleText?: string | Record<string, string>;
+  greetingText?: string | Record<string, string>;
   organization?: string;
   bio?: string;
   backgroundImageUrl?: string;
@@ -197,6 +199,14 @@ export function parseAgentCard(
     identity.role || identity.position || identity.jobTitle,
     TEXT_MAX
   );
+  const roleText = uiConfig.sanitize(
+    {chat_header_subtitle_text: identity.role_text},
+    false
+  ).chat_header_subtitle_text;
+  const greetingText = uiConfig.sanitize(
+    {greeting_text: identity.greeting_text},
+    false
+  ).greeting_text;
   const organization =
     text(
       isRecord(identity.organization)
@@ -232,6 +242,8 @@ export function parseAgentCard(
     name: text(card.name, TEXT_MAX),
     ...(personName ? {personName} : {}),
     ...(role ? {role} : {}),
+    ...(roleText ? {roleText} : {}),
+    ...(greetingText ? {greetingText} : {}),
     ...(organization ? {organization} : {}),
     ...(bio ? {bio} : {}),
     ...(backgroundImageUrl ? {backgroundImageUrl} : {}),

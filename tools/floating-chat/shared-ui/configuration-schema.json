@@ -27,7 +27,7 @@
       "description": "Setup message when no usable agent card is available.",
       "fallback": "Localized catalog (English: Provide a valid agent card URL.)."
     },
-    "agent_card_required_background_color": {
+    "chat_agent_card_required_background_color": {
       "type": "color",
       "component": "Agent",
       "description": "Background of the setup guidance shown when no usable agent card is available.",
@@ -68,34 +68,34 @@
       "type": "code",
       "component": "Branding",
       "aliases": ["branding_profile"],
-      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Only visual settings are applied; explicit website settings take precedence.",
+      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence.",
       "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
     },
-    "header_title_text": {
+    "chat_header_title_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Chat title",
+      "description": "Localized chat title, configurable in a brand profile. Supports {organization_name}.",
       "aliases": ["title"],
       "fallback": "Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback."
     },
-    "header_subtitle_text": {
+    "chat_header_subtitle_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Chat subtitle",
+      "description": "Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}.",
       "aliases": ["subtitle"],
       "fallback": "Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback."
     },
     "greeting_text": {
       "type": "texts",
       "component": "Greeting",
-      "description": "Opening message",
+      "description": "Localized opening message from the assistant. Configurable in the agent card or assistant configuration.",
       "aliases": ["greeting"],
-      "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback."
+      "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback."
     },
-    "input_message_placeholder_text": {
+    "chat_input_message_placeholder_text": {
       "type": "texts",
       "component": "Composer",
-      "description": "Message input placeholder",
+      "description": "Localized message input placeholder, configurable in a brand profile.",
       "aliases": [
         "input_message_placeholder",
         "newMessagePlaceholder",
@@ -287,150 +287,150 @@
       "description": "Provider attribution prefix",
       "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by)."
     },
-    "accent_color": {
+    "chat_accent_color": {
       "type": "color",
       "component": "Chat",
       "description": "Shared accent",
       "aliases": ["primaryColor", "primary_color"],
       "fallback": "Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A."
     },
-    "header_logo_image_url": {
+    "chat_header_logo_image_url": {
       "type": "themed_url",
       "component": "Header",
       "description": "Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants.",
       "fallback": "No logo."
     },
-    "header_text_color": {
+    "chat_header_text_color": {
       "type": "color",
       "component": "Header",
       "description": "Header foreground",
       "aliases": ["header_color", "title_color"],
       "fallback": "Existing theme foreground (white header text in the default theme. Subtitle uses translucent white)."
     },
-    "header_background_color": {
+    "chat_header_background_color": {
       "type": "color",
       "component": "Header",
       "description": "Header background",
       "aliases": ["title_background_color"],
       "fallback": "The accent color."
     },
-    "header_icon_hover_background_color": {
+    "chat_header_icon_hover_background_color": {
       "type": "color",
       "component": "Header",
       "description": "Header icon hover fill",
       "aliases": ["header_icon_hover_color"],
       "fallback": "rgba(255, 255, 255, 0.15)."
     },
-    "body_background_color": {
+    "chat_body_background_color": {
       "type": "color",
       "component": "Chat",
       "description": "Chat content background",
       "fallback": "Light #FFFFFF. Dark #111627."
     },
-    "body_text_color": {
+    "chat_body_text_color": {
       "type": "color",
       "component": "Chat",
       "description": "Chat foreground",
       "fallback": "Light #141414. Dark #F0F0F0."
     },
-    "selection_background_color": {
+    "chat_selection_background_color": {
       "type": "color",
       "component": "Chat",
       "description": "Background color of highlighted text.",
       "fallback": "Host page selection background when configured, otherwise the browser default."
     },
-    "selection_text_color": {
+    "chat_selection_text_color": {
       "type": "color",
       "component": "Chat",
       "description": "Foreground color of highlighted text.",
       "fallback": "Host page selection foreground when configured, otherwise the browser default."
     },
-    "branding_text_color": {
+    "chat_branding_text_color": {
       "type": "color",
       "component": "Branding",
       "description": "Attribution text color",
       "aliases": ["branding_color"],
       "fallback": "Light rgba(0, 0, 0, 0.45). Dark #BFC8E4."
     },
-    "assistant_message_background_color": {
+    "chat_assistant_message_background_color": {
       "type": "color",
       "component": "Messages",
       "description": "Assistant bubble background",
       "aliases": ["assistant_message_bg_color"],
       "fallback": "Existing profile bubble color. Default light #F5F5F5, dark #232F52."
     },
-    "assistant_message_text_color": {
+    "chat_assistant_message_text_color": {
       "type": "color",
       "component": "Messages",
       "description": "Assistant bubble foreground",
       "aliases": ["assistant_message_color"],
       "fallback": "Contrast-based foreground for the assistant bubble."
     },
-    "user_message_background_color": {
+    "chat_user_message_background_color": {
       "type": "color",
       "component": "Messages",
       "description": "Guest bubble background",
       "aliases": ["user_message_bg_color"],
       "fallback": "Existing profile bubble color, otherwise accent color."
     },
-    "user_message_text_color": {
+    "chat_user_message_text_color": {
       "type": "color",
       "component": "Messages",
       "description": "Guest bubble foreground",
       "aliases": ["user_message_color"],
       "fallback": "Contrast-based foreground for the guest bubble."
     },
-    "input_background_color": {
+    "chat_input_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Message input and contact form field background. The contact form may override it separately.",
       "aliases": ["input_color"],
       "fallback": "Existing transparent message input over the composer background."
     },
-    "input_text_color": {
+    "chat_input_text_color": {
       "type": "color",
       "component": "Composer",
       "description": "Message input and contact form field text color.",
       "fallback": "Light black. Dark theme text color."
     },
-    "input_message_placeholder_color": {
+    "chat_input_message_placeholder_color": {
       "type": "color",
       "component": "Composer",
       "description": "Message input and contact form placeholder color.",
       "fallback": "Browser/theme placeholder color."
     },
-    "send_button_background_color": {
+    "chat_send_button_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Send button fill in the conversation and contact form.",
       "fallback": "Accent color."
     },
-    "send_button_hover_background_color": {
+    "chat_send_button_hover_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Send button hover fill in the conversation and contact form.",
       "aliases": ["send_hover_background_color"],
       "fallback": "Lightened accent color from the theme."
     },
-    "send_button_icon_color": {
+    "chat_send_button_icon_color": {
       "type": "color",
       "component": "Composer",
       "description": "Send button icon foreground",
       "fallback": "White (#FFFFFF)."
     },
-    "input_border_color": {
+    "chat_input_border_color": {
       "type": "color",
       "component": "Composer",
       "description": "Input border color",
       "fallback": "No input border unless a border width is configured. Then currentColor."
     },
-    "launcher_background_color": {
+    "chat_launcher_background_color": {
       "type": "color",
       "component": "Launcher",
       "description": "Automatic launcher fill",
       "fallback": "Accent color."
     },
-    "launcher_icon_color": {
+    "chat_launcher_icon_color": {
       "type": "color",
       "component": "Launcher",
       "description": "Automatic launcher foreground",
@@ -443,13 +443,13 @@
       "options": ["basic", "flexible"],
       "fallback": "Omit to preserve the existing automatic launcher and its legacy customization."
     },
-    "launcher_size": {
+    "chat_launcher_size": {
       "type": "dimension",
       "component": "Launcher",
       "description": "Launcher width and height in pixels (32 to 88 px).",
       "fallback": "60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set."
     },
-    "launcher_closed_icon": {
+    "chat_launcher_closed_icon": {
       "type": "option",
       "component": "Launcher",
       "description": "Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar.",
@@ -465,174 +465,174 @@
       ],
       "fallback": "Keep the image in the HTML launcher."
     },
-    "launcher_closed_image_url": {
+    "chat_launcher_closed_image_url": {
       "type": "url",
       "component": "Launcher",
       "description": "Custom Flexible launcher image URL.",
       "fallback": "Use the image in the HTML launcher."
     },
-    "launcher_open_icon": {
+    "chat_launcher_open_icon": {
       "type": "option",
       "component": "Launcher",
       "description": "Visual treatment of the Flexible launcher image when chat is open.",
       "options": ["close", "same", "mask"],
       "fallback": "Keep the closed image."
     },
-    "launcher_border_radius": {
+    "chat_launcher_border_radius": {
       "type": "dimension",
       "component": "Launcher",
       "description": "Flexible launcher image corner radius.",
       "fallback": "Keep the radius from the HTML launcher."
     },
-    "launcher_label_source": {
+    "chat_launcher_label_source": {
       "type": "option",
       "component": "Launcher",
       "description": "Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant.",
       "options": ["none", "name", "role", "custom"],
       "fallback": "Keep the label in the HTML launcher."
     },
-    "launcher_label_text": {
+    "chat_launcher_label_text": {
       "type": "texts",
       "component": "Launcher",
       "description": "Localized custom label for a Flexible launcher.",
       "fallback": "Keep the label in the HTML launcher."
     },
-    "header_background_gradient": {
+    "chat_header_background_gradient": {
       "type": "gradient",
       "component": "Header",
       "description": "Gradient overlay on the solid background color.",
       "fallback": "None. Use the solid background color."
     },
-    "body_background_gradient": {
+    "chat_body_background_gradient": {
       "type": "gradient",
       "component": "Chat",
       "description": "Gradient overlay on the solid body background for the conversation and contact form.",
       "fallback": "None. Use the solid background color."
     },
-    "body_watermark_image_url": {
+    "chat_body_watermark_image_url": {
       "type": "themed_url",
       "component": "Chat",
       "description": "Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants.",
       "fallback": "No watermark."
     },
-    "body_watermark_opacity": {
+    "chat_body_watermark_opacity": {
       "type": "opacity",
       "component": "Chat",
       "description": "Watermark opacity from 0 to 1. Supports light and dark values.",
       "fallback": "0.08."
     },
-    "body_watermark_width": {
+    "chat_body_watermark_width": {
       "type": "dimension",
       "component": "Chat",
       "description": "Maximum watermark width within the body area, preserving the original image aspect ratio.",
       "fallback": "52% of the body width."
     },
-    "body_watermark_height": {
+    "chat_body_watermark_height": {
       "type": "dimension",
       "component": "Chat",
       "description": "Maximum watermark height within the body area, preserving the original image aspect ratio.",
       "fallback": "72% of the body height."
     },
-    "body_watermark_position": {
+    "chat_body_watermark_position": {
       "type": "option",
       "component": "Chat",
       "description": "Position of the watermark within the body area.",
       "options": ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"],
       "fallback": "center."
     },
-    "assistant_message_background_gradient": {
+    "chat_assistant_message_background_gradient": {
       "type": "gradient",
       "component": "Messages",
       "description": "Gradient overlay on the solid background color.",
       "fallback": "None. Use the solid background color."
     },
-    "user_message_background_gradient": {
+    "chat_user_message_background_gradient": {
       "type": "gradient",
       "component": "Messages",
       "description": "Gradient overlay on the solid background color.",
       "fallback": "None. Use the solid background color."
     },
-    "launcher_background_gradient": {
+    "chat_launcher_background_gradient": {
       "type": "gradient",
       "component": "Launcher",
       "description": "Gradient overlay on the solid launcher background in Basic and Flexible mode.",
       "fallback": "None. Use the solid background color."
     },
-    "send_button_background_gradient": {
+    "chat_send_button_background_gradient": {
       "type": "gradient",
       "component": "Composer",
       "description": "Gradient overlay on the solid background color.",
       "fallback": "None. Use the solid background color."
     },
-    "header_title_font_size": {
+    "chat_header_title_font_size": {
       "type": "dimension",
       "component": "Header",
       "description": "Title text size",
       "aliases": ["title_font_size"],
       "fallback": "Existing heading size (theme/CSS and responsive layout)."
     },
-    "message_font_size": {
+    "chat_message_font_size": {
       "type": "dimension",
       "component": "Messages",
       "description": "Message text size",
       "fallback": "16px."
     },
-    "input_font_size": {
+    "chat_input_font_size": {
       "type": "dimension",
       "component": "Composer",
       "description": "Message input and contact form field text size.",
       "fallback": "Existing theme textarea size."
     },
-    "message_border_radius": {
+    "chat_message_border_radius": {
       "type": "dimension",
       "component": "Messages",
       "description": "Message bubble corner radius",
       "fallback": "16px (assistant bubble tail keeps its original shape)."
     },
-    "input_border_radius": {
+    "chat_input_border_radius": {
       "type": "dimension",
       "component": "Composer",
       "description": "Message input and contact form field corner radius.",
       "fallback": "Existing textarea radius (theme/browser default)."
     },
-    "input_border_width": {
+    "chat_input_border_width": {
       "type": "dimension",
       "component": "Composer",
       "description": "Message input and contact form field border width.",
-      "fallback": "No border. Specifying only input_border_color enables a 1px border."
+      "fallback": "No border. Specifying only chat_input_border_color enables a 1px border."
     },
-    "header_padding": {
+    "chat_header_padding": {
       "type": "dimension",
       "component": "Header",
       "description": "Header inner spacing",
       "fallback": "16px top. 12px/16px bottom depending on availability. 20px horizontal."
     },
-    "message_padding": {
+    "chat_message_padding": {
       "type": "dimension",
       "component": "Messages",
       "description": "Message inner spacing",
       "fallback": "8px vertical and 14px horizontal."
     },
-    "window_border_radius": {
+    "chat_window_border_radius": {
       "type": "dimension",
       "component": "Chat",
       "description": "Window corner radius",
       "fallback": "16px for the floating window."
     },
-    "font_family": {
+    "chat_font_family": {
       "type": "font_family",
       "component": "Chat",
       "description": "Base UI font family.",
       "fallback": "Existing system sans-serif stack."
     },
-    "header_title_font_weight": {
+    "chat_header_title_font_weight": {
       "type": "font_weight",
       "component": "Header",
       "description": "Header title weight",
       "aliases": ["title_font_weight"],
       "fallback": "Existing heading weight (600)."
     },
-    "window_box_shadow": {
+    "chat_window_box_shadow": {
       "type": "shadow",
       "component": "Chat",
       "description": "Outer window shadow.",
@@ -675,25 +675,25 @@
       ],
       "fallback": "Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization."
     },
-    "contact_form_input_background_color": {
+    "chat_contact_form_input_background_color": {
       "type": "color",
       "component": "ContactForm",
       "description": "Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values.",
-      "fallback": "Shared input_background_color when set, otherwise the existing contact form colors."
+      "fallback": "Shared chat_input_background_color when set, otherwise the existing contact form colors."
     },
-    "contact_form_discard_button_background_color": {
+    "chat_contact_form_discard_button_background_color": {
       "type": "color",
       "component": "ContactForm",
       "description": "Background color of the contact form discard/back button. Supports light and dark variants.",
       "fallback": "Existing theme muted button color."
     },
-    "contact_background_color": {
+    "chat_contact_background_color": {
       "type": "color",
       "component": "Contact",
       "description": "Shared background for the contact line and the adjacent ads area.",
       "fallback": "Light #EFEFEF. Dark muted theme color."
     },
-    "composer_background_color": {
+    "chat_composer_background_color": {
       "type": "color",
       "component": "Composer",
       "description": "Background of the message composer area.",
@@ -721,43 +721,43 @@
       "fallback": "Empty list. No ads are displayed.",
       "aliases": ["third_party_offers"]
     },
-    "ads_background_color": {
+    "chat_ads_background_color": {
       "type": "color",
       "component": "Ads",
       "description": "Background of the ads area, independently of the message composer and contact area.",
       "fallback": "Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627."
     },
-    "ad_background_color": {
+    "chat_ad_background_color": {
       "type": "color",
       "component": "Ads",
       "description": "Individual ad card background.",
       "fallback": "Light #FFFFFF. Dark #232F52."
     },
-    "ad_background_gradient": {
+    "chat_ad_background_gradient": {
       "type": "gradient",
       "component": "Ads",
       "description": "Optional individual ad card background gradient.",
       "fallback": "No gradient."
     },
-    "ad_background_image_overlay_gradient": {
+    "chat_ad_background_image_overlay_gradient": {
       "type": "gradient",
       "component": "Ads",
       "description": "Optional theme-specific gradient above the background image and below the ad text and badge.",
       "fallback": "A translucent gradient derived from the ad card background for text contrast."
     },
-    "ad_text_color": {
+    "chat_ad_text_color": {
       "type": "color",
       "component": "Ads",
       "description": "Ad text foreground.",
       "fallback": "Chat text color."
     },
-    "ad_label_color": {
+    "chat_ad_label_color": {
       "type": "color",
       "component": "Ads",
       "description": "Ad label foreground.",
       "fallback": "Light #596576. Dark #BFC8E4."
     },
-    "ad_border_color": {
+    "chat_ad_border_color": {
       "type": "color",
       "component": "Ads",
       "description": "Ad card border.",
@@ -787,29 +787,31 @@
       "description": "Accessible label for closing chat information and header button tooltip.",
       "fallback": "Localized catalog."
     },
-    "information_background_color": {
+    "chat_information_background_color": {
       "type": "color",
       "component": "Information",
       "description": "Information panel background.",
       "fallback": "Chat background color."
     },
-    "information_text_color": {
+    "chat_information_text_color": {
       "type": "color",
       "component": "Information",
       "description": "Information panel foreground.",
       "fallback": "Chat text color."
     },
-    "govisit_place_url": {
+    "about_place_url": {
       "type": "localized_url",
       "component": "Information",
-      "description": "Place page URL on GoVisit, optionally supplied per language as a BCP 47 map.",
-      "fallback": "No GoVisit link if omitted."
+      "aliases": ["govisit_place_url"],
+      "description": "Optional link to a page with more information about the place, supplied as a URL or a BCP 47 language map.",
+      "fallback": "The information panel omits the place link when no URL is configured."
     },
-    "govisit_place_link_text": {
+    "about_place_label": {
       "type": "texts",
       "component": "Information",
-      "description": "Localized GoVisit place link label.",
-      "fallback": "Localized catalog."
+      "aliases": ["govisit_place_link_text"],
+      "description": "Visible label for the place information link. Accepts a string or localized text map.",
+      "fallback": "Localized catalog (English: View place). Legacy GoVisit link settings retain their previous localized label."
     },
     "supported_locales": {
       "type": "locales",
@@ -818,19 +820,19 @@
       "max_items": 8,
       "fallback": "The detected page language, English, website hreflang languages, and the place country's official and common languages, filtered to the built-in translation catalog and capped at eight. A single available language hides the selector."
     },
-    "language_selector_background_color": {
+    "chat_language_selector_background_color": {
       "type": "color",
       "component": "Language",
       "description": "Language pull-down panel background.",
       "fallback": "Information panel background, then chat body background."
     },
-    "language_selector_text_color": {
+    "chat_language_selector_text_color": {
       "type": "color",
       "component": "Language",
       "description": "Language pull-down panel foreground.",
       "fallback": "Information panel text color, then chat body text color."
     },
-    "language_selector_hover_background_color": {
+    "chat_language_selector_hover_background_color": {
       "type": "color",
       "component": "Language",
       "description": "Background of a language option on pointer hover.",

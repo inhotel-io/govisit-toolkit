@@ -19,17 +19,17 @@ in `window.FloatingChatWindow.config` before the script loads.
     config: {
       agent_card_url: 'https://agent.example/.well-known/agent-card.json',
       color_scheme: 'system',
-      header_background_color: {light: '#465EA4', dark: '#1f2937'},
-      header_background_gradient: {
+      chat_header_background_color: {light: '#465EA4', dark: '#1f2937'},
+      chat_header_background_gradient: {
         light: 'linear-gradient(90deg, #465EA4, #7E91C8)',
         dark: 'linear-gradient(90deg, #1f2937, #334155)',
       },
-      header_text_color: '#ffffff',
+      chat_header_text_color: '#ffffff',
       greeting_text: {
         en: 'Hello! How can I help?',
         cs: 'Dobrý den! Jak vám mohu pomoci?',
       },
-      input_message_placeholder_text: {
+      chat_input_message_placeholder_text: {
         en: 'Ask a question…',
         cs: 'Položte dotaz…',
       },
@@ -47,7 +47,7 @@ available to control which blocks the widget renders.
 ## Centrally managed brand profiles
 
 A brand profile lets a GoVisit installation keep its website code concise while
-reusing centrally managed visual settings. Choose the connected assistant with
+reusing centrally managed visual settings and interface text. Choose the connected assistant with
 its agent card URL and the product brand with a profile code:
 
 ```html
@@ -63,7 +63,7 @@ its agent card URL and the product brand with a profile code:
 Set `brand_profile` in `window.FloatingChatWindow.config` to select the same
 profile in JSON-based installations. The public profile is loaded from GoVisit
 and supplies shared visual settings including theme colors, gradients,
-typography, images and launcher styling. Explicit website settings can override
+typography, images, launcher styling and localized product text. Explicit website settings can override
 individual values. See the [brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
 and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
 
@@ -83,7 +83,7 @@ The same property is accepted in an A2A card's Floating Chat appearance
 extension or in the legacy `appearance` object supplied by a page.
 
 The effective order is built-in settings, assistant appearance settings, the
-shared visual settings from the selected brand profile, explicit website
+shared visual settings and product text from the selected brand profile, explicit website
 configuration, and overrides for the selected agent. Theme and language maps
 merge keys so another theme or locale is preserved. The page's existing
 `appearance` graph continues to take precedence over an agent-provided graph.
@@ -97,10 +97,57 @@ configured `locale`, else `<html lang>`, a self-referencing `hreflang` link,
 the browser language, and finally English. If a configured translation is
 missing, it tries less-specific language tags, then English. Untranslated
 built-in UI messages use the shipped catalog for the requested language and
-fall back to English. The built-in catalog covers 36 languages (see
+fall back to English. The built-in catalog covers 37 languages (see
 [Chat information and language](#chat-information-and-language)), and custom
 language maps may supply any well-formed locale.
-Legacy plain strings are supported as language-independent text.
+Legacy plain strings are supported as language-independent text. A localized override of a language-independent
+brand text preserves the inherited value for other languages. The locale key
+`und` can explicitly represent a language-independent fallback in a map.
+
+### Brand profile and assistant text
+
+Every brand setting used by chat products uses the `chat_` namespace,
+including colors, gradients, typography, dimensions, images and localized
+interface text. Compatible chat products can reuse these settings while
+other product categories can define their own settings in the same profile.
+For example, `chat_header_background_color` controls chat headers independently
+of the headers in other interfaces. Floating Chat reads its own namespace
+from the hosted brand profile.
+
+The brand profile may centrally define the header and input copy using these
+same shared configuration codes. For example:
+
+```json
+{
+  "chat_header_title_text": "{organization_name}",
+  "chat_header_subtitle_text": "{assistant_role}",
+  "chat_input_message_placeholder_text": {
+    "en": "Ask a question…",
+    "cs": "Zeptejte se…"
+  }
+}
+```
+
+Both GoVisit profiles use the organization and assistant role templates, plus
+localized input placeholder text for all supported languages. The templates
+use identity metadata from the connected agent; a custom brand may instead
+provide its own locale-keyed heading and subtitle. When a localized brand
+title, subtitle or message placeholder has no value for the active locale
+and no `und` fallback, the title and subtitle use the identity templates and
+the placeholder uses the built-in translation, on initial load and after a
+guest switches languages. Supported standard
+assistant roles use the built-in translations. Custom roles can supply a
+localized `role_text` map in the agent card's identity metadata.
+
+The opening message `greeting_text` belongs to the assistant configuration
+and is excluded from brand profiles. Agents can publish it in the existing
+Floating Chat appearance extension's `params.configuration`. GoVisit/inHotel
+agent cards can also provide it in the inHotel metadata extension's
+`params.greeting_text`. For Basic and Flexible installations, when an
+assistant has no configured greeting, Floating Chat reads the card's greeting
+or uses its localized generic welcome. Explicit deployment and selected-agent
+configuration can still override the greeting.
+
 
 The controls, form, delivery states, timestamps and accessibility labels use
 the resolved locale. The chat sends that locale as A2A request metadata to
@@ -131,14 +178,14 @@ resolved before crossing into the iframe. Background gradients are a separate
 property on supported UI elements and overlay the solid fallback color. Message
 bubble foreground contrast is inferred for hex, RGB, HSL and named colors. For
 advanced CSS color formats such as `oklch()` or `color(display-p3 ...)`, specify
-`assistant_message_text_color` and `user_message_text_color` explicitly to ensure
+`chat_assistant_message_text_color` and `chat_user_message_text_color` explicitly to ensure
 sufficient contrast.
 Dimensions use non-negative CSS lengths, typography uses typed font family
 and weight values, and the window supports a radius and box shadow. Unsafe URL
 functions, executable style content and invalid values are discarded. This
 is a typed style interface, with no arbitrary CSS injection.
 
-Text selection inside the chat follows the browser’s native selection styling and the host page’s general `::selection` colors when present. Use `selection_background_color` and `selection_text_color` for explicit theme-aware overrides in a brand profile, assistant appearance profile or embed configuration.
+Text selection inside the chat follows the browser’s native selection styling and the host page’s general `::selection` colors when present. Use `chat_selection_background_color` and `chat_selection_text_color` for explicit theme-aware overrides in a brand profile, assistant appearance profile or embed configuration.
 
 ## Multiple agents
 
@@ -151,7 +198,7 @@ shared `configuration` overrides:
 ```json
 {
   "default_agent": "reservations",
-  "header_background_color": "#1f2937",
+  "chat_header_background_color": "#1f2937",
   "agents": [
     {
       "code": "concierge",
@@ -234,11 +281,11 @@ direct selection. A single ad has no selectors. Rotation pauses on hover
 and keyboard focus, resumes when neither is present, and is disabled for
 reduced-motion preferences.
 
-The `ads_background_color`, `ad_background_color`,
-`ad_background_gradient`, `ad_text_color`, `ad_label_color` and
-`ad_border_color` settings accept light/dark variants, as do the background, icon and
-badge image URLs. Each image can specify distinct light and dark URLs or a single URL for both themes. If only one theme URL is supplied, the other theme uses that image. A badge can contain call-to-action artwork; the entire card is the clickable link. Use `ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
-`composer_background_color`. The older `third_party_offers` and
+The `chat_ads_background_color`, `chat_ad_background_color`,
+`chat_ad_background_gradient`, `chat_ad_text_color`, `chat_ad_label_color` and
+`chat_ad_border_color` settings accept light/dark variants, as do the background, icon and
+badge image URLs. Each image can specify distinct light and dark URLs or a single URL for both themes. If only one theme URL is supplied, the other theme uses that image. A badge can contain call-to-action artwork; the entire card is the clickable link. Use `chat_ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `chat_contact_background_color` with the contact line, while the individual ad card keeps its own background. `chat_ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
+`chat_composer_background_color`. The older `third_party_offers` and
 `partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
 ```json
@@ -281,11 +328,16 @@ and terms are available.
 
 ## Chat information and language
 
-The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured and an optional link to the place on GoVisit. Set `govisit_place_url` to a URL or a map of localized place page URLs, and `govisit_place_link_text` to a localized label. The `information_background_color` and `information_text_color` settings accept light/dark variants.
+The information button in the header opens a compact panel with the active assistant’s name, avatar, role, organization, background image and biography from its agent card. Managed deployments can supply a localized `agents[].description_text` override. The panel includes profile branding, the privacy policy when configured, and an optional link to further information about the place.
 
-The language button opens a full-width pull-down panel with alphabetically ordered native language names and representative national flags. Set `supported_locales` to up to eight distinct two-letter BCP 47 primary language codes, for example `["en", "cs", "de", "fr", "es", "it", "pl", "ja"]`. Regional tags such as `en-US` remain valid for localized text maps and page-language detection, but the selector accepts only two-letter codes. If omitted, the widget automatically offers the detected page language, English, languages declared by the website through `hreflang`, and the official and common languages of the place’s country in their configured priority order. The automatic list includes only languages in the built-in translation catalog and is limited to eight. For an inHotel assistant, the place comes from the agent card’s country code or stable GERS place identifier. If the country cannot be determined, the detected page language, English and website language alternatives remain available. A single available language hides the control. The built-in catalog covers 36 languages (Amharic, Arabic, Basque, Catalan, Chinese, Czech, Dutch, English, Finnish, French, Galician, German, Greek, Hindi, Icelandic, Irish, Italian, Japanese, Korean, Luxembourgish, Māori, Oromo, Polish, Portuguese, Russian, Slovak, Somali, Spanish, Swedish, Thai, Tigrinya, Turkish, Ukrainian, Vietnamese, Welsh and Western Frisian). Additional two-letter languages may be enabled using localized configuration; missing text falls back to the English catalog. Selecting a language updates the interface, including standard UI headings, form labels, placeholders, tooltips, feedback controls, launcher labels and notices, as well as the localized GoVisit link and the locale sent with subsequent agent messages, without clearing the conversation. When a configured label map lacks the selected language, the widget uses its localized UI default if one exists. Customer-written text such as greetings, ad copy and assistant descriptions should supply translations for all enabled languages. To localize the starter questions, provide `suggestion_texts` as an array of localized strings or language maps; it overrides the examples in the active agent card. Starter questions lacking a translation in a manually selected language are omitted. Actual conversation messages retain their original text.
+- `about_place_label` is the visible link label, for example `"View on GoVisit"` or `"Visit our website"`.
+- `about_place_url` is the destination page URL, which can be a single URL or a map keyed by language. A single configured URL remains the destination when a guest changes languages. Supply a localized map to choose a different link in each language.
 
-`language_selector_background_color`, `language_selector_text_color` and `language_selector_hover_background_color` accept light/dark variants. By default the panel inherits the information panel or chat colors, and hovering a row applies a subtle theme-matched tint. The selected language has no permanent background highlight.
+An explicit URL is required to display the place link. The agent card supplies assistant details independently. Existing integrations can still use the aliases `govisit_place_link_text` and `govisit_place_url`. The `chat_information_background_color` and `chat_information_text_color` settings accept light/dark variants.
+
+The language button opens a full-width pull-down panel with alphabetically ordered native language names and representative national flags. Set `supported_locales` to up to eight distinct two-letter BCP 47 primary language codes, for example `["en", "cs", "de", "fr", "es", "it", "pl", "ja"]`. Regional tags such as `en-US` remain valid for localized text maps and page-language detection, but the selector accepts only two-letter codes. If omitted, the widget automatically offers the detected page language, English, languages declared by the website through `hreflang`, and the official and common languages of the place’s country in their configured priority order. The automatic list includes only languages in the built-in translation catalog and is limited to eight. For an inHotel assistant, the place comes from the agent card’s country code or stable GERS place identifier. If the country cannot be determined, the detected page language, English and website language alternatives remain available. A single available language hides the control. The built-in catalog covers 37 languages (Amharic, Arabic, Basque, Catalan, Chinese, Czech, Dutch, English, Finnish, French, Galician, German, Greek, Hindi, Icelandic, Irish, Italian, Japanese, Korean, Luxembourgish, Maltese, Māori, Oromo, Polish, Portuguese, Russian, Slovak, Somali, Spanish, Swedish, Thai, Tigrinya, Turkish, Ukrainian, Vietnamese, Welsh and Western Frisian). Additional two-letter languages may be enabled using localized configuration; missing text falls back to the English catalog. Selecting a language updates the interface, including standard UI headings, form labels, placeholders, tooltips, feedback controls, launcher labels and notices, as well as configured localized place links and the locale sent with subsequent agent messages, without clearing the conversation. When a configured label map lacks the selected language, the widget uses its localized UI default if one exists. Customer-written text such as greetings, ad copy and assistant descriptions should supply translations for all enabled languages. To localize the starter questions, provide `suggestion_texts` as an array of localized strings or language maps; it overrides the examples in the active agent card. Starter questions lacking a translation in a manually selected language are omitted. Actual conversation messages retain their original text.
+
+`chat_language_selector_background_color`, `chat_language_selector_text_color` and `chat_language_selector_hover_background_color` accept light/dark variants. By default the panel inherits the information panel or chat colors, and hovering a row applies a subtle theme-matched tint. The selected language has no permanent background highlight.
 
 On screens up to 480 CSS pixels wide, and compact touch-screen landscape layouts,
 the open widget fills the viewport and the header close button returns to the

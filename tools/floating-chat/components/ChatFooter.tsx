@@ -31,9 +31,9 @@ const ChatFooter = ({
   const messageInput = React.useRef(null);
   const values = ui?.values;
   const hasInputBorder = !!(
-    values?.input_border_width || values?.input_border_color
+    values?.chat_input_border_width || values?.chat_input_border_color
   );
-  const inputBorderWidth = values?.input_border_width || '1px';
+  const inputBorderWidth = values?.chat_input_border_width || '1px';
 
   const hasValidEmail = email && email.length > 5 && email.indexOf('@') !== -1;
   const isComposerDisabled =
@@ -92,30 +92,30 @@ const ChatFooter = ({
                 fontFamily: 'body',
                 color: ui?.mode === 'dark' ? 'text' : 'black',
                 ...uiStyle(values, {
-                  input_text_color: 'color',
-                  input_background_color: 'backgroundColor',
-                  input_font_size: 'fontSize',
-                  input_border_color: 'borderColor',
-                  input_border_width: 'borderWidth',
-                  input_border_radius: 'borderRadius',
+                  chat_input_text_color: 'color',
+                  chat_input_background_color: 'backgroundColor',
+                  chat_input_font_size: 'fontSize',
+                  chat_input_border_color: 'borderColor',
+                  chat_input_border_width: 'borderWidth',
+                  chat_input_border_radius: 'borderRadius',
                 }),
                 ...(hasInputBorder
                   ? {
                       borderStyle: 'solid',
                       borderWidth: inputBorderWidth,
-                      borderColor: values.input_border_color || 'currentColor',
+                      borderColor: values.chat_input_border_color || 'currentColor',
                       '&:hover, &:focus, &:active': {
                         borderStyle: 'solid',
                         borderWidth: inputBorderWidth,
                         borderColor:
-                          values.input_border_color || 'currentColor',
+                          values.chat_input_border_color || 'currentColor',
                       },
                     }
                   : {}),
-                ...(values?.input_message_placeholder_color
+                ...(values?.chat_input_message_placeholder_color
                   ? {
                       '&::placeholder': {
-                        color: values.input_message_placeholder_color,
+                        color: values.chat_input_message_placeholder_color,
                       },
                     }
                   : {}),
@@ -152,14 +152,14 @@ const ChatFooter = ({
                 width: '36px',
                 padding: 0,
                 ...uiStyle(values, {
-                  send_button_background_color: 'backgroundColor',
-                  send_button_background_gradient: 'backgroundImage',
+                  chat_send_button_background_color: 'backgroundColor',
+                  chat_send_button_background_gradient: 'backgroundImage',
                 }),
-                ...(values?.send_button_hover_background_color
+                ...(values?.chat_send_button_hover_background_color
                   ? {
                       '&:hover': {
                         backgroundColor:
-                          values.send_button_hover_background_color,
+                          values.chat_send_button_hover_background_color,
                         backgroundImage: 'none',
                       },
                     }
@@ -174,7 +174,7 @@ const ChatFooter = ({
               <SendIcon
                 width={16}
                 height={16}
-                fill={values?.send_button_icon_color || '#fff'}
+                fill={values?.chat_send_button_icon_color || '#fff'}
               />
             </Button>
           </Flex>

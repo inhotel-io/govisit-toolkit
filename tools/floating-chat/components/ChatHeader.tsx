@@ -81,6 +81,7 @@ const defaultRegions: Record<string, string> = {
   om: 'ET',
   so: 'SO',
   ti: 'ET',
+  mt: 'MT',
 };
 const nativeLanguageNames: Record<string, string> = {
   ar: 'العربية',
@@ -119,6 +120,7 @@ const nativeLanguageNames: Record<string, string> = {
   om: 'Afaan Oromoo',
   so: 'Soomaali',
   ti: 'ትግርኛ',
+  mt: 'Malti',
 };
 const languageOption = (language: string) => {
   let label = nativeLanguageNames[language] || language;
@@ -172,10 +174,10 @@ const ChatHeader = ({
 }: Props) => {
   const values = ui?.values;
   const headerStyle = uiStyle(values, {
-    header_background_color: 'backgroundColor',
-    header_background_gradient: 'backgroundImage',
+    chat_header_background_color: 'backgroundColor',
+    chat_header_background_gradient: 'backgroundImage',
   });
-  const headerText = values?.header_text_color;
+  const headerText = values?.chat_header_text_color;
   const hasLanguages = locales.length > 1 && !!onSelectLocale;
   const buttonStyle = {
     border: 0,
@@ -192,7 +194,7 @@ const ChatHeader = ({
     transition: 'background-color 0.2s',
     flexShrink: 0,
     '&:hover, &:focus-visible, &[aria-expanded="true"]': {
-      bg: values?.header_icon_hover_background_color || 'rgba(255,255,255,.22)',
+      bg: values?.chat_header_icon_hover_background_color || 'rgba(255,255,255,.22)',
     },
     '&:focus-visible': {
       outline: '2px solid currentColor',
@@ -201,16 +203,16 @@ const ChatHeader = ({
   };
   const count = Number(hasLanguages) + Number(!!information) + Number(canClose);
   const languageBackground =
-    values?.language_selector_background_color ||
-    values?.information_background_color ||
+    values?.chat_language_selector_background_color ||
+    values?.chat_information_background_color ||
     'background';
   const languageColor =
-    values?.language_selector_text_color ||
-    values?.information_text_color ||
-    values?.body_text_color;
+    values?.chat_language_selector_text_color ||
+    values?.chat_information_text_color ||
+    values?.chat_body_text_color;
   const tint = tinycolor(languageColor);
   const languageHover =
-    values?.language_selector_hover_background_color ||
+    values?.chat_language_selector_hover_background_color ||
     (tint.isValid()
       ? tint.setAlpha(0.08).toRgbString()
       : ui?.mode === 'dark'
@@ -238,7 +240,7 @@ const ChatHeader = ({
         pb={header ? (showAgentAvailability ? 12 : 16) : 0}
         px={20}
         sx={{
-          ...uiStyle(values, {header_padding: 'padding'}),
+          ...uiStyle(values, {chat_header_padding: 'padding'}),
           minHeight: count ? '48px' : undefined,
         }}
       >
@@ -297,10 +299,10 @@ const ChatHeader = ({
         </Flex>
         {header && (
           <Flex sx={{alignItems: 'flex-start', gap: '8px'}}>
-            {values?.header_logo_image_url && (
+            {values?.chat_header_logo_image_url && (
               <Image
                 data-component="HeaderLogo"
-                src={values.header_logo_image_url}
+                src={values.chat_header_logo_image_url}
                 alt=""
                 sx={{
                   width: '32px',
@@ -326,8 +328,8 @@ const ChatHeader = ({
                       }
                     : {}),
                   ...uiStyle(values, {
-                    header_title_font_size: 'fontSize',
-                    header_title_font_weight: 'fontWeight',
+                    chat_header_title_font_size: 'fontSize',
+                    chat_header_title_font_weight: 'fontWeight',
                   }),
                 }}
               >
@@ -373,11 +375,11 @@ const ChatHeader = ({
             bg:
               panel === 'language'
                 ? languageBackground
-                : values?.information_background_color || 'background',
+                : values?.chat_information_background_color || 'background',
             color:
               panel === 'language'
                 ? languageColor || 'text'
-                : values?.information_text_color || 'text',
+                : values?.chat_information_text_color || 'text',
             borderRadius: '0 0 14px 14px',
             boxShadow: '0 9px 20px rgba(0,0,0,.17)',
             p: 3,

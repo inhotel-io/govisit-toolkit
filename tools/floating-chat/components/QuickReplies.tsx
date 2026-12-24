@@ -28,12 +28,12 @@ const QuickReplies = ({
   }
   const colors = {
     ...uiStyle(ui?.values, {
-      message_border_radius: 'borderRadius',
-      message_font_size: 'fontSize',
-      message_padding: 'padding',
+      chat_message_border_radius: 'borderRadius',
+      chat_message_font_size: 'fontSize',
+      chat_message_padding: 'padding',
     }),
     backgroundColor: 'transparent',
-    color: ui?.values.body_text_color || 'text',
+    color: ui?.values.chat_body_text_color || 'text',
     border: '1px solid',
     borderColor: guestBubbleColor || 'primary',
   };
