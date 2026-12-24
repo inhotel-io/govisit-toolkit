@@ -81,6 +81,7 @@ const defaultRegions: Record<string, string> = {
   om: 'ET',
   so: 'SO',
   ti: 'ET',
+  mt: 'MT',
 };
 const nativeLanguageNames: Record<string, string> = {
   ar: 'العربية',
@@ -119,6 +120,7 @@ const nativeLanguageNames: Record<string, string> = {
   om: 'Afaan Oromoo',
   so: 'Soomaali',
   ti: 'ትግርኛ',
+  mt: 'Malti',
 };
 const languageOption = (language: string) => {
   let label = nativeLanguageNames[language] || language;
@@ -219,7 +221,9 @@ const ChatHeader = ({
   const languageLabel = uiText(ui, 'language_selector_text', 'Change language');
   const informationLabel = uiText(
     ui,
-    panel === 'information' ? 'close_information_text' : 'open_information_text',
+    panel === 'information'
+      ? 'close_information_text'
+      : 'open_information_text',
     panel === 'information' ? 'Hide chat information' : 'Show chat information'
   );
   const closeLabel = uiText(ui, 'close_chat_text', 'Close chat widget');
@@ -252,7 +256,12 @@ const ChatHeader = ({
           }}
         >
           {hasLanguages && (
-            <Tippy content={languageLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+            <Tippy
+              content={languageLabel}
+              placement="bottom"
+              delay={[350, 0]}
+              aria={{content: null, expanded: false}}
+            >
               <Button
                 variant="unstyled"
                 type="button"
@@ -267,7 +276,12 @@ const ChatHeader = ({
             </Tippy>
           )}
           {information && (
-            <Tippy content={informationLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+            <Tippy
+              content={informationLabel}
+              placement="bottom"
+              delay={[350, 0]}
+              aria={{content: null, expanded: false}}
+            >
               <Button
                 variant="unstyled"
                 type="button"
@@ -282,7 +296,12 @@ const ChatHeader = ({
             </Tippy>
           )}
           {canClose && (
-            <Tippy content={closeLabel} placement="bottom" delay={[350, 0]} aria={{content: null, expanded: false}}>
+            <Tippy
+              content={closeLabel}
+              placement="bottom"
+              delay={[350, 0]}
+              aria={{content: null, expanded: false}}
+            >
               <Button
                 variant="unstyled"
                 type="button"
@@ -333,7 +352,9 @@ const ChatHeader = ({
               >
                 {header.title}
               </Heading>
-              <Text sx={{color: headerText || 'offset'}}>{header.subtitle}</Text>
+              <Text sx={{color: headerText || 'offset'}}>
+                {header.subtitle}
+              </Text>
             </Box>
           </Flex>
         )}

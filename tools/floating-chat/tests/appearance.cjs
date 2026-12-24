@@ -4590,6 +4590,8 @@ test('automatic languages include website and prioritized country locales only w
     ['en', ['am', 'om', 'so', 'ti', 'aa'], ['en', 'am', 'om', 'so', 'ti']],
     ['en', ['es', 'ca', 'eu', 'gl', 'oc'], ['en', 'es', 'ca', 'eu', 'gl']],
     ['en', ['en', 'mi'], ['en', 'mi']],
+    ['en', ['mt', 'en'], ['en', 'mt']],
+    ['mt', ['mt', 'en'], ['mt', 'en']],
   ]) assert.deepEqual(uiConfig.runtimeLocales(page, undefined, [], country), expected);
 
   assert.deepEqual(
@@ -4750,7 +4752,7 @@ test('bundled language translations cover every UI label and preserve template v
       );
     }
   }
-  assert.equal(Object.keys(catalog).length, 36);
+  assert.equal(Object.keys(catalog).length, 37);
 });
 
 test('the language pull-down inherits panel colors and supports themed overrides', () => {
@@ -4860,7 +4862,7 @@ test('the language menu always shows native language names in a stable alphabeti
     el: 'Ελληνικά', th: 'ไทย', vi: 'Tiếng Việt', sv: 'Svenska', fi: 'Suomi',
     cy: 'Cymraeg', is: 'Íslenska', lb: 'Lëtzebuergesch', ca: 'Català', eu: 'Euskara',
     gl: 'Galego', ga: 'Gaeilge', fy: 'Frysk', mi: 'Māori', am: 'አማርኛ',
-    om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ',
+    om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ', mt: 'Malti',
   };
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));
