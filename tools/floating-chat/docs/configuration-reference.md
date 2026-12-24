@@ -48,7 +48,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Only visual settings are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
+| `brand_profile` | `code` | Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence. | Existing assistant appearance and website settings when no public brand profile is selected or available. | `branding_profile` |
 | `branding_text` | `texts` | Provider attribution prefix | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by). | — |
 | `branding_text_color` | `color` | Attribution text color | Light rgba(0, 0, 0, 0.45). Dark #BFC8E4. | `branding_color` |
 
@@ -56,8 +56,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `header_title_text` | `texts` | Chat title | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `title` |
-| `header_subtitle_text` | `texts` | Chat subtitle | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
+| `header_title_text` | `texts` | Localized chat title, configurable in a brand profile. Supports {organization_name}. | Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback. | `title` |
+| `header_subtitle_text` | `texts` | Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}. | Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback. | `subtitle` |
 | `agent_available_text` | `texts` | Available status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!). | `agentAvailableText` |
 | `agent_unavailable_text` | `texts` | Unavailable status | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.). | `agentUnavailableText` |
 | `close_chat_text` | `texts` | Accessible close control name and header button tooltip. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget). | — |
@@ -74,13 +74,13 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `greeting_text` | `texts` | Opening message | Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback. | `greeting` |
+| `greeting_text` | `texts` | Localized opening message from the assistant. Configurable in the agent card or assistant configuration. | Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback. | `greeting` |
 
 ## Composer
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
-| `input_message_placeholder_text` | `texts` | Message input placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
+| `input_message_placeholder_text` | `texts` | Localized message input placeholder, configurable in a brand profile. | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...). | `input_message_placeholder`, `newMessagePlaceholder`, `new_message_placeholder` |
 | `email_input_placeholder_text` | `texts` | Guest email placeholder | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email). | `emailInputPlaceholder` |
 | `send_message_button_text` | `texts` | Accessible send button name | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message). | — |
 | `input_background_color` | `color` | Message input and contact form field background. The contact form may override it separately. | Existing transparent message input over the composer background. | `input_color` |

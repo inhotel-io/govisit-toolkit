@@ -4304,6 +4304,19 @@ test('the branded body and header are shared by conversation and contact form', 
   }
 });
 
+test('brand profiles accept localized product text and exclude agent greetings', () => {
+  const profile = {
+    header_title_text: '{organization_name}',
+    header_subtitle_text: '{assistant_role}',
+    input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
+  };
+  const settings = uiConfig.brandingSettings({...profile, greeting_text: 'Welcome'});
+  assert.deepEqual(settings, profile);
+  const appearance = applySharedAppearance(withForm(), settings, 'en', 'light');
+  assert.equal(appearance.header.title, withForm().header.title);
+  assert.equal(appearance.header.subtitle, withForm().header.subtitle);
+});
+
 test('ad dot selectors appear only for multiple ads, capped at five', () => {
   const ads = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
     code: 'offer_' + number,

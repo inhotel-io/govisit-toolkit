@@ -47,7 +47,7 @@ available to control which blocks the widget renders.
 ## Centrally managed brand profiles
 
 A brand profile lets a GoVisit installation keep its website code concise while
-reusing centrally managed visual settings. Choose the connected assistant with
+reusing centrally managed visual settings and interface text. Choose the connected assistant with
 its agent card URL and the product brand with a profile code:
 
 ```html
@@ -63,7 +63,7 @@ its agent card URL and the product brand with a profile code:
 Set `brand_profile` in `window.FloatingChatWindow.config` to select the same
 profile in JSON-based installations. The public profile is loaded from GoVisit
 and supplies shared visual settings including theme colors, gradients,
-typography, images and launcher styling. Explicit website settings can override
+typography, images, launcher styling and localized product text. Explicit website settings can override
 individual values. See the [brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
 and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
 
@@ -83,7 +83,7 @@ The same property is accepted in an A2A card's Floating Chat appearance
 extension or in the legacy `appearance` object supplied by a page.
 
 The effective order is built-in settings, assistant appearance settings, the
-shared visual settings from the selected brand profile, explicit website
+shared visual settings and product text from the selected brand profile, explicit website
 configuration, and overrides for the selected agent. Theme and language maps
 merge keys so another theme or locale is preserved. The page's existing
 `appearance` graph continues to take precedence over an agent-provided graph.
@@ -101,6 +101,39 @@ fall back to English. The built-in catalog covers 37 languages (see
 [Chat information and language](#chat-information-and-language)), and custom
 language maps may supply any well-formed locale.
 Legacy plain strings are supported as language-independent text.
+
+### Brand profile and assistant text
+
+The brand profile may centrally define the header and input copy using these
+same shared configuration codes. For example:
+
+```json
+{
+  "header_title_text": "{organization_name}",
+  "header_subtitle_text": "{assistant_role}",
+  "input_message_placeholder_text": {
+    "en": "Ask a question…",
+    "cs": "Zeptejte se…"
+  }
+}
+```
+
+Both GoVisit profiles use the organization and assistant role templates, plus
+localized input placeholder text for all supported languages. The templates
+use identity metadata from the connected agent; a custom brand may instead
+provide its own locale-keyed heading and subtitle. Supported standard
+assistant roles use the built-in translations. Custom roles can supply a
+localized `role_text` map in the agent card's identity metadata.
+
+The opening message `greeting_text` belongs to the assistant configuration
+and is excluded from brand profiles. Agents can publish it in the existing
+Floating Chat appearance extension's `params.configuration`. GoVisit/inHotel
+agent cards can also provide it in the inHotel metadata extension's
+`params.greeting_text`. For Basic and Flexible installations, when an
+assistant has no configured greeting, Floating Chat reads the card's greeting
+or uses its localized generic welcome. Explicit deployment and selected-agent
+configuration can still override the greeting.
+
 
 The controls, form, delivery states, timestamps and accessibility labels use
 the resolved locale. The chat sends that locale as A2A request metadata to

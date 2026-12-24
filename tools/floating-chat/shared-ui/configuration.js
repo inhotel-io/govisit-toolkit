@@ -408,7 +408,7 @@ function createUIConfig(schema, catalog) {
   function brandingSettings(raw) {
     const configuration = sanitize(raw, false);
     const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow', 'opacity', 'themed_url'];
-    const visualOptions = ['launcher_closed_icon', 'launcher_closed_image_url', 'launcher_open_icon', 'launcher_label_source', 'launcher_label_text', 'body_watermark_position'];
+    const visualOptions = ['launcher_closed_icon', 'launcher_closed_image_url', 'launcher_open_icon', 'launcher_label_source', 'launcher_label_text', 'body_watermark_position', 'header_title_text', 'header_subtitle_text', 'input_message_placeholder_text'];
     const settings = Object.fromEntries(Object.entries(configuration).filter(([key]) =>
       visualTypes.includes(properties[key].type) || visualOptions.includes(key)
     ));

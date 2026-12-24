@@ -624,21 +624,24 @@ class Wrapper extends React.Component<Props, State> {
     }
     const mode =
       this.state.sharedMode || uiConfig.mode(shared.color_scheme, false, null);
+    const localeUI = {values: {}, locale: language, mode};
+    const role = card?.role;
+    const roleKey = /^(admin|administrative|administration)( assistant)?$/i.test(
+      role || ''
+    )
+      ? 'default_admin_role_text'
+      : /^(reservation|reservations)( assistant)?$/i.test(role || '')
+      ? 'default_reservations_role_text'
+      : undefined;
+    const localizedRole =
+      uiConfig.localized(card?.roleText, language, language) ||
+      (roleKey ? uiText(localeUI, roleKey, role) : role) ||
+      uiConfig.localized(card?.roleText, language);
     if (this.usesNewLauncher()) {
       // New installations show the business and the assistant’s role. The
       // explicit embed and shared configuration still take precedence.
       if (shared.suggestion_texts === undefined) shared.suggestion_texts = [];
       if (card) {
-        const localeUI = {values: {}, locale: language, mode};
-        const role = card.role;
-        const roleKey = /^(admin|administrative|administration)( assistant)?$/i.test(
-          role || ''
-        )
-          ? 'default_admin_role_text'
-          : /^(reservation|reservations)( assistant)?$/i.test(role || '')
-          ? 'default_reservations_role_text'
-          : undefined;
-        const localizedRole = roleKey ? uiText(localeUI, roleKey, role) : role;
         if (
           baseAppearance.header &&
           !this.state.embed &&
@@ -652,6 +655,7 @@ class Wrapper extends React.Component<Props, State> {
         if (!baseAppearance.greeting) {
           const greeting =
             config.greeting ||
+            uiConfig.localized(card.greetingText, language) ||
             uiText(
               localeUI,
               'default_agent_greeting_text',
@@ -659,7 +663,8 @@ class Wrapper extends React.Component<Props, State> {
             );
           baseAppearance.greeting = {text: greeting};
           if (shared.greeting_text === undefined)
-            shared.greeting_text = greeting;
+            shared.greeting_text =
+              config.greeting || card.greetingText || greeting;
         }
       }
     }
@@ -691,7 +696,7 @@ class Wrapper extends React.Component<Props, State> {
           uiConfig.localized(selected?.name_text, language) ||
           card?.name ||
           config.title,
-        role: uiConfig.localized(selected?.role_text, language) || card?.role,
+        role: uiConfig.localized(selected?.role_text, language) || localizedRole,
         organization:
           uiConfig.localized(selected?.organization_name_text, language) ||
           card?.organization,

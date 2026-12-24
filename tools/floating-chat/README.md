@@ -222,7 +222,7 @@ one DNS label (UUID profile IDs are supported).
 
 A brand profile defines the visual identity of the Floating Chat interface. Use
 its code to apply centrally managed colors, gradients, typography, images,
-launcher styling and other shared visual settings to your website. The connected
+launcher styling, localized interface text and other shared settings to your website. The connected
 assistant retains its own identity and behavior.
 
 For a Basic installation with the GoVisit demo brand profile:
@@ -239,7 +239,7 @@ For a Basic installation with the GoVisit demo brand profile:
 
 Use `brand_profile` in `window.FloatingChatWindow.config` for JSON-based
 installations. The launcher loads the public profile from GoVisit, and explicit
-website configuration can override its visual settings. To replace an inherited
+website configuration can override these settings. To replace an inherited
 header gradient with a solid color, set `header_background_gradient` to `none`
 alongside `header_background_color`. The same pattern applies to the other
 background gradients. The same profile code can be used with a Flexible launcher and other compatible products. See the

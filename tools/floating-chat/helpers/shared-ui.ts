@@ -128,13 +128,20 @@ export function applySharedAppearance(
     languageSelected,
   };
   const display = (key: string, existing?: string) => {
-    if (values[key])
-      return uiText(
+    if (values[key]) {
+      const formatted = uiText(
         ui,
         key,
         existing ?? template(key, locale) ?? '',
         variables
       );
+      // A pure identity template may be empty before the agent card loads.
+      if (
+        formatted ||
+        !/^\{(?:assistant_name|assistant_role|organization_name)\}$/.test(values[key])
+      )
+        return formatted;
+    }
     if (
       languageSelected &&
       template(key, locale) &&

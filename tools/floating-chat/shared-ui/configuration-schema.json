@@ -68,34 +68,34 @@
       "type": "code",
       "component": "Branding",
       "aliases": ["branding_profile"],
-      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Only visual settings are applied; explicit website settings take precedence.",
+      "description": "Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence.",
       "fallback": "Existing assistant appearance and website settings when no public brand profile is selected or available."
     },
     "header_title_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Chat title",
+      "description": "Localized chat title, configurable in a brand profile. Supports {organization_name}.",
       "aliases": ["title"],
       "fallback": "Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback."
     },
     "header_subtitle_text": {
       "type": "texts",
       "component": "Header",
-      "description": "Chat subtitle",
+      "description": "Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}.",
       "aliases": ["subtitle"],
       "fallback": "Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback."
     },
     "greeting_text": {
       "type": "texts",
       "component": "Greeting",
-      "description": "Opening message",
+      "description": "Localized opening message from the assistant. Configurable in the agent card or assistant configuration.",
       "aliases": ["greeting"],
-      "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use a localized welcome when an agent card is available and no greeting is configured. Legacy installations retain their original fallback."
+      "fallback": "Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback."
     },
     "input_message_placeholder_text": {
       "type": "texts",
       "component": "Composer",
-      "description": "Message input placeholder",
+      "description": "Localized message input placeholder, configurable in a brand profile.",
       "aliases": [
         "input_message_placeholder",
         "newMessagePlaceholder",
