@@ -248,6 +248,16 @@ test('a hosted brand supplies visual defaults before website overrides', async (
     chat_launcher_size: '64px', chat_launcher_closed_icon: 'avatar',
   });
   assert.deepEqual(uiConfig.overlay(brand, {chat_header_background_color: {light: '#ffffff'}}).chat_header_background_color, {light: '#ffffff', dark: '#112233'});
+  const localizedTitle = uiConfig.overlay(
+    {chat_header_title_text: '{organization_name}'},
+    {chat_header_title_text: {en: 'Ask our team'}}
+  );
+  assert.deepEqual(localizedTitle.chat_header_title_text, {
+    und: '{organization_name}',
+    en: 'Ask our team',
+  });
+  assert.equal(uiConfig.resolve(localizedTitle, 'en', 'light').chat_header_title_text, 'Ask our team');
+  assert.equal(uiConfig.resolve(localizedTitle, 'cs', 'light', undefined, true).chat_header_title_text, '{organization_name}');
   assert.deepEqual(await uiConfig.fetchBrandProfile('invalid/path', () => {throw Error('unexpected request');}), {});
   assert.deepEqual(await uiConfig.fetchBrandProfile('missing', async () => ({ok: false})), {});
 });

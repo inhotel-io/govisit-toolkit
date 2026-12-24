@@ -181,6 +181,7 @@ function createUIConfig(schema, catalog) {
     if (!record(map)) return map;
     for (const tag of [
       ...languageCandidates(language),
+      'und',
       ...languageCandidates(fallback),
     ]) {
       if (own(map, tag)) return map[tag];
@@ -398,10 +399,16 @@ function createUIConfig(schema, catalog) {
     const result = {...base};
     for (const key of Object.keys(overrides)) {
       const value = overrides[key];
-      result[key] =
-        record(value) && record(result[key])
-          ? {...result[key], ...value}
-          : value;
+      const previous = result[key];
+      if (record(value) && record(previous))
+        result[key] = {...previous, ...value};
+      else if (
+        record(value) &&
+        typeof previous === 'string' &&
+        properties[key]?.type === 'texts'
+      )
+        result[key] = {und: previous, ...value};
+      else result[key] = value;
     }
     return result;
   };

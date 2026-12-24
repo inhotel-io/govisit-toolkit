@@ -100,7 +100,9 @@ built-in UI messages use the shipped catalog for the requested language and
 fall back to English. The built-in catalog covers 37 languages (see
 [Chat information and language](#chat-information-and-language)), and custom
 language maps may supply any well-formed locale.
-Legacy plain strings are supported as language-independent text.
+Legacy plain strings are supported as language-independent text. A localized override of a language-independent
+brand text preserves the inherited value for other languages. The locale key
+`und` can explicitly represent a language-independent fallback in a map.
 
 ### Brand profile and assistant text
 
