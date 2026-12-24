@@ -2141,8 +2141,8 @@ test('a missing or invalid card shows setup guidance without a conversation', as
         );
         assert.doesNotMatch(markup, /data-component="Composer"/);
         const themed = {
-          body_background_color: {light: '#e4eaf7', dark: '#111627'},
-          agent_card_required_background_color: {light: '#ffffff', dark: '#263656'},
+          chat_body_background_color: {light: '#e4eaf7', dark: '#111627'},
+          chat_agent_card_required_background_color: {light: '#ffffff', dark: '#263656'},
         };
         for (const [mode, color] of [['light', '#ffffff'], ['dark', '#263656']]) {
           wrapper.handleConfigUpdate({sharedConfiguration: themed, sharedMode: mode});
@@ -2151,7 +2151,7 @@ test('a missing or invalid card shows setup guidance without a conversation', as
           assert.match(styled, new RegExp(`background-color:${color}`));
         }
         wrapper.handleConfigUpdate({
-          sharedConfiguration: {body_background_color: '#e4eaf7'}, sharedMode: 'light',
+          sharedConfiguration: {chat_body_background_color: '#e4eaf7'}, sharedMode: 'light',
         });
         assert.match(html(chat(handed(wrapper), {isOpen: true})), /background-color:#e4eaf7/);
         wrapper.handleConfigUpdate({

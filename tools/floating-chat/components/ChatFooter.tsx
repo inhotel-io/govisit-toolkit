@@ -31,9 +31,9 @@ const ChatFooter = ({
   const messageInput = React.useRef(null);
   const values = ui?.values;
   const hasInputBorder = !!(
-    values?.input_border_width || values?.input_border_color
+    values?.chat_input_border_width || values?.chat_input_border_color
   );
-  const inputBorderWidth = values?.input_border_width || '1px';
+  const inputBorderWidth = values?.chat_input_border_width || '1px';
 
   const hasValidEmail = email && email.length > 5 && email.indexOf('@') !== -1;
   const isComposerDisabled =
@@ -92,23 +92,23 @@ const ChatFooter = ({
                 fontFamily: 'body',
                 color: ui?.mode === 'dark' ? 'text' : 'black',
                 ...uiStyle(values, {
-                  input_text_color: 'color',
-                  input_background_color: 'backgroundColor',
-                  input_font_size: 'fontSize',
-                  input_border_color: 'borderColor',
-                  input_border_width: 'borderWidth',
-                  input_border_radius: 'borderRadius',
+                  chat_input_text_color: 'color',
+                  chat_input_background_color: 'backgroundColor',
+                  chat_input_font_size: 'fontSize',
+                  chat_input_border_color: 'borderColor',
+                  chat_input_border_width: 'borderWidth',
+                  chat_input_border_radius: 'borderRadius',
                 }),
                 ...(hasInputBorder
                   ? {
                       borderStyle: 'solid',
                       borderWidth: inputBorderWidth,
-                      borderColor: values.input_border_color || 'currentColor',
+                      borderColor: values.chat_input_border_color || 'currentColor',
                       '&:hover, &:focus, &:active': {
                         borderStyle: 'solid',
                         borderWidth: inputBorderWidth,
                         borderColor:
-                          values.input_border_color || 'currentColor',
+                          values.chat_input_border_color || 'currentColor',
                       },
                     }
                   : {}),

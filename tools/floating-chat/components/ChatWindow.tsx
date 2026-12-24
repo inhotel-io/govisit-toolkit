@@ -1290,7 +1290,7 @@ class ChatWindow extends React.Component<Props, State> {
     const ui = look.ui;
     const values = ui?.values;
     const locale = uiConfig.locale(this.props.locale) || 'en';
-    const watermarkPosition = values?.body_watermark_position || 'center';
+    const watermarkPosition = values?.chat_body_watermark_position || 'center';
     const watermarkVertical = watermarkPosition.startsWith('top')
       ? 'top'
       : watermarkPosition.startsWith('bottom') ? 'bottom' : 'center';
@@ -1336,7 +1336,7 @@ class ChatWindow extends React.Component<Props, State> {
         ? (status as string | null)
         : uiText(ui, status.key, status.fallback);
     const contactBackground =
-      values?.contact_background_color ||
+      values?.chat_contact_background_color ||
       (ui?.mode === 'dark' ? 'muted' : 'rgb(239, 239, 239)');
     const contactTint = tinycolor(contactBackground);
     const darkContactBackground = contactTint.isValid()
@@ -1405,12 +1405,12 @@ class ChatWindow extends React.Component<Props, State> {
         style={
           {
             ...uiStyle(values, {
-              font_family: 'fontFamily',
+              chat_font_family: 'fontFamily',
             }),
             colorScheme: ui?.mode || 'light',
             '--floating-chat-selection-background':
-              values?.selection_background_color,
-            '--floating-chat-selection-text': values?.selection_text_color,
+              values?.chat_selection_background_color,
+            '--floating-chat-selection-text': values?.chat_selection_text_color,
           } as React.CSSProperties
         }
       >
@@ -1419,7 +1419,7 @@ class ChatWindow extends React.Component<Props, State> {
           className={isMobile ? 'Mobile' : ''}
           sx={{
             bg:
-              isFormOpen && ui?.mode !== 'dark' && !values?.body_background_color
+              isFormOpen && ui?.mode !== 'dark' && !values?.chat_body_background_color
                 ? 'rgb(239, 239, 239)'
                 : 'background',
             color: 'text',
@@ -1471,10 +1471,10 @@ class ChatWindow extends React.Component<Props, State> {
                 position: 'relative',
                 isolation: 'isolate',
                 overflow: 'hidden',
-                ...uiStyle(values, {body_background_gradient: 'backgroundImage'}),
+                ...uiStyle(values, {chat_body_background_gradient: 'backgroundImage'}),
               }}
             >
-              {values?.body_watermark_image_url && (
+              {values?.chat_body_watermark_image_url && (
                 <Box
                   aria-hidden="true"
                   sx={{
@@ -1494,18 +1494,18 @@ class ChatWindow extends React.Component<Props, State> {
                 >
                   <Image
                     data-component="BodyWatermark"
-                    src={values.body_watermark_image_url}
+                    src={values.chat_body_watermark_image_url}
                     alt=""
                     sx={{
                       objectFit: 'contain',
                       objectPosition: `${watermarkHorizontal} ${watermarkVertical}`,
-                      width: values.body_watermark_width || '52%',
-                      height: values.body_watermark_height || '72%',
+                      width: values.chat_body_watermark_width || '52%',
+                      height: values.chat_body_watermark_height || '72%',
                       maxWidth: '100%',
                       maxHeight: '100%',
                       minWidth: 0,
                       minHeight: 0,
-                      opacity: values.body_watermark_opacity ?? '0.08',
+                      opacity: values.chat_body_watermark_opacity ?? '0.08',
                     }}
                   />
                 </Box>
@@ -1522,7 +1522,7 @@ class ChatWindow extends React.Component<Props, State> {
                       textAlign: 'center',
                       borderRadius: 12,
                       p: 3,
-                      bg: values?.agent_card_required_background_color || values?.body_background_color || 'muted',
+                      bg: values?.chat_agent_card_required_background_color || values?.chat_body_background_color || 'muted',
                       border: '1px solid',
                       borderColor: 'color-mix(in srgb, currentColor 10%, transparent)',
                     }}

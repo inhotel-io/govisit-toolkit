@@ -170,7 +170,7 @@ export function applySharedAppearance(
   return {
     ...base,
     ui,
-    accentColor: values.accent_color || base.accentColor,
+    accentColor: values.chat_accent_color || base.accentColor,
     header: base.header && {
       title: display('chat_header_title_text', base.header.title),
       subtitle: display('chat_header_subtitle_text', base.header.subtitle),

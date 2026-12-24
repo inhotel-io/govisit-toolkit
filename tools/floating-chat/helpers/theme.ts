@@ -37,7 +37,7 @@ export const getThemeConfig = (settings: ThemeSettings) => {
     ? baseColor
     : tinycolor(dark ? GOVISIT_DARK_PALETTE.primary : GOVISIT_BLUE_600);
   const overrides = {
-    primary: settings.ui?.values.accent_color || base.toString(),
+    primary: settings.ui?.values.chat_accent_color || base.toString(),
     light: base.lighten().toString(),
     dark: base.darken().toString(),
   };
@@ -49,10 +49,10 @@ export const getThemeConfig = (settings: ThemeSettings) => {
     space: [0, 4, 8, 16, 32, 64, 128, 256, 512],
     fonts: {
       body:
-        values.font_family ||
+        values.chat_font_family ||
         '-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Oxygen","Ubuntu","Cantarell","Fira Sans","Droid Sans","Helvetica Neue",sans-serif;',
       heading:
-        values.font_family ||
+        values.chat_font_family ||
         '-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Oxygen","Ubuntu","Cantarell","Fira Sans","Droid Sans","Helvetica Neue",sans-serif;',
       monospace: '"Roboto Mono", monospace',
     },
@@ -68,10 +68,10 @@ export const getThemeConfig = (settings: ThemeSettings) => {
     },
     colors: {
       text:
-        values.body_text_color ||
+        values.chat_body_text_color ||
         (dark ? GOVISIT_DARK_PALETTE.text : '#141414'),
       background:
-        values.body_background_color ||
+        values.chat_body_background_color ||
         (dark ? GOVISIT_DARK_PALETTE.background : '#fff'),
       primary: overrides.primary,
       darker: overrides.dark,

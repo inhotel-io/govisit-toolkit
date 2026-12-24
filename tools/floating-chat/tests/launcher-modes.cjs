@@ -137,7 +137,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     open: false,
     values: {
       chat_launcher_open_icon: 'close',
-      launcher_background_gradient: 'linear-gradient(145deg, #465ea4, #232f52)',
+      chat_launcher_background_gradient: 'linear-gradient(145deg, #465ea4, #232f52)',
       chat_launcher_label_source: 'custom',
       chat_launcher_label_text: 'Ask us',
     },
@@ -167,7 +167,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
   state.ready = true;
   controller.sync();
   assert.equal(links[0].getAttribute('aria-expanded'), 'false');
-  assert.equal(image.style.backgroundImage, state.values.launcher_background_gradient);
+  assert.equal(image.style.backgroundImage, state.values.chat_launcher_background_gradient);
   assert.equal(click(null), false);
   assert.equal(click(ordinary), false);
   assert.equal(ordinary.getAttribute('aria-expanded'), null);
@@ -231,9 +231,12 @@ test('a hosted brand supplies visual defaults before website overrides', async (
   const brand = await uiConfig.fetchBrandProfile('govisit_demo', async (url, options) => {
     calls.push({url, credentials: options.credentials});
     return {ok: true, json: async () => ({code: 'govisit_demo', configuration: {
-      header_background_color: {light: '#334455', dark: '#112233'},
-      launcher_size: '64px',
+      chat_header_background_color: {light: '#334455', dark: '#112233'},
+      chat_launcher_size: '64px',
       chat_launcher_closed_icon: 'avatar',
+      map_header_background_color: '#cc0000',
+      header_background_color: '#cc0000',
+      primaryColor: '#cc0000',
       agent_card_url: 'https://other.example/card.json',
       greeting_text: 'A different greeting',
       analytics_tracking_enabled: true,
@@ -241,10 +244,10 @@ test('a hosted brand supplies visual defaults before website overrides', async (
   });
   assert.deepEqual(calls, [{url: 'https://govisit.ai/api/brand-profiles/govisit_demo', credentials: 'omit'}]);
   assert.deepEqual(brand, {
-    header_background_color: {light: '#334455', dark: '#112233'},
-    launcher_size: '64px', chat_launcher_closed_icon: 'avatar',
+    chat_header_background_color: {light: '#334455', dark: '#112233'},
+    chat_launcher_size: '64px', chat_launcher_closed_icon: 'avatar',
   });
-  assert.deepEqual(uiConfig.overlay(brand, {header_background_color: {light: '#ffffff'}}).header_background_color, {light: '#ffffff', dark: '#112233'});
+  assert.deepEqual(uiConfig.overlay(brand, {chat_header_background_color: {light: '#ffffff'}}).chat_header_background_color, {light: '#ffffff', dark: '#112233'});
   assert.deepEqual(await uiConfig.fetchBrandProfile('invalid/path', () => {throw Error('unexpected request');}), {});
   assert.deepEqual(await uiConfig.fetchBrandProfile('missing', async () => ({ok: false})), {});
 });
@@ -257,14 +260,14 @@ test('the real bundled launcher accepts both brand profile attribute spellings a
     const timer = setTimeout(() => reject(Error('launcher did not render')), 1000);
     vm.runInNewContext(bootstrap, {
       URL, AbortController, setTimeout, clearTimeout, ACCOUNT_ID: -1, ND: '', OD: '', Zq: {}, qs: {},
-      window: {FloatingChatWindow: {config: {agent_card_url: 'https://example.test/card.json', header_title_font_size: '24px', ...config}}, fetch: async () => ({ok: true, json: async () => ({code: 'govisit_demo', configuration: {header_title_font_size: '22px', header_background_color: '#334455'}})})},
+      window: {FloatingChatWindow: {config: {agent_card_url: 'https://example.test/card.json', chat_header_title_font_size: '24px', ...config}}, fetch: async () => ({ok: true, json: async () => ({code: 'govisit_demo', configuration: {chat_header_title_font_size: '22px', chat_header_background_color: '#334455'}})})},
       document: {currentScript: {getAttribute: name => name === attribute ? 'govisit_demo' : null}, createElement: () => ({}), body: {appendChild() {}}, getElementById: () => ({})},
       za: () => ({d: {render: value => {clearTimeout(timer); resolve(value);}}}),
       Q: {d: {createElement: (_, value) => value}},
     });
   });
-  assert.equal(props.sharedConfig.header_title_font_size, '24px');
-  assert.equal(props.sharedConfig.header_background_color, '#334455');
+  assert.equal(props.sharedConfig.chat_header_title_font_size, '24px');
+  assert.equal(props.sharedConfig.chat_header_background_color, '#334455');
   }
   assert.equal(uiConfig.sanitize({brand_profile: 'new', branding_profile: 'old'}).brand_profile, 'new');
 });
@@ -286,10 +289,10 @@ test('place-specific default brand profile codes resolve without relaxing other 
         ok: true,
         json: async () => ({
           code: profile,
-          configuration: {header_background_color: '#334455'},
+          configuration: {chat_header_background_color: '#334455'},
         }),
       };
     }),
-    {header_background_color: '#334455'}
+    {chat_header_background_color: '#334455'}
   );
 });

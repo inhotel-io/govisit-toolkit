@@ -44,11 +44,11 @@ const ContactForm = ({
     bg: 'white',
     borderWidth: '2px',
     ...uiStyle(values, {
-      input_border_radius: 'borderRadius',
-      input_border_width: 'borderWidth',
-      input_font_size: 'fontSize',
+      chat_input_border_radius: 'borderRadius',
+      chat_input_border_width: 'borderWidth',
+      chat_input_font_size: 'fontSize',
     }),
-    ...(values?.input_border_color && !values.input_border_width
+    ...(values?.chat_input_border_color && !values.chat_input_border_width
       ? {borderWidth: '1px'}
       : {}),
     ...(values?.chat_input_message_placeholder_color
@@ -57,21 +57,21 @@ const ContactForm = ({
   };
   const fieldColors = {
     ...uiStyle(values, {
-      input_background_color: 'backgroundColor',
-      input_text_color: 'color',
+      chat_input_background_color: 'backgroundColor',
+      chat_input_text_color: 'color',
     }),
-    ...(values?.contact_form_input_background_color
-      ? {backgroundColor: values.contact_form_input_background_color}
+    ...(values?.chat_contact_form_input_background_color
+      ? {backgroundColor: values.chat_contact_form_input_background_color}
       : {}),
   };
   const borderColor = (missing: boolean) =>
-    missing ? 'red' : values?.input_border_color || 'transparent';
+    missing ? 'red' : values?.chat_input_border_color || 'transparent';
 
   return (
     <Box
       as="form"
       data-component="ContactForm"
-      style={{'--floating-chat-contact-focus-color': values?.accent_color} as React.CSSProperties}
+      style={{'--floating-chat-contact-focus-color': values?.chat_accent_color} as React.CSSProperties}
       // The form is sent by the button under it, never by the browser: a form
       // with one single-line field would be submitted on Enter, to the chat's
       // own address with what the guest wrote in it.
@@ -88,8 +88,8 @@ const ContactForm = ({
         mb={3}
         sx={{
           fontFamily: 'body',
-          color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
-          fontWeight: values?.body_text_color ? 500 : 400,
+          color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
+          fontWeight: values?.chat_body_text_color ? 500 : 400,
           fontSize: '18px',
         }}
       >

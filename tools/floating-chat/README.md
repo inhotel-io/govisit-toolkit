@@ -155,8 +155,8 @@ takes precedence. Existing embeds that omit the mode retain their current
 automatic launcher behavior, including legacy customization.
 
 - **Basic** creates a standard round launcher in the bottom-right corner.
-  Set `launcher_background_color` to a solid hexadecimal color and
-  `launcher_size` to a pixel size between 32 and 88 to customize the button.
+  Set `chat_launcher_background_color` to a solid hexadecimal color and
+  `chat_launcher_size` to a pixel size between 32 and 88 to customize the button.
 - **Flexible** opens the chat from one or more HTML links on the page. Each
   link needs a real `href` and either `data-floating-chat-trigger` or, for a
   GoVisit place link, the query parameter `launch=floating-chat`. Use both
@@ -240,9 +240,9 @@ For a Basic installation with the GoVisit demo brand profile:
 Use `brand_profile` in `window.FloatingChatWindow.config` for JSON-based
 installations. The launcher loads the public profile from GoVisit, and explicit
 website configuration can override these settings. To replace an inherited
-header gradient with a solid color, set `header_background_gradient` to `none`
-alongside `header_background_color`. The same pattern applies to the other
-background gradients. The same profile code can be used with a Flexible launcher and other compatible products. See the
+header gradient with a solid color, set `chat_header_background_gradient` to `none`
+alongside `chat_header_background_color`. The same pattern applies to the other
+background gradients. The same profile code can be used with a Flexible launcher and other compatible chat products. The profile may also hold settings for other product categories; Floating Chat reads its `chat_` namespace. See the
 [GoVisit brand profile guide](https://govisit.ai/en/docs/products/key-concepts/brand-profile)
 and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-chat/installation).
 

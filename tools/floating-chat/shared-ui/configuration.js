@@ -115,7 +115,7 @@ function createUIConfig(schema, catalog) {
       delete configuration.privacy_policy_url;
     if (isLocalAddress(configuration.chat_launcher_closed_image_url))
       delete configuration.chat_launcher_closed_image_url;
-    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
       const asset = themedUrl(configuration[field], (address) =>
         address && !isLocalAddress(address) ? address : undefined
       );
@@ -406,13 +406,16 @@ function createUIConfig(schema, catalog) {
     return result;
   };
   function brandingSettings(raw) {
-    const configuration = sanitize(raw, false);
+    const chatSettings = record(raw)
+      ? Object.fromEntries(Object.entries(raw).filter(([key]) => key.startsWith('chat_')))
+      : {};
+    const configuration = sanitize(chatSettings, false);
     const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow', 'opacity', 'themed_url'];
-    const visualOptions = ['chat_launcher_closed_icon', 'chat_launcher_closed_image_url', 'chat_launcher_open_icon', 'chat_launcher_label_source', 'chat_launcher_label_text', 'body_watermark_position', 'chat_header_title_text', 'chat_header_subtitle_text', 'chat_input_message_placeholder_text'];
+    const visualOptions = ['chat_launcher_closed_icon', 'chat_launcher_closed_image_url', 'chat_launcher_open_icon', 'chat_launcher_label_source', 'chat_launcher_label_text', 'chat_body_watermark_position', 'chat_header_title_text', 'chat_header_subtitle_text', 'chat_input_message_placeholder_text'];
     const settings = Object.fromEntries(Object.entries(configuration).filter(([key]) =>
       visualTypes.includes(properties[key].type) || visualOptions.includes(key)
     ));
-    for (const field of ['header_logo_image_url', 'body_watermark_image_url']) {
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
       const asset = themedUrl(settings[field], (value) => {
         const address = url(value);
         return address && !isLocalHost(new URL(address).hostname) ? address : undefined;

@@ -509,9 +509,9 @@ class Wrapper extends React.Component<Props, State> {
       hostSelection: hasHostSelection
         ? uiConfig.sanitize(
             {
-              selection_background_color:
-                hostSelection.selection_background_color,
-              selection_text_color: hostSelection.selection_text_color,
+              chat_selection_background_color:
+                hostSelection.chat_selection_background_color,
+              chat_selection_text_color: hostSelection.chat_selection_text_color,
             },
             false
           )

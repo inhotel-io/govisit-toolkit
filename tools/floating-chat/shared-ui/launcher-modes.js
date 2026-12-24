@@ -173,14 +173,14 @@ function createLauncherModes() {
               ? closeImage
               : closed
           );
-          if (values.launcher_background_color)
-            image.style.backgroundColor = values.launcher_background_color;
-          if (values.launcher_background_gradient)
-            image.style.backgroundImage = values.launcher_background_gradient;
-          if (values.launcher_border_radius)
-            image.style.borderRadius = values.launcher_border_radius;
-          if (values.launcher_size)
-            image.style.width = image.style.height = size(values.launcher_size);
+          if (values.chat_launcher_background_color)
+            image.style.backgroundColor = values.chat_launcher_background_color;
+          if (values.chat_launcher_background_gradient)
+            image.style.backgroundImage = values.chat_launcher_background_gradient;
+          if (values.chat_launcher_border_radius)
+            image.style.borderRadius = values.chat_launcher_border_radius;
+          if (values.chat_launcher_size)
+            image.style.width = image.style.height = size(values.chat_launcher_size);
           if (values.chat_launcher_closed_icon === 'avatar' && state.avatar) {
             image.style.padding = '0';
             image.style.objectFit = 'cover';
@@ -192,8 +192,8 @@ function createLauncherModes() {
             image.style.padding = '14px';
             image.style.boxSizing = 'border-box';
             image.style.filter =
-              values.launcher_background_color === 'transparent' &&
-              (!values.launcher_background_gradient || values.launcher_background_gradient === 'none') &&
+              values.chat_launcher_background_color === 'transparent' &&
+              (!values.chat_launcher_background_gradient || values.chat_launcher_background_gradient === 'none') &&
               state.colorMode === 'light'
                 ? 'brightness(.3)'
                 : 'none';

@@ -33,7 +33,7 @@ const QuickReplies = ({
       chat_message_padding: 'padding',
     }),
     backgroundColor: 'transparent',
-    color: ui?.values.body_text_color || 'text',
+    color: ui?.values.chat_body_text_color || 'text',
     border: '1px solid',
     borderColor: guestBubbleColor || 'primary',
   };

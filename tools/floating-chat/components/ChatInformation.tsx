@@ -28,7 +28,7 @@ const ChatInformation = ({
   return (
     <Box
       data-component="ChatInformation"
-      sx={{color: values?.information_text_color || 'text'}}
+      sx={{color: values?.chat_information_text_color || 'text'}}
     >
       {details && (
         <Box>
@@ -119,7 +119,7 @@ const ChatInformation = ({
           mt: details ? 3 : 0,
           alignItems: 'center',
           textAlign: 'center',
-          color: values?.branding_text_color || 'inherit',
+          color: values?.chat_branding_text_color || 'inherit',
           fontSize: '13px',
         }}
       >
@@ -131,7 +131,7 @@ const ChatInformation = ({
             data-component="AboutPlaceLink"
             sx={{
               ...informationLinkStyle,
-              color: values?.information_text_color || 'text',
+              color: values?.chat_information_text_color || 'text',
               fontWeight: 600,
             }}
           >

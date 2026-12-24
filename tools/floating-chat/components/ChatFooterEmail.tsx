@@ -174,7 +174,7 @@ const ChatFooterEmail = ({
                     width: '36px',
                     padding: 0,
                     border: 0,
-                    bg: values?.contact_form_discard_button_background_color || 'mutedButton',
+                    bg: values?.chat_contact_form_discard_button_background_color || 'mutedButton',
                     color: 'text',
                     cursor: 'pointer',
                     transition: 'filter 0.2s',
@@ -190,7 +190,7 @@ const ChatFooterEmail = ({
                 <Box
                   sx={{
                     display: 'flex',
-                    color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
+                    color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
                     marginLeft: '8px',
                   }}
                 >
@@ -219,7 +219,7 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
+                      color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
@@ -230,7 +230,7 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: values?.body_text_color || 'rgba(148, 148, 156, 1.0)',
+                      color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
