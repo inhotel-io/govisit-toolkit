@@ -123,19 +123,19 @@ const ChatInformation = ({
           fontSize: '13px',
         }}
       >
-        {values?.govisit_place_url && (
+        {values?.about_place_url && (
           <Link
-            href={values.govisit_place_url}
+            href={values.about_place_url}
             target="_blank"
             rel="noopener noreferrer"
-            data-component="GoVisitPlaceLink"
+            data-component="AboutPlaceLink"
             sx={{
               ...informationLinkStyle,
               color: values?.information_text_color || 'text',
               fontWeight: 600,
             }}
           >
-            {uiText(ui, 'govisit_place_link_text', 'View on GoVisit')}
+            {uiText(ui, 'about_place_label', 'View place')}
           </Link>
         )}
         {branding && <InhotelBranding {...branding} color="inherit" />}

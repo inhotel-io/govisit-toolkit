@@ -1367,7 +1367,7 @@ class ChatWindow extends React.Component<Props, State> {
     const information =
       assistantDetails ||
       hasBranding ||
-      values?.govisit_place_url ||
+      values?.about_place_url ||
       values?.privacy_policy_url ? (
         <ChatInformation
           details={assistantDetails}

@@ -26,13 +26,6 @@ import {
   readCountryLanguages,
   COUNTRY_LANGUAGES_TIMEOUT_MS,
 } from '../helpers/country-languages';
-import {
-  GoVisitPlaceLink,
-  goVisitPlaceLinkFromContext,
-  localizedGoVisitPlaceLink,
-  parseGoVisitPlaceLink,
-  readGoVisitPlaceLocales,
-} from '../helpers/govisit-place-link';
 import {isDev} from '../helpers/config';
 import {
   AgentCard,
@@ -187,7 +180,6 @@ type State = {
   cardFor: string | null;
   isReadingCard: boolean;
   countryLocales: string[];
-  goVisitPlaceLocales: {gersId: string; locales: string[]} | null;
 };
 
 class Wrapper extends React.Component<Props, State> {
@@ -204,9 +196,6 @@ class Wrapper extends React.Component<Props, State> {
   countryRequest: AbortController | null = null;
   countryReadCard: string | null = null;
   countryTimeout: ReturnType<typeof setTimeout> | null = null;
-  placeLocalesRequest: AbortController | null = null;
-  placeLocalesId: string | null = null;
-  placeLocalesTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(props: Props) {
     super(props);
@@ -230,7 +219,6 @@ class Wrapper extends React.Component<Props, State> {
       cardFor: null,
       isReadingCard: false,
       countryLocales: [],
-      goVisitPlaceLocales: null,
     };
   }
 
@@ -245,7 +233,6 @@ class Wrapper extends React.Component<Props, State> {
     this.loadAppearance();
     this.loadCard();
     this.loadCountryLanguages();
-    this.loadGoVisitPlaceLocales();
   }
 
   componentDidUpdate(_: Props, previous: State) {
@@ -270,7 +257,6 @@ class Wrapper extends React.Component<Props, State> {
     }
     this.loadCard();
     this.loadCountryLanguages();
-    this.loadGoVisitPlaceLocales();
   }
 
   componentWillUnmount() {
@@ -278,7 +264,6 @@ class Wrapper extends React.Component<Props, State> {
     this.cancelAppearance();
     this.cancelCard();
     this.cancelCountryLanguages();
-    this.cancelGoVisitPlaceLocales();
   }
 
   // Whether the chat talks to any agent by its card, rather than to an
@@ -406,45 +391,6 @@ class Wrapper extends React.Component<Props, State> {
         return;
       this.cancelCountryLanguages();
       this.setState({countryLocales});
-    });
-  };
-
-  cancelGoVisitPlaceLocales = () => {
-    this.placeLocalesRequest?.abort();
-    if (this.placeLocalesTimeout) clearTimeout(this.placeLocalesTimeout);
-    this.placeLocalesRequest = null;
-    this.placeLocalesTimeout = null;
-  };
-
-  loadGoVisitPlaceLocales = () => {
-    const {placeLink, appearance} = this.resolveLook();
-    const gersId = placeLink?.gersId;
-    if (this.placeLocalesId && this.placeLocalesId !== gersId) {
-      this.cancelGoVisitPlaceLocales();
-      this.placeLocalesId = null;
-    }
-    const language = appearance.ui?.locale.split('-')[0];
-    if (
-      !placeLink ||
-      !language ||
-      language === placeLink.locale ||
-      this.state.goVisitPlaceLocales?.gersId === gersId ||
-      this.placeLocalesId === gersId
-    )
-      return;
-
-    this.placeLocalesId = gersId;
-    const controller = new AbortController();
-    this.placeLocalesRequest = controller;
-    this.placeLocalesTimeout = setTimeout(
-      () => this.cancelGoVisitPlaceLocales(),
-      COUNTRY_LANGUAGES_TIMEOUT_MS
-    );
-    readGoVisitPlaceLocales(gersId, controller.signal).then((locales) => {
-      if (this.placeLocalesRequest !== controller || controller.signal.aborted)
-        return;
-      this.cancelGoVisitPlaceLocales();
-      this.setState({goVisitPlaceLocales: {gersId, locales}});
     });
   };
 
@@ -590,7 +536,6 @@ class Wrapper extends React.Component<Props, State> {
     appearance: Appearance;
     card: AgentCard | null;
     supportedLocales: string[];
-    placeLink: GoVisitPlaceLink | null;
   } => {
     const {config} = this.state;
     const isCardMode = this.isCardMode();
@@ -736,20 +681,6 @@ class Wrapper extends React.Component<Props, State> {
       if (config.newMessagePlaceholder !== undefined)
         legacyTextKeys.push('input_message_placeholder_text');
     }
-    const configuredPlaceUrl = shared.govisit_place_url;
-    const placeLink =
-      configuredPlaceUrl === undefined
-        ? goVisitPlaceLinkFromContext(
-            shared.place_gers_id || card?.location?.gersId,
-            shared.page_language
-          )
-        : parseGoVisitPlaceLink(configuredPlaceUrl);
-    const published = this.state.goVisitPlaceLocales;
-    if (placeLink)
-      shared.govisit_place_url =
-        published?.gersId === placeLink.gersId
-          ? localizedGoVisitPlaceLink(placeLink, language, published.locales)
-          : placeLink.url;
     const appearance = applySharedAppearance(
       baseAppearance,
       shared,
@@ -771,7 +702,7 @@ class Wrapper extends React.Component<Props, State> {
       legacyTextKeys,
       !!this.state.languageOverride
     );
-    return {appearance, card, supportedLocales, placeLink};
+    return {appearance, card, supportedLocales};
   };
 
   selectLocale = (language: string) => {

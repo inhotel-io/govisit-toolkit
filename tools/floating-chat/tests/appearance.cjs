@@ -4397,197 +4397,71 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   };
   assert.equal(shown(wrapper).header.title, 'Welcome');
   assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
+    shown(wrapper).ui.values.about_place_url,
     'https://govisit.ai/en/places/example'
   );
   wrapper.selectLocale('cs');
   assert.equal(shown(wrapper).ui.locale, 'cs');
   assert.equal(shown(wrapper).header.title, 'Vítejte');
   assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
+    shown(wrapper).ui.values.about_place_url,
     'https://govisit.ai/cs/places/example'
   );
   wrapper.selectLocale('fr');
   assert.equal(shown(wrapper).ui.locale, 'cs');
-  assert.deepEqual(
-    uiConfig.sanitize({
-      supported_locales: ['EN', 'cs', 'en', 'not a locale'],
-      govisit_place_url: {
-        en: 'https://govisit.ai/en/places/example',
-        cs: 'javascript:alert(1)',
-      },
-    }),
-    {
-      supported_locales: ['en', 'cs'],
-      govisit_place_url: {en: 'https://govisit.ai/en/places/example'},
-    }
-  );
+  const legacy = uiConfig.sanitize({
+    supported_locales: ['EN', 'cs', 'en', 'not a locale'],
+    govisit_place_url: {
+      en: 'https://govisit.ai/en/places/example',
+      cs: 'javascript:alert(1)',
+    },
+  });
+  assert.deepEqual(legacy.supported_locales, ['en', 'cs']);
+  assert.deepEqual(legacy.about_place_url, {en: 'https://govisit.ai/en/places/example'});
+  assert.equal(legacy.about_place_label.en, 'View on GoVisit');
+  assert.equal(legacy.about_place_label.cs, 'Zobrazit na GoVisit');
+  assert.equal(legacy.govisit_place_url, undefined);
 });
 
-test('place context uses an explicit GERS ID or the agent card and respects legacy links', () => {
-  const gersId = 'ad1a217f-29b1-4686-8269-6101736c3f9b';
-  const other = '94a68698-eba7-4e36-9cac-fb95fe8d9da2';
-  const context = {
-    page_language: 'EN',
-    place_gers_id: gersId.toUpperCase(),
-    supported_locales: ['en', 'cs'],
-  };
-  assert.deepEqual(uiConfig.sanitize(context), {
-    page_language: 'en',
-    place_gers_id: gersId,
-    supported_locales: ['en', 'cs'],
-  });
-  assert.deepEqual(uiConfig.sanitize({page_language: 'en-US', place_gers_id: 'invalid'}), {});
-  assert.deepEqual(uiConfig.brandingSettings(context), {});
-
+test('generic place links use only explicitly configured URLs and labels', () => {
   const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
-  wrapper.state.sharedConfiguration = context;
-  wrapper.state.cardFor = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
-  wrapper.state.card = {location: {gersId: other}};
-  assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
-    `https://govisit.ai/en/places/${gersId}`
-  );
-
-  wrapper.state.goVisitPlaceLocales = {gersId, locales: ['en', 'cs']};
-  wrapper.selectLocale('cs');
-  assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
-    `https://govisit.ai/cs/places/${gersId}`
-  );
+  const cardAddress = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  wrapper.state.cardFor = cardAddress;
+  wrapper.state.card = {
+    location: {gersId: '94a68698-eba7-4e36-9cac-fb95fe8d9da2'},
+  };
+  wrapper.state.sharedConfiguration = {supported_locales: ['en', 'cs']};
+  assert.equal(shown(wrapper).ui.values.about_place_url, undefined);
 
   wrapper.state.sharedConfiguration = {
-    page_language: 'en',
     supported_locales: ['en', 'cs'],
+    about_place_url: 'https://hotel.example/about',
+    about_place_label: 'About our hotel',
   };
-  assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
-    `https://govisit.ai/en/places/${other}`
-  );
-  wrapper.state.sharedConfiguration.govisit_place_url = 'https://govisit.ai/en/places/custom';
-  assert.equal(
-    shown(wrapper).ui.values.govisit_place_url,
-    'https://govisit.ai/en/places/custom'
-  );
-  wrapper.state.sharedConfiguration = {supported_locales: ['en', 'cs']};
-  assert.equal(shown(wrapper).ui.values.govisit_place_url, undefined);
-});
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/about');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'About our hotel');
+  wrapper.selectLocale('cs');
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/about');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'About our hotel');
 
-test('a single GoVisit place link localizes only to published page languages', async () => {
-  const adornes = '94a68698-eba7-4e36-9cac-fb95fe8d9da2';
-  const hermitage = 'ad1a217f-29b1-4686-8269-6101736c3f9b';
-  const pageUrl = (id, locale) => `https://govisit.ai/${locale}/places/${id}`;
-  await withFetch(
-    async (url) => {
-      if (url.includes('/v2/places/')) {
-        const id = url.includes(adornes) ? adornes : hermitage;
-        return {
-          ok: true,
-          json: async () => ({
-            gers_id: id,
-            country: {country_code: id === adornes ? 'BE' : 'CZ'},
-          }),
-        };
-      }
-      const country = url.includes('/destinations/be') ? 'be' : 'cz';
-      return {
-        ok: true,
-        json: async () => ({
-          code: country,
-          locales: country === 'be' ? ['en'] : ['en', 'cs'],
-          names: {en: 'English', nl: 'Dutch', fr: 'French', de: 'German'},
-        }),
-      };
-    },
-    async (calls) => {
-      const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
-      wrapper.state.sharedConfiguration = {
-        supported_locales: ['en', 'nl', 'fr', 'de', 'cs'],
-        govisit_place_url: pageUrl(adornes, 'en'),
-      };
-      wrapper.loadGoVisitPlaceLocales();
-      assert.equal(calls.length, 0);
-      wrapper.selectLocale('nl');
-      wrapper.loadGoVisitPlaceLocales();
-      await settle();
-      assert.equal(calls.length, 2);
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(adornes, 'en')
-      );
-      wrapper.selectLocale('fr');
-      wrapper.loadGoVisitPlaceLocales();
-      assert.equal(calls.length, 2);
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(adornes, 'en')
-      );
-
-      wrapper.state.sharedConfiguration = {
-        ...wrapper.state.sharedConfiguration,
-        govisit_place_url: pageUrl(hermitage, 'en'),
-      };
-      wrapper.selectLocale('cs');
-      wrapper.loadGoVisitPlaceLocales();
-      await settle();
-      assert.equal(calls.length, 4);
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(hermitage, 'cs')
-      );
-      wrapper.selectLocale('de');
-      wrapper.loadGoVisitPlaceLocales();
-      assert.equal(calls.length, 4);
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(hermitage, 'en')
-      );
-      wrapper.state.sharedConfiguration.govisit_place_url = pageUrl(
-        hermitage,
-        'cs'
-      );
-      wrapper.selectLocale('en');
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(hermitage, 'en')
-      );
-      wrapper.selectLocale('de');
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(hermitage, 'cs')
-      );
-
-      wrapper.state.sharedConfiguration.govisit_place_url = {
-        en: pageUrl(hermitage, 'en'),
-        cs: 'https://govisit.ai/cs/places/custom-slug',
-      };
-      wrapper.selectLocale('cs');
-      wrapper.loadGoVisitPlaceLocales();
-      assert.equal(calls.length, 4);
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        'https://govisit.ai/cs/places/custom-slug'
-      );
-      wrapper.componentWillUnmount();
-    }
-  );
-  await withFetch(
-    async () => ({ok: false}),
-    async () => {
-      const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
-      wrapper.state.sharedConfiguration = {
-        supported_locales: ['en', 'cs'],
-        govisit_place_url: pageUrl(hermitage, 'en'),
-      };
-      wrapper.selectLocale('cs');
-      wrapper.loadGoVisitPlaceLocales();
-      await settle();
-      assert.equal(
-        shown(wrapper).ui.values.govisit_place_url,
-        pageUrl(hermitage, 'en')
-      );
-      wrapper.componentWillUnmount();
-    }
+  wrapper.state.sharedConfiguration.about_place_url = {
+    en: 'https://hotel.example/en/about',
+    cs: 'https://hotel.example/cs/o-nas',
+  };
+  wrapper.state.sharedConfiguration.about_place_label = {
+    en: 'About our hotel',
+    cs: 'O našem hotelu',
+  };
+  assert.equal(shown(wrapper).ui.values.about_place_url, 'https://hotel.example/cs/o-nas');
+  assert.equal(shown(wrapper).ui.values.about_place_label, 'O našem hotelu');
+  assert.deepEqual(
+    uiConfig.sanitize({
+      about_place_url: 'https://hotel.example/',
+      govisit_place_url: 'https://govisit.ai/en/places/hotel',
+      about_place_label: 'About',
+      govisit_place_link_text: 'View on GoVisit',
+    }),
+    {about_place_url: 'https://hotel.example/', about_place_label: 'About'}
   );
 });
 
@@ -4894,7 +4768,7 @@ test('a supported primary language preserves regional page locale overrides', ()
   assert.equal(appearance.ui.locale, 'en-GB');
   assert.equal(appearance.header.title, 'British English');
   assert.equal(
-    appearance.ui.values.govisit_place_url,
+    appearance.ui.values.about_place_url,
     'https://example.com/en-gb/place'
   );
   wrapper.selectLocale('cs');

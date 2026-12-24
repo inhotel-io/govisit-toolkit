@@ -32,13 +32,6 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `browser_storage_mode` | `persistent`, `memory` | Choose legacy browser storage or in-memory-only chat state. | `"persistent"`. Persistent, preserving the existing browser storage behavior. | — |
 | `analytics_tracking_enabled` | `boolean` | Enable optional Floating Chat error monitoring/analytics initialization when available. | `true`. Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization. | `disable_analytics_tracking` (inverted), `disableAnalyticsTracking` (inverted) |
 
-## Context
-
-| Code | Type | Purpose | Default or fallback | Legacy aliases |
-| --- | --- | --- | --- | --- |
-| `page_language` | `language_code` | ISO 639-1 two-letter code of the selected GoVisit place page. Sets the initial and fallback locale for the generated place link when the guest’s language has no published page. | No automatically generated GoVisit place link when omitted. The chat UI language continues to use locale or host page detection. | — |
-| `place_gers_id` | `uuid` | Stable Overture Global Entity Reference System (GERS) UUID of the place represented by this installation. The explicit identifier takes precedence over the selected agent card’s place identity. | The selected agent card's location.gers_id, when available. | — |
-
 ## Agent
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
@@ -208,8 +201,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `close_information_text` | `texts` | Accessible label for closing chat information and header button tooltip. | Localized catalog. | — |
 | `information_background_color` | `color` | Information panel background. | Chat background color. | — |
 | `information_text_color` | `color` | Information panel foreground. | Chat text color. | — |
-| `govisit_place_url` | `localized_url` | Explicit place page URL on GoVisit, optionally supplied per language as a BCP 47 map. Takes precedence over a generated link. | Generate the place link from page_language and place_gers_id (or the agent card's GERS ID) when both are available. | — |
-| `govisit_place_link_text` | `texts` | Localized GoVisit place link label. | Localized catalog. | — |
+| `about_place_url` | `localized_url` | Optional link to a page with more information about the place, supplied as a URL or a BCP 47 language map. | The information panel omits the place link when no URL is configured. | `govisit_place_url` |
+| `about_place_label` | `texts` | Visible label for the place information link. Accepts a string or localized text map. | Localized catalog (English: View place). Legacy GoVisit link settings retain their previous localized label. | `govisit_place_link_text` |
 
 ## Language
 

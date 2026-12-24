@@ -7,18 +7,6 @@
       "description": "Explicit UI language, using a BCP 47 language tag.",
       "fallback": "Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English."
     },
-    "page_language": {
-      "type": "language_code",
-      "component": "Context",
-      "description": "ISO 639-1 two-letter code of the selected GoVisit place page. Sets the initial and fallback locale for the generated place link when the guest’s language has no published page.",
-      "fallback": "No automatically generated GoVisit place link when omitted. The chat UI language continues to use locale or host page detection."
-    },
-    "place_gers_id": {
-      "type": "uuid",
-      "component": "Context",
-      "description": "Stable Overture Global Entity Reference System (GERS) UUID of the place represented by this installation. The explicit identifier takes precedence over the selected agent card’s place identity.",
-      "fallback": "The selected agent card's location.gers_id, when available."
-    },
     "color_scheme": {
       "type": "option",
       "component": "Chat",
@@ -811,17 +799,19 @@
       "description": "Information panel foreground.",
       "fallback": "Chat text color."
     },
-    "govisit_place_url": {
+    "about_place_url": {
       "type": "localized_url",
       "component": "Information",
-      "description": "Explicit place page URL on GoVisit, optionally supplied per language as a BCP 47 map. Takes precedence over a generated link.",
-      "fallback": "Generate the place link from page_language and place_gers_id (or the agent card's GERS ID) when both are available."
+      "aliases": ["govisit_place_url"],
+      "description": "Optional link to a page with more information about the place, supplied as a URL or a BCP 47 language map.",
+      "fallback": "The information panel omits the place link when no URL is configured."
     },
-    "govisit_place_link_text": {
+    "about_place_label": {
       "type": "texts",
       "component": "Information",
-      "description": "Localized GoVisit place link label.",
-      "fallback": "Localized catalog."
+      "aliases": ["govisit_place_link_text"],
+      "description": "Visible label for the place information link. Accepts a string or localized text map.",
+      "fallback": "Localized catalog (English: View place). Legacy GoVisit link settings retain their previous localized label."
     },
     "supported_locales": {
       "type": "locales",

@@ -122,12 +122,12 @@ function createUIConfig(schema, catalog) {
       if (asset) configuration[field] = asset;
       else delete configuration[field];
     }
-    if (configuration.govisit_place_url) {
-      const safe = localizedUrl(configuration.govisit_place_url, (address) =>
+    if (configuration.about_place_url) {
+      const safe = localizedUrl(configuration.about_place_url, (address) =>
         isLocalAddress(address) ? undefined : address
       );
-      if (safe) configuration.govisit_place_url = safe;
-      else delete configuration.govisit_place_url;
+      if (safe) configuration.about_place_url = safe;
+      else delete configuration.about_place_url;
     }
     if (configuration.ads) {
       configuration.ads = configuration.ads
@@ -291,19 +291,6 @@ function createUIConfig(schema, catalog) {
         case 'locale':
           checked = locale(value);
           break;
-        case 'language_code':
-          checked =
-            typeof value === 'string' && /^[a-z]{2}$/i.test(value.trim())
-              ? locale(value)
-              : undefined;
-          break;
-        case 'uuid':
-          checked =
-            typeof value === 'string' &&
-            /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
-              ? value.toLowerCase()
-              : undefined;
-          break;
         case 'code':
           checked =
             key === 'brand_profile' ? brandProfileCode(value) : code(value);
@@ -332,6 +319,20 @@ function createUIConfig(schema, catalog) {
           checked = themed(value, prop.type);
       }
       if (checked !== undefined) result[key] = checked;
+    }
+    // Existing GoVisit-specific embeds used a translated product label by default.
+    if (
+      result.about_place_url &&
+      !own(raw, 'about_place_url') &&
+      own(raw, 'govisit_place_url') &&
+      result.about_place_label === undefined
+    ) {
+      result.about_place_label = Object.fromEntries(
+        Object.entries(catalog).map(([language, messages]) => [
+          language,
+          messages.govisit_place_link_text,
+        ])
+      );
     }
     return result;
   }
