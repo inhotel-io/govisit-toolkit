@@ -166,7 +166,7 @@ const ChatFooter = ({
                     }
                   : {}),
                 '&:disabled, &:disabled:hover, &:disabled:active': {
-                  bg: 'mutedButton',
+                  bg: values?.chat_send_button_disabled_background_color || 'mutedButton',
                   backgroundImage: 'none',
                   cursor: 'default',
                 },

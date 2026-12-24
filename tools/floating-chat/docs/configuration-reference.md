@@ -87,6 +87,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `chat_input_text_color` | `color` | Message input and contact form field text color. | Light black. Dark theme text color. | — |
 | `chat_input_message_placeholder_color` | `color` | Message input and contact form placeholder color. | Browser/theme placeholder color. | — |
 | `chat_send_button_background_color` | `color` | Send button fill in the conversation and contact form. | Accent color. | — |
+| `chat_send_button_disabled_background_color` | `color` | Fill of the disabled conversation send button. | The theme's muted button color. | — |
 | `chat_send_button_hover_background_color` | `color` | Send button hover fill in the conversation and contact form. | Lightened accent color from the theme. | `send_hover_background_color` |
 | `chat_send_button_icon_color` | `color` | Send button icon foreground | White (#FFFFFF). | — |
 | `chat_input_border_color` | `color` | Input border color | No input border unless a border width is configured. Then currentColor. | — |

@@ -405,6 +405,12 @@
       "description": "Send button fill in the conversation and contact form.",
       "fallback": "Accent color."
     },
+    "chat_send_button_disabled_background_color": {
+      "type": "color",
+      "component": "Composer",
+      "description": "Fill of the disabled conversation send button.",
+      "fallback": "The theme's muted button color."
+    },
     "chat_send_button_hover_background_color": {
       "type": "color",
       "component": "Composer",
