@@ -51,8 +51,8 @@ const ContactForm = ({
     ...(values?.input_border_color && !values.input_border_width
       ? {borderWidth: '1px'}
       : {}),
-    ...(values?.input_message_placeholder_color
-      ? {'&::placeholder': {color: values.input_message_placeholder_color}}
+    ...(values?.chat_input_message_placeholder_color
+      ? {'&::placeholder': {color: values.chat_input_message_placeholder_color}}
       : {}),
   };
   const fieldColors = {

@@ -262,15 +262,15 @@ const ChatFooterEmail = ({
                       borderWidth: '2px',
                       ml: 'auto',
                       ...uiStyle(values, {
-                        send_button_background_color: 'backgroundColor',
-                        send_button_background_gradient: 'backgroundImage',
+                        chat_send_button_background_color: 'backgroundColor',
+                        chat_send_button_background_gradient: 'backgroundImage',
                       }),
-                      ...(values?.send_button_hover_background_color
-                        ? {'&:hover': {backgroundColor: values.send_button_hover_background_color, backgroundImage: 'none'}}
+                      ...(values?.chat_send_button_hover_background_color
+                        ? {'&:hover': {backgroundColor: values.chat_send_button_hover_background_color, backgroundImage: 'none'}}
                         : {}),
                     }}
                   >
-                    {!isLoading && <SendIcon fill={values?.send_button_icon_color || 'background'} />}
+                    {!isLoading && <SendIcon fill={values?.chat_send_button_icon_color || 'background'} />}
                     {isLoading && (
                       <div
                         style={{

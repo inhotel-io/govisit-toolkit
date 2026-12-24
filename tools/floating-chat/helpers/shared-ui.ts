@@ -188,13 +188,13 @@ export function applySharedAppearance(
     messages: {
       ...base.messages,
       assistantBubbleColor:
-        values.assistant_message_background_color ||
+        values.chat_assistant_message_background_color ||
         (mode === 'dark' &&
         base.messages.assistantBubbleColor.toLowerCase() === '#f5f5f5'
           ? GOVISIT_DARK_PALETTE.surface
           : base.messages.assistantBubbleColor),
       guestBubbleColor:
-        values.user_message_background_color || base.messages.guestBubbleColor,
+        values.chat_user_message_background_color || base.messages.guestBubbleColor,
     },
     contact: contact && {
       ...contact,

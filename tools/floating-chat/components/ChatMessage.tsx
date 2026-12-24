@@ -98,17 +98,17 @@ const ChatMessage = ({
   const timestamp = created ? formatRelativeTime(created, ui?.locale) : null;
   const values = ui?.values;
   const generalStyle = uiStyle(values, {
-    message_font_size: 'fontSize',
-    message_border_radius: 'borderRadius',
-    message_padding: 'padding',
+    chat_message_font_size: 'fontSize',
+    chat_message_border_radius: 'borderRadius',
+    chat_message_padding: 'padding',
   });
   const assistantStyle = uiStyle(values, {
-    assistant_message_text_color: 'color',
-    assistant_message_background_gradient: 'backgroundImage',
+    chat_assistant_message_text_color: 'color',
+    chat_assistant_message_background_gradient: 'backgroundImage',
   });
   const guestStyle = uiStyle(values, {
-    user_message_text_color: 'color',
-    user_message_background_gradient: 'backgroundImage',
+    chat_user_message_text_color: 'color',
+    chat_user_message_background_gradient: 'backgroundImage',
   });
   // White on the accent colour and dark on the grey, as ever. On a colour the
   // look sets, the text and the time are whichever of the two reads.
@@ -168,7 +168,7 @@ const ChatMessage = ({
         <Flex sx={{justifyContent: 'flex-end'}}>
           <ChatMessageBody
             className={
-              !values?.user_message_text_color && isGuestBubbleDark
+              !values?.chat_user_message_text_color && isGuestBubbleDark
                 ? 'Text--white'
                 : undefined
             }
@@ -208,7 +208,7 @@ const ChatMessage = ({
         {!shouldShowLoader && (
           <ChatMessageBody
             className={
-              !values?.assistant_message_text_color && isDarkBubble
+              !values?.chat_assistant_message_text_color && isDarkBubble
                 ? 'Text--white'
                 : undefined
             }

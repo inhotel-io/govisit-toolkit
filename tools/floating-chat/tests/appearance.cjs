@@ -3664,10 +3664,10 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
       light: 'linear-gradient(90deg, #465ea4, #7e91c8)',
       dark: 'linear-gradient(90deg, #111827, #334155)',
     },
-    user_message_background_color: 'var(--hotel-accent)',
+    chat_user_message_background_color: 'var(--hotel-accent)',
     input_font_size: 16,
-    assistant_message_background_gradient: 'url(https://evil.example/pixel)',
-    send_button_background_color: '#12345',
+    chat_assistant_message_background_gradient: 'url(https://evil.example/pixel)',
+    chat_send_button_background_color: '#12345',
   };
   assert.equal(schema.version, 1);
   const dark = uiConfig.resolve(config, 'cs-CZ', 'dark', (key) =>
@@ -3676,7 +3676,7 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
   assert.equal(dark.greeting_text, 'Dobrý den');
   assert.equal(dark.chat_header_title_text, 'New title');
   assert.equal(dark.header_background_color, '#1f2937');
-  assert.equal(dark.user_message_background_color, '#123456');
+  assert.equal(dark.chat_user_message_background_color, '#123456');
   assert.equal(
     uiConfig.resolve(
       {
@@ -3690,8 +3690,8 @@ test('the shared registry resolves locale-specific text, modes and safe styling 
     'linear-gradient(90deg, #123456, #ffffff)'
   );
   assert.equal(dark.input_font_size, '16px');
-  assert.equal(dark.assistant_message_background_gradient, undefined);
-  assert.equal(dark.send_button_background_color, undefined);
+  assert.equal(dark.chat_assistant_message_background_gradient, undefined);
+  assert.equal(dark.chat_send_button_background_color, undefined);
   assert.equal(
     uiConfig.resolve(config, 'cs-SK', 'light').greeting_text,
     'Ahoj'
@@ -3913,7 +3913,7 @@ test('a named managed profile and the page use the same shared styles against th
       },
       greeting_text: {cs: 'Vítejte: {assistant_name} ({assistant_role})'},
       header_text_color: '#fefefe',
-      assistant_message_background_color: '#665544',
+      chat_assistant_message_background_color: '#665544',
     },
   };
   wrapper.logger = {debug() {}};
@@ -3921,7 +3921,7 @@ test('a named managed profile and the page use the same shared styles against th
     sharedConfiguration: {
       header_background_color: {dark: '#334455'},
       chat_input_message_placeholder_text: {cs: 'Napište dotaz'},
-      input_message_placeholder_color: '#8a8a8a',
+      chat_input_message_placeholder_color: '#8a8a8a',
     },
     sharedMode: 'dark',
     sharedAgent: {
@@ -4077,7 +4077,7 @@ test('ads resolve independent theme colors and image variants', () => {
       },
     ],
     ad_background_color: {light: '#ffffff', dark: '#123456'},
-    composer_background_color: {light: '#fafafa', dark: '#142536'},
+    chat_composer_background_color: {light: '#fafafa', dark: '#142536'},
   };
   const light = applySharedAppearance(
     settingsAppearance({}),
@@ -4118,7 +4118,7 @@ test('ads resolve independent theme colors and image variants', () => {
     'https://hotel.example/banner-dark.webp'
   );
   assert.equal(dark.ui.values.ad_background_color, '#123456');
-  assert.equal(dark.ui.values.composer_background_color, '#142536');
+  assert.equal(dark.ui.values.chat_composer_background_color, '#142536');
   const markup = html(chat({appearance: dark}));
   assert.match(markup, /Ad 1 of 2/);
   assert.match(markup, /aria-label="Ad 1 of 2" aria-pressed="true"/);
@@ -4149,7 +4149,7 @@ test('ads resolve independent theme colors and image variants', () => {
 test('ad spacing stays balanced and the three footer backgrounds can be configured independently', () => {
   const configuration = {
     contact_background_color: {light: '#e2eae4', dark: '#273931'},
-    composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
+    chat_composer_background_color: {light: '#e9ecf8', dark: '#1c253b'},
     ads: [
       {
         code: 'reward',
@@ -4269,8 +4269,8 @@ test('the branded body and header are shared by conversation and contact form', 
     input_text_color: '#465ea4',
     input_border_color: '#445577',
     input_border_radius: '18px',
-    send_button_background_color: '#465ea4',
-    send_button_icon_color: '#ffffff',
+    chat_send_button_background_color: '#465ea4',
+    chat_send_button_icon_color: '#ffffff',
   };
   for (const mode of ['light', 'dark']) {
     const appearance = applySharedAppearance(withForm(), profile, 'en', mode);
@@ -4311,17 +4311,6 @@ test('brand profiles accept localized product text and exclude agent greetings',
     chat_input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
   };
   const settings = uiConfig.brandingSettings({...profile, greeting_text: 'Welcome'});
-  const legacy = {
-    header_title_text: '{organization_name}',
-    header_subtitle_text: '{assistant_role}',
-    input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
-  };
-  assert.deepEqual(uiConfig.brandingSettings(legacy), profile);
-  assert.deepEqual(uiConfig.sanitize(legacy), profile);
-  assert.equal(
-    uiConfig.sanitize({...legacy, chat_header_title_text: 'New title'}).chat_header_title_text,
-    'New title'
-  );
   assert.deepEqual(settings, profile);
   const appearance = applySharedAppearance(withForm(), settings, 'en', 'light');
   assert.equal(appearance.header.title, withForm().header.title);

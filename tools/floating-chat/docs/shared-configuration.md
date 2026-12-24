@@ -104,6 +104,13 @@ Legacy plain strings are supported as language-independent text.
 
 ### Brand profile and assistant text
 
+Brand settings specific to chat use the `chat_` prefix. This includes message
+bubble colors and gradients, message typography and spacing, the composer,
+message placeholder and send controls, and the launcher icon and label
+choices. Shared presentation settings such as header colors, body surfaces,
+generic input styling, typography, and launcher colors or dimensions can be
+reused across compatible products.
+
 The brand profile may centrally define the header and input copy using these
 same shared configuration codes. For example:
 
@@ -164,7 +171,7 @@ resolved before crossing into the iframe. Background gradients are a separate
 property on supported UI elements and overlay the solid fallback color. Message
 bubble foreground contrast is inferred for hex, RGB, HSL and named colors. For
 advanced CSS color formats such as `oklch()` or `color(display-p3 ...)`, specify
-`assistant_message_text_color` and `user_message_text_color` explicitly to ensure
+`chat_assistant_message_text_color` and `chat_user_message_text_color` explicitly to ensure
 sufficient contrast.
 Dimensions use non-negative CSS lengths, typography uses typed font family
 and weight values, and the window supports a radius and box shadow. Unsafe URL
@@ -271,7 +278,7 @@ The `ads_background_color`, `ad_background_color`,
 `ad_background_gradient`, `ad_text_color`, `ad_label_color` and
 `ad_border_color` settings accept light/dark variants, as do the background, icon and
 badge image URLs. Each image can specify distinct light and dark URLs or a single URL for both themes. If only one theme URL is supplied, the other theme uses that image. A badge can contain call-to-action artwork; the entire card is the clickable link. Use `ad_background_image_overlay_gradient` to override the automatic text contrast gradient; it supports light/dark variants. When a contact line is present, the ad surround shares `contact_background_color` with the contact line, while the individual ad card keeps its own background. `ads_background_color` applies when the ad area stands alone. The composer background can be set independently with
-`composer_background_color`. The older `third_party_offers` and
+`chat_composer_background_color`. The older `third_party_offers` and
 `partner_offer_text` names are accepted as aliases. The `offers` key is reserved for pricing and rates.
 
 ```json

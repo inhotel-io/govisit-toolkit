@@ -1599,7 +1599,7 @@ class ChatWindow extends React.Component<Props, State> {
               <Box
                 px={'20px'}
                 sx={{
-                  bg: values?.composer_background_color || 'background',
+                  bg: values?.chat_composer_background_color || 'background',
                   flexShrink: 0,
                   borderTop:
                     ui?.mode === 'dark'

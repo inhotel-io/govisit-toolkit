@@ -41,9 +41,9 @@ test('the bundled launcher reads the explicit script mode before the page config
   assert.equal(read(null, undefined), undefined);
   assert.equal(
     uiConfig.cardConfiguration(
-      {launcher_closed_image_url: 'https://127.0.0.1/icon.svg'},
+      {chat_launcher_closed_image_url: 'https://127.0.0.1/icon.svg'},
       'https://example.test/card.json'
-    ).launcher_closed_image_url,
+    ).chat_launcher_closed_image_url,
     undefined
   );
 });
@@ -136,10 +136,10 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     ready: false,
     open: false,
     values: {
-      launcher_open_icon: 'close',
+      chat_launcher_open_icon: 'close',
       launcher_background_gradient: 'linear-gradient(145deg, #465ea4, #232f52)',
-      launcher_label_source: 'custom',
-      launcher_label_text: 'Ask us',
+      chat_launcher_label_source: 'custom',
+      chat_launcher_label_text: 'Ask us',
     },
   };
   let controller;
@@ -233,7 +233,7 @@ test('a hosted brand supplies visual defaults before website overrides', async (
     return {ok: true, json: async () => ({code: 'govisit_demo', configuration: {
       header_background_color: {light: '#334455', dark: '#112233'},
       launcher_size: '64px',
-      launcher_closed_icon: 'avatar',
+      chat_launcher_closed_icon: 'avatar',
       agent_card_url: 'https://other.example/card.json',
       greeting_text: 'A different greeting',
       analytics_tracking_enabled: true,
@@ -242,7 +242,7 @@ test('a hosted brand supplies visual defaults before website overrides', async (
   assert.deepEqual(calls, [{url: 'https://govisit.ai/api/brand-profiles/govisit_demo', credentials: 'omit'}]);
   assert.deepEqual(brand, {
     header_background_color: {light: '#334455', dark: '#112233'},
-    launcher_size: '64px', launcher_closed_icon: 'avatar',
+    launcher_size: '64px', chat_launcher_closed_icon: 'avatar',
   });
   assert.deepEqual(uiConfig.overlay(brand, {header_background_color: {light: '#ffffff'}}).header_background_color, {light: '#ffffff', dark: '#112233'});
   assert.deepEqual(await uiConfig.fetchBrandProfile('invalid/path', () => {throw Error('unexpected request');}), {});

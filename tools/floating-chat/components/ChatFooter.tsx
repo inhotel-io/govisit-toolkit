@@ -112,10 +112,10 @@ const ChatFooter = ({
                       },
                     }
                   : {}),
-                ...(values?.input_message_placeholder_color
+                ...(values?.chat_input_message_placeholder_color
                   ? {
                       '&::placeholder': {
-                        color: values.input_message_placeholder_color,
+                        color: values.chat_input_message_placeholder_color,
                       },
                     }
                   : {}),
@@ -152,14 +152,14 @@ const ChatFooter = ({
                 width: '36px',
                 padding: 0,
                 ...uiStyle(values, {
-                  send_button_background_color: 'backgroundColor',
-                  send_button_background_gradient: 'backgroundImage',
+                  chat_send_button_background_color: 'backgroundColor',
+                  chat_send_button_background_gradient: 'backgroundImage',
                 }),
-                ...(values?.send_button_hover_background_color
+                ...(values?.chat_send_button_hover_background_color
                   ? {
                       '&:hover': {
                         backgroundColor:
-                          values.send_button_hover_background_color,
+                          values.chat_send_button_hover_background_color,
                         backgroundImage: 'none',
                       },
                     }
@@ -174,7 +174,7 @@ const ChatFooter = ({
               <SendIcon
                 width={16}
                 height={16}
-                fill={values?.send_button_icon_color || '#fff'}
+                fill={values?.chat_send_button_icon_color || '#fff'}
               />
             </Button>
           </Flex>

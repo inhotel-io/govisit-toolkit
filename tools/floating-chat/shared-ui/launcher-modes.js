@@ -162,14 +162,14 @@ function createLauncherModes() {
         if (saved.image) {
           const image = saved.image;
           const closed =
-            values.launcher_closed_icon === 'avatar' && state.avatar
+            values.chat_launcher_closed_icon === 'avatar' && state.avatar
               ? state.avatar
-              : values.launcher_closed_image_url || saved.source;
+              : values.chat_launcher_closed_image_url || saved.source;
           attribute(image, 'style', saved.style);
           attribute(
             image,
             'src',
-            state.open && values.launcher_open_icon === 'close'
+            state.open && values.chat_launcher_open_icon === 'close'
               ? closeImage
               : closed
           );
@@ -181,14 +181,14 @@ function createLauncherModes() {
             image.style.borderRadius = values.launcher_border_radius;
           if (values.launcher_size)
             image.style.width = image.style.height = size(values.launcher_size);
-          if (values.launcher_closed_icon === 'avatar' && state.avatar) {
+          if (values.chat_launcher_closed_icon === 'avatar' && state.avatar) {
             image.style.padding = '0';
             image.style.objectFit = 'cover';
             image.style.filter = 'none';
           }
-          if (state.open && values.launcher_open_icon === 'mask')
+          if (state.open && values.chat_launcher_open_icon === 'mask')
             image.style.filter = 'brightness(.65)';
-          if (state.open && values.launcher_open_icon === 'close') {
+          if (state.open && values.chat_launcher_open_icon === 'close') {
             image.style.padding = '14px';
             image.style.boxSizing = 'border-box';
             image.style.filter =
@@ -199,13 +199,13 @@ function createLauncherModes() {
                 : 'none';
           }
         }
-        if (saved.label && values.launcher_label_source) {
+        if (saved.label && values.chat_launcher_label_source) {
           const text = {
             name: state.name,
             role: state.role,
-            custom: values.launcher_label_text,
+            custom: values.chat_launcher_label_text,
             none: '',
-          }[values.launcher_label_source];
+          }[values.chat_launcher_label_source];
           saved.label.textContent = text || '';
           saved.label.hidden = !text;
         }
