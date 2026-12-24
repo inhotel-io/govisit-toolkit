@@ -4424,6 +4424,124 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   );
 });
 
+test('a single GoVisit place link localizes only to published page languages', async () => {
+  const adornes = '94a68698-eba7-4e36-9cac-fb95fe8d9da2';
+  const hermitage = 'ad1a217f-29b1-4686-8269-6101736c3f9b';
+  const pageUrl = (id, locale) => `https://govisit.ai/${locale}/places/${id}`;
+  await withFetch(
+    async (url) => {
+      if (url.includes('/v2/places/')) {
+        const id = url.includes(adornes) ? adornes : hermitage;
+        return {
+          ok: true,
+          json: async () => ({
+            gers_id: id,
+            country: {country_code: id === adornes ? 'BE' : 'CZ'},
+          }),
+        };
+      }
+      const country = url.includes('/destinations/be') ? 'be' : 'cz';
+      return {
+        ok: true,
+        json: async () => ({
+          code: country,
+          locales: country === 'be' ? ['en'] : ['en', 'cs'],
+          names: {en: 'English', nl: 'Dutch', fr: 'French', de: 'German'},
+        }),
+      };
+    },
+    async (calls) => {
+      const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+      wrapper.state.sharedConfiguration = {
+        supported_locales: ['en', 'nl', 'fr', 'de', 'cs'],
+        govisit_place_url: pageUrl(adornes, 'en'),
+      };
+      wrapper.loadGoVisitPlaceLocales();
+      assert.equal(calls.length, 0);
+      wrapper.selectLocale('nl');
+      wrapper.loadGoVisitPlaceLocales();
+      await settle();
+      assert.equal(calls.length, 2);
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(adornes, 'en')
+      );
+      wrapper.selectLocale('fr');
+      wrapper.loadGoVisitPlaceLocales();
+      assert.equal(calls.length, 2);
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(adornes, 'en')
+      );
+
+      wrapper.state.sharedConfiguration = {
+        ...wrapper.state.sharedConfiguration,
+        govisit_place_url: pageUrl(hermitage, 'en'),
+      };
+      wrapper.selectLocale('cs');
+      wrapper.loadGoVisitPlaceLocales();
+      await settle();
+      assert.equal(calls.length, 4);
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(hermitage, 'cs')
+      );
+      wrapper.selectLocale('de');
+      wrapper.loadGoVisitPlaceLocales();
+      assert.equal(calls.length, 4);
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(hermitage, 'en')
+      );
+      wrapper.state.sharedConfiguration.govisit_place_url = pageUrl(
+        hermitage,
+        'cs'
+      );
+      wrapper.selectLocale('en');
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(hermitage, 'en')
+      );
+      wrapper.selectLocale('de');
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(hermitage, 'cs')
+      );
+
+      wrapper.state.sharedConfiguration.govisit_place_url = {
+        en: pageUrl(hermitage, 'en'),
+        cs: 'https://govisit.ai/cs/places/custom-slug',
+      };
+      wrapper.selectLocale('cs');
+      wrapper.loadGoVisitPlaceLocales();
+      assert.equal(calls.length, 4);
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        'https://govisit.ai/cs/places/custom-slug'
+      );
+      wrapper.componentWillUnmount();
+    }
+  );
+  await withFetch(
+    async () => ({ok: false}),
+    async () => {
+      const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+      wrapper.state.sharedConfiguration = {
+        supported_locales: ['en', 'cs'],
+        govisit_place_url: pageUrl(hermitage, 'en'),
+      };
+      wrapper.selectLocale('cs');
+      wrapper.loadGoVisitPlaceLocales();
+      await settle();
+      assert.equal(
+        shown(wrapper).ui.values.govisit_place_url,
+        pageUrl(hermitage, 'en')
+      );
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('manual language changes refresh default and localized profile labels, placeholders and tooltips', () => {
   const wrapper = widget({
     inbox: ASSISTANT,
