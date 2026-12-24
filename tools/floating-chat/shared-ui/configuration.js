@@ -291,6 +291,19 @@ function createUIConfig(schema, catalog) {
         case 'locale':
           checked = locale(value);
           break;
+        case 'language_code':
+          checked =
+            typeof value === 'string' && /^[a-z]{2}$/i.test(value.trim())
+              ? locale(value)
+              : undefined;
+          break;
+        case 'uuid':
+          checked =
+            typeof value === 'string' &&
+            /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
+              ? value.toLowerCase()
+              : undefined;
+          break;
         case 'code':
           checked =
             key === 'brand_profile' ? brandProfileCode(value) : code(value);

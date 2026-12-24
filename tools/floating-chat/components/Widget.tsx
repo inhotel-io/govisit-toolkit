@@ -28,6 +28,7 @@ import {
 } from '../helpers/country-languages';
 import {
   GoVisitPlaceLink,
+  goVisitPlaceLinkFromContext,
   localizedGoVisitPlaceLink,
   parseGoVisitPlaceLink,
   readGoVisitPlaceLocales,
@@ -735,14 +736,20 @@ class Wrapper extends React.Component<Props, State> {
       if (config.newMessagePlaceholder !== undefined)
         legacyTextKeys.push('input_message_placeholder_text');
     }
-    const placeLink = parseGoVisitPlaceLink(shared.govisit_place_url);
+    const configuredPlaceUrl = shared.govisit_place_url;
+    const placeLink =
+      configuredPlaceUrl === undefined
+        ? goVisitPlaceLinkFromContext(
+            shared.place_gers_id || card?.location?.gersId,
+            shared.page_language
+          )
+        : parseGoVisitPlaceLink(configuredPlaceUrl);
     const published = this.state.goVisitPlaceLocales;
-    if (placeLink && published?.gersId === placeLink.gersId)
-      shared.govisit_place_url = localizedGoVisitPlaceLink(
-        placeLink,
-        language,
-        published.locales
-      );
+    if (placeLink)
+      shared.govisit_place_url =
+        published?.gersId === placeLink.gersId
+          ? localizedGoVisitPlaceLink(placeLink, language, published.locales)
+          : placeLink.url;
     const appearance = applySharedAppearance(
       baseAppearance,
       shared,

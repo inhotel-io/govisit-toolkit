@@ -41,6 +41,16 @@ export function parseGoVisitPlaceLink(value: unknown): GoVisitPlaceLink | null {
   }
 }
 
+export function goVisitPlaceLinkFromContext(
+  gersId: unknown,
+  pageLanguage: unknown
+): GoVisitPlaceLink | null {
+  if (typeof gersId !== 'string' || typeof pageLanguage !== 'string') return null;
+  return parseGoVisitPlaceLink(
+    `https://govisit.ai/${encodeURIComponent(pageLanguage)}/places/${encodeURIComponent(gersId)}`
+  );
+}
+
 export function localizedGoVisitPlaceLink(
   place: GoVisitPlaceLink,
   language: string,

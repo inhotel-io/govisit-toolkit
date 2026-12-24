@@ -4424,6 +4424,55 @@ test('a guest can override the page locale and resolve the selected GoVisit URL'
   );
 });
 
+test('place context uses an explicit GERS ID or the agent card and respects legacy links', () => {
+  const gersId = 'ad1a217f-29b1-4686-8269-6101736c3f9b';
+  const other = '94a68698-eba7-4e36-9cac-fb95fe8d9da2';
+  const context = {
+    page_language: 'EN',
+    place_gers_id: gersId.toUpperCase(),
+    supported_locales: ['en', 'cs'],
+  };
+  assert.deepEqual(uiConfig.sanitize(context), {
+    page_language: 'en',
+    place_gers_id: gersId,
+    supported_locales: ['en', 'cs'],
+  });
+  assert.deepEqual(uiConfig.sanitize({page_language: 'en-US', place_gers_id: 'invalid'}), {});
+  assert.deepEqual(uiConfig.brandingSettings(context), {});
+
+  const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+  wrapper.state.sharedConfiguration = context;
+  wrapper.state.cardFor = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  wrapper.state.card = {location: {gersId: other}};
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    `https://govisit.ai/en/places/${gersId}`
+  );
+
+  wrapper.state.goVisitPlaceLocales = {gersId, locales: ['en', 'cs']};
+  wrapper.selectLocale('cs');
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    `https://govisit.ai/cs/places/${gersId}`
+  );
+
+  wrapper.state.sharedConfiguration = {
+    page_language: 'en',
+    supported_locales: ['en', 'cs'],
+  };
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    `https://govisit.ai/en/places/${other}`
+  );
+  wrapper.state.sharedConfiguration.govisit_place_url = 'https://govisit.ai/en/places/custom';
+  assert.equal(
+    shown(wrapper).ui.values.govisit_place_url,
+    'https://govisit.ai/en/places/custom'
+  );
+  wrapper.state.sharedConfiguration = {supported_locales: ['en', 'cs']};
+  assert.equal(shown(wrapper).ui.values.govisit_place_url, undefined);
+});
+
 test('a single GoVisit place link localizes only to published page languages', async () => {
   const adornes = '94a68698-eba7-4e36-9cac-fb95fe8d9da2';
   const hermitage = 'ad1a217f-29b1-4686-8269-6101736c3f9b';
