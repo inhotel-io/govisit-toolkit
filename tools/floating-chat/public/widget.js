@@ -18452,9 +18452,7 @@ OD =
             sx: {variant: 'styles.WidgetToggle'},
             disabled: a,
             onClick: i,
-            'aria-label':
-              (e ? t.closeLabel : t.openLabel) ||
-              (e ? 'Close' : 'Open') + ' chat widget',
+            'aria-label': (e ? t.closeLabel : t.openLabel) || (e ? 'Close' : 'Open') + ' chat widget',
             'aria-expanded': e,
             'aria-controls': 'InhotelChatWindowFrame',
           },
@@ -20202,8 +20200,7 @@ OD =
       }
       item = named || byDefault;
       if (!item) return out;
-      if (item.configuration)
-        out.sharedConfiguration = sharedUI.sanitize(item.configuration, false);
+      if (item.configuration) out.sharedConfiguration = sharedUI.sanitize(item.configuration, false);
       for (i = 0; i < item.elements.length; i++) {
         element = item.elements[i];
         if (
@@ -20256,9 +20253,7 @@ OD =
           code: 'embed',
           is_default: !0,
           elements: JSON.parse(JSON.stringify(given.elements)),
-          ...(given.configuration
-            ? {configuration: sharedUI.sanitize(given.configuration, false)}
-            : {}),
+          ...(given.configuration ? {configuration: sharedUI.sanitize(given.configuration, false)} : {}),
         };
       } catch (error) {
         return null;
@@ -20284,11 +20279,7 @@ OD =
             extensions[i].uri
         ) {
           own = cd.embedProfileOf(extensions[i].params);
-          if (own && own.configuration)
-            own.configuration = sharedUI.cardConfiguration(
-              own.configuration,
-              cardUrl
-            );
+          if (own && own.configuration) own.configuration = sharedUI.cardConfiguration(own.configuration, cardUrl);
           return own ? cd.appearanceOverlay({items: [own]}) : {};
         }
       }
@@ -20360,22 +20351,11 @@ OD =
         var normal = getComputedStyle(element);
         var background = selection.backgroundColor;
         var text = selection.color;
-        var hasBackground =
-          background &&
-          background !== 'transparent' &&
-          background !== 'rgba(0, 0, 0, 0)';
-        return sharedUI.sanitize(
-          {
-            chat_selection_background_color: hasBackground
-              ? background
-              : undefined,
-            chat_selection_text_color:
-              text && (hasBackground || text !== normal.color)
-                ? text
-                : undefined,
-          },
-          false
-        );
+        var hasBackground = background && background !== 'transparent' && background !== 'rgba(0, 0, 0, 0)';
+        return sharedUI.sanitize({
+          chat_selection_background_color: hasBackground ? background : undefined,
+          chat_selection_text_color: text && (hasBackground || text !== normal.color) ? text : undefined
+        }, false);
       } catch (error) {
         return {};
       }
@@ -20383,48 +20363,23 @@ OD =
     // Read the effective theme from the host, including explicit website theme
     // settings. Resolve CSS variable references here, outside the iframe.
     cd.sharedLook = function (configuration, language) {
-      var computed =
-        typeof getComputedStyle === 'function' && document.documentElement
-          ? getComputedStyle(document.documentElement)
-          : null;
-      var host =
-        document.documentElement && document.documentElement.getAttribute
-          ? document.documentElement.getAttribute('data-theme')
-          : null;
-      if (
-        host !== 'light' &&
-        host !== 'dark' &&
-        document.body &&
-        document.body.getAttribute
-      )
-        host = document.body.getAttribute('data-theme');
-      if (host !== 'light' && host !== 'dark')
-        host = computed && computed.colorScheme;
+      var computed = typeof getComputedStyle === 'function' && document.documentElement
+        ? getComputedStyle(document.documentElement) : null;
+      var host = document.documentElement && document.documentElement.getAttribute
+        ? document.documentElement.getAttribute('data-theme') : null;
+      if (host !== 'light' && host !== 'dark' && document.body && document.body.getAttribute) host = document.body.getAttribute('data-theme');
+      if (host !== 'light' && host !== 'dark') host = computed && computed.colorScheme;
       if (host !== 'light' && host !== 'dark') host = null;
-      var media =
-        typeof window.matchMedia === 'function'
-          ? window.matchMedia('(prefers-color-scheme: dark)')
-          : null;
-      var mode = sharedUI.mode(
-        configuration.color_scheme,
-        !!(media && media.matches),
-        host
-      );
-      var values = sharedUI.resolve(configuration, language, mode, function (
-        name
-      ) {
+      var media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      var mode = sharedUI.mode(configuration.color_scheme, !!(media && media.matches), host);
+      var values = sharedUI.resolve(configuration, language, mode, function (name) {
         return computed ? computed.getPropertyValue(name).trim() : '';
       });
       var transport = Object.assign({}, configuration);
       Object.keys(values).forEach(function (key) {
         // Keep complete text maps for future locale changes. CSS values are
         // resolved on the host, where CSS variables have their meaning.
-        if (
-          /_(?:color|gradient|size|radius|width|padding|weight|shadow)$/.test(
-            key
-          ) ||
-          key === 'chat_font_family'
-        ) {
+        if (/_(?:color|gradient|size|radius|width|padding|weight|shadow)$/.test(key) || key === 'chat_font_family') {
           if (values[key] !== undefined) transport[key] = values[key];
           else delete transport[key];
         }
@@ -22882,11 +22837,8 @@ OD =
                 e.origin !== r ||
                 !n.iframeRef ||
                 e.source !== n.iframeRef.contentWindow ||
-                !e.data ||
-                typeof e.data !== 'object' ||
-                Array.isArray(e.data)
-              )
-                return null;
+                !e.data || typeof e.data !== 'object' || Array.isArray(e.data)
+              ) return null;
               var a = e.data,
                 i = a.event,
                 o = a.payload,
@@ -22911,39 +22863,16 @@ OD =
                 case 'message:sent':
                   return n.handleMessageSent(s);
                 case 'message:feedback':
-                  if (
-                    s &&
-                    typeof s.messageId === 'string' &&
-                    s.messageId.length <= 255 &&
-                    (s.rating === 'THUMBS_UP' ||
-                      s.rating === 'THUMBS_DOWN' ||
-                      s.rating === null) &&
-                    typeof n.props.onMessageFeedback === 'function'
-                  )
-                    return n.props.onMessageFeedback({
-                      messageId: s.messageId,
-                      rating: s.rating,
-                    });
+                  if (s && typeof s.messageId === 'string' && s.messageId.length <= 255 &&
+                    (s.rating === 'THUMBS_UP' || s.rating === 'THUMBS_DOWN' || s.rating === null) &&
+                    typeof n.props.onMessageFeedback === 'function')
+                    return n.props.onMessageFeedback({messageId: s.messageId, rating: s.rating});
                   return null;
                 case 'chat:locale':
-                  if (
-                    s &&
-                    typeof s.locale === 'string' &&
-                    /^[a-z]{2}$/.test(s.locale) &&
-                    typeof s.openLabel === 'string' &&
-                    s.openLabel.length > 0 &&
-                    s.openLabel.length <= 1000 &&
-                    typeof s.closeLabel === 'string' &&
-                    s.closeLabel.length > 0 &&
-                    s.closeLabel.length <= 1000
-                  )
-                    return n.setState({
-                      languageOverride: s.locale,
-                      languageLabels: {
-                        openLabel: s.openLabel,
-                        closeLabel: s.closeLabel,
-                      },
-                    });
+                  if (s && typeof s.locale === 'string' && /^[a-z]{2}$/.test(s.locale) &&
+                    typeof s.openLabel === 'string' && s.openLabel.length > 0 && s.openLabel.length <= 1000 &&
+                    typeof s.closeLabel === 'string' && s.closeLabel.length > 0 && s.closeLabel.length <= 1000)
+                    return n.setState({languageOverride: s.locale, languageLabels: {openLabel: s.openLabel, closeLabel: s.closeLabel}});
                   return null;
                 case 'messages:unseen':
                   return n.handleUnseenMessages(s);
@@ -22980,12 +22909,7 @@ OD =
             (n.watchOutsideChatClick = function () {
               if (!document.addEventListener) return ed;
               var onClick = function (event) {
-                if (
-                  n.state.isOpen &&
-                  n.state.isLoaded &&
-                  n.iframeRef &&
-                  event.target !== n.iframeRef
-                ) {
+                if (n.state.isOpen && n.state.isLoaded && n.iframeRef && event.target !== n.iframeRef) {
                   n.send('chat:dismiss-header-panel', {});
                 }
               };
@@ -23073,9 +22997,7 @@ OD =
             }),
             (n.handleChatLoaded = function (payload) {
               var assistantRemount =
-                n.state.isLoaded &&
-                !!payload &&
-                payload.assistantRemount === true;
+                n.state.isLoaded && !!payload && payload.assistantRemount === true;
               n.setState({isLoaded: !0, shouldDisplayNotifications: !1});
               var e = n.state.config,
                 t = (void 0 === e ? {} : e).subscriptionPlan,
@@ -23084,9 +23006,8 @@ OD =
                 // The greeting shows above the button when the embed asks for
                 // it, or the profile's button does.
                 i =
-                  a.launcherMode !== 'flexible' &&
-                  (a.popUpInitialMessage ||
-                    !(!n.state.launcher || !0 !== n.state.launcher.preview)),
+                  a.launcherMode !== 'flexible' && (a.popUpInitialMessage ||
+                  !(!n.state.launcher || !0 !== n.state.launcher.preview)),
                 o = a.onChatLoaded,
                 s = void 0 === o ? ed : o;
               if (!assistantRemount && s && typeof s === 'function') {
@@ -23121,14 +23042,8 @@ OD =
               // draw. It is sent each time the chat loads.
               n.ownProfile &&
                 n.send('config:update', {appearance: n.ownProfile});
-              if (n.sharedLook)
-                n.send('config:update', {
-                  sharedConfiguration: n.sharedLook.configuration,
-                  sharedMode: n.sharedLook.mode,
-                  sharedAgent: n.props.sharedAgent,
-                });
-              if (n.hostSelection && Object.keys(n.hostSelection).length)
-                n.send('config:update', {hostSelection: n.hostSelection});
+              if (n.sharedLook) n.send('config:update', {sharedConfiguration: n.sharedLook.configuration, sharedMode: n.sharedLook.mode, sharedAgent: n.props.sharedAgent});
+              if (n.hostSelection && Object.keys(n.hostSelection).length) n.send('config:update', {hostSelection: n.hostSelection});
             }),
             (n.formatCustomerMetadata = function (e) {
               return e
@@ -23169,20 +23084,11 @@ OD =
                 n.storage.setCustomerId(t);
             }),
             (n.emitToggleEvent = function (e, moveFocus) {
-              var toggle =
-                n.externalTrigger && n.externalTrigger.isConnected
-                  ? n.externalTrigger
-                  : document.querySelector(
-                      '#InhotelChatWidget .Inhotel-toggleButton'
-                    );
+              var toggle = n.externalTrigger && n.externalTrigger.isConnected ? n.externalTrigger : document.querySelector('#InhotelChatWidget .Inhotel-toggleButton');
               var active = document.activeElement;
-              if (
-                moveFocus ||
-                (e ? toggle && active === toggle : active === n.iframeRef)
-              ) {
+              if (moveFocus || (e ? toggle && active === toggle : active === n.iframeRef)) {
                 var focusTarget = e ? n.iframeRef : toggle;
-                if (focusTarget && typeof focusTarget.focus === 'function')
-                  focusTarget.focus({preventScroll: true});
+                if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus({preventScroll: true});
               }
               n.send('inhotel:toggle', {isOpen: e});
               var t = n.props,
@@ -23225,15 +23131,8 @@ OD =
                 r = e.isLoaded,
                 a = e.shouldDisplayNotifications,
                 i = !t,
-                toggle =
-                  n.externalTrigger && n.externalTrigger.isConnected
-                    ? n.externalTrigger
-                    : document.querySelector(
-                        '#InhotelChatWidget .Inhotel-toggleButton'
-                      ),
-                moveFocus = i
-                  ? toggle && document.activeElement === toggle
-                  : document.activeElement === n.iframeRef;
+                toggle = n.externalTrigger && n.externalTrigger.isConnected ? n.externalTrigger : document.querySelector('#InhotelChatWidget .Inhotel-toggleButton'),
+                moveFocus = i ? toggle && document.activeElement === toggle : document.activeElement === n.iframeRef;
               r &&
                 n.props.canToggle &&
                 (!t && a
@@ -23307,13 +23206,7 @@ OD =
                     return (r = +new Date()), [4, this.fetchWidgetSettings()];
                   case 1:
                     a = I.sent();
-                    (m = BD(
-                      this.props.launcherMode === 'basic'
-                        ? 'right'
-                        : this.props.launcherMode === 'flexible'
-                        ? this.props.position
-                        : a.position || this.props.position
-                    )),
+                    (m = BD(this.props.launcherMode === 'basic' ? 'right' : this.props.launcherMode === 'flexible' ? this.props.position : a.position || this.props.position)),
                       (_ = CD({}, m));
                     y = _.chatContainer;
                     C = void 0 === y ? {} : y;
@@ -23336,26 +23229,16 @@ OD =
                       (v = i.agentUnavailableText),
                       (m = i.showAgentAvailability),
                       (h = i.requireEmailUpfront),
-                      (this.sharedConfig = sharedUI.overlay(
-                        a.sharedConfiguration || {},
-                        i.sharedConfig || {}
-                      )),
-                      (U =
-                        this.sharedConfig.analytics_tracking_enabled ===
-                        undefined
-                          ? i.disableAnalyticsTracking
-                          : !this.sharedConfig.analytics_tracking_enabled),
+                      (this.sharedConfig = sharedUI.overlay(a.sharedConfiguration || {}, i.sharedConfig || {})),
+                      (U = this.sharedConfig.analytics_tracking_enabled === undefined
+                        ? i.disableAnalyticsTracking
+                        : !this.sharedConfig.analytics_tracking_enabled),
                       (y = i.canToggle),
                       (_ = i.customer),
                       (b = void 0 === _ ? {} : _),
                       (w = i.debug),
                       (J = void 0 !== w && w),
-                      (position =
-                        i.launcherMode === 'basic'
-                          ? 'right'
-                          : i.launcherMode === 'flexible'
-                          ? i.position
-                          : a.position || i.position),
+                      (position = i.launcherMode === 'basic' ? 'right' : i.launcherMode === 'flexible' ? i.position : a.position || i.position),
                       (email = a.hotel_email || i.hotelEmail),
                       (phone = a.hotel_phone || i.hotelPhone),
                       (assistantType = a.assistant_type || i.assistantType),
@@ -23364,17 +23247,9 @@ OD =
                         yD(window, this.postMessageHandlers),
                         zD(window, this.EVENTS, this.customEventHandlers),
                       ]),
-                      this.watchOutsideChatClick &&
-                        this.subscriptions.push(this.watchOutsideChatClick()),
-                      this.props.launcherMode === 'flexible' &&
-                        this.connectFlexibleLaunchers(),
-                      (this.storage =
-                        this.sharedConfig.browser_storage_mode === 'memory'
-                          ? Tq(window, {
-                              defaultType: 'memory',
-                              openStateType: 'memory',
-                            })
-                          : Tq(window)),
+                      this.watchOutsideChatClick && this.subscriptions.push(this.watchOutsideChatClick()),
+                      this.props.launcherMode === 'flexible' && this.connectFlexibleLaunchers(),
+                      (this.storage = this.sharedConfig.browser_storage_mode === 'memory' ? Tq(window, {defaultType:'memory', openStateType:'memory'}) : Tq(window)),
                       (X = Bb(Bb({}, Qj(window)), b)),
                       (T = {
                         baseUrl: c,
@@ -23454,15 +23329,8 @@ OD =
                       // itself: the profile the embed names, the page's
                       // language, and which settings the embed set itself.
                       (T.appearanceProfile = this.props.appearanceProfile),
-                      (T.locale = cd.pageLanguage(
-                        document,
-                        navigator,
-                        (i.sharedConfig || {}).locale ||
-                          (a.sharedConfiguration || {}).locale
-                      )),
-                      (T.pageLocales = sharedUI
-                        .pageLocales(document)
-                        .join(',')),
+                      (T.locale = cd.pageLanguage(document, navigator, (i.sharedConfig || {}).locale || (a.sharedConfiguration || {}).locale)),
+                      (T.pageLocales = sharedUI.pageLocales(document).join(',')),
                       (T.embedKeys = cd.embedKeysOf(this.props)),
                       // A page with a profile of its own says so, and the
                       // iframe then reads none: it is sent the page's.
@@ -23475,14 +23343,9 @@ OD =
                       (T.agentCard = this.props.agentCard || void 0),
                       (T.launcherMode = this.props.launcherMode || void 0),
                       (T.contactHandler =
-                        'function' == typeof this.props.onContactFormSubmit
-                          ? 1
-                          : void 0),
+                        'function' == typeof this.props.onContactFormSubmit ? 1 : void 0),
                       (T.browserStorageMode = this.sharedConfig.browser_storage_mode),
-                      (this.sharedLook =
-                        Object.keys(this.sharedConfig).length || i.sharedAgent
-                          ? cd.sharedLook(this.sharedConfig, T.locale)
-                          : null),
+                      (this.sharedLook = Object.keys(this.sharedConfig).length || i.sharedAgent ? cd.sharedLook(this.sharedConfig, T.locale) : null),
                       (O = T),
                       (x = $FvpG$$interop$default.d.stringify(O, {
                         skipEmptyString: !0,
@@ -23490,12 +23353,7 @@ OD =
                       })),
                       // The round button as the profile has it: `false` when
                       // it has none. Without a profile this is not set.
-                      this.setState({
-                        config: O,
-                        query: x,
-                        launcher: a.launcher,
-                        sharedValues: this.sharedLook && this.sharedLook.values,
-                      }),
+                      this.setState({config: O, query: x, launcher: a.launcher, sharedValues: this.sharedLook && this.sharedLook.values}),
                       this.watchSharedTheme && this.watchSharedTheme(T.locale),
                       [4, this.updateWidgetSettingsMetadata()]
                     );
@@ -23510,137 +23368,61 @@ OD =
             this.hostSelection = cd.hostSelection(document);
             var update = function () {
               var selection = cd.hostSelection(document);
-              if (
-                JSON.stringify(selection) !==
-                JSON.stringify(component.hostSelection)
-              ) {
+              if (JSON.stringify(selection) !== JSON.stringify(component.hostSelection)) {
                 component.hostSelection = selection;
-                if (component.state.isLoaded)
-                  component.send('config:update', {hostSelection: selection});
+                if (component.state.isLoaded) component.send('config:update', {hostSelection: selection});
               }
               if (!component.sharedLook) return;
               var look = cd.sharedLook(component.sharedConfig, language);
-              if (JSON.stringify(look) === JSON.stringify(component.sharedLook))
-                return;
+              if (JSON.stringify(look) === JSON.stringify(component.sharedLook)) return;
               component.sharedLook = look;
               component.setState({sharedValues: look.values});
-              if (component.state.isLoaded)
-                component.send('config:update', {
-                  sharedConfiguration: look.configuration,
-                  sharedMode: look.mode,
-                  sharedAgent: component.props.sharedAgent,
-                });
+              if (component.state.isLoaded) component.send('config:update', {sharedConfiguration: look.configuration, sharedMode: look.mode, sharedAgent: component.props.sharedAgent});
             };
-            var media =
-              typeof window.matchMedia === 'function'
-                ? window.matchMedia('(prefers-color-scheme: dark)')
-                : null;
+            var media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
             if (media && media.addEventListener) {
               media.addEventListener('change', update);
-              this.subscriptions.push(function () {
-                media.removeEventListener('change', update);
-              });
+              this.subscriptions.push(function () {media.removeEventListener('change', update);});
             } else if (media && media.addListener) {
               media.addListener(update);
-              this.subscriptions.push(function () {
-                media.removeListener(update);
-              });
+              this.subscriptions.push(function () {media.removeListener(update);});
             }
-            if (
-              typeof MutationObserver === 'function' &&
-              document.documentElement
-            ) {
+            if (typeof MutationObserver === 'function' && document.documentElement) {
               var observer = new MutationObserver(update);
-              observer.observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ['class', 'style', 'data-theme'],
-              });
-              if (document.body)
-                observer.observe(document.body, {
-                  attributes: true,
-                  attributeFilter: ['class', 'style', 'data-theme'],
-                });
-              this.subscriptions.push(function () {
-                observer.disconnect();
-              });
+              observer.observe(document.documentElement, {attributes: true, attributeFilter:['class','style','data-theme']});
+              if (document.body) observer.observe(document.body, {attributes: true, attributeFilter:['class','style','data-theme']});
+              this.subscriptions.push(function () {observer.disconnect();});
             }
           }),
           (t.prototype.connectFlexibleLaunchers = function () {
             var component = this;
             component.launcherIdentity = {};
-            component.externalLaunchers = launcherModes.bindFlexible(
-              document,
-              function () {
-                var state = component.state,
-                  values = state.sharedValues || {},
-                  identity = component.launcherIdentity;
-                return {
-                  ready:
-                    state.isLoaded &&
-                    !(
-                      component.props.hideOutsideWorkingHours &&
-                      state.config.isOutsideWorkingHours
-                    ),
-                  open: state.isOpen,
-                  values: values,
-                  colorMode: component.sharedLook && component.sharedLook.mode,
-                  avatar:
-                    (component.props.sharedAgent &&
-                      component.props.sharedAgent.avatar_url) ||
-                    identity.avatar,
-                  name: identity.name,
-                  role: identity.role,
-                  openLabel:
-                    (state.languageLabels && state.languageLabels.openLabel) ||
-                    values.open_chat_text ||
-                    sharedUI.defaultText('open_chat_text', state.config.locale),
-                  closeLabel:
-                    (state.languageLabels && state.languageLabels.closeLabel) ||
-                    values.close_chat_text ||
-                    sharedUI.defaultText(
-                      'close_chat_text',
-                      state.config.locale
-                    ),
-                };
-              },
-              function (link) {
-                component.externalTrigger = link;
-                if (!component.state.isTransitioning)
-                  component.handleToggleOpen();
-              }
-            );
+            component.externalLaunchers = launcherModes.bindFlexible(document, function () {
+              var state = component.state, values = state.sharedValues || {}, identity = component.launcherIdentity;
+              return {
+                ready: state.isLoaded && !(component.props.hideOutsideWorkingHours && state.config.isOutsideWorkingHours),
+                open: state.isOpen, values: values, colorMode: component.sharedLook && component.sharedLook.mode,
+                avatar: component.props.sharedAgent && component.props.sharedAgent.avatar_url || identity.avatar,
+                name: identity.name, role: identity.role,
+                openLabel: state.languageLabels && state.languageLabels.openLabel || values.open_chat_text || sharedUI.defaultText('open_chat_text', state.config.locale),
+                closeLabel: state.languageLabels && state.languageLabels.closeLabel || values.close_chat_text || sharedUI.defaultText('close_chat_text', state.config.locale),
+              };
+            }, function (link) {
+              component.externalTrigger = link;
+              if (!component.state.isTransitioning) component.handleToggleOpen();
+            });
             component.subscriptions.push(component.externalLaunchers.dispose);
-            if (
-              component.props.launcherCardUrl &&
-              typeof fetch === 'function'
-            ) {
-              var request =
-                typeof AbortController === 'function'
-                  ? new AbortController()
-                  : null;
+            if (component.props.launcherCardUrl && typeof fetch === 'function') {
+              var request = typeof AbortController === 'function' ? new AbortController() : null;
               var active = true;
-              component.subscriptions.push(function () {
-                active = false;
-                if (request) request.abort();
-              });
-              fetch(component.props.launcherCardUrl, {
-                credentials: 'omit',
-                signal: (request && request.signal) || void 0,
-              })
-                .then(function (response) {
-                  return response.ok ? response.json() : null;
-                })
+              component.subscriptions.push(function () {active = false; if (request) request.abort();});
+              fetch(component.props.launcherCardUrl, {credentials:'omit', signal:request && request.signal || void 0})
+                .then(function (response) {return response.ok ? response.json() : null;})
                 .then(function (card) {
                   if (!active) return;
-                  component.launcherIdentity = launcherModes.cardIdentity(
-                    card,
-                    component.props.launcherCardUrl,
-                    sharedUI.url,
-                    sharedUI.isLocalHost
-                  );
+                  component.launcherIdentity = launcherModes.cardIdentity(card, component.props.launcherCardUrl, sharedUI.url, sharedUI.isLocalHost);
                   component.externalLaunchers.sync();
-                })
-                .catch(function () {});
+                }).catch(function () {});
             }
           }),
           (t.prototype.componentWillUnmount = function () {
@@ -23726,9 +23508,7 @@ OD =
               l = s.hideOutsideWorkingHours,
               c = void 0 !== l && l,
               p = s.children,
-              d =
-                (e.sharedValues && e.sharedValues.chat_accent_color) ||
-                a.primaryColor;
+              d = (e.sharedValues && e.sharedValues.chat_accent_color) || a.primaryColor;
             if (!r) return null;
             if (c && a.isOutsideWorkingHours) return null;
             var g = this.getIframeUrl(),
@@ -23866,8 +23646,7 @@ OD =
             };
         }
       },
-      mobileChatQuery =
-        '@media screen and (max-width: 480px), screen and (max-height: 480px) and (pointer: coarse)',
+      mobileChatQuery = '@media screen and (max-width: 480px), screen and (max-height: 480px) and (pointer: coarse)',
       Zq = function (t) {
         return ta(
           Yq,
@@ -23887,12 +23666,8 @@ OD =
               // The button is the profile's: none when the profile has none,
               // and its picture unless the page's own embed names one.
               basic = t.launcherMode === 'basic',
-              O =
-                t.launcherMode === 'flexible' ||
-                (!basic && (t.hideToggleButton || !1 === e.launcher)),
-              c = basic
-                ? void 0
-                : t.iconVariant || (e.launcher && e.launcher.icon) || void 0,
+              O = t.launcherMode === 'flexible' || (!basic && (t.hideToggleButton || !1 === e.launcher)),
+              c = basic ? void 0 : t.iconVariant || (e.launcher && e.launcher.icon) || void 0,
               shared = e.sharedValues || {},
               d = t.renderToggleButton,
               p = t.position,
@@ -23930,16 +23705,7 @@ OD =
                   transition: {duration: 0.2, ease: 'easeIn'},
                   src: s + '?' + g,
                   style: o
-                    ? Object.assign(
-                        {},
-                        C,
-                        shared.chat_window_border_radius
-                          ? {borderRadius: shared.chat_window_border_radius}
-                          : {},
-                        shared.chat_window_box_shadow
-                          ? {boxShadow: shared.chat_window_box_shadow}
-                          : {}
-                      )
+                    ? Object.assign({}, C, shared.chat_window_border_radius ? {borderRadius: shared.chat_window_border_radius} : {}, shared.chat_window_box_shadow ? {boxShadow: shared.chat_window_box_shadow} : {})
                     : {pointerEvents: 'none', height: 0, minHeight: 0},
                   sx: {
                     border: 'none',
@@ -23948,26 +23714,17 @@ OD =
                       !n && l
                         ? 'styles.WidgetContainer.notifications'
                         : 'styles.WidgetContainer',
-                    ...(n
-                      ? {
-                          [mobileChatQuery]: {
-                            top: '0 !important',
-                            bottom: '0 !important',
-                            left: '0 !important',
-                            right: '0 !important',
-                            width: '100% !important',
-                            height: '100% !important',
-                            minHeight: '0 !important',
-                            maxHeight: 'none !important',
-                            maxWidth: 'none !important',
-                            borderRadius: '0 !important',
-                            boxShadow: 'none !important',
-                            '@supports (height: 100dvh)': {
-                              height: '100dvh !important',
-                            },
-                          },
-                        }
-                      : {}),
+                    ...(n ? {
+                      [mobileChatQuery]: {
+                        top: '0 !important', bottom: '0 !important',
+                        left: '0 !important', right: '0 !important',
+                        width: '100% !important', height: '100% !important',
+                        minHeight: '0 !important', maxHeight: 'none !important',
+                        maxWidth: 'none !important', borderRadius: '0 !important',
+                        boxShadow: 'none !important',
+                        '@supports (height: 100dvh)': {height: '100dvh !important'},
+                      },
+                    } : {}),
                   },
                 },
                 'Loading...'
@@ -23996,55 +23753,9 @@ OD =
                   d && 'function' == typeof d
                     ? d({isOpen: n, onToggleOpen: u, isDisabled: a})
                     : ta(Aj, {
-                        style: basic
-                          ? Object.assign({}, E, {
-                              backgroundColor: launcherModes.basicColor(
-                                t.sharedConfig &&
-                                  t.sharedConfig.chat_launcher_background_color
-                              ),
-                              backgroundImage:
-                                shared.chat_launcher_background_gradient ||
-                                'none',
-                              color: '#fff',
-                              width: launcherModes.size(
-                                t.sharedConfig &&
-                                  t.sharedConfig.chat_launcher_size
-                              ),
-                              height: launcherModes.size(
-                                t.sharedConfig &&
-                                  t.sharedConfig.chat_launcher_size
-                              ),
-                              borderRadius: '50%',
-                            })
-                          : Object.assign(
-                              {},
-                              E,
-                              shared.chat_launcher_background_color ||
-                                shared.chat_accent_color
-                                ? {
-                                    backgroundColor:
-                                      shared.chat_launcher_background_color ||
-                                      shared.chat_accent_color,
-                                  }
-                                : {},
-                              shared.chat_launcher_background_gradient
-                                ? {
-                                    backgroundImage:
-                                      shared.chat_launcher_background_gradient,
-                                  }
-                                : {},
-                              shared.chat_launcher_icon_color
-                                ? {color: shared.chat_launcher_icon_color}
-                                : {}
-                            ),
-                        openLabel:
-                          (e.languageLabels && e.languageLabels.openLabel) ||
-                          shared.open_chat_text ||
-                          sharedUI.defaultText('open_chat_text', e.language),
-                        closeLabel:
-                          (e.languageLabels && e.languageLabels.closeLabel) ||
-                          shared.close_chat_text ||
-                          sharedUI.defaultText('close_chat_text', e.language),
+                        style: basic ? Object.assign({}, E, {backgroundColor: launcherModes.basicColor(t.sharedConfig && t.sharedConfig.chat_launcher_background_color), backgroundImage: shared.chat_launcher_background_gradient || 'none', color: '#fff', width: launcherModes.size(t.sharedConfig && t.sharedConfig.chat_launcher_size), height: launcherModes.size(t.sharedConfig && t.sharedConfig.chat_launcher_size), borderRadius: '50%'}) : Object.assign({}, E, (shared.chat_launcher_background_color || shared.chat_accent_color) ? {backgroundColor: shared.chat_launcher_background_color || shared.chat_accent_color} : {}, shared.chat_launcher_background_gradient ? {backgroundImage: shared.chat_launcher_background_gradient} : {}, shared.chat_launcher_icon_color ? {color: shared.chat_launcher_icon_color} : {}),
+                        openLabel: (e.languageLabels && e.languageLabels.openLabel) || shared.open_chat_text || sharedUI.defaultText('open_chat_text', e.language),
+                        closeLabel: (e.languageLabels && e.languageLabels.closeLabel) || shared.close_chat_text || sharedUI.defaultText('close_chat_text', e.language),
                         isDisabled: a,
                         isOpen: n,
                         customIconUrl: basic ? void 0 : $,
@@ -24061,443 +23772,587 @@ OD =
 
     // shared-ui:start
     var sharedUI = (function createUIConfig(schema, catalog) {
-      const properties = schema.properties;
-      const record = (value) =>
-        !!value && typeof value === 'object' && !Array.isArray(value);
-      const own = (value, key) =>
-        Object.prototype.hasOwnProperty.call(value, key);
-      const code = (value) =>
-        typeof value === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(value)
-          ? value
-          : undefined;
-      const brandProfileCode = (value) =>
-        code(value) ||
-        (typeof value === 'string' &&
-        /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}_default$/.test(value)
-          ? value
-          : undefined);
-      const locale = (value) => {
-        if (typeof value !== 'string' || value.toLowerCase() === 'all')
-          return undefined;
-        try {
-          return Intl.getCanonicalLocales(value.trim().replace(/_/g, '-'))[0];
-        } catch (_) {
-          return undefined;
-        }
-      };
-      const url = (value) => {
-        if (typeof value !== 'string' || !value || value.length > 2048)
-          return undefined;
-        try {
-          const address = new URL(value);
-          if (address.username || address.password) return undefined;
-          if (
-            address.protocol === 'https:' ||
-            (address.protocol === 'http:' &&
-              /^(localhost|127\.0\.0\.1|\[::1\])$/.test(address.hostname))
+  const properties = schema.properties;
+  const record = (value) =>
+    !!value && typeof value === 'object' && !Array.isArray(value);
+  const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+  const code = (value) =>
+    typeof value === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(value)
+      ? value
+      : undefined;
+  const brandProfileCode = (value) =>
+    code(value) ||
+    (typeof value === 'string' &&
+    /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}_default$/.test(value)
+      ? value
+      : undefined);
+  const locale = (value) => {
+    if (typeof value !== 'string' || value.toLowerCase() === 'all')
+      return undefined;
+    try {
+      return Intl.getCanonicalLocales(value.trim().replace(/_/g, '-'))[0];
+    } catch (_) {
+      return undefined;
+    }
+  };
+  const url = (value) => {
+    if (typeof value !== 'string' || !value || value.length > 2048)
+      return undefined;
+    try {
+      const address = new URL(value);
+      if (address.username || address.password) return undefined;
+      if (
+        address.protocol === 'https:' ||
+        (address.protocol === 'http:' &&
+          /^(localhost|127\.0\.0\.1|\[::1\])$/.test(address.hostname))
+      )
+        return address.href;
+    } catch (_) {}
+    return undefined;
+  };
+  const localizedUrl = (value, validate = url) => {
+    if (!record(value)) return validate(value);
+    const result = {};
+    for (const key of Object.keys(value).slice(0, 100)) {
+      const tag = locale(key),
+        address = validate(value[key]);
+      if (tag && address) result[tag] = address;
+    }
+    return Object.keys(result).length ? result : undefined;
+  };
+  const locales = (value) => {
+    if (!Array.isArray(value)) return undefined;
+    const result = [
+      ...new Set(
+        value
+          .slice(0, 100)
+          .filter(
+            (tag) => typeof tag === 'string' && /^[a-z]{2}$/i.test(tag.trim())
           )
-            return address.href;
-        } catch (_) {}
-        return undefined;
-      };
-      const localizedUrl = (value, validate = url) => {
-        if (!record(value)) return validate(value);
-        const result = {};
-        for (const key of Object.keys(value).slice(0, 100)) {
-          const tag = locale(key),
-            address = validate(value[key]);
-          if (tag && address) result[tag] = address;
-        }
-        return Object.keys(result).length ? result : undefined;
-      };
-      const locales = (value) => {
-        if (!Array.isArray(value)) return undefined;
-        const result = [
-          ...new Set(
-            value
-              .slice(0, 100)
-              .filter(
-                (tag) =>
-                  typeof tag === 'string' && /^[a-z]{2}$/i.test(tag.trim())
-              )
-              .map(locale)
-              .filter((tag) => tag && /^[a-z]{2}$/.test(tag))
-          ),
-        ].slice(0, properties.supported_locales.max_items);
-        return result.length ? result : undefined;
-      };
-      const supportedPrimaryLocales = (values) => [
-        ...new Set(
-          values
-            .map((value) => locale(value)?.split('-')[0])
-            .filter((tag) => tag && /^[a-z]{2}$/.test(tag) && own(catalog, tag))
-        ),
-      ];
-      const runtimeLocales = (
-        language,
-        configured,
-        website = [],
-        country = []
-      ) =>
-        locales(configured) ||
-        supportedPrimaryLocales([language, 'en', ...website, ...country]).slice(
-          0,
-          properties.supported_locales.max_items
-        );
-      function pageLocales(doc) {
-        if (!doc || typeof doc.querySelectorAll !== 'function') return [];
-        return supportedPrimaryLocales(
-          Array.from(
-            doc.querySelectorAll('link[rel="alternate"][hreflang][href]')
-          ).map((link) => link.getAttribute('hreflang'))
-        );
-      }
-      // Preserve the public-agent boundary for destinations and automatically
-      // loaded ad images, on both sides of the iframe.
-      function isLocalHost(hostname) {
-        const host = hostname.toLowerCase().replace(/\.$/, '');
-        if (host === 'localhost' || /\.(localhost|local)$/.test(host))
-          return true;
-        if (
-          /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(
-            host
-          )
-        )
-          return true;
-        if (!host.startsWith('[')) return false;
-        const ip = host.slice(1, -1);
-        return (
-          ip === '::1' ||
-          ip === '::' ||
-          /^f[cd]/.test(ip) ||
-          /^fe[89ab]/.test(ip) ||
-          ip.startsWith('::ffff:')
-        );
-      }
-      function cardConfiguration(raw, cardUrl) {
-        const configuration = sanitize(raw, false);
-        const address = url(cardUrl);
-        if (address && isLocalHost(new URL(address).hostname))
-          return configuration;
-        const isLocalAddress = (value) =>
-          value && isLocalHost(new URL(value).hostname);
-        if (isLocalAddress(configuration.privacy_policy_url))
-          delete configuration.privacy_policy_url;
-        if (isLocalAddress(configuration.chat_launcher_closed_image_url))
-          delete configuration.chat_launcher_closed_image_url;
-        for (const field of [
-          'chat_header_logo_image_url',
-          'chat_body_watermark_image_url',
-        ]) {
-          const asset = themedUrl(configuration[field], (address) =>
-            address && !isLocalAddress(address) ? address : undefined
-          );
-          if (asset) configuration[field] = asset;
-          else delete configuration[field];
-        }
-        if (configuration.about_place_url) {
-          const safe = localizedUrl(configuration.about_place_url, (address) =>
-            isLocalAddress(address) ? undefined : address
-          );
-          if (safe) configuration.about_place_url = safe;
-          else delete configuration.about_place_url;
-        }
-        if (configuration.ads) {
-          configuration.ads = configuration.ads
-            .filter((ad) => !isLocalAddress(ad.target_url))
-            .map((ad) => {
-              const safe = {...ad};
-              for (const field of [
-                'icon_image_url',
-                'background_image_url',
-                'badge_image_url',
-              ]) {
-                const asset = safe[field];
-                if (record(asset)) {
-                  const filtered = themedUrl(asset, (address) =>
-                    isLocalAddress(address) ? undefined : address
-                  );
-                  if (filtered) safe[field] = filtered;
-                  else delete safe[field];
-                } else if (isLocalAddress(asset)) delete safe[field];
-              }
-              return safe;
-            });
-        }
-        return configuration;
-      }
-      const text = (value) =>
-        typeof value === 'string' && value.trim()
-          ? value.slice(0, 1000)
-          : undefined;
-      const textMap = (value) => {
-        if (!record(value)) return text(value);
-        const result = {};
-        for (const key of Object.keys(value).slice(0, 100)) {
-          const tag = locale(key),
-            message = text(value[key]);
-          if (tag && message) result[tag] = message;
-        }
-        return Object.keys(result).length ? result : undefined;
-      };
-      const languageCandidates = (language) => {
-        const parts = (locale(language) || 'en').split('-');
-        const wanted = [];
-        while (parts.length) {
-          wanted.push(parts.join('-'));
-          parts.pop();
-        }
-        return wanted;
-      };
-      const localized = (value, language, fallback = 'en') => {
-        const map = textMap(value);
-        if (!record(map)) return map;
-        for (const tag of [
-          ...languageCandidates(language),
-          'und',
-          ...languageCandidates(fallback),
-        ]) {
-          if (own(map, tag)) return map[tag];
-        }
-        return undefined;
-      };
-      const cssValue = (value, type) => {
-        if (typeof value === 'number' && type === 'dimension')
-          value = `${value}px`;
-        if (
-          typeof value === 'number' &&
-          ['font_weight', 'opacity'].includes(type)
-        )
-          value = String(value);
-        if (
-          typeof value !== 'string' ||
-          !value.trim() ||
-          value.length > 500 ||
-          /[;{}<>\\]|(?:url|expression|image-set)\s*\(/i.test(value)
-        )
-          return undefined;
-        value = value.trim();
-        if (/^var\(--[\w-]+(?:,\s*[^{};<>]+)?\)$/.test(value)) return value;
-        const cssProperty = {
-          color: 'color',
-          gradient: 'background-image',
-          dimension: 'padding',
-          font_family: 'font-family',
-          font_weight: 'font-weight',
-          shadow: 'box-shadow',
-          opacity: 'opacity',
-        }[type];
-        if (
-          type === 'gradient' &&
-          !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(value) &&
-          value !== 'none'
-        )
-          return undefined;
-        if (
-          type === 'dimension' &&
-          !/^(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))(?: +(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))){0,3}$/.test(
-            value
-          )
-        )
-          return undefined;
-        if (type === 'opacity' && !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value))
-          return undefined;
-        if (type === 'font_weight' && !/^(?:normal|bold|[1-9]00)$/.test(value))
-          return undefined;
-        if (
-          type === 'color' &&
-          !/^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^;{}<>]+\))$/i.test(
-            value
-          )
-        )
-          return undefined;
-        if (
-          typeof CSS !== 'undefined' &&
-          typeof CSS.supports === 'function' &&
-          !CSS.supports(cssProperty, value)
-        )
-          return undefined;
-        return value;
-      };
-      const themed = (value, type) => {
-        if (!record(value)) return cssValue(value, type);
-        const light = cssValue(value.light, type),
-          dark = cssValue(value.dark, type);
-        return light || dark
-          ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
-          : undefined;
-      };
-      function sanitize(raw, includeAgents = true) {
-        if (!record(raw)) return {};
-        const result = {};
-        for (const key of Object.keys(properties)) {
-          const prop = properties[key];
-          if (
-            !includeAgents &&
-            ['agents', 'default_agent', 'agent_card_url'].includes(key)
-          )
-            continue;
-          const found = [
-            key,
-            ...(prop.aliases || []),
-            ...(prop.inverted_aliases || []),
-          ].find(
-            (alias) =>
-              own(raw, alias) &&
-              (!prop.inverted_aliases || typeof raw[alias] === 'boolean')
-          );
-          if (!found) continue;
-          const value = raw[found];
-          let checked;
-          switch (prop.type) {
-            case 'texts':
-              checked = textMap(value);
-              break;
-            case 'text_list':
-              checked = Array.isArray(value)
-                ? value.slice(0, prop.max_items).map(textMap).filter(Boolean)
-                : undefined;
-              break;
-            case 'localized_url':
-              checked = localizedUrl(value);
-              break;
-            case 'themed_url':
-              checked = themedUrl(value);
-              break;
-            case 'locales':
-              checked = locales(value);
-              break;
-            case 'locale':
-              checked = locale(value);
-              break;
-            case 'code':
-              checked =
-                key === 'brand_profile' ? brandProfileCode(value) : code(value);
-              break;
-            case 'url':
-              checked = url(value);
-              break;
-            case 'option':
-              checked = prop.options.includes(value) ? value : undefined;
-              break;
-            case 'agents':
-              checked = agents(value);
-              break;
-            case 'ads':
-              checked = ads(value);
-              break;
-            case 'boolean':
-              checked =
-                typeof value === 'boolean'
-                  ? (prop.inverted_aliases || []).includes(found)
-                    ? !value
-                    : value
-                  : undefined;
-              break;
-            default:
-              checked = themed(value, prop.type);
+          .map(locale)
+          .filter((tag) => tag && /^[a-z]{2}$/.test(tag))
+      ),
+    ].slice(0, properties.supported_locales.max_items);
+    return result.length ? result : undefined;
+  };
+  const supportedPrimaryLocales = (values) => [
+    ...new Set(
+      values
+        .map((value) => locale(value)?.split('-')[0])
+        .filter((tag) => tag && /^[a-z]{2}$/.test(tag) && own(catalog, tag))
+    ),
+  ];
+  const runtimeLocales = (language, configured, website = [], country = []) =>
+    locales(configured) ||
+    supportedPrimaryLocales([language, 'en', ...website, ...country]).slice(
+      0,
+      properties.supported_locales.max_items
+    );
+  function pageLocales(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return [];
+    return supportedPrimaryLocales(
+      Array.from(
+        doc.querySelectorAll('link[rel="alternate"][hreflang][href]')
+      ).map((link) => link.getAttribute('hreflang'))
+    );
+  }
+  // Preserve the public-agent boundary for destinations and automatically
+  // loaded ad images, on both sides of the iframe.
+  function isLocalHost(hostname) {
+    const host = hostname.toLowerCase().replace(/\.$/, '');
+    if (host === 'localhost' || /\.(localhost|local)$/.test(host)) return true;
+    if (
+      /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(
+        host
+      )
+    )
+      return true;
+    if (!host.startsWith('[')) return false;
+    const ip = host.slice(1, -1);
+    return (
+      ip === '::1' ||
+      ip === '::' ||
+      /^f[cd]/.test(ip) ||
+      /^fe[89ab]/.test(ip) ||
+      ip.startsWith('::ffff:')
+    );
+  }
+  function cardConfiguration(raw, cardUrl) {
+    const configuration = sanitize(raw, false);
+    const address = url(cardUrl);
+    if (address && isLocalHost(new URL(address).hostname)) return configuration;
+    const isLocalAddress = (value) =>
+      value && isLocalHost(new URL(value).hostname);
+    if (isLocalAddress(configuration.privacy_policy_url))
+      delete configuration.privacy_policy_url;
+    if (isLocalAddress(configuration.chat_launcher_closed_image_url))
+      delete configuration.chat_launcher_closed_image_url;
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
+      const asset = themedUrl(configuration[field], (address) =>
+        address && !isLocalAddress(address) ? address : undefined
+      );
+      if (asset) configuration[field] = asset;
+      else delete configuration[field];
+    }
+    if (configuration.about_place_url) {
+      const safe = localizedUrl(configuration.about_place_url, (address) =>
+        isLocalAddress(address) ? undefined : address
+      );
+      if (safe) configuration.about_place_url = safe;
+      else delete configuration.about_place_url;
+    }
+    if (configuration.ads) {
+      configuration.ads = configuration.ads
+        .filter((ad) => !isLocalAddress(ad.target_url))
+        .map((ad) => {
+          const safe = {...ad};
+          for (const field of [
+            'icon_image_url',
+            'background_image_url',
+            'badge_image_url',
+          ]) {
+            const asset = safe[field];
+            if (record(asset)) {
+              const filtered = themedUrl(asset, (address) =>
+                isLocalAddress(address) ? undefined : address
+              );
+              if (filtered) safe[field] = filtered;
+              else delete safe[field];
+            } else if (isLocalAddress(asset)) delete safe[field];
           }
-          if (checked !== undefined) result[key] = checked;
-        }
-        // Existing GoVisit-specific embeds used a translated product label by default.
-        if (
-          result.about_place_url &&
-          !own(raw, 'about_place_url') &&
-          own(raw, 'govisit_place_url') &&
-          result.about_place_label === undefined
-        ) {
-          result.about_place_label = Object.fromEntries(
-            Object.entries(catalog).map(([language, messages]) => [
-              language,
-              messages.govisit_place_link_text,
-            ])
-          );
-        }
-        return result;
+          return safe;
+        });
+    }
+    return configuration;
+  }
+  const text = (value) =>
+    typeof value === 'string' && value.trim()
+      ? value.slice(0, 1000)
+      : undefined;
+  const textMap = (value) => {
+    if (!record(value)) return text(value);
+    const result = {};
+    for (const key of Object.keys(value).slice(0, 100)) {
+      const tag = locale(key),
+        message = text(value[key]);
+      if (tag && message) result[tag] = message;
+    }
+    return Object.keys(result).length ? result : undefined;
+  };
+  const languageCandidates = (language) => {
+    const parts = (locale(language) || 'en').split('-');
+    const wanted = [];
+    while (parts.length) {
+      wanted.push(parts.join('-'));
+      parts.pop();
+    }
+    return wanted;
+  };
+  const localized = (value, language, fallback = 'en') => {
+    const map = textMap(value);
+    if (!record(map)) return map;
+    for (const tag of [
+      ...languageCandidates(language),
+      'und',
+      ...languageCandidates(fallback),
+    ]) {
+      if (own(map, tag)) return map[tag];
+    }
+    return undefined;
+  };
+  const cssValue = (value, type) => {
+    if (typeof value === 'number' && type === 'dimension') value = `${value}px`;
+    if (typeof value === 'number' && ['font_weight', 'opacity'].includes(type))
+      value = String(value);
+    if (
+      typeof value !== 'string' ||
+      !value.trim() ||
+      value.length > 500 ||
+      /[;{}<>\\]|(?:url|expression|image-set)\s*\(/i.test(value)
+    )
+      return undefined;
+    value = value.trim();
+    if (/^var\(--[\w-]+(?:,\s*[^{};<>]+)?\)$/.test(value)) return value;
+    const cssProperty = {
+      color: 'color',
+      gradient: 'background-image',
+      dimension: 'padding',
+      font_family: 'font-family',
+      font_weight: 'font-weight',
+      shadow: 'box-shadow',
+      opacity: 'opacity',
+    }[type];
+    if (
+      type === 'gradient' &&
+      !/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(value) &&
+      value !== 'none'
+    )
+      return undefined;
+    if (
+      type === 'dimension' &&
+      !/^(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))(?: +(?:0|\d+(?:\.\d+)?(?:px|em|rem|%|vw|vh))){0,3}$/.test(
+        value
+      )
+    )
+      return undefined;
+    if (type === 'opacity' && !/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value)) return undefined;
+    if (type === 'font_weight' && !/^(?:normal|bold|[1-9]00)$/.test(value))
+      return undefined;
+    if (
+      type === 'color' &&
+      !/^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^;{}<>]+\))$/i.test(
+        value
+      )
+    )
+      return undefined;
+    if (
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      !CSS.supports(cssProperty, value)
+    )
+      return undefined;
+    return value;
+  };
+  const themed = (value, type) => {
+    if (!record(value)) return cssValue(value, type);
+    const light = cssValue(value.light, type),
+      dark = cssValue(value.dark, type);
+    return light || dark
+      ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
+      : undefined;
+  };
+  function sanitize(raw, includeAgents = true) {
+    if (!record(raw)) return {};
+    const result = {};
+    for (const key of Object.keys(properties)) {
+      const prop = properties[key];
+      if (
+        !includeAgents &&
+        ['agents', 'default_agent', 'agent_card_url'].includes(key)
+      )
+        continue;
+      const found = [
+        key,
+        ...(prop.aliases || []),
+        ...(prop.inverted_aliases || []),
+      ].find(
+        (alias) =>
+          own(raw, alias) &&
+          (!prop.inverted_aliases || typeof raw[alias] === 'boolean')
+      );
+      if (!found) continue;
+      const value = raw[found];
+      let checked;
+      switch (prop.type) {
+        case 'texts':
+          checked = textMap(value);
+          break;
+        case 'text_list':
+          checked = Array.isArray(value)
+            ? value.slice(0, prop.max_items).map(textMap).filter(Boolean)
+            : undefined;
+          break;
+        case 'localized_url':
+          checked = localizedUrl(value);
+          break;
+        case 'themed_url':
+          checked = themedUrl(value);
+          break;
+        case 'locales':
+          checked = locales(value);
+          break;
+        case 'locale':
+          checked = locale(value);
+          break;
+        case 'code':
+          checked =
+            key === 'brand_profile' ? brandProfileCode(value) : code(value);
+          break;
+        case 'url':
+          checked = url(value);
+          break;
+        case 'option':
+          checked = prop.options.includes(value) ? value : undefined;
+          break;
+        case 'agents':
+          checked = agents(value);
+          break;
+        case 'ads':
+          checked = ads(value);
+          break;
+        case 'boolean':
+          checked =
+            typeof value === 'boolean'
+              ? (prop.inverted_aliases || []).includes(found)
+                ? !value
+                : value
+              : undefined;
+          break;
+        default:
+          checked = themed(value, prop.type);
       }
-      function agents(value) {
-        if (!Array.isArray(value)) return undefined;
-        const seen = new Set(),
-          result = [];
-        for (const entry of value.slice(0, properties.agents.max_items)) {
-          if (!record(entry)) continue;
-          const id = code(entry.code),
-            address = url(entry.agent_card_url);
-          if (!id || !address || seen.has(id)) continue;
-          seen.add(id);
-          result.push({
-            code: id,
-            agent_card_url: address,
-            name_text: textMap(entry.name_text),
-            role_text: textMap(entry.role_text),
-            description_text: textMap(entry.description_text),
-            organization_name_text: textMap(entry.organization_name_text),
-            avatar_url: url(entry.avatar_url),
-            appearance_profile: code(entry.appearance_profile),
-            configuration: sanitize(entry.configuration, false),
-          });
-        }
-        return result.length ? result : undefined;
-      }
-      function themedUrl(value, validate = url) {
-        if (!record(value)) return validate(value);
-        const light = validate(value.light);
-        const dark = validate(value.dark);
-        return light || dark
-          ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
-          : undefined;
-      }
-      const themeValue = (value, mode) =>
-        record(value) ? value[mode] || value.light || value.dark : value;
-      function ads(value) {
-        if (!Array.isArray(value)) return undefined;
-        const seen = new Set();
-        const result = [];
-        for (const entry of value.slice(0, properties.ads.max_items)) {
-          if (!record(entry)) continue;
-          const id = code(entry.code);
-          const target = url(entry.target_url);
-          const description = textMap(entry.text);
-          if (!id || !target || !description || seen.has(id)) continue;
-          seen.add(id);
-          result.push({
-            code: id,
-            target_url: target,
-            text: description,
-            tooltip_text: textMap(entry.tooltip_text),
-            disclosure_text: textMap(entry.disclosure_text),
-            icon_image_url: themedUrl(entry.icon_image_url),
-            background_image_url: themedUrl(entry.background_image_url),
-            badge_image_url: themedUrl(entry.badge_image_url),
-          });
-        }
-        return result;
-      }
-      const overlay = (base, overrides) => {
-        const result = {...base};
-        for (const key of Object.keys(overrides)) {
-          const value = overrides[key];
-          const previous = result[key];
-          if (record(value) && record(previous))
-            result[key] = {...previous, ...value};
-          else if (
-            record(value) &&
-            typeof previous === 'string' &&
-            properties[key]?.type === 'texts'
+      if (checked !== undefined) result[key] = checked;
+    }
+    // Existing GoVisit-specific embeds used a translated product label by default.
+    if (
+      result.about_place_url &&
+      !own(raw, 'about_place_url') &&
+      own(raw, 'govisit_place_url') &&
+      result.about_place_label === undefined
+    ) {
+      result.about_place_label = Object.fromEntries(
+        Object.entries(catalog).map(([language, messages]) => [
+          language,
+          messages.govisit_place_link_text,
+        ])
+      );
+    }
+    return result;
+  }
+  function agents(value) {
+    if (!Array.isArray(value)) return undefined;
+    const seen = new Set(),
+      result = [];
+    for (const entry of value.slice(0, properties.agents.max_items)) {
+      if (!record(entry)) continue;
+      const id = code(entry.code),
+        address = url(entry.agent_card_url);
+      if (!id || !address || seen.has(id)) continue;
+      seen.add(id);
+      result.push({
+        code: id,
+        agent_card_url: address,
+        name_text: textMap(entry.name_text),
+        role_text: textMap(entry.role_text),
+        description_text: textMap(entry.description_text),
+        organization_name_text: textMap(entry.organization_name_text),
+        avatar_url: url(entry.avatar_url),
+        appearance_profile: code(entry.appearance_profile),
+        configuration: sanitize(entry.configuration, false),
+      });
+    }
+    return result.length ? result : undefined;
+  }
+  function themedUrl(value, validate = url) {
+    if (!record(value)) return validate(value);
+    const light = validate(value.light);
+    const dark = validate(value.dark);
+    return light || dark
+      ? {...(light ? {light} : {}), ...(dark ? {dark} : {})}
+      : undefined;
+  }
+  const themeValue = (value, mode) =>
+    record(value) ? value[mode] || value.light || value.dark : value;
+  function ads(value) {
+    if (!Array.isArray(value)) return undefined;
+    const seen = new Set();
+    const result = [];
+    for (const entry of value.slice(0, properties.ads.max_items)) {
+      if (!record(entry)) continue;
+      const id = code(entry.code);
+      const target = url(entry.target_url);
+      const description = textMap(entry.text);
+      if (!id || !target || !description || seen.has(id)) continue;
+      seen.add(id);
+      result.push({
+        code: id,
+        target_url: target,
+        text: description,
+        tooltip_text: textMap(entry.tooltip_text),
+        disclosure_text: textMap(entry.disclosure_text),
+        icon_image_url: themedUrl(entry.icon_image_url),
+        background_image_url: themedUrl(entry.background_image_url),
+        badge_image_url: themedUrl(entry.badge_image_url),
+      });
+    }
+    return result;
+  }
+  const overlay = (base, overrides) => {
+    const result = {...base};
+    for (const key of Object.keys(overrides)) {
+      const value = overrides[key];
+      const previous = result[key];
+      if (record(value) && record(previous))
+        result[key] = {...previous, ...value};
+      else if (
+        record(value) &&
+        typeof previous === 'string' &&
+        properties[key]?.type === 'texts'
+      )
+        result[key] = {und: previous, ...value};
+      else result[key] = value;
+    }
+    return result;
+  };
+  function brandingSettings(raw) {
+    const chatSettings = record(raw)
+      ? Object.fromEntries(Object.entries(raw).filter(([key]) => key.startsWith('chat_')))
+      : {};
+    const configuration = sanitize(chatSettings, false);
+    const visualTypes = ['color', 'gradient', 'dimension', 'font_family', 'font_weight', 'shadow', 'opacity', 'themed_url'];
+    const visualOptions = ['chat_launcher_closed_icon', 'chat_launcher_closed_image_url', 'chat_launcher_open_icon', 'chat_launcher_label_source', 'chat_launcher_label_text', 'chat_body_watermark_position', 'chat_header_title_text', 'chat_header_subtitle_text', 'chat_input_message_placeholder_text'];
+    const settings = Object.fromEntries(Object.entries(configuration).filter(([key]) =>
+      visualTypes.includes(properties[key].type) || visualOptions.includes(key)
+    ));
+    for (const field of ['chat_header_logo_image_url', 'chat_body_watermark_image_url']) {
+      const asset = themedUrl(settings[field], (value) => {
+        const address = url(value);
+        return address && !isLocalHost(new URL(address).hostname) ? address : undefined;
+      });
+      if (asset) settings[field] = asset;
+      else delete settings[field];
+    }
+    return settings;
+  }
+  async function fetchBrandProfile(profile, fetchImpl) {
+    if (!brandProfileCode(profile) || typeof fetchImpl !== 'function') return {};
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetchImpl(`https://govisit.ai/api/brand-profiles/${profile}`, {
+        credentials: 'omit', signal: controller.signal,
+      });
+      if (!response.ok) return {};
+      const data = await response.json();
+      return data?.code === profile ? brandingSettings(data.configuration) : {};
+    } catch (_) {
+      return {};
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  function select(raw, explicitUrl) {
+    // The original flat Floating Chat settings are already passed through the
+    // legacy loader, with their original precedence and literal text. Do not
+    // promote those scalar values to ICU templates in a second configuration.
+    const input = {...raw};
+    for (const key of [
+      'title',
+      'subtitle',
+      'greeting',
+      'newMessagePlaceholder',
+      'primaryColor',
+      'emailInputPlaceholder',
+      'newMessagesNotificationText',
+      'agentAvailableText',
+      'agentUnavailableText',
+    ]) {
+      if (!record(input[key])) delete input[key];
+    }
+    const configuration = sanitize(input);
+    const available = configuration.agents || [];
+    const direct = url(explicitUrl) || configuration.agent_card_url;
+    const agent = direct
+      ? available.find((entry) => entry.agent_card_url === direct)
+      : available.find((entry) => entry.code === configuration.default_agent) ||
+        available[0];
+    const selected = overlay(configuration, agent ? agent.configuration : {});
+    if (agent && agent.appearance_profile)
+      selected.appearance_profile = agent.appearance_profile;
+    delete selected.agents;
+    delete selected.agent_card_url;
+    delete selected.default_agent;
+    return {
+      agent,
+      agent_card_url: direct || (agent && agent.agent_card_url),
+      configuration: selected,
+      agents: available,
+    };
+  }
+  const mode = (scheme, dark, hostScheme) =>
+    scheme === 'dark' ||
+    (scheme === 'system' && dark) ||
+    (scheme === 'host' && (hostScheme === 'dark' || (!hostScheme && dark)))
+      ? 'dark'
+      : 'light';
+  // Resolve custom properties from the host's computed style, including
+  // variables used inside gradients. Bound recursion to handle circular and
+  // malformed values, then validate the complete resulting CSS value.
+  function resolveVariables(value, variable, depth = 0) {
+    if (typeof value !== 'string' || depth > 12) return undefined;
+    const start = value.indexOf('var(');
+    if (start === -1) return value;
+    let balance = 1,
+      end = start + 4,
+      separator = -1;
+    for (; end < value.length; end++) {
+      const character = value[end];
+      if (character === '(') balance++;
+      else if (character === ')') balance--;
+      else if (character === ',' && balance === 1 && separator === -1)
+        separator = end;
+      if (balance === 0) break;
+    }
+    if (balance !== 0) return undefined;
+    const name = value
+      .slice(start + 4, separator === -1 ? end : separator)
+      .trim();
+    if (!/^--[\w-]+$/.test(name)) return undefined;
+    const fallback =
+      separator === -1 ? undefined : value.slice(separator + 1, end).trim();
+    const replacement = resolveVariables(
+      (variable && variable(name)) || fallback,
+      variable,
+      depth + 1
+    );
+    if (replacement === undefined) return undefined;
+    return resolveVariables(
+      value.slice(0, start) + replacement + value.slice(end + 1),
+      variable,
+      depth + 1
+    );
+  }
+  function resolve(
+    raw,
+    language,
+    colorMode,
+    variable,
+    languageSelected = false
+  ) {
+    const configuration = sanitize(raw, false),
+      result = {};
+    for (const key of Object.keys(configuration)) {
+      const prop = properties[key],
+        value = configuration[key];
+      if (prop.type === 'texts') result[key] = localized(value, language);
+      else if (prop.type === 'text_list')
+        result[key] = value
+          .map((entry) =>
+            localized(entry, language, languageSelected ? language : 'en')
           )
-            result[key] = {und: previous, ...value};
-          else result[key] = value;
-        }
-        return result;
-      };
-      function brandingSettings(raw) {
-        const chatSettings = record(raw)
-          ? Object.fromEntries(
-              Object.entries(raw).filter(([key]) => key.startsWith('chat_'))
-            )
-          : {};
-        const configuration = sanitize(chatSettings, false);
-        const visualTypes = [
+          .filter(Boolean);
+      else if (prop.type === 'localized_url') {
+        result[key] = record(value)
+          ? [...languageCandidates(language), 'en']
+              .map((tag) => value[tag])
+              .find(Boolean)
+          : value;
+      } else if (prop.type === 'themed_url') result[key] = themeValue(value, colorMode);
+      else if (prop.type === 'ads')
+        result[key] = value
+          .map((ad) => ({
+            ...ad,
+            text: localized(ad.text, language),
+            tooltip_text: localized(
+              ad.tooltip_text,
+              language,
+              languageSelected ? language : 'en'
+            ),
+            disclosure_text: localized(
+              ad.disclosure_text,
+              language,
+              languageSelected ? language : 'en'
+            ),
+            icon_image_url: themeValue(ad.icon_image_url, colorMode),
+            background_image_url: themeValue(
+              ad.background_image_url,
+              colorMode
+            ),
+            badge_image_url: themeValue(ad.badge_image_url, colorMode),
+          }))
+          .filter((ad) => ad.text);
+      else if (
+        [
           'color',
           'gradient',
           'dimension',
@@ -24505,3683 +24360,339 @@ OD =
           'font_weight',
           'shadow',
           'opacity',
-          'themed_url',
-        ];
-        const visualOptions = [
-          'chat_launcher_closed_icon',
-          'chat_launcher_closed_image_url',
-          'chat_launcher_open_icon',
-          'chat_launcher_label_source',
-          'chat_launcher_label_text',
-          'chat_body_watermark_position',
-          'chat_header_title_text',
-          'chat_header_subtitle_text',
-          'chat_input_message_placeholder_text',
-        ];
-        const settings = Object.fromEntries(
-          Object.entries(configuration).filter(
-            ([key]) =>
-              visualTypes.includes(properties[key].type) ||
-              visualOptions.includes(key)
-          )
-        );
-        for (const field of [
-          'chat_header_logo_image_url',
-          'chat_body_watermark_image_url',
-        ]) {
-          const asset = themedUrl(settings[field], (value) => {
-            const address = url(value);
-            return address && !isLocalHost(new URL(address).hostname)
-              ? address
-              : undefined;
-          });
-          if (asset) settings[field] = asset;
-          else delete settings[field];
-        }
-        return settings;
-      }
-      async function fetchBrandProfile(profile, fetchImpl) {
-        if (!brandProfileCode(profile) || typeof fetchImpl !== 'function')
-          return {};
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        try {
-          const response = await fetchImpl(
-            `https://govisit.ai/api/brand-profiles/${profile}`,
-            {
-              credentials: 'omit',
-              signal: controller.signal,
-            }
-          );
-          if (!response.ok) return {};
-          const data = await response.json();
-          return data?.code === profile
-            ? brandingSettings(data.configuration)
-            : {};
-        } catch (_) {
-          return {};
-        } finally {
-          clearTimeout(timeout);
-        }
-      }
-      function select(raw, explicitUrl) {
-        // The original flat Floating Chat settings are already passed through the
-        // legacy loader, with their original precedence and literal text. Do not
-        // promote those scalar values to ICU templates in a second configuration.
-        const input = {...raw};
-        for (const key of [
-          'title',
-          'subtitle',
-          'greeting',
-          'newMessagePlaceholder',
-          'primaryColor',
-          'emailInputPlaceholder',
-          'newMessagesNotificationText',
-          'agentAvailableText',
-          'agentUnavailableText',
-        ]) {
-          if (!record(input[key])) delete input[key];
-        }
-        const configuration = sanitize(input);
-        const available = configuration.agents || [];
-        const direct = url(explicitUrl) || configuration.agent_card_url;
-        const agent = direct
-          ? available.find((entry) => entry.agent_card_url === direct)
-          : available.find(
-              (entry) => entry.code === configuration.default_agent
-            ) || available[0];
-        const selected = overlay(
-          configuration,
-          agent ? agent.configuration : {}
-        );
-        if (agent && agent.appearance_profile)
-          selected.appearance_profile = agent.appearance_profile;
-        delete selected.agents;
-        delete selected.agent_card_url;
-        delete selected.default_agent;
-        return {
-          agent,
-          agent_card_url: direct || (agent && agent.agent_card_url),
-          configuration: selected,
-          agents: available,
-        };
-      }
-      const mode = (scheme, dark, hostScheme) =>
-        scheme === 'dark' ||
-        (scheme === 'system' && dark) ||
-        (scheme === 'host' && (hostScheme === 'dark' || (!hostScheme && dark)))
-          ? 'dark'
-          : 'light';
-      // Resolve custom properties from the host's computed style, including
-      // variables used inside gradients. Bound recursion to handle circular and
-      // malformed values, then validate the complete resulting CSS value.
-      function resolveVariables(value, variable, depth = 0) {
-        if (typeof value !== 'string' || depth > 12) return undefined;
-        const start = value.indexOf('var(');
-        if (start === -1) return value;
-        let balance = 1,
-          end = start + 4,
-          separator = -1;
-        for (; end < value.length; end++) {
-          const character = value[end];
-          if (character === '(') balance++;
-          else if (character === ')') balance--;
-          else if (character === ',' && balance === 1 && separator === -1)
-            separator = end;
-          if (balance === 0) break;
-        }
-        if (balance !== 0) return undefined;
-        const name = value
-          .slice(start + 4, separator === -1 ? end : separator)
-          .trim();
-        if (!/^--[\w-]+$/.test(name)) return undefined;
-        const fallback =
-          separator === -1 ? undefined : value.slice(separator + 1, end).trim();
-        const replacement = resolveVariables(
-          (variable && variable(name)) || fallback,
-          variable,
-          depth + 1
-        );
-        if (replacement === undefined) return undefined;
-        return resolveVariables(
-          value.slice(0, start) + replacement + value.slice(end + 1),
-          variable,
-          depth + 1
-        );
-      }
-      function resolve(
-        raw,
-        language,
-        colorMode,
-        variable,
-        languageSelected = false
+        ].includes(prop.type)
       ) {
-        const configuration = sanitize(raw, false),
-          result = {};
-        for (const key of Object.keys(configuration)) {
-          const prop = properties[key],
-            value = configuration[key];
-          if (prop.type === 'texts') result[key] = localized(value, language);
-          else if (prop.type === 'text_list')
-            result[key] = value
-              .map((entry) =>
-                localized(entry, language, languageSelected ? language : 'en')
-              )
-              .filter(Boolean);
-          else if (prop.type === 'localized_url') {
-            result[key] = record(value)
-              ? [...languageCandidates(language), 'en']
-                  .map((tag) => value[tag])
-                  .find(Boolean)
-              : value;
-          } else if (prop.type === 'themed_url')
-            result[key] = themeValue(value, colorMode);
-          else if (prop.type === 'ads')
-            result[key] = value
-              .map((ad) => ({
-                ...ad,
-                text: localized(ad.text, language),
-                tooltip_text: localized(
-                  ad.tooltip_text,
-                  language,
-                  languageSelected ? language : 'en'
-                ),
-                disclosure_text: localized(
-                  ad.disclosure_text,
-                  language,
-                  languageSelected ? language : 'en'
-                ),
-                icon_image_url: themeValue(ad.icon_image_url, colorMode),
-                background_image_url: themeValue(
-                  ad.background_image_url,
-                  colorMode
-                ),
-                badge_image_url: themeValue(ad.badge_image_url, colorMode),
-              }))
-              .filter((ad) => ad.text);
-          else if (
-            [
-              'color',
-              'gradient',
-              'dimension',
-              'font_family',
-              'font_weight',
-              'shadow',
-              'opacity',
-            ].includes(prop.type)
-          ) {
-            let chosen = themeValue(value, colorMode);
-            if (typeof chosen === 'string' && chosen.includes('var(')) {
-              chosen = cssValue(resolveVariables(chosen, variable), prop.type);
-            }
-            result[key] = chosen;
-          } else result[key] = value;
+        let chosen = themeValue(value, colorMode);
+        if (typeof chosen === 'string' && chosen.includes('var(')) {
+          chosen = cssValue(resolveVariables(chosen, variable), prop.type);
         }
-        return result;
-      }
-      const defaultText = (key, language) => {
-        for (const tag of languageCandidates(language)) {
-          if (catalog[tag] && catalog[tag][key]) return catalog[tag][key];
-        }
-        return catalog.en[key];
-      };
-      function pageLanguage(doc, nav, explicit) {
-        const chosen =
-          locale(explicit) ||
-          locale(doc && doc.documentElement && doc.documentElement.lang);
-        if (chosen) return chosen;
-        if (doc && doc.location && typeof doc.querySelectorAll === 'function') {
-          const current = new URL(doc.location.href);
-          current.hash = '';
-          const canonical =
-            typeof doc.querySelector === 'function'
-              ? doc.querySelector('link[rel="canonical"][href]')
-              : null;
-          for (const link of doc.querySelectorAll(
-            'link[rel="alternate"][hreflang][href]'
-          )) {
-            try {
-              const address = new URL(link.href, current.href);
-              address.hash = '';
-              const tag = locale(link.getAttribute('hreflang'));
-              if (
-                tag &&
-                (address.href === current.href ||
-                  (canonical && address.href === canonical.href))
-              )
-                return tag;
-            } catch (_) {}
-          }
-        }
-        return locale(nav && nav.language) || 'en';
-      }
-      return {
-        sanitize,
-        brandingSettings,
-        fetchBrandProfile,
-        select,
-        resolve,
-        overlay,
-        mode,
-        pageLanguage,
-        pageLocales,
-        localized,
-        locale,
-        runtimeLocales,
-        maxAds: properties.ads.max_items,
-        url,
-        languageCandidates,
-        defaultText,
-        cardConfiguration,
-        isLocalHost,
-      };
-    })(
-      {
-        version: 1,
-        properties: {
-          locale: {
-            type: 'locale',
-            component: 'Chat',
-            description: 'Explicit UI language, using a BCP 47 language tag.',
-            fallback:
-              'Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English.',
-          },
-          color_scheme: {
-            type: 'option',
-            component: 'Chat',
-            description: 'Select the source of the light or dark theme.',
-            default: 'light',
-            options: ['light', 'dark', 'system', 'host'],
-            fallback: 'Light, preserving the existing widget theme.',
-          },
-          agent_card_url: {
-            type: 'url',
-            component: 'Agent',
-            description: 'The single-agent card URL.',
-            fallback:
-              'The script’s data-agent-card-url or the selected entry in agents. A usable card is required.',
-          },
-          agent_card_required_text: {
-            type: 'texts',
-            component: 'Agent',
-            description:
-              'Setup message when no usable agent card is available.',
-            fallback:
-              'Localized catalog (English: Provide a valid agent card URL.).',
-          },
-          chat_agent_card_required_background_color: {
-            type: 'color',
-            component: 'Agent',
-            description:
-              'Background of the setup guidance shown when no usable agent card is available.',
-            fallback:
-              "The configured chat body background color, or the theme's muted surface.",
-          },
-          agent_card_discovery_text: {
-            type: 'texts',
-            component: 'Agent',
-            description:
-              'Instructions for finding the agent card URL. The {govisit_place_link} variable inserts the GoVisit Places link.',
-            fallback: 'Localized catalog.',
-          },
-          agent_card_place_link_text: {
-            type: 'texts',
-            component: 'Agent',
-            description:
-              'The clickable GoVisit Place label in the agent card setup instructions.',
-            fallback: 'Localized catalog (English: GoVisit Place’s).',
-          },
-          agents: {
-            type: 'agents',
-            component: 'Agent',
-            description:
-              'Up to 50 available agent definitions, keyed by their stable code.',
-            max_items: 50,
-            fallback: 'Single-agent installation. No list is required.',
-          },
-          default_agent: {
-            type: 'code',
-            component: 'Agent',
-            description:
-              'Agent code selected when no explicit card URL is provided.',
-            fallback:
-              'First valid agent in agents when an explicit card URL is absent.',
-          },
-          appearance_profile: {
-            type: 'code',
-            component: 'Chat',
-            description: 'Code of a hosted appearance profile.',
-            fallback:
-              'The selected agent’s profile code, then the assistant’s default profile when available.',
-          },
-          brand_profile: {
-            type: 'code',
-            component: 'Branding',
-            aliases: ['branding_profile'],
-            description:
-              'Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence.',
-            fallback:
-              'Existing assistant appearance and website settings when no public brand profile is selected or available.',
-          },
-          chat_header_title_text: {
-            type: 'texts',
-            component: 'Header',
-            description:
-              'Localized chat title, configurable in a brand profile. Supports {organization_name}.',
-            aliases: ['title'],
-            fallback:
-              'Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback.',
-          },
-          chat_header_subtitle_text: {
-            type: 'texts',
-            component: 'Header',
-            description:
-              'Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}.',
-            aliases: ['subtitle'],
-            fallback:
-              'Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback.',
-          },
-          greeting_text: {
-            type: 'texts',
-            component: 'Greeting',
-            description:
-              'Localized opening message from the assistant. Configurable in the agent card or assistant configuration.',
-            aliases: ['greeting'],
-            fallback:
-              'Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback.',
-          },
-          chat_input_message_placeholder_text: {
-            type: 'texts',
-            component: 'Composer',
-            description:
-              'Localized message input placeholder, configurable in a brand profile.',
-            aliases: [
-              'input_message_placeholder',
-              'newMessagePlaceholder',
-              'new_message_placeholder',
-            ],
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...).',
-          },
-          email_input_placeholder_text: {
-            type: 'texts',
-            component: 'Composer',
-            description: 'Guest email placeholder',
-            aliases: ['emailInputPlaceholder'],
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email).',
-          },
-          new_messages_notification_text: {
-            type: 'texts',
-            component: 'Launcher',
-            description: 'Unread message notification',
-            aliases: ['newMessagesNotificationText'],
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: View new messages).',
-          },
-          agent_available_text: {
-            type: 'texts',
-            component: 'Header',
-            description: 'Available status',
-            aliases: ['agentAvailableText'],
-            fallback:
-              "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!).",
-          },
-          agent_unavailable_text: {
-            type: 'texts',
-            component: 'Header',
-            description: 'Unavailable status',
-            aliases: ['agentUnavailableText'],
-            fallback:
-              "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.).",
-          },
-          open_chat_text: {
-            type: 'texts',
-            component: 'Launcher',
-            description: 'Accessible open control name',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget).',
-          },
-          close_chat_text: {
-            type: 'texts',
-            component: 'Header',
-            description:
-              'Accessible close control name and header button tooltip.',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget).',
-          },
-          send_message_button_text: {
-            type: 'texts',
-            component: 'Composer',
-            description: 'Accessible send button name',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message).',
-          },
-          message_sending_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Message delivery pending label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending…).',
-          },
-          message_failed_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Message delivery failure label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Not delivered).',
-          },
-          message_retry_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Message retry button label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Retry).',
-          },
-          message_feedback_positive_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Accessible positive feedback control label.',
-            fallback: 'Localized catalog (English: Thumbs up).',
-          },
-          message_feedback_negative_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Accessible negative feedback control label.',
-            fallback: 'Localized catalog (English: Thumbs down).',
-          },
-          message_sent_text: {
-            type: 'texts',
-            component: 'Messages',
-            description: 'Sent timestamp text, with {timestamp}',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp}).',
-          },
-          contact_copy_hint_text: {
-            type: 'texts',
-            component: 'Contact',
-            description: 'Copy contact info hint',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Click to copy).',
-          },
-          contact_copied_text: {
-            type: 'texts',
-            component: 'Contact',
-            description: 'Copy succeeded notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Copied!).',
-          },
-          contact_copy_failed_text: {
-            type: 'texts',
-            component: 'Contact',
-            description: 'Copy failed notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Failed to copy).',
-          },
-          contact_form_title_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Contact form heading',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Contact Us).',
-          },
-          contact_form_first_name_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'First name field label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: First Name).',
-          },
-          contact_form_last_name_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Last name field label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Last Name).',
-          },
-          contact_form_email_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Email field label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Email).',
-          },
-          contact_form_message_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Message field label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Message).',
-          },
-          contact_form_send_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Submit control label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send).',
-          },
-          contact_form_sending_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Submitting control label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending).',
-          },
-          contact_form_discard_label_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Discard control label',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Discard).',
-          },
-          contact_form_confirmation_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Successful submission notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Thank you for your message.).',
-          },
-          contact_form_confirmation_email_failed_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description:
-              'Localized notice when a contact message is sent but its confirmation email fails.',
-            fallback: 'Localized catalog.',
-          },
-          contact_form_error_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Submission failure notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.).',
-          },
-          contact_form_timeout_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Submission timeout notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.).',
-          },
-          contact_form_required_fields_text: {
-            type: 'texts',
-            component: 'ContactForm',
-            description: 'Required fields validation notice',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.).',
-          },
-          branding_text: {
-            type: 'texts',
-            component: 'Branding',
-            description: 'Provider attribution prefix',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by).',
-          },
-          chat_accent_color: {
-            type: 'color',
-            component: 'Chat',
-            description: 'Shared accent',
-            aliases: ['primaryColor', 'primary_color'],
-            fallback:
-              'Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A.',
-          },
-          chat_header_logo_image_url: {
-            type: 'themed_url',
-            component: 'Header',
-            description:
-              'Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants.',
-            fallback: 'No logo.',
-          },
-          chat_header_text_color: {
-            type: 'color',
-            component: 'Header',
-            description: 'Header foreground',
-            aliases: ['header_color', 'title_color'],
-            fallback:
-              'Existing theme foreground (white header text in the default theme. Subtitle uses translucent white).',
-          },
-          chat_header_background_color: {
-            type: 'color',
-            component: 'Header',
-            description: 'Header background',
-            aliases: ['title_background_color'],
-            fallback: 'The accent color.',
-          },
-          chat_header_icon_hover_background_color: {
-            type: 'color',
-            component: 'Header',
-            description: 'Header icon hover fill',
-            aliases: ['header_icon_hover_color'],
-            fallback: 'rgba(255, 255, 255, 0.15).',
-          },
-          chat_body_background_color: {
-            type: 'color',
-            component: 'Chat',
-            description: 'Chat content background',
-            fallback: 'Light #FFFFFF. Dark #111627.',
-          },
-          chat_body_text_color: {
-            type: 'color',
-            component: 'Chat',
-            description: 'Chat foreground',
-            fallback: 'Light #141414. Dark #F0F0F0.',
-          },
-          chat_selection_background_color: {
-            type: 'color',
-            component: 'Chat',
-            description: 'Background color of highlighted text.',
-            fallback:
-              'Host page selection background when configured, otherwise the browser default.',
-          },
-          chat_selection_text_color: {
-            type: 'color',
-            component: 'Chat',
-            description: 'Foreground color of highlighted text.',
-            fallback:
-              'Host page selection foreground when configured, otherwise the browser default.',
-          },
-          chat_branding_text_color: {
-            type: 'color',
-            component: 'Branding',
-            description: 'Attribution text color',
-            aliases: ['branding_color'],
-            fallback: 'Light rgba(0, 0, 0, 0.45). Dark #BFC8E4.',
-          },
-          chat_assistant_message_background_color: {
-            type: 'color',
-            component: 'Messages',
-            description: 'Assistant bubble background',
-            aliases: ['assistant_message_bg_color'],
-            fallback:
-              'Existing profile bubble color. Default light #F5F5F5, dark #232F52.',
-          },
-          chat_assistant_message_text_color: {
-            type: 'color',
-            component: 'Messages',
-            description: 'Assistant bubble foreground',
-            aliases: ['assistant_message_color'],
-            fallback: 'Contrast-based foreground for the assistant bubble.',
-          },
-          chat_user_message_background_color: {
-            type: 'color',
-            component: 'Messages',
-            description: 'Guest bubble background',
-            aliases: ['user_message_bg_color'],
-            fallback: 'Existing profile bubble color, otherwise accent color.',
-          },
-          chat_user_message_text_color: {
-            type: 'color',
-            component: 'Messages',
-            description: 'Guest bubble foreground',
-            aliases: ['user_message_color'],
-            fallback: 'Contrast-based foreground for the guest bubble.',
-          },
-          chat_input_background_color: {
-            type: 'color',
-            component: 'Composer',
-            description:
-              'Message input and contact form field background. The contact form may override it separately.',
-            aliases: ['input_color'],
-            fallback:
-              'Existing transparent message input over the composer background.',
-          },
-          chat_input_text_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Message input and contact form field text color.',
-            fallback: 'Light black. Dark theme text color.',
-          },
-          chat_input_message_placeholder_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Message input and contact form placeholder color.',
-            fallback: 'Browser/theme placeholder color.',
-          },
-          chat_send_button_background_color: {
-            type: 'color',
-            component: 'Composer',
-            description:
-              'Send button fill in the conversation and contact form.',
-            fallback: 'Accent color.',
-          },
-          chat_send_button_disabled_background_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Fill of the disabled conversation send button.',
-            fallback: "The theme's muted button color.",
-          },
-          chat_send_button_hover_background_color: {
-            type: 'color',
-            component: 'Composer',
-            description:
-              'Send button hover fill in the conversation and contact form.',
-            aliases: ['send_hover_background_color'],
-            fallback: 'Lightened accent color from the theme.',
-          },
-          chat_send_button_icon_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Send button icon foreground',
-            fallback: 'White (#FFFFFF).',
-          },
-          chat_input_border_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Input border color',
-            fallback:
-              'No input border unless a border width is configured. Then currentColor.',
-          },
-          chat_launcher_background_color: {
-            type: 'color',
-            component: 'Launcher',
-            description: 'Automatic launcher fill',
-            fallback: 'Accent color.',
-          },
-          chat_launcher_icon_color: {
-            type: 'color',
-            component: 'Launcher',
-            description: 'Automatic launcher foreground',
-            fallback: 'White (#FFFFFF).',
-          },
-          launcher_mode: {
-            type: 'option',
-            component: 'Launcher',
-            description:
-              'Basic creates a standard bottom-right launcher. Flexible connects HTML links marked by data-floating-chat-trigger or a GoVisit place URL with launch=floating-chat to the chat window.',
-            options: ['basic', 'flexible'],
-            fallback:
-              'Omit to preserve the existing automatic launcher and its legacy customization.',
-          },
-          chat_launcher_size: {
-            type: 'dimension',
-            component: 'Launcher',
-            description: 'Launcher width and height in pixels (32 to 88 px).',
-            fallback:
-              "60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set.",
-          },
-          chat_launcher_closed_icon: {
-            type: 'option',
-            component: 'Launcher',
-            description:
-              "Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar.",
-            options: [
-              'chat',
-              'bubbles',
-              'message',
-              'sparkle',
-              'concierge',
-              'headset',
-              'avatar',
-              'custom',
-            ],
-            fallback: 'Keep the image in the HTML launcher.',
-          },
-          chat_launcher_closed_image_url: {
-            type: 'url',
-            component: 'Launcher',
-            description: 'Custom Flexible launcher image URL.',
-            fallback: 'Use the image in the HTML launcher.',
-          },
-          chat_launcher_open_icon: {
-            type: 'option',
-            component: 'Launcher',
-            description:
-              'Visual treatment of the Flexible launcher image when chat is open.',
-            options: ['close', 'same', 'mask'],
-            fallback: 'Keep the closed image.',
-          },
-          chat_launcher_border_radius: {
-            type: 'dimension',
-            component: 'Launcher',
-            description: 'Flexible launcher image corner radius.',
-            fallback: 'Keep the radius from the HTML launcher.',
-          },
-          chat_launcher_label_source: {
-            type: 'option',
-            component: 'Launcher',
-            description:
-              'Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant.',
-            options: ['none', 'name', 'role', 'custom'],
-            fallback: 'Keep the label in the HTML launcher.',
-          },
-          chat_launcher_label_text: {
-            type: 'texts',
-            component: 'Launcher',
-            description: 'Localized custom label for a Flexible launcher.',
-            fallback: 'Keep the label in the HTML launcher.',
-          },
-          chat_header_background_gradient: {
-            type: 'gradient',
-            component: 'Header',
-            description: 'Gradient overlay on the solid background color.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_body_background_gradient: {
-            type: 'gradient',
-            component: 'Chat',
-            description:
-              'Gradient overlay on the solid body background for the conversation and contact form.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_body_watermark_image_url: {
-            type: 'themed_url',
-            component: 'Chat',
-            description:
-              'Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants.',
-            fallback: 'No watermark.',
-          },
-          chat_body_watermark_opacity: {
-            type: 'opacity',
-            component: 'Chat',
-            description:
-              'Watermark opacity from 0 to 1. Supports light and dark values.',
-            fallback: '0.08.',
-          },
-          chat_body_watermark_width: {
-            type: 'dimension',
-            component: 'Chat',
-            description:
-              'Maximum watermark width within the body area, preserving the original image aspect ratio.',
-            fallback: '52% of the body width.',
-          },
-          chat_body_watermark_height: {
-            type: 'dimension',
-            component: 'Chat',
-            description:
-              'Maximum watermark height within the body area, preserving the original image aspect ratio.',
-            fallback: '72% of the body height.',
-          },
-          chat_body_watermark_position: {
-            type: 'option',
-            component: 'Chat',
-            description: 'Position of the watermark within the body area.',
-            options: [
-              'top-left',
-              'top',
-              'top-right',
-              'left',
-              'center',
-              'right',
-              'bottom-left',
-              'bottom',
-              'bottom-right',
-            ],
-            fallback: 'center.',
-          },
-          chat_assistant_message_background_gradient: {
-            type: 'gradient',
-            component: 'Messages',
-            description: 'Gradient overlay on the solid background color.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_user_message_background_gradient: {
-            type: 'gradient',
-            component: 'Messages',
-            description: 'Gradient overlay on the solid background color.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_launcher_background_gradient: {
-            type: 'gradient',
-            component: 'Launcher',
-            description:
-              'Gradient overlay on the solid launcher background in Basic and Flexible mode.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_send_button_background_gradient: {
-            type: 'gradient',
-            component: 'Composer',
-            description: 'Gradient overlay on the solid background color.',
-            fallback: 'None. Use the solid background color.',
-          },
-          chat_header_title_font_size: {
-            type: 'dimension',
-            component: 'Header',
-            description: 'Title text size',
-            aliases: ['title_font_size'],
-            fallback:
-              'Existing heading size (theme/CSS and responsive layout).',
-          },
-          chat_message_font_size: {
-            type: 'dimension',
-            component: 'Messages',
-            description: 'Message text size',
-            fallback: '16px.',
-          },
-          chat_input_font_size: {
-            type: 'dimension',
-            component: 'Composer',
-            description: 'Message input and contact form field text size.',
-            fallback: 'Existing theme textarea size.',
-          },
-          chat_input_message_padding: {
-            type: 'dimension',
-            component: 'Composer',
-            description: 'Inner spacing of the conversation message input.',
-            fallback: '8px.',
-          },
-          chat_message_border_radius: {
-            type: 'dimension',
-            component: 'Messages',
-            description: 'Message bubble corner radius',
-            fallback: '16px (assistant bubble tail keeps its original shape).',
-          },
-          chat_input_border_radius: {
-            type: 'dimension',
-            component: 'Composer',
-            description: 'Message input and contact form field corner radius.',
-            fallback: 'Existing textarea radius (theme/browser default).',
-          },
-          chat_input_border_width: {
-            type: 'dimension',
-            component: 'Composer',
-            description: 'Message input and contact form field border width.',
-            fallback:
-              'No border. Specifying only chat_input_border_color enables a 1px border.',
-          },
-          chat_header_padding: {
-            type: 'dimension',
-            component: 'Header',
-            description: 'Header inner spacing',
-            fallback:
-              '16px top. 12px/16px bottom depending on availability. 20px horizontal.',
-          },
-          chat_message_padding: {
-            type: 'dimension',
-            component: 'Messages',
-            description: 'Message inner spacing',
-            fallback: '8px vertical and 14px horizontal.',
-          },
-          chat_window_border_radius: {
-            type: 'dimension',
-            component: 'Chat',
-            description: 'Window corner radius',
-            fallback: '16px for the floating window.',
-          },
-          chat_font_family: {
-            type: 'font_family',
-            component: 'Chat',
-            description: 'Base UI font family.',
-            fallback: 'Existing system sans-serif stack.',
-          },
-          chat_header_title_font_weight: {
-            type: 'font_weight',
-            component: 'Header',
-            description: 'Header title weight',
-            aliases: ['title_font_weight'],
-            fallback: 'Existing heading weight (600).',
-          },
-          chat_window_box_shadow: {
-            type: 'shadow',
-            component: 'Chat',
-            description: 'Outer window shadow.',
-            fallback: 'rgba(0, 0, 0, 0.16) 0px 5px 40px.',
-          },
-          privacy_notice_text: {
-            type: 'texts',
-            component: 'PrivacyNotice',
-            description:
-              'Optional localized notice about processing data in this conversation, displayed above the composer.',
-            fallback: 'No notice unless configured.',
-          },
-          privacy_policy_url: {
-            type: 'url',
-            component: 'PrivacyNotice',
-            description:
-              'HTTPS privacy policy link displayed in the information panel.',
-            fallback: 'No policy link unless configured.',
-          },
-          privacy_policy_link_text: {
-            type: 'texts',
-            component: 'PrivacyNotice',
-            description: 'Label of the privacy policy link.',
-            fallback:
-              'Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Privacy policy).',
-          },
-          browser_storage_mode: {
-            type: 'option',
-            options: ['persistent', 'memory'],
-            default: 'persistent',
-            component: 'Chat',
-            description:
-              'Choose legacy browser storage or in-memory-only chat state.',
-            fallback:
-              'Persistent, preserving the existing browser storage behavior.',
-          },
-          analytics_tracking_enabled: {
-            type: 'boolean',
-            component: 'Chat',
-            description:
-              'Enable optional Floating Chat error monitoring/analytics initialization when available.',
-            default: true,
-            inverted_aliases: [
-              'disable_analytics_tracking',
-              'disableAnalyticsTracking',
-            ],
-            fallback:
-              'Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization.',
-          },
-          chat_contact_form_input_background_color: {
-            type: 'color',
-            component: 'ContactForm',
-            description:
-              'Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values.',
-            fallback:
-              'Shared chat_input_background_color when set, otherwise the existing contact form colors.',
-          },
-          chat_contact_form_discard_button_background_color: {
-            type: 'color',
-            component: 'ContactForm',
-            description:
-              'Background color of the contact form discard/back button. Supports light and dark variants.',
-            fallback: 'Existing theme muted button color.',
-          },
-          chat_contact_background_color: {
-            type: 'color',
-            component: 'Contact',
-            description:
-              'Shared background for the contact line and the adjacent ads area.',
-            fallback: 'Light #EFEFEF. Dark muted theme color.',
-          },
-          chat_composer_background_color: {
-            type: 'color',
-            component: 'Composer',
-            description: 'Background of the message composer area.',
-            fallback: 'Chat content background.',
-          },
-          suggestion_texts: {
-            type: 'text_list',
-            component: 'Suggestions',
-            description:
-              'Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied.',
-            max_items: 6,
-            fallback:
-              'Basic and Flexible hide starter questions by default. Legacy card installations use example questions from the active agent card. An empty list hides suggested questions.',
-          },
-          ad_label_text: {
-            type: 'texts',
-            component: 'Ads',
-            description:
-              'Default localized label for promotional or recommended content.',
-            fallback: 'Localized catalog (English: Ad).',
-            aliases: ['partner_offer_text'],
-          },
-          ads: {
-            type: 'ads',
-            component: 'Ads',
-            description:
-              'Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork.',
-            max_items: 5,
-            fallback: 'Empty list. No ads are displayed.',
-            aliases: ['third_party_offers'],
-          },
-          chat_ads_background_color: {
-            type: 'color',
-            component: 'Ads',
-            description:
-              'Background of the ads area, independently of the message composer and contact area.',
-            fallback:
-              'Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627.',
-          },
-          chat_ad_background_color: {
-            type: 'color',
-            component: 'Ads',
-            description: 'Individual ad card background.',
-            fallback: 'Light #FFFFFF. Dark #232F52.',
-          },
-          chat_ad_background_gradient: {
-            type: 'gradient',
-            component: 'Ads',
-            description: 'Optional individual ad card background gradient.',
-            fallback: 'No gradient.',
-          },
-          chat_ad_background_image_overlay_gradient: {
-            type: 'gradient',
-            component: 'Ads',
-            description:
-              'Optional theme-specific gradient above the background image and below the ad text and badge.',
-            fallback:
-              'A translucent gradient derived from the ad card background for text contrast.',
-          },
-          chat_ad_text_color: {
-            type: 'color',
-            component: 'Ads',
-            description: 'Ad text foreground.',
-            fallback: 'Chat text color.',
-          },
-          chat_ad_label_color: {
-            type: 'color',
-            component: 'Ads',
-            description: 'Ad label foreground.',
-            fallback: 'Light #596576. Dark #BFC8E4.',
-          },
-          chat_ad_border_color: {
-            type: 'color',
-            component: 'Ads',
-            description: 'Ad card border.',
-            fallback: 'Light #DBE3E9. Dark #34457A.',
-          },
-          ad_position_text: {
-            type: 'texts',
-            component: 'Ads',
-            description:
-              'Accessible selector label with {current} and {total}.',
-            fallback: 'Localized catalog.',
-          },
-          information_title_text: {
-            type: 'texts',
-            component: 'Information',
-            description: 'Accessible heading of the chat information panel.',
-            fallback: 'Localized catalog.',
-          },
-          open_information_text: {
-            type: 'texts',
-            component: 'Information',
-            description:
-              'Accessible label for opening chat information and header button tooltip.',
-            fallback: 'Localized catalog.',
-          },
-          close_information_text: {
-            type: 'texts',
-            component: 'Information',
-            description:
-              'Accessible label for closing chat information and header button tooltip.',
-            fallback: 'Localized catalog.',
-          },
-          chat_information_background_color: {
-            type: 'color',
-            component: 'Information',
-            description: 'Information panel background.',
-            fallback: 'Chat background color.',
-          },
-          chat_information_text_color: {
-            type: 'color',
-            component: 'Information',
-            description: 'Information panel foreground.',
-            fallback: 'Chat text color.',
-          },
-          about_place_url: {
-            type: 'localized_url',
-            component: 'Information',
-            aliases: ['govisit_place_url'],
-            description:
-              'Optional link to a page with more information about the place, supplied as a URL or a BCP 47 language map.',
-            fallback:
-              'The information panel omits the place link when no URL is configured.',
-          },
-          about_place_label: {
-            type: 'texts',
-            component: 'Information',
-            aliases: ['govisit_place_link_text'],
-            description:
-              'Visible label for the place information link. Accepts a string or localized text map.',
-            fallback:
-              'Localized catalog (English: View place). Legacy GoVisit link settings retain their previous localized label.',
-          },
-          supported_locales: {
-            type: 'locales',
-            component: 'Language',
-            description:
-              'Up to eight distinct two-letter BCP 47 primary language codes offered in the language selector.',
-            max_items: 8,
-            fallback:
-              "The detected page language, English, website hreflang languages, and the place country's official and common languages, filtered to the built-in translation catalog and capped at eight. A single available language hides the selector.",
-          },
-          chat_language_selector_background_color: {
-            type: 'color',
-            component: 'Language',
-            description: 'Language pull-down panel background.',
-            fallback:
-              'Information panel background, then chat body background.',
-          },
-          chat_language_selector_text_color: {
-            type: 'color',
-            component: 'Language',
-            description: 'Language pull-down panel foreground.',
-            fallback:
-              'Information panel text color, then chat body text color.',
-          },
-          chat_language_selector_hover_background_color: {
-            type: 'color',
-            component: 'Language',
-            description: 'Background of a language option on pointer hover.',
-            fallback:
-              'A subtle translucent tint derived from the panel text color and theme.',
-          },
-          language_selector_text: {
-            type: 'texts',
-            component: 'Language',
-            description:
-              'Accessible label for the language selector and header button tooltip.',
-            fallback: 'Localized catalog.',
-          },
-        },
-        agent_fields: {
-          code: {
-            type: 'code',
-            required: true,
-            description: 'Stable agent identifier within the embed.',
-            fallback: 'Required (no default).',
-          },
-          agent_card_url: {
-            type: 'url',
-            required: true,
-            description: 'Address of this agent’s A2A card.',
-            fallback: 'Required (no default).',
-          },
-          name_text: {
-            type: 'texts',
-            description: 'Optional localized display name.',
-            fallback: 'Name from the agent card or existing settings.',
-          },
-          role_text: {
-            type: 'texts',
-            description: 'Optional localized role.',
-            fallback: 'Role from the agent card if available.',
-          },
-          organization_name_text: {
-            type: 'texts',
-            description: 'Optional localized organization name.',
-            fallback: 'Organization from the agent card if available.',
-          },
-          avatar_url: {
-            type: 'url',
-            description: 'Optional override of the card’s avatar.',
-            fallback:
-              'Agent-card avatar. Default widget avatar if unavailable.',
-          },
-          appearance_profile: {
-            type: 'code',
-            description:
-              'Optional assistant-specific hosted appearance profile.',
-            fallback: 'The embed’s or assistant’s default profile.',
-          },
-          configuration: {
-            type: 'configuration',
-            description: 'Per-agent overrides of the shared settings.',
-            fallback: 'No per-agent overrides.',
-          },
-          description_text: {
-            type: 'texts',
-            description:
-              'Optional localized assistant description in the information panel.',
-            fallback: 'Description from the agent card.',
-          },
-        },
-        text_catalog: 'translations.json',
-        ad_fields: {
-          code: {
-            type: 'code',
-            required: true,
-            description: 'Stable ad identifier.',
-            fallback: 'Required (no default).',
-          },
-          text: {
-            type: 'texts',
-            required: true,
-            description: 'Localized ad text shown in the chat.',
-            fallback: 'Required (no default).',
-          },
-          tooltip_text: {
-            type: 'texts',
-            description: 'Localized ad tooltip.',
-            fallback: 'The localized ad text.',
-          },
-          disclosure_text: {
-            type: 'texts',
-            description:
-              'Optional localized label for this ad, including a promotion disclosure when appropriate.',
-            fallback: 'Localized ad_label_text.',
-          },
-          icon_image_url: {
-            type: 'themed_url',
-            description:
-              'Optional icon image URL. Accepts a URL or a light/dark URL map.',
-            fallback: 'No icon.',
-          },
-          background_image_url: {
-            type: 'themed_url',
-            description:
-              'Optional background photo or artwork. Accepts a URL or a light/dark URL map. Artwork is centered in a 320 × 100 CSS pixel area that narrows on small screens. A softly blurred version of the image fills any extra width. Recommended artwork is 640 × 200 pixels.',
-            fallback:
-              'No background image. The configured card color or gradient remains visible.',
-          },
-          badge_image_url: {
-            type: 'themed_url',
-            description:
-              'Optional badge image URL. Accepts a URL or a light/dark URL map.',
-            fallback: 'No badge.',
-          },
-          target_url: {
-            type: 'url',
-            required: true,
-            description: 'Destination URL for a guest-initiated click.',
-            fallback: 'Required (no default).',
-          },
-        },
-      },
-      {
-        en: {
-          chat_header_title_text: 'Welcome!',
-          chat_header_subtitle_text: 'How can we help you?',
-          chat_input_message_placeholder_text: 'Start typing...',
-          email_input_placeholder_text: 'Enter your email',
-          new_messages_notification_text: 'View new messages',
-          agent_available_text: "We're online right now!",
-          agent_unavailable_text: "We're away at the moment.",
-          open_chat_text: 'Open chat widget',
-          close_chat_text: 'Close chat widget',
-          send_message_button_text: 'Send message',
-          message_sending_text: 'Sending…',
-          message_failed_text: 'Not delivered',
-          message_retry_text: 'Retry',
-          message_sent_text: 'Sent {timestamp}',
-          contact_copy_hint_text: 'Click to copy',
-          contact_copied_text: 'Copied!',
-          contact_copy_failed_text: 'Failed to copy',
-          contact_form_title_text: 'Contact Us',
-          contact_form_first_name_label_text: 'First Name',
-          contact_form_last_name_label_text: 'Last Name',
-          contact_form_email_label_text: 'Email',
-          contact_form_message_label_text: 'Message',
-          contact_form_send_label_text: 'Send',
-          contact_form_sending_label_text: 'Sending',
-          contact_form_discard_label_text: 'Discard',
-          contact_form_confirmation_text: 'Thank you for your message.',
-          contact_form_error_text:
-            'Your message could not be sent. Please try again.',
-          contact_form_timeout_text:
-            'No confirmation was received. Please try again.',
-          contact_form_required_fields_text:
-            'Please complete the required fields.',
-          branding_text: 'Powered by',
-          privacy_policy_link_text: 'Privacy policy',
-          message_feedback_positive_text: 'Thumbs up',
-          message_feedback_negative_text: 'Thumbs down',
-          ad_label_text: 'Ad',
-          ad_position_text: 'Ad {current} of {total}',
-          information_title_text: 'About this chat',
-          open_information_text: 'Show chat information',
-          close_information_text: 'Hide chat information',
-          about_place_label: 'View place',
-          govisit_place_link_text: 'View on GoVisit',
-          language_selector_text: 'Change language',
-          contact_form_confirmation_email_failed_text:
-            'Your message was sent, but we could not email you a confirmation.',
-          agent_card_required_text: 'Provide a valid agent card URL.',
-          agent_card_discovery_text:
-            'You can find it in your {govisit_place_link} AI Business Profile > Overview > AI agents.',
-          default_agent_greeting_text: 'Hello! How can I help you?',
-          default_admin_role_text: 'Admin Assistant',
-          default_reservations_role_text: 'Reservations Assistant',
-          agent_card_place_link_text: 'GoVisit Place’s',
-        },
-        cs: {
-          chat_header_title_text: 'Vítejte!',
-          chat_header_subtitle_text: 'Jak vám můžeme pomoci?',
-          chat_input_message_placeholder_text: 'Napište zprávu…',
-          email_input_placeholder_text: 'Zadejte svůj e-mail',
-          new_messages_notification_text: 'Zobrazit nové zprávy',
-          agent_available_text: 'Právě jsme online!',
-          agent_unavailable_text: 'Momentálně jsme nedostupní.',
-          open_chat_text: 'Otevřít chat',
-          close_chat_text: 'Zavřít chat',
-          send_message_button_text: 'Odeslat zprávu',
-          message_sending_text: 'Odesílání…',
-          message_failed_text: 'Nedoručeno',
-          message_retry_text: 'Zkusit znovu',
-          message_sent_text: 'Odesláno {timestamp}',
-          contact_copy_hint_text: 'Kliknutím zkopírujte',
-          contact_copied_text: 'Zkopírováno!',
-          contact_copy_failed_text: 'Kopírování se nezdařilo',
-          contact_form_title_text: 'Kontaktujte nás',
-          contact_form_first_name_label_text: 'Jméno',
-          contact_form_last_name_label_text: 'Příjmení',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Zpráva',
-          contact_form_send_label_text: 'Odeslat',
-          contact_form_sending_label_text: 'Odesílání',
-          contact_form_discard_label_text: 'Zahodit',
-          contact_form_confirmation_text: 'Děkujeme za vaši zprávu.',
-          contact_form_error_text:
-            'Zprávu se nepodařilo odeslat. Zkuste to znovu.',
-          contact_form_timeout_text:
-            'Potvrzení nebylo přijato. Zkuste to znovu.',
-          contact_form_required_fields_text: 'Vyplňte prosím povinná pole.',
-          branding_text: 'Provozuje',
-          privacy_policy_link_text: 'Zásady ochrany osobních údajů',
-          message_feedback_positive_text: 'Palec nahoru',
-          message_feedback_negative_text: 'Palec dolů',
-          ad_label_text: 'Reklama',
-          ad_position_text: 'Reklama {current} z {total}',
-          information_title_text: 'O tomto chatu',
-          open_information_text: 'Zobrazit informace o chatu',
-          close_information_text: 'Skrýt informace o chatu',
-          about_place_label: 'Zobrazit místo',
-          govisit_place_link_text: 'Zobrazit na GoVisit',
-          language_selector_text: 'Změnit jazyk',
-          contact_form_confirmation_email_failed_text:
-            'Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem.',
-          agent_card_required_text: 'Zadejte platnou URL adresu karty agenta.',
-          agent_card_discovery_text:
-            'Najdete ji v {govisit_place_link} v části AI Business Profile > Přehled > AI agenti.',
-          default_agent_greeting_text: 'Dobrý den! Jak vám mohu pomoci?',
-          default_admin_role_text: 'Administrativní asistent',
-          default_reservations_role_text: 'Rezervační asistent',
-          agent_card_place_link_text: 'profilu svého podniku na GoVisit',
-        },
-        de: {
-          chat_header_title_text: 'Willkommen!',
-          chat_header_subtitle_text: 'Wie können wir Ihnen helfen?',
-          chat_input_message_placeholder_text: 'Nachricht schreiben…',
-          email_input_placeholder_text: 'E-Mail-Adresse eingeben',
-          new_messages_notification_text: 'Neue Nachrichten anzeigen',
-          agent_available_text: 'Wir sind gerade online!',
-          agent_unavailable_text: 'Wir sind gerade nicht erreichbar.',
-          open_chat_text: 'Chat öffnen',
-          close_chat_text: 'Chat schließen',
-          send_message_button_text: 'Nachricht senden',
-          message_sending_text: 'Wird gesendet…',
-          message_failed_text: 'Nicht zugestellt',
-          message_retry_text: 'Erneut versuchen',
-          message_sent_text: 'Gesendet {timestamp}',
-          contact_copy_hint_text: 'Zum Kopieren klicken',
-          contact_copied_text: 'Kopiert!',
-          contact_copy_failed_text: 'Kopieren fehlgeschlagen',
-          contact_form_title_text: 'Kontaktieren Sie uns',
-          contact_form_first_name_label_text: 'Vorname',
-          contact_form_last_name_label_text: 'Nachname',
-          contact_form_email_label_text: 'E-Mail',
-          contact_form_message_label_text: 'Nachricht',
-          contact_form_send_label_text: 'Senden',
-          contact_form_sending_label_text: 'Wird gesendet',
-          contact_form_discard_label_text: 'Verwerfen',
-          contact_form_confirmation_text: 'Vielen Dank für Ihre Nachricht.',
-          contact_form_error_text:
-            'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
-          contact_form_timeout_text:
-            'Keine Bestätigung erhalten. Bitte versuchen Sie es erneut.',
-          contact_form_required_fields_text:
-            'Bitte füllen Sie die Pflichtfelder aus.',
-          branding_text: 'Bereitgestellt von',
-          privacy_policy_link_text: 'Datenschutzerklärung',
-          message_feedback_positive_text: 'Daumen hoch',
-          message_feedback_negative_text: 'Daumen runter',
-          ad_label_text: 'Anzeige',
-          ad_position_text: 'Anzeige {current} von {total}',
-          information_title_text: 'Über diesen Chat',
-          open_information_text: 'Chat-Informationen anzeigen',
-          close_information_text: 'Chat-Informationen ausblenden',
-          about_place_label: 'Ort ansehen',
-          govisit_place_link_text: 'Auf GoVisit ansehen',
-          language_selector_text: 'Sprache ändern',
-          contact_form_confirmation_email_failed_text:
-            'Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden.',
-          agent_card_required_text:
-            'Geben Sie eine gültige Agentenkarten-URL ein.',
-          agent_card_discovery_text:
-            'Sie finden sie im AI Business Profile Ihres {govisit_place_link} unter Übersicht > KI-Agenten.',
-          default_agent_greeting_text: 'Hallo! Wie kann ich Ihnen helfen?',
-          default_admin_role_text: 'Verwaltungsassistent',
-          default_reservations_role_text: 'Reservierungsassistent',
-          agent_card_place_link_text: 'GoVisit-Betriebs',
-        },
-        fr: {
-          chat_header_title_text: 'Bienvenue !',
-          chat_header_subtitle_text: 'Comment pouvons-nous vous aider ?',
-          chat_input_message_placeholder_text: 'Écrivez votre message…',
-          email_input_placeholder_text: 'Saisissez votre e-mail',
-          new_messages_notification_text: 'Voir les nouveaux messages',
-          agent_available_text: 'Nous sommes en ligne !',
-          agent_unavailable_text: 'Nous sommes indisponibles pour le moment.',
-          open_chat_text: 'Ouvrir le chat',
-          close_chat_text: 'Fermer le chat',
-          send_message_button_text: 'Envoyer le message',
-          message_sending_text: 'Envoi…',
-          message_failed_text: 'Non distribué',
-          message_retry_text: 'Réessayer',
-          message_sent_text: 'Envoyé {timestamp}',
-          contact_copy_hint_text: 'Cliquer pour copier',
-          contact_copied_text: 'Copié !',
-          contact_copy_failed_text: 'Échec de la copie',
-          contact_form_title_text: 'Contactez-nous',
-          contact_form_first_name_label_text: 'Prénom',
-          contact_form_last_name_label_text: 'Nom',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Message',
-          contact_form_send_label_text: 'Envoyer',
-          contact_form_sending_label_text: 'Envoi',
-          contact_form_discard_label_text: 'Annuler',
-          contact_form_confirmation_text: 'Merci pour votre message.',
-          contact_form_error_text:
-            "Le message n'a pas pu être envoyé. Veuillez réessayer.",
-          contact_form_timeout_text:
-            'Aucune confirmation reçue. Veuillez réessayer.',
-          contact_form_required_fields_text:
-            'Veuillez remplir les champs obligatoires.',
-          branding_text: 'Propulsé par',
-          privacy_policy_link_text: 'Politique de confidentialité',
-          message_feedback_positive_text: 'Pouce levé',
-          message_feedback_negative_text: 'Pouce baissé',
-          ad_label_text: 'Annonce',
-          ad_position_text: 'Annonce {current} sur {total}',
-          information_title_text: 'À propos de ce chat',
-          open_information_text: 'Afficher les informations du chat',
-          close_information_text: 'Masquer les informations du chat',
-          about_place_label: 'Voir le lieu',
-          govisit_place_link_text: 'Voir sur GoVisit',
-          language_selector_text: 'Changer de langue',
-          contact_form_confirmation_email_failed_text:
-            'Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail.',
-          agent_card_required_text:
-            'Saisissez une URL de carte d’agent valide.',
-          agent_card_discovery_text:
-            'Vous la trouverez dans l’AI Business Profile de votre {govisit_place_link}, sous Aperçu > Agents IA.',
-          default_agent_greeting_text: 'Bonjour ! Comment puis-je vous aider ?',
-          default_admin_role_text: 'Assistant administratif',
-          default_reservations_role_text: 'Assistant de réservation',
-          agent_card_place_link_text: 'établissement GoVisit',
-        },
-        es: {
-          chat_header_title_text: '¡Bienvenido!',
-          chat_header_subtitle_text: '¿Cómo podemos ayudarte?',
-          chat_input_message_placeholder_text: 'Escribe tu mensaje…',
-          email_input_placeholder_text: 'Introduce tu correo electrónico',
-          new_messages_notification_text: 'Ver mensajes nuevos',
-          agent_available_text: '¡Estamos en línea!',
-          agent_unavailable_text: 'No estamos disponibles en este momento.',
-          open_chat_text: 'Abrir chat',
-          close_chat_text: 'Cerrar chat',
-          send_message_button_text: 'Enviar mensaje',
-          message_sending_text: 'Enviando…',
-          message_failed_text: 'No entregado',
-          message_retry_text: 'Reintentar',
-          message_sent_text: 'Enviado {timestamp}',
-          contact_copy_hint_text: 'Haz clic para copiar',
-          contact_copied_text: '¡Copiado!',
-          contact_copy_failed_text: 'No se pudo copiar',
-          contact_form_title_text: 'Contáctanos',
-          contact_form_first_name_label_text: 'Nombre',
-          contact_form_last_name_label_text: 'Apellidos',
-          contact_form_email_label_text: 'Correo electrónico',
-          contact_form_message_label_text: 'Mensaje',
-          contact_form_send_label_text: 'Enviar',
-          contact_form_sending_label_text: 'Enviando',
-          contact_form_discard_label_text: 'Descartar',
-          contact_form_confirmation_text: 'Gracias por tu mensaje.',
-          contact_form_error_text:
-            'No se pudo enviar el mensaje. Inténtalo de nuevo.',
-          contact_form_timeout_text:
-            'No se recibió confirmación. Inténtalo de nuevo.',
-          contact_form_required_fields_text:
-            'Completa los campos obligatorios.',
-          branding_text: 'Con tecnología de',
-          privacy_policy_link_text: 'Política de privacidad',
-          message_feedback_positive_text: 'Me gusta',
-          message_feedback_negative_text: 'No me gusta',
-          ad_label_text: 'Anuncio',
-          ad_position_text: 'Anuncio {current} de {total}',
-          information_title_text: 'Acerca de este chat',
-          open_information_text: 'Mostrar información del chat',
-          close_information_text: 'Ocultar información del chat',
-          about_place_label: 'Ver lugar',
-          govisit_place_link_text: 'Ver en GoVisit',
-          language_selector_text: 'Cambiar idioma',
-          contact_form_confirmation_email_failed_text:
-            'Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico.',
-          agent_card_required_text:
-            'Introduzca una URL válida de la tarjeta del agente.',
-          agent_card_discovery_text:
-            'Puede encontrarla en el AI Business Profile de su {govisit_place_link}, en Vista general > Agentes de IA.',
-          default_agent_greeting_text: '¡Hola! ¿En qué puedo ayudarle?',
-          default_admin_role_text: 'Asistente administrativo',
-          default_reservations_role_text: 'Asistente de reservas',
-          agent_card_place_link_text: 'establecimiento en GoVisit',
-        },
-        it: {
-          chat_header_title_text: 'Benvenuto!',
-          chat_header_subtitle_text: 'Come possiamo aiutarti?',
-          chat_input_message_placeholder_text: 'Inizia a scrivere...',
-          email_input_placeholder_text: 'Inserisci la tua email',
-          new_messages_notification_text: 'Visualizza i nuovi messaggi',
-          agent_available_text: 'Siamo online in questo momento!',
-          agent_unavailable_text: 'Al momento non siamo disponibili.',
-          open_chat_text: 'Apri la chat',
-          close_chat_text: 'Chiudi la chat',
-          send_message_button_text: 'Invia messaggio',
-          message_sending_text: 'Invio in corso…',
-          message_failed_text: 'Non consegnato',
-          message_retry_text: 'Riprova',
-          message_sent_text: 'Inviato {timestamp}',
-          contact_copy_hint_text: 'Clicca per copiare',
-          contact_copied_text: 'Copiato!',
-          contact_copy_failed_text: 'Impossibile copiare',
-          contact_form_title_text: 'Contattaci',
-          contact_form_first_name_label_text: 'Nome',
-          contact_form_last_name_label_text: 'Cognome',
-          contact_form_email_label_text: 'Email',
-          contact_form_message_label_text: 'Messaggio',
-          contact_form_send_label_text: 'Invia',
-          contact_form_sending_label_text: 'Invio in corso',
-          contact_form_discard_label_text: 'Annulla',
-          contact_form_confirmation_text: 'Grazie per il tuo messaggio.',
-          contact_form_error_text: 'Impossibile inviare il messaggio. Riprova.',
-          contact_form_timeout_text: 'Nessuna conferma ricevuta. Riprova.',
-          contact_form_required_fields_text: 'Compila i campi obbligatori.',
-          branding_text: 'Tecnologia di',
-          privacy_policy_link_text: 'Informativa sulla privacy',
-          message_feedback_positive_text: 'Pollice su',
-          message_feedback_negative_text: 'Pollice giù',
-          ad_label_text: 'Annuncio',
-          ad_position_text: 'Annuncio {current} di {total}',
-          information_title_text: 'Informazioni su questa chat',
-          open_information_text: 'Mostra informazioni sulla chat',
-          close_information_text: 'Nascondi informazioni sulla chat',
-          about_place_label: 'Visualizza il luogo',
-          govisit_place_link_text: 'Visualizza su GoVisit',
-          language_selector_text: 'Cambia lingua',
-          contact_form_confirmation_email_failed_text:
-            'Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email.',
-          agent_card_required_text:
-            'Inserisci un URL valido della scheda dell’agente.',
-          agent_card_discovery_text:
-            'Puoi trovarlo nell’AI Business Profile della tua {govisit_place_link}, in Panoramica > Agenti IA.',
-          default_agent_greeting_text: 'Buongiorno! Come posso aiutarla?',
-          default_admin_role_text: 'Assistente amministrativo',
-          default_reservations_role_text: 'Assistente alle prenotazioni',
-          agent_card_place_link_text: 'struttura su GoVisit',
-        },
-        pt: {
-          chat_header_title_text: 'Bem-vindo!',
-          chat_header_subtitle_text: 'Como podemos ajudar?',
-          chat_input_message_placeholder_text: 'Comece a escrever...',
-          email_input_placeholder_text: 'Introduza o seu e-mail',
-          new_messages_notification_text: 'Ver novas mensagens',
-          agent_available_text: 'Estamos online agora!',
-          agent_unavailable_text: 'De momento estamos indisponíveis.',
-          open_chat_text: 'Abrir chat',
-          close_chat_text: 'Fechar chat',
-          send_message_button_text: 'Enviar mensagem',
-          message_sending_text: 'A enviar…',
-          message_failed_text: 'Não entregue',
-          message_retry_text: 'Tentar novamente',
-          message_sent_text: 'Enviado {timestamp}',
-          contact_copy_hint_text: 'Clique para copiar',
-          contact_copied_text: 'Copiado!',
-          contact_copy_failed_text: 'Não foi possível copiar',
-          contact_form_title_text: 'Contacte-nos',
-          contact_form_first_name_label_text: 'Nome',
-          contact_form_last_name_label_text: 'Apelido',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Mensagem',
-          contact_form_send_label_text: 'Enviar',
-          contact_form_sending_label_text: 'A enviar',
-          contact_form_discard_label_text: 'Descartar',
-          contact_form_confirmation_text: 'Obrigado pela sua mensagem.',
-          contact_form_error_text:
-            'Não foi possível enviar a mensagem. Tente novamente.',
-          contact_form_timeout_text:
-            'Não foi recebida confirmação. Tente novamente.',
-          contact_form_required_fields_text: 'Preencha os campos obrigatórios.',
-          branding_text: 'Desenvolvido por',
-          privacy_policy_link_text: 'Política de privacidade',
-          message_feedback_positive_text: 'Gostei',
-          message_feedback_negative_text: 'Não gostei',
-          ad_label_text: 'Anúncio',
-          ad_position_text: 'Anúncio {current} de {total}',
-          information_title_text: 'Sobre este chat',
-          open_information_text: 'Mostrar informações do chat',
-          close_information_text: 'Ocultar informações do chat',
-          about_place_label: 'Ver local',
-          govisit_place_link_text: 'Ver no GoVisit',
-          language_selector_text: 'Alterar idioma',
-          contact_form_confirmation_email_failed_text:
-            'A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail.',
-          agent_card_required_text:
-            'Introduza um URL válido do cartão do agente.',
-          agent_card_discovery_text:
-            'Pode encontrá-lo no AI Business Profile do seu {govisit_place_link}, em Visão geral > Agentes de IA.',
-          default_agent_greeting_text: 'Olá! Como posso ajudar?',
-          default_admin_role_text: 'Assistente administrativo',
-          default_reservations_role_text: 'Assistente de reservas',
-          agent_card_place_link_text: 'estabelecimento no GoVisit',
-        },
-        nl: {
-          chat_header_title_text: 'Welkom!',
-          chat_header_subtitle_text: 'Hoe kunnen we je helpen?',
-          chat_input_message_placeholder_text: 'Begin met typen...',
-          email_input_placeholder_text: 'Voer je e-mailadres in',
-          new_messages_notification_text: 'Bekijk nieuwe berichten',
-          agent_available_text: 'We zijn nu online!',
-          agent_unavailable_text: 'We zijn momenteel niet beschikbaar.',
-          open_chat_text: 'Chat openen',
-          close_chat_text: 'Chat sluiten',
-          send_message_button_text: 'Bericht versturen',
-          message_sending_text: 'Versturen…',
-          message_failed_text: 'Niet afgeleverd',
-          message_retry_text: 'Opnieuw proberen',
-          message_sent_text: 'Verstuurd {timestamp}',
-          contact_copy_hint_text: 'Klik om te kopiëren',
-          contact_copied_text: 'Gekopieerd!',
-          contact_copy_failed_text: 'Kopiëren mislukt',
-          contact_form_title_text: 'Neem contact op',
-          contact_form_first_name_label_text: 'Voornaam',
-          contact_form_last_name_label_text: 'Achternaam',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Bericht',
-          contact_form_send_label_text: 'Versturen',
-          contact_form_sending_label_text: 'Versturen',
-          contact_form_discard_label_text: 'Verwijderen',
-          contact_form_confirmation_text: 'Bedankt voor je bericht.',
-          contact_form_error_text:
-            'Het bericht kon niet worden verstuurd. Probeer het opnieuw.',
-          contact_form_timeout_text:
-            'Geen bevestiging ontvangen. Probeer het opnieuw.',
-          contact_form_required_fields_text: 'Vul de verplichte velden in.',
-          branding_text: 'Mogelijk gemaakt door',
-          privacy_policy_link_text: 'Privacybeleid',
-          message_feedback_positive_text: 'Duim omhoog',
-          message_feedback_negative_text: 'Duim omlaag',
-          ad_label_text: 'Advertentie',
-          ad_position_text: 'Advertentie {current} van {total}',
-          information_title_text: 'Over deze chat',
-          open_information_text: 'Chatinformatie tonen',
-          close_information_text: 'Chatinformatie verbergen',
-          about_place_label: 'Bekijk de locatie',
-          govisit_place_link_text: 'Bekijk op GoVisit',
-          language_selector_text: 'Taal wijzigen',
-          contact_form_confirmation_email_failed_text:
-            'Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen.',
-          agent_card_required_text:
-            'Voer een geldige URL van de agentkaart in.',
-          agent_card_discovery_text:
-            'U vindt deze in het AI Business Profile van uw {govisit_place_link} onder Overzicht > AI-agenten.',
-          default_agent_greeting_text: 'Hallo! Hoe kan ik u helpen?',
-          default_admin_role_text: 'Administratief assistent',
-          default_reservations_role_text: 'Reserveringsassistent',
-          agent_card_place_link_text: 'bedrijf op GoVisit',
-        },
-        pl: {
-          chat_header_title_text: 'Witamy!',
-          chat_header_subtitle_text: 'W czym możemy pomóc?',
-          chat_input_message_placeholder_text: 'Zacznij pisać...',
-          email_input_placeholder_text: 'Wpisz adres e-mail',
-          new_messages_notification_text: 'Zobacz nowe wiadomości',
-          agent_available_text: 'Jesteśmy teraz online!',
-          agent_unavailable_text: 'Obecnie jesteśmy niedostępni.',
-          open_chat_text: 'Otwórz czat',
-          close_chat_text: 'Zamknij czat',
-          send_message_button_text: 'Wyślij wiadomość',
-          message_sending_text: 'Wysyłanie…',
-          message_failed_text: 'Nie dostarczono',
-          message_retry_text: 'Spróbuj ponownie',
-          message_sent_text: 'Wysłano {timestamp}',
-          contact_copy_hint_text: 'Kliknij, aby skopiować',
-          contact_copied_text: 'Skopiowano!',
-          contact_copy_failed_text: 'Nie udało się skopiować',
-          contact_form_title_text: 'Skontaktuj się z nami',
-          contact_form_first_name_label_text: 'Imię',
-          contact_form_last_name_label_text: 'Nazwisko',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Wiadomość',
-          contact_form_send_label_text: 'Wyślij',
-          contact_form_sending_label_text: 'Wysyłanie',
-          contact_form_discard_label_text: 'Odrzuć',
-          contact_form_confirmation_text: 'Dziękujemy za wiadomość.',
-          contact_form_error_text:
-            'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
-          contact_form_timeout_text:
-            'Nie otrzymano potwierdzenia. Spróbuj ponownie.',
-          contact_form_required_fields_text: 'Uzupełnij wymagane pola.',
-          branding_text: 'Obsługiwane przez',
-          privacy_policy_link_text: 'Polityka prywatności',
-          message_feedback_positive_text: 'Kciuk w górę',
-          message_feedback_negative_text: 'Kciuk w dół',
-          ad_label_text: 'Reklama',
-          ad_position_text: 'Reklama {current} z {total}',
-          information_title_text: 'Informacje o czacie',
-          open_information_text: 'Pokaż informacje o czacie',
-          close_information_text: 'Ukryj informacje o czacie',
-          about_place_label: 'Zobacz miejsce',
-          govisit_place_link_text: 'Zobacz w GoVisit',
-          language_selector_text: 'Zmień język',
-          contact_form_confirmation_email_failed_text:
-            'Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem.',
-          agent_card_required_text: 'Podaj prawidłowy adres URL karty agenta.',
-          agent_card_discovery_text:
-            'Znajdziesz go w AI Business Profile swojego {govisit_place_link} w sekcji Przegląd > Agenci AI.',
-          default_agent_greeting_text: 'Dzień dobry! Jak mogę pomóc?',
-          default_admin_role_text: 'Asystent administracyjny',
-          default_reservations_role_text: 'Asystent ds. rezerwacji',
-          agent_card_place_link_text: 'obiektu na GoVisit',
-        },
-        sk: {
-          chat_header_title_text: 'Vitajte!',
-          chat_header_subtitle_text: 'Ako vám môžeme pomôcť?',
-          chat_input_message_placeholder_text: 'Začnite písať...',
-          email_input_placeholder_text: 'Zadajte svoj e-mail',
-          new_messages_notification_text: 'Zobraziť nové správy',
-          agent_available_text: 'Práve sme online!',
-          agent_unavailable_text: 'Momentálne nie sme k dispozícii.',
-          open_chat_text: 'Otvoriť chat',
-          close_chat_text: 'Zavrieť chat',
-          send_message_button_text: 'Odoslať správu',
-          message_sending_text: 'Odosiela sa…',
-          message_failed_text: 'Nedoručené',
-          message_retry_text: 'Skúsiť znova',
-          message_sent_text: 'Odoslané {timestamp}',
-          contact_copy_hint_text: 'Kliknite pre kopírovanie',
-          contact_copied_text: 'Skopírované!',
-          contact_copy_failed_text: 'Kopírovanie zlyhalo',
-          contact_form_title_text: 'Kontaktujte nás',
-          contact_form_first_name_label_text: 'Meno',
-          contact_form_last_name_label_text: 'Priezvisko',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Správa',
-          contact_form_send_label_text: 'Odoslať',
-          contact_form_sending_label_text: 'Odosielanie',
-          contact_form_discard_label_text: 'Zahodiť',
-          contact_form_confirmation_text: 'Ďakujeme za vašu správu.',
-          contact_form_error_text:
-            'Správu sa nepodarilo odoslať. Skúste znova.',
-          contact_form_timeout_text: 'Nebolo prijaté potvrdenie. Skúste znova.',
-          contact_form_required_fields_text: 'Vyplňte povinné polia.',
-          branding_text: 'Prevádzkuje',
-          privacy_policy_link_text: 'Zásady ochrany osobných údajov',
-          message_feedback_positive_text: 'Palec hore',
-          message_feedback_negative_text: 'Palec dole',
-          ad_label_text: 'Reklama',
-          ad_position_text: 'Reklama {current} z {total}',
-          information_title_text: 'O tomto chate',
-          open_information_text: 'Zobraziť informácie o chate',
-          close_information_text: 'Skryť informácie o chate',
-          about_place_label: 'Zobraziť miesto',
-          govisit_place_link_text: 'Zobraziť na GoVisit',
-          language_selector_text: 'Zmeniť jazyk',
-          contact_form_confirmation_email_failed_text:
-            'Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom.',
-          agent_card_required_text: 'Zadajte platnú URL adresu karty agenta.',
-          agent_card_discovery_text:
-            'Nájdete ju v {govisit_place_link} v časti AI Business Profile > Prehľad > AI agenti.',
-          default_agent_greeting_text: 'Dobrý deň! Ako vám môžem pomôcť?',
-          default_admin_role_text: 'Administratívny asistent',
-          default_reservations_role_text: 'Rezervačný asistent',
-          agent_card_place_link_text: 'profile svojho podniku na GoVisit',
-        },
-        ru: {
-          chat_header_title_text: 'Добро пожаловать!',
-          chat_header_subtitle_text: 'Чем мы можем помочь?',
-          chat_input_message_placeholder_text: 'Начните вводить сообщение...',
-          email_input_placeholder_text: 'Введите адрес электронной почты',
-          new_messages_notification_text: 'Просмотреть новые сообщения',
-          agent_available_text: 'Мы сейчас онлайн!',
-          agent_unavailable_text: 'Сейчас мы недоступны.',
-          open_chat_text: 'Открыть чат',
-          close_chat_text: 'Закрыть чат',
-          send_message_button_text: 'Отправить сообщение',
-          message_sending_text: 'Отправка…',
-          message_failed_text: 'Не доставлено',
-          message_retry_text: 'Повторить',
-          message_sent_text: 'Отправлено {timestamp}',
-          contact_copy_hint_text: 'Нажмите, чтобы скопировать',
-          contact_copied_text: 'Скопировано!',
-          contact_copy_failed_text: 'Не удалось скопировать',
-          contact_form_title_text: 'Свяжитесь с нами',
-          contact_form_first_name_label_text: 'Имя',
-          contact_form_last_name_label_text: 'Фамилия',
-          contact_form_email_label_text: 'Электронная почта',
-          contact_form_message_label_text: 'Сообщение',
-          contact_form_send_label_text: 'Отправить',
-          contact_form_sending_label_text: 'Отправка',
-          contact_form_discard_label_text: 'Отменить',
-          contact_form_confirmation_text: 'Спасибо за ваше сообщение.',
-          contact_form_error_text:
-            'Не удалось отправить сообщение. Попробуйте ещё раз.',
-          contact_form_timeout_text:
-            'Подтверждение не получено. Попробуйте ещё раз.',
-          contact_form_required_fields_text: 'Заполните обязательные поля.',
-          branding_text: 'Работает на платформе',
-          privacy_policy_link_text: 'Политика конфиденциальности',
-          message_feedback_positive_text: 'Нравится',
-          message_feedback_negative_text: 'Не нравится',
-          ad_label_text: 'Реклама',
-          ad_position_text: 'Реклама {current} из {total}',
-          information_title_text: 'Об этом чате',
-          open_information_text: 'Показать информацию о чате',
-          close_information_text: 'Скрыть информацию о чате',
-          about_place_label: 'Посмотреть место',
-          govisit_place_link_text: 'Посмотреть на GoVisit',
-          language_selector_text: 'Изменить язык',
-          contact_form_confirmation_email_failed_text:
-            'Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте.',
-          agent_card_required_text:
-            'Укажите действительный URL карточки агента.',
-          agent_card_discovery_text:
-            'Его можно найти в AI Business Profile вашего {govisit_place_link} в разделе Обзор > ИИ-агенты.',
-          default_agent_greeting_text: 'Здравствуйте! Чем могу помочь?',
-          default_admin_role_text: 'Административный помощник',
-          default_reservations_role_text: 'Помощник по бронированию',
-          agent_card_place_link_text: 'заведения на GoVisit',
-        },
-        uk: {
-          chat_header_title_text: 'Вітаємо!',
-          chat_header_subtitle_text: 'Чим ми можемо допомогти?',
-          chat_input_message_placeholder_text:
-            'Почніть вводити повідомлення...',
-          email_input_placeholder_text: 'Введіть електронну адресу',
-          new_messages_notification_text: 'Переглянути нові повідомлення',
-          agent_available_text: 'Ми зараз онлайн!',
-          agent_unavailable_text: 'Наразі ми недоступні.',
-          open_chat_text: 'Відкрити чат',
-          close_chat_text: 'Закрити чат',
-          send_message_button_text: 'Надіслати повідомлення',
-          message_sending_text: 'Надсилання…',
-          message_failed_text: 'Не доставлено',
-          message_retry_text: 'Спробувати ще раз',
-          message_sent_text: 'Надіслано {timestamp}',
-          contact_copy_hint_text: 'Натисніть, щоб скопіювати',
-          contact_copied_text: 'Скопійовано!',
-          contact_copy_failed_text: 'Не вдалося скопіювати',
-          contact_form_title_text: 'Зв’яжіться з нами',
-          contact_form_first_name_label_text: 'Ім’я',
-          contact_form_last_name_label_text: 'Прізвище',
-          contact_form_email_label_text: 'Електронна пошта',
-          contact_form_message_label_text: 'Повідомлення',
-          contact_form_send_label_text: 'Надіслати',
-          contact_form_sending_label_text: 'Надсилання',
-          contact_form_discard_label_text: 'Скасувати',
-          contact_form_confirmation_text: 'Дякуємо за ваше повідомлення.',
-          contact_form_error_text:
-            'Не вдалося надіслати повідомлення. Спробуйте ще раз.',
-          contact_form_timeout_text:
-            'Підтвердження не отримано. Спробуйте ще раз.',
-          contact_form_required_fields_text: 'Заповніть обов’язкові поля.',
-          branding_text: 'Працює на платформі',
-          privacy_policy_link_text: 'Політика конфіденційності',
-          message_feedback_positive_text: 'Подобається',
-          message_feedback_negative_text: 'Не подобається',
-          ad_label_text: 'Реклама',
-          ad_position_text: 'Реклама {current} з {total}',
-          information_title_text: 'Про цей чат',
-          open_information_text: 'Показати інформацію про чат',
-          close_information_text: 'Приховати інформацію про чат',
-          about_place_label: 'Переглянути місце',
-          govisit_place_link_text: 'Переглянути на GoVisit',
-          language_selector_text: 'Змінити мову',
-          contact_form_confirmation_email_failed_text:
-            'Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою.',
-          agent_card_required_text: 'Вкажіть дійсну URL-адресу картки агента.',
-          agent_card_discovery_text:
-            'Її можна знайти в AI Business Profile вашого {govisit_place_link} у розділі Огляд > ШІ-агенти.',
-          default_agent_greeting_text: 'Вітаю! Чим можу допомогти?',
-          default_admin_role_text: 'Адміністративний помічник',
-          default_reservations_role_text: 'Помічник з бронювання',
-          agent_card_place_link_text: 'закладу на GoVisit',
-        },
-        tr: {
-          chat_header_title_text: 'Hoş geldiniz!',
-          chat_header_subtitle_text: 'Size nasıl yardımcı olabiliriz?',
-          chat_input_message_placeholder_text: 'Yazmaya başlayın...',
-          email_input_placeholder_text: 'E-posta adresinizi girin',
-          new_messages_notification_text: 'Yeni mesajları görüntüle',
-          agent_available_text: 'Şu anda çevrimiçiyiz!',
-          agent_unavailable_text: 'Şu anda müsait değiliz.',
-          open_chat_text: 'Sohbeti aç',
-          close_chat_text: 'Sohbeti kapat',
-          send_message_button_text: 'Mesaj gönder',
-          message_sending_text: 'Gönderiliyor…',
-          message_failed_text: 'İletilmedi',
-          message_retry_text: 'Tekrar dene',
-          message_sent_text: 'Gönderildi {timestamp}',
-          contact_copy_hint_text: 'Kopyalamak için tıklayın',
-          contact_copied_text: 'Kopyalandı!',
-          contact_copy_failed_text: 'Kopyalanamadı',
-          contact_form_title_text: 'Bize ulaşın',
-          contact_form_first_name_label_text: 'Ad',
-          contact_form_last_name_label_text: 'Soyadı',
-          contact_form_email_label_text: 'E-posta',
-          contact_form_message_label_text: 'Mesaj',
-          contact_form_send_label_text: 'Gönder',
-          contact_form_sending_label_text: 'Gönderiliyor',
-          contact_form_discard_label_text: 'Vazgeç',
-          contact_form_confirmation_text: 'Mesajınız için teşekkür ederiz.',
-          contact_form_error_text:
-            'Mesaj gönderilemedi. Lütfen tekrar deneyin.',
-          contact_form_timeout_text: 'Onay alınamadı. Lütfen tekrar deneyin.',
-          contact_form_required_fields_text:
-            'Lütfen zorunlu alanları doldurun.',
-          branding_text: 'Altyapı sağlayıcısı',
-          privacy_policy_link_text: 'Gizlilik politikası',
-          message_feedback_positive_text: 'Beğendim',
-          message_feedback_negative_text: 'Beğenmedim',
-          ad_label_text: 'Reklam',
-          ad_position_text: 'Reklam {current}/{total}',
-          information_title_text: 'Bu sohbet hakkında',
-          open_information_text: 'Sohbet bilgilerini göster',
-          close_information_text: 'Sohbet bilgilerini gizle',
-          about_place_label: 'Mekânı görüntüle',
-          govisit_place_link_text: 'GoVisit’te görüntüle',
-          language_selector_text: 'Dili değiştir',
-          contact_form_confirmation_email_failed_text:
-            'Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik.',
-          agent_card_required_text: 'Geçerli bir ajan kartı URL’si girin.',
-          agent_card_discovery_text:
-            'URL’yi {govisit_place_link} AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz.',
-          default_agent_greeting_text:
-            'Merhaba! Size nasıl yardımcı olabilirim?',
-          default_admin_role_text: 'İdari asistan',
-          default_reservations_role_text: 'Rezervasyon asistanı',
-          agent_card_place_link_text: 'GoVisit işletmenizin',
-        },
-        ar: {
-          chat_header_title_text: 'أهلًا وسهلًا!',
-          chat_header_subtitle_text: 'كيف يمكننا مساعدتك؟',
-          chat_input_message_placeholder_text: 'ابدأ الكتابة...',
-          email_input_placeholder_text: 'أدخل بريدك الإلكتروني',
-          new_messages_notification_text: 'عرض الرسائل الجديدة',
-          agent_available_text: 'نحن متصلون الآن!',
-          agent_unavailable_text: 'لسنا متاحين في الوقت الحالي.',
-          open_chat_text: 'فتح المحادثة',
-          close_chat_text: 'إغلاق المحادثة',
-          send_message_button_text: 'إرسال رسالة',
-          message_sending_text: 'جارٍ الإرسال…',
-          message_failed_text: 'لم يتم التسليم',
-          message_retry_text: 'إعادة المحاولة',
-          message_sent_text: 'تم الإرسال {timestamp}',
-          contact_copy_hint_text: 'انقر للنسخ',
-          contact_copied_text: 'تم النسخ!',
-          contact_copy_failed_text: 'تعذر النسخ',
-          contact_form_title_text: 'اتصل بنا',
-          contact_form_first_name_label_text: 'الاسم الأول',
-          contact_form_last_name_label_text: 'اسم العائلة',
-          contact_form_email_label_text: 'البريد الإلكتروني',
-          contact_form_message_label_text: 'الرسالة',
-          contact_form_send_label_text: 'إرسال',
-          contact_form_sending_label_text: 'جارٍ الإرسال',
-          contact_form_discard_label_text: 'إلغاء',
-          contact_form_confirmation_text: 'شكرًا على رسالتك.',
-          contact_form_error_text:
-            'تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.',
-          contact_form_timeout_text:
-            'لم يتم استلام تأكيد. يرجى المحاولة مرة أخرى.',
-          contact_form_required_fields_text: 'يرجى إكمال الحقول المطلوبة.',
-          branding_text: 'بدعم من',
-          privacy_policy_link_text: 'سياسة الخصوصية',
-          message_feedback_positive_text: 'أعجبني',
-          message_feedback_negative_text: 'لم يعجبني',
-          ad_label_text: 'إعلان',
-          ad_position_text: 'إعلان {current} من {total}',
-          information_title_text: 'حول هذه المحادثة',
-          open_information_text: 'عرض معلومات المحادثة',
-          close_information_text: 'إخفاء معلومات المحادثة',
-          about_place_label: 'عرض المكان',
-          govisit_place_link_text: 'عرض على GoVisit',
-          language_selector_text: 'تغيير اللغة',
-          contact_form_confirmation_email_failed_text:
-            'تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني.',
-          agent_card_required_text: 'أدخل عنوان URL صالحًا لبطاقة الوكيل.',
-          agent_card_discovery_text:
-            'يمكنك العثور عليه في AI Business Profile الخاص بـ{govisit_place_link} ضمن نظرة عامة > وكلاء الذكاء الاصطناعي.',
-          default_agent_greeting_text: 'مرحبًا! كيف يمكنني مساعدتك؟',
-          default_admin_role_text: 'مساعد إداري',
-          default_reservations_role_text: 'مساعد الحجوزات',
-          agent_card_place_link_text: 'منشأتك على GoVisit',
-        },
-        ja: {
-          chat_header_title_text: 'ようこそ！',
-          chat_header_subtitle_text: 'どのようなご用件でしょうか？',
-          chat_input_message_placeholder_text: 'メッセージを入力...',
-          email_input_placeholder_text: 'メールアドレスを入力',
-          new_messages_notification_text: '新着メッセージを表示',
-          agent_available_text: 'ただいまオンラインです！',
-          agent_unavailable_text: '現在対応できません。',
-          open_chat_text: 'チャットを開く',
-          close_chat_text: 'チャットを閉じる',
-          send_message_button_text: 'メッセージを送信',
-          message_sending_text: '送信中…',
-          message_failed_text: '未配信',
-          message_retry_text: '再試行',
-          message_sent_text: '送信済み {timestamp}',
-          contact_copy_hint_text: 'クリックしてコピー',
-          contact_copied_text: 'コピーしました！',
-          contact_copy_failed_text: 'コピーできませんでした',
-          contact_form_title_text: 'お問い合わせ',
-          contact_form_first_name_label_text: '名',
-          contact_form_last_name_label_text: '姓',
-          contact_form_email_label_text: 'メールアドレス',
-          contact_form_message_label_text: 'メッセージ',
-          contact_form_send_label_text: '送信',
-          contact_form_sending_label_text: '送信中',
-          contact_form_discard_label_text: '破棄',
-          contact_form_confirmation_text: 'メッセージありがとうございます。',
-          contact_form_error_text:
-            'メッセージを送信できませんでした。もう一度お試しください。',
-          contact_form_timeout_text:
-            '確認が届きませんでした。もう一度お試しください。',
-          contact_form_required_fields_text: '必須項目を入力してください。',
-          branding_text: '提供元',
-          privacy_policy_link_text: 'プライバシーポリシー',
-          message_feedback_positive_text: '高評価',
-          message_feedback_negative_text: '低評価',
-          ad_label_text: '広告',
-          ad_position_text: '広告 {current}/{total}',
-          information_title_text: 'このチャットについて',
-          open_information_text: 'チャット情報を表示',
-          close_information_text: 'チャット情報を非表示',
-          about_place_label: '場所を見る',
-          govisit_place_link_text: 'GoVisitで見る',
-          language_selector_text: '言語を変更',
-          contact_form_confirmation_email_failed_text:
-            'メッセージは送信されましたが、確認メールを送信できませんでした。',
-          agent_card_required_text:
-            '有効なエージェントカードの URL を入力してください。',
-          agent_card_discovery_text:
-            '{govisit_place_link}の AI Business Profile の「概要 > AI エージェント」で確認できます。',
-          default_agent_greeting_text:
-            'こんにちは！どのようなご用件でしょうか？',
-          default_admin_role_text: '管理アシスタント',
-          default_reservations_role_text: '予約アシスタント',
-          agent_card_place_link_text: 'GoVisit 上の施設',
-        },
-        ko: {
-          chat_header_title_text: '환영합니다!',
-          chat_header_subtitle_text: '무엇을 도와드릴까요?',
-          chat_input_message_placeholder_text: '메시지를 입력하세요...',
-          email_input_placeholder_text: '이메일 주소를 입력하세요',
-          new_messages_notification_text: '새 메시지 보기',
-          agent_available_text: '지금 온라인입니다!',
-          agent_unavailable_text: '현재 이용할 수 없습니다.',
-          open_chat_text: '채팅 열기',
-          close_chat_text: '채팅 닫기',
-          send_message_button_text: '메시지 보내기',
-          message_sending_text: '전송 중…',
-          message_failed_text: '전송되지 않음',
-          message_retry_text: '다시 시도',
-          message_sent_text: '전송됨 {timestamp}',
-          contact_copy_hint_text: '클릭하여 복사',
-          contact_copied_text: '복사되었습니다!',
-          contact_copy_failed_text: '복사하지 못했습니다',
-          contact_form_title_text: '문의하기',
-          contact_form_first_name_label_text: '이름',
-          contact_form_last_name_label_text: '성',
-          contact_form_email_label_text: '이메일',
-          contact_form_message_label_text: '메시지',
-          contact_form_send_label_text: '보내기',
-          contact_form_sending_label_text: '전송 중',
-          contact_form_discard_label_text: '취소',
-          contact_form_confirmation_text: '메시지를 보내 주셔서 감사합니다.',
-          contact_form_error_text:
-            '메시지를 보내지 못했습니다. 다시 시도해 주세요.',
-          contact_form_timeout_text:
-            '확인을 받지 못했습니다. 다시 시도해 주세요.',
-          contact_form_required_fields_text: '필수 항목을 모두 입력해 주세요.',
-          branding_text: '제공',
-          privacy_policy_link_text: '개인정보 처리방침',
-          message_feedback_positive_text: '좋아요',
-          message_feedback_negative_text: '싫어요',
-          ad_label_text: '광고',
-          ad_position_text: '광고 {current}/{total}',
-          information_title_text: '채팅 정보',
-          open_information_text: '채팅 정보 표시',
-          close_information_text: '채팅 정보 숨기기',
-          about_place_label: '장소 보기',
-          govisit_place_link_text: 'GoVisit에서 보기',
-          language_selector_text: '언어 변경',
-          contact_form_confirmation_email_failed_text:
-            '메시지는 전송되었지만 확인 이메일을 보내지 못했습니다.',
-          agent_card_required_text: '유효한 에이전트 카드 URL을 입력하세요.',
-          agent_card_discovery_text:
-            '{govisit_place_link}의 AI Business Profile에서 개요 > AI 에이전트로 이동하면 확인할 수 있습니다.',
-          default_agent_greeting_text: '안녕하세요! 무엇을 도와드릴까요?',
-          default_admin_role_text: '관리 지원 담당자',
-          default_reservations_role_text: '예약 지원 담당자',
-          agent_card_place_link_text: 'GoVisit에 등록된 시설',
-        },
-        zh: {
-          chat_header_title_text: '欢迎！',
-          chat_header_subtitle_text: '有什么可以帮您？',
-          chat_input_message_placeholder_text: '开始输入...',
-          email_input_placeholder_text: '请输入您的电子邮箱',
-          new_messages_notification_text: '查看新消息',
-          agent_available_text: '我们现在在线！',
-          agent_unavailable_text: '我们暂时不在线。',
-          open_chat_text: '打开聊天',
-          close_chat_text: '关闭聊天',
-          send_message_button_text: '发送消息',
-          message_sending_text: '正在发送…',
-          message_failed_text: '未送达',
-          message_retry_text: '重试',
-          message_sent_text: '已发送 {timestamp}',
-          contact_copy_hint_text: '点击复制',
-          contact_copied_text: '已复制！',
-          contact_copy_failed_text: '复制失败',
-          contact_form_title_text: '联系我们',
-          contact_form_first_name_label_text: '名',
-          contact_form_last_name_label_text: '姓',
-          contact_form_email_label_text: '电子邮箱',
-          contact_form_message_label_text: '消息',
-          contact_form_send_label_text: '发送',
-          contact_form_sending_label_text: '正在发送',
-          contact_form_discard_label_text: '取消',
-          contact_form_confirmation_text: '感谢您的留言。',
-          contact_form_error_text: '消息发送失败，请重试。',
-          contact_form_timeout_text: '未收到确认，请重试。',
-          contact_form_required_fields_text: '请填写必填项。',
-          branding_text: '技术支持',
-          privacy_policy_link_text: '隐私政策',
-          message_feedback_positive_text: '赞',
-          message_feedback_negative_text: '不赞',
-          ad_label_text: '广告',
-          ad_position_text: '广告 {current}/{total}',
-          information_title_text: '关于此聊天',
-          open_information_text: '显示聊天信息',
-          close_information_text: '隐藏聊天信息',
-          about_place_label: '查看地点',
-          govisit_place_link_text: '在 GoVisit 上查看',
-          language_selector_text: '切换语言',
-          contact_form_confirmation_email_failed_text:
-            '您的消息已发送，但我们未能向您发送确认邮件。',
-          agent_card_required_text: '请输入有效的智能体卡片 URL。',
-          agent_card_discovery_text:
-            '您可以在{govisit_place_link}的 AI Business Profile 中的“概览 > AI 智能体”找到它。',
-          default_agent_greeting_text: '您好！有什么可以帮您？',
-          default_admin_role_text: '行政助理',
-          default_reservations_role_text: '预订助理',
-          agent_card_place_link_text: 'GoVisit 商家',
-        },
-        hi: {
-          chat_header_title_text: 'स्वागत है!',
-          chat_header_subtitle_text: 'हम आपकी कैसे मदद कर सकते हैं?',
-          chat_input_message_placeholder_text: 'लिखना शुरू करें...',
-          email_input_placeholder_text: 'अपना ईमेल दर्ज करें',
-          new_messages_notification_text: 'नए संदेश देखें',
-          agent_available_text: 'हम अभी ऑनलाइन हैं!',
-          agent_unavailable_text: 'हम अभी उपलब्ध नहीं हैं।',
-          open_chat_text: 'चैट खोलें',
-          close_chat_text: 'चैट बंद करें',
-          send_message_button_text: 'संदेश भेजें',
-          message_sending_text: 'भेजा जा रहा है…',
-          message_failed_text: 'नहीं पहुँचा',
-          message_retry_text: 'फिर कोशिश करें',
-          message_sent_text: 'भेजा गया {timestamp}',
-          contact_copy_hint_text: 'कॉपी करने के लिए क्लिक करें',
-          contact_copied_text: 'कॉपी हो गया!',
-          contact_copy_failed_text: 'कॉपी नहीं हो सका',
-          contact_form_title_text: 'हमसे संपर्क करें',
-          contact_form_first_name_label_text: 'पहला नाम',
-          contact_form_last_name_label_text: 'उपनाम',
-          contact_form_email_label_text: 'ईमेल',
-          contact_form_message_label_text: 'संदेश',
-          contact_form_send_label_text: 'भेजें',
-          contact_form_sending_label_text: 'भेजा जा रहा है',
-          contact_form_discard_label_text: 'रद्द करें',
-          contact_form_confirmation_text: 'आपके संदेश के लिए धन्यवाद।',
-          contact_form_error_text:
-            'संदेश नहीं भेजा जा सका। कृपया फिर कोशिश करें।',
-          contact_form_timeout_text: 'पुष्टि नहीं मिली। कृपया फिर कोशिश करें।',
-          contact_form_required_fields_text: 'कृपया आवश्यक फ़ील्ड भरें।',
-          branding_text: 'द्वारा संचालित',
-          privacy_policy_link_text: 'गोपनीयता नीति',
-          message_feedback_positive_text: 'पसंद आया',
-          message_feedback_negative_text: 'पसंद नहीं आया',
-          ad_label_text: 'विज्ञापन',
-          ad_position_text: 'विज्ञापन {current} / {total}',
-          information_title_text: 'इस चैट के बारे में',
-          open_information_text: 'चैट की जानकारी दिखाएँ',
-          close_information_text: 'चैट की जानकारी छिपाएँ',
-          about_place_label: 'स्थान देखें',
-          govisit_place_link_text: 'GoVisit पर देखें',
-          language_selector_text: 'भाषा बदलें',
-          contact_form_confirmation_email_failed_text:
-            'आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।',
-          agent_card_required_text: 'एक मान्य एजेंट कार्ड URL दर्ज करें।',
-          agent_card_discovery_text:
-            'इसे आप अपने {govisit_place_link} के AI Business Profile में अवलोकन > AI एजेंट पर पा सकते हैं।',
-          default_agent_greeting_text: 'नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?',
-          default_admin_role_text: 'प्रशासनिक सहायक',
-          default_reservations_role_text: 'आरक्षण सहायक',
-          agent_card_place_link_text: 'GoVisit प्रतिष्ठान',
-        },
-        el: {
-          chat_header_title_text: 'Καλώς ήρθατε!',
-          chat_header_subtitle_text: 'Πώς μπορούμε να σας βοηθήσουμε;',
-          chat_input_message_placeholder_text: 'Πληκτρολογήστε το μήνυμά σας…',
-          email_input_placeholder_text: 'Εισαγάγετε το email σας',
-          new_messages_notification_text: 'Προβολή νέων μηνυμάτων',
-          agent_available_text: 'Είμαστε διαθέσιμοι τώρα!',
-          agent_unavailable_text: 'Δεν είμαστε διαθέσιμοι αυτή τη στιγμή.',
-          open_chat_text: 'Άνοιγμα συνομιλίας',
-          close_chat_text: 'Κλείσιμο συνομιλίας',
-          send_message_button_text: 'Αποστολή μηνύματος',
-          message_sending_text: 'Αποστολή…',
-          message_failed_text: 'Δεν παραδόθηκε',
-          message_retry_text: 'Δοκιμάστε ξανά',
-          message_sent_text: 'Εστάλη {timestamp}',
-          contact_copy_hint_text: 'Κάντε κλικ για αντιγραφή',
-          contact_copied_text: 'Αντιγράφηκε!',
-          contact_copy_failed_text: 'Η αντιγραφή απέτυχε',
-          contact_form_title_text: 'Επικοινωνήστε μαζί μας',
-          contact_form_first_name_label_text: 'Όνομα',
-          contact_form_last_name_label_text: 'Επώνυμο',
-          contact_form_email_label_text: 'Email',
-          contact_form_message_label_text: 'Μήνυμα',
-          contact_form_send_label_text: 'Αποστολή',
-          contact_form_sending_label_text: 'Αποστολή',
-          contact_form_discard_label_text: 'Απόρριψη',
-          contact_form_confirmation_text: 'Σας ευχαριστούμε για το μήνυμά σας.',
-          contact_form_error_text:
-            'Δεν ήταν δυνατή η αποστολή του μηνύματός σας. Δοκιμάστε ξανά.',
-          contact_form_timeout_text: 'Δεν ελήφθη επιβεβαίωση. Δοκιμάστε ξανά.',
-          contact_form_required_fields_text:
-            'Συμπληρώστε τα υποχρεωτικά πεδία.',
-          branding_text: 'Με την υποστήριξη του',
-          privacy_policy_link_text: 'Πολιτική απορρήτου',
-          message_feedback_positive_text: 'Μου αρέσει',
-          message_feedback_negative_text: 'Δεν μου αρέσει',
-          ad_label_text: 'Διαφήμιση',
-          ad_position_text: 'Διαφήμιση {current} από {total}',
-          information_title_text: 'Σχετικά με αυτή τη συνομιλία',
-          open_information_text: 'Εμφάνιση πληροφοριών συνομιλίας',
-          close_information_text: 'Απόκρυψη πληροφοριών συνομιλίας',
-          about_place_label: 'Προβολή τοποθεσίας',
-          govisit_place_link_text: 'Προβολή στο GoVisit',
-          language_selector_text: 'Αλλαγή γλώσσας',
-          contact_form_confirmation_email_failed_text:
-            'Το μήνυμά σας εστάλη, αλλά δεν μπορέσαμε να σας στείλουμε επιβεβαίωση μέσω email.',
-          agent_card_required_text:
-            'Εισαγάγετε μια έγκυρη διεύθυνση URL κάρτας πράκτορα.',
-          agent_card_discovery_text:
-            'Μπορείτε να τη βρείτε στο AI Business Profile του {govisit_place_link} > Επισκόπηση > Πράκτορες AI.',
-          default_agent_greeting_text: 'Γεια σας! Πώς μπορώ να σας βοηθήσω;',
-          default_admin_role_text: 'Βοηθός διοίκησης',
-          default_reservations_role_text: 'Βοηθός κρατήσεων',
-          agent_card_place_link_text: 'χώρου σας στο GoVisit',
-        },
-        th: {
-          chat_header_title_text: 'ยินดีต้อนรับ!',
-          chat_header_subtitle_text: 'เราช่วยอะไรคุณได้บ้าง?',
-          chat_input_message_placeholder_text: 'พิมพ์ข้อความ…',
-          email_input_placeholder_text: 'กรอกอีเมลของคุณ',
-          new_messages_notification_text: 'ดูข้อความใหม่',
-          agent_available_text: 'เราพร้อมให้บริการแล้ว!',
-          agent_unavailable_text: 'ขณะนี้เราไม่พร้อมให้บริการ',
-          open_chat_text: 'เปิดแชท',
-          close_chat_text: 'ปิดแชท',
-          send_message_button_text: 'ส่งข้อความ',
-          message_sending_text: 'กำลังส่ง…',
-          message_failed_text: 'ส่งไม่สำเร็จ',
-          message_retry_text: 'ลองอีกครั้ง',
-          message_sent_text: 'ส่งเมื่อ {timestamp}',
-          contact_copy_hint_text: 'คลิกเพื่อคัดลอก',
-          contact_copied_text: 'คัดลอกแล้ว!',
-          contact_copy_failed_text: 'คัดลอกไม่สำเร็จ',
-          contact_form_title_text: 'ติดต่อเรา',
-          contact_form_first_name_label_text: 'ชื่อ',
-          contact_form_last_name_label_text: 'นามสกุล',
-          contact_form_email_label_text: 'อีเมล',
-          contact_form_message_label_text: 'ข้อความ',
-          contact_form_send_label_text: 'ส่ง',
-          contact_form_sending_label_text: 'กำลังส่ง',
-          contact_form_discard_label_text: 'ยกเลิก',
-          contact_form_confirmation_text: 'ขอบคุณสำหรับข้อความของคุณ',
-          contact_form_error_text:
-            'ไม่สามารถส่งข้อความของคุณได้ โปรดลองอีกครั้ง',
-          contact_form_timeout_text: 'ไม่ได้รับการยืนยัน โปรดลองอีกครั้ง',
-          contact_form_required_fields_text:
-            'โปรดกรอกข้อมูลที่จำเป็นให้ครบถ้วน',
-          branding_text: 'ขับเคลื่อนโดย',
-          privacy_policy_link_text: 'นโยบายความเป็นส่วนตัว',
-          message_feedback_positive_text: 'ถูกใจ',
-          message_feedback_negative_text: 'ไม่ถูกใจ',
-          ad_label_text: 'โฆษณา',
-          ad_position_text: 'โฆษณา {current} จาก {total}',
-          information_title_text: 'เกี่ยวกับแชทนี้',
-          open_information_text: 'แสดงข้อมูลแชท',
-          close_information_text: 'ซ่อนข้อมูลแชท',
-          about_place_label: 'ดูสถานที่',
-          govisit_place_link_text: 'ดูบน GoVisit',
-          language_selector_text: 'เปลี่ยนภาษา',
-          contact_form_confirmation_email_failed_text:
-            'ส่งข้อความของคุณแล้ว แต่เราไม่สามารถส่งอีเมลยืนยันให้คุณได้',
-          agent_card_required_text: 'โปรดระบุ URL ของการ์ดเอเจนต์ที่ถูกต้อง',
-          agent_card_discovery_text:
-            'คุณสามารถค้นหาได้ใน AI Business Profile ของ{govisit_place_link} > ภาพรวม > เอเจนต์ AI',
-          default_agent_greeting_text: 'สวัสดี! ฉันช่วยอะไรคุณได้บ้าง?',
-          default_admin_role_text: 'ผู้ช่วยฝ่ายบริหาร',
-          default_reservations_role_text: 'ผู้ช่วยด้านการจอง',
-          agent_card_place_link_text: 'สถานที่ของคุณบน GoVisit',
-        },
-        vi: {
-          chat_header_title_text: 'Chào mừng!',
-          chat_header_subtitle_text: 'Chúng tôi có thể giúp gì cho bạn?',
-          chat_input_message_placeholder_text: 'Nhập tin nhắn…',
-          email_input_placeholder_text: 'Nhập email của bạn',
-          new_messages_notification_text: 'Xem tin nhắn mới',
-          agent_available_text: 'Chúng tôi đang trực tuyến!',
-          agent_unavailable_text: 'Hiện tại chúng tôi không có mặt.',
-          open_chat_text: 'Mở cuộc trò chuyện',
-          close_chat_text: 'Đóng cuộc trò chuyện',
-          send_message_button_text: 'Gửi tin nhắn',
-          message_sending_text: 'Đang gửi…',
-          message_failed_text: 'Chưa gửi được',
-          message_retry_text: 'Thử lại',
-          message_sent_text: 'Đã gửi lúc {timestamp}',
-          contact_copy_hint_text: 'Nhấp để sao chép',
-          contact_copied_text: 'Đã sao chép!',
-          contact_copy_failed_text: 'Không thể sao chép',
-          contact_form_title_text: 'Liên hệ với chúng tôi',
-          contact_form_first_name_label_text: 'Tên',
-          contact_form_last_name_label_text: 'Họ',
-          contact_form_email_label_text: 'Email',
-          contact_form_message_label_text: 'Tin nhắn',
-          contact_form_send_label_text: 'Gửi',
-          contact_form_sending_label_text: 'Đang gửi',
-          contact_form_discard_label_text: 'Hủy bỏ',
-          contact_form_confirmation_text: 'Cảm ơn bạn đã gửi tin nhắn.',
-          contact_form_error_text:
-            'Không thể gửi tin nhắn của bạn. Vui lòng thử lại.',
-          contact_form_timeout_text:
-            'Chưa nhận được xác nhận. Vui lòng thử lại.',
-          contact_form_required_fields_text:
-            'Vui lòng điền đầy đủ các trường bắt buộc.',
-          branding_text: 'Được cung cấp bởi',
-          privacy_policy_link_text: 'Chính sách quyền riêng tư',
-          message_feedback_positive_text: 'Thích',
-          message_feedback_negative_text: 'Không thích',
-          ad_label_text: 'Quảng cáo',
-          ad_position_text: 'Quảng cáo {current}/{total}',
-          information_title_text: 'Giới thiệu về cuộc trò chuyện này',
-          open_information_text: 'Hiển thị thông tin trò chuyện',
-          close_information_text: 'Ẩn thông tin trò chuyện',
-          about_place_label: 'Xem địa điểm',
-          govisit_place_link_text: 'Xem trên GoVisit',
-          language_selector_text: 'Đổi ngôn ngữ',
-          contact_form_confirmation_email_failed_text:
-            'Tin nhắn của bạn đã được gửi, nhưng chúng tôi không thể gửi email xác nhận.',
-          agent_card_required_text:
-            'Vui lòng cung cấp URL thẻ tác nhân hợp lệ.',
-          agent_card_discovery_text:
-            'Bạn có thể tìm URL trong AI Business Profile của {govisit_place_link} > Tổng quan > Tác nhân AI.',
-          default_agent_greeting_text: 'Xin chào! Tôi có thể giúp gì cho bạn?',
-          default_admin_role_text: 'Trợ lý hành chính',
-          default_reservations_role_text: 'Trợ lý đặt chỗ',
-          agent_card_place_link_text: 'địa điểm của bạn trên GoVisit',
-        },
-        sv: {
-          chat_header_title_text: 'Välkommen!',
-          chat_header_subtitle_text: 'Hur kan vi hjälpa dig?',
-          chat_input_message_placeholder_text: 'Skriv ett meddelande…',
-          email_input_placeholder_text: 'Ange din e-postadress',
-          new_messages_notification_text: 'Visa nya meddelanden',
-          agent_available_text: 'Vi är online just nu!',
-          agent_unavailable_text: 'Vi är inte tillgängliga just nu.',
-          open_chat_text: 'Öppna chatten',
-          close_chat_text: 'Stäng chatten',
-          send_message_button_text: 'Skicka meddelande',
-          message_sending_text: 'Skickar…',
-          message_failed_text: 'Inte levererat',
-          message_retry_text: 'Försök igen',
-          message_sent_text: 'Skickat {timestamp}',
-          contact_copy_hint_text: 'Klicka för att kopiera',
-          contact_copied_text: 'Kopierat!',
-          contact_copy_failed_text: 'Kunde inte kopiera',
-          contact_form_title_text: 'Kontakta oss',
-          contact_form_first_name_label_text: 'Förnamn',
-          contact_form_last_name_label_text: 'Efternamn',
-          contact_form_email_label_text: 'E-post',
-          contact_form_message_label_text: 'Meddelande',
-          contact_form_send_label_text: 'Skicka',
-          contact_form_sending_label_text: 'Skickar',
-          contact_form_discard_label_text: 'Kassera',
-          contact_form_confirmation_text: 'Tack för ditt meddelande.',
-          contact_form_error_text:
-            'Ditt meddelande kunde inte skickas. Försök igen.',
-          contact_form_timeout_text: 'Ingen bekräftelse mottogs. Försök igen.',
-          contact_form_required_fields_text: 'Fyll i de obligatoriska fälten.',
-          branding_text: 'Drivs av',
-          privacy_policy_link_text: 'Integritetspolicy',
-          message_feedback_positive_text: 'Tummen upp',
-          message_feedback_negative_text: 'Tummen ner',
-          ad_label_text: 'Annons',
-          ad_position_text: 'Annons {current} av {total}',
-          information_title_text: 'Om den här chatten',
-          open_information_text: 'Visa chattinformation',
-          close_information_text: 'Dölj chattinformation',
-          about_place_label: 'Visa plats',
-          govisit_place_link_text: 'Visa på GoVisit',
-          language_selector_text: 'Byt språk',
-          contact_form_confirmation_email_failed_text:
-            'Ditt meddelande skickades, men vi kunde inte skicka en bekräftelse via e-post.',
-          agent_card_required_text: 'Ange en giltig URL till agentkortet.',
-          agent_card_discovery_text:
-            'Du hittar den under AI Business Profile för {govisit_place_link} > Översikt > AI-agenter.',
-          default_agent_greeting_text: 'Hej! Hur kan jag hjälpa dig?',
-          default_admin_role_text: 'Administrativ assistent',
-          default_reservations_role_text: 'Bokningsassistent',
-          agent_card_place_link_text: 'din plats på GoVisit',
-        },
-        fi: {
-          chat_header_title_text: 'Tervetuloa!',
-          chat_header_subtitle_text: 'Kuinka voimme auttaa?',
-          chat_input_message_placeholder_text: 'Kirjoita viesti…',
-          email_input_placeholder_text: 'Anna sähköpostiosoitteesi',
-          new_messages_notification_text: 'Näytä uudet viestit',
-          agent_available_text: 'Olemme nyt verkossa!',
-          agent_unavailable_text: 'Emme ole tällä hetkellä tavoitettavissa.',
-          open_chat_text: 'Avaa keskustelu',
-          close_chat_text: 'Sulje keskustelu',
-          send_message_button_text: 'Lähetä viesti',
-          message_sending_text: 'Lähetetään…',
-          message_failed_text: 'Ei toimitettu',
-          message_retry_text: 'Yritä uudelleen',
-          message_sent_text: 'Lähetetty {timestamp}',
-          contact_copy_hint_text: 'Kopioi napsauttamalla',
-          contact_copied_text: 'Kopioitu!',
-          contact_copy_failed_text: 'Kopiointi epäonnistui',
-          contact_form_title_text: 'Ota yhteyttä',
-          contact_form_first_name_label_text: 'Etunimi',
-          contact_form_last_name_label_text: 'Sukunimi',
-          contact_form_email_label_text: 'Sähköposti',
-          contact_form_message_label_text: 'Viesti',
-          contact_form_send_label_text: 'Lähetä',
-          contact_form_sending_label_text: 'Lähetetään',
-          contact_form_discard_label_text: 'Hylkää',
-          contact_form_confirmation_text: 'Kiitos viestistäsi.',
-          contact_form_error_text:
-            'Viestiäsi ei voitu lähettää. Yritä uudelleen.',
-          contact_form_timeout_text: 'Vahvistusta ei saatu. Yritä uudelleen.',
-          contact_form_required_fields_text: 'Täytä pakolliset kentät.',
-          branding_text: 'Palvelun tarjoaa',
-          privacy_policy_link_text: 'Tietosuojakäytäntö',
-          message_feedback_positive_text: 'Peukku ylös',
-          message_feedback_negative_text: 'Peukku alas',
-          ad_label_text: 'Mainos',
-          ad_position_text: 'Mainos {current}/{total}',
-          information_title_text: 'Tietoa tästä keskustelusta',
-          open_information_text: 'Näytä keskustelun tiedot',
-          close_information_text: 'Piilota keskustelun tiedot',
-          about_place_label: 'Näytä paikka',
-          govisit_place_link_text: 'Katso GoVisitissä',
-          language_selector_text: 'Vaihda kieltä',
-          contact_form_confirmation_email_failed_text:
-            'Viestisi lähetettiin, mutta emme voineet lähettää vahvistusta sähköpostitse.',
-          agent_card_required_text:
-            'Anna kelvollinen agenttikortin URL-osoite.',
-          agent_card_discovery_text:
-            'Löydät sen kohdasta {govisit_place_link} > AI Business Profile > Yleiskatsaus > AI-agentit.',
-          default_agent_greeting_text: 'Hei! Kuinka voin auttaa?',
-          default_admin_role_text: 'Hallinnollinen avustaja',
-          default_reservations_role_text: 'Varausavustaja',
-          agent_card_place_link_text: 'oma GoVisit-kohteesi',
-        },
-        cy: {
-          chat_header_title_text: 'Croeso!',
-          chat_header_subtitle_text: 'Sut gallwn ni eich helpu?',
-          chat_input_message_placeholder_text: 'Teipiwch neges…',
-          email_input_placeholder_text: 'Rhowch eich cyfeiriad e-bost',
-          new_messages_notification_text: 'Gweld negeseuon newydd',
-          agent_available_text: 'Rydym ar-lein ar hyn o bryd!',
-          agent_unavailable_text: 'Nid ydym ar gael ar hyn o bryd.',
-          open_chat_text: 'Agor y sgwrs',
-          close_chat_text: "Cau'r sgwrs",
-          send_message_button_text: 'Anfon neges',
-          message_sending_text: "Wrthi'n anfon…",
-          message_failed_text: 'Heb ei danfon',
-          message_retry_text: 'Rhowch gynnig arall arni',
-          message_sent_text: 'Anfonwyd {timestamp}',
-          contact_copy_hint_text: 'Cliciwch i gopïo',
-          contact_copied_text: 'Wedi copïo!',
-          contact_copy_failed_text: 'Methwyd copïo',
-          contact_form_title_text: 'Cysylltwch â ni',
-          contact_form_first_name_label_text: 'Enw cyntaf',
-          contact_form_last_name_label_text: 'Cyfenw',
-          contact_form_email_label_text: 'E-bost',
-          contact_form_message_label_text: 'Neges',
-          contact_form_send_label_text: 'Anfon',
-          contact_form_sending_label_text: "Wrthi'n anfon",
-          contact_form_discard_label_text: 'Gwaredu',
-          contact_form_confirmation_text: 'Diolch am eich neges.',
-          contact_form_error_text:
-            'Ni ellid anfon eich neges. Rhowch gynnig arall arni.',
-          contact_form_timeout_text:
-            'Ni dderbyniwyd cadarnhad. Rhowch gynnig arall arni.',
-          contact_form_required_fields_text: 'Llenwch y meysydd gofynnol.',
-          branding_text: "Wedi'i bweru gan",
-          privacy_policy_link_text: 'Polisi preifatrwydd',
-          message_feedback_positive_text: 'Bawd i fyny',
-          message_feedback_negative_text: 'Bawd i lawr',
-          ad_label_text: 'Hysbyseb',
-          ad_position_text: 'Hysbyseb {current} o {total}',
-          information_title_text: 'Am y sgwrs hon',
-          open_information_text: 'Dangos gwybodaeth am y sgwrs',
-          close_information_text: 'Cuddio gwybodaeth am y sgwrs',
-          about_place_label: 'Gweld y lle',
-          govisit_place_link_text: 'Gweld ar GoVisit',
-          language_selector_text: 'Newid iaith',
-          contact_form_confirmation_email_failed_text:
-            'Anfonwyd eich neges, ond ni allem anfon e-bost cadarnhau atoch.',
-          agent_card_required_text: 'Rhowch URL cerdyn asiant dilys.',
-          agent_card_discovery_text:
-            'Gallwch ddod o hyd iddo yn AI Business Profile ar gyfer {govisit_place_link} > Trosolwg > Asiantau AI.',
-          default_agent_greeting_text: 'Helo! Sut gallaf eich helpu?',
-          default_admin_role_text: 'Cynorthwyydd gweinyddol',
-          default_reservations_role_text: 'Cynorthwyydd archebion',
-          agent_card_place_link_text: 'eich lle ar GoVisit',
-        },
-        is: {
-          chat_header_title_text: 'Velkomin!',
-          chat_header_subtitle_text: 'Hvernig getum við aðstoðað þig?',
-          chat_input_message_placeholder_text: 'Skrifaðu skilaboð…',
-          email_input_placeholder_text: 'Sláðu inn netfangið þitt',
-          new_messages_notification_text: 'Skoða ný skilaboð',
-          agent_available_text: 'Við erum á netinu núna!',
-          agent_unavailable_text: 'Við erum ekki tiltæk í augnablikinu.',
-          open_chat_text: 'Opna spjall',
-          close_chat_text: 'Loka spjalli',
-          send_message_button_text: 'Senda skilaboð',
-          message_sending_text: 'Sendi…',
-          message_failed_text: 'Ekki afhent',
-          message_retry_text: 'Reyna aftur',
-          message_sent_text: 'Sent {timestamp}',
-          contact_copy_hint_text: 'Smelltu til að afrita',
-          contact_copied_text: 'Afritað!',
-          contact_copy_failed_text: 'Ekki tókst að afrita',
-          contact_form_title_text: 'Hafðu samband',
-          contact_form_first_name_label_text: 'Fornafn',
-          contact_form_last_name_label_text: 'Eftirnafn',
-          contact_form_email_label_text: 'Netfang',
-          contact_form_message_label_text: 'Skilaboð',
-          contact_form_send_label_text: 'Senda',
-          contact_form_sending_label_text: 'Sendi',
-          contact_form_discard_label_text: 'Henda',
-          contact_form_confirmation_text: 'Takk fyrir skilaboðin.',
-          contact_form_error_text:
-            'Ekki tókst að senda skilaboðin þín. Reyndu aftur.',
-          contact_form_timeout_text: 'Engin staðfesting barst. Reyndu aftur.',
-          contact_form_required_fields_text: 'Fylltu út nauðsynlega reiti.',
-          branding_text: 'Knúið af',
-          privacy_policy_link_text: 'Persónuverndarstefna',
-          message_feedback_positive_text: 'Þumall upp',
-          message_feedback_negative_text: 'Þumall niður',
-          ad_label_text: 'Auglýsing',
-          ad_position_text: 'Auglýsing {current} af {total}',
-          information_title_text: 'Um þetta spjall',
-          open_information_text: 'Sýna upplýsingar um spjallið',
-          close_information_text: 'Fela upplýsingar um spjallið',
-          about_place_label: 'Skoða stað',
-          govisit_place_link_text: 'Skoða á GoVisit',
-          language_selector_text: 'Breyta tungumáli',
-          contact_form_confirmation_email_failed_text:
-            'Skilaboðin þín voru send en ekki tókst að senda þér staðfestingu í tölvupósti.',
-          agent_card_required_text:
-            'Sláðu inn gilda vefslóð (URL) umboðskortsins.',
-          agent_card_discovery_text:
-            'Þú finnur hana í AI Business Profile fyrir {govisit_place_link} > Yfirlit > AI-umboðsmenn.',
-          default_agent_greeting_text: 'Halló! Hvernig get ég aðstoðað þig?',
-          default_admin_role_text: 'Stjórnunaraðstoðarmaður',
-          default_reservations_role_text: 'Bókunaraðstoðarmaður',
-          agent_card_place_link_text: 'staðinn þinn á GoVisit',
-        },
-        lb: {
-          chat_header_title_text: 'Wëllkomm!',
-          chat_header_subtitle_text: 'Wéi kënne mir Iech hëllefen?',
-          chat_input_message_placeholder_text: 'Schreift e Message…',
-          email_input_placeholder_text: 'Gitt Är E-Mail-Adress an',
-          new_messages_notification_text: 'Nei Messagë weisen',
-          agent_available_text: 'Mir sinn elo online!',
-          agent_unavailable_text: 'Mir sinn am Moment net disponibel.',
-          open_chat_text: 'Chat opmaachen',
-          close_chat_text: 'Chat zoumaachen',
-          send_message_button_text: 'Message schécken',
-          message_sending_text: 'Gëtt geschéckt…',
-          message_failed_text: 'Net zougestallt',
-          message_retry_text: 'Nach eng Kéier probéieren',
-          message_sent_text: 'Geschéckt {timestamp}',
-          contact_copy_hint_text: 'Klicke fir ze kopéieren',
-          contact_copied_text: 'Kopéiert!',
-          contact_copy_failed_text: 'Kopéieren ass feelgeschloen',
-          contact_form_title_text: 'Kontaktéiert eis',
-          contact_form_first_name_label_text: 'Virnumm',
-          contact_form_last_name_label_text: 'Familljennumm',
-          contact_form_email_label_text: 'E-Mail',
-          contact_form_message_label_text: 'Message',
-          contact_form_send_label_text: 'Schécken',
-          contact_form_sending_label_text: 'Gëtt geschéckt',
-          contact_form_discard_label_text: 'Verwerfen',
-          contact_form_confirmation_text: 'Merci fir Äre Message.',
-          contact_form_error_text:
-            'Äre Message konnt net geschéckt ginn. Probéiert et nach eng Kéier.',
-          contact_form_timeout_text:
-            'Et ass keng Bestätegung ukomm. Probéiert et nach eng Kéier.',
-          contact_form_required_fields_text:
-            'Fëllt wgl. déi obligatoresch Felder aus.',
-          branding_text: 'Ugedriwwe vun',
-          privacy_policy_link_text: 'Dateschutzpolitik',
-          message_feedback_positive_text: 'Daum erop',
-          message_feedback_negative_text: 'Daum erof',
-          ad_label_text: 'Annonce',
-          ad_position_text: 'Annonce {current} vun {total}',
-          information_title_text: 'Iwwer dësen Chat',
-          open_information_text: 'Chat-Informatioune weisen',
-          close_information_text: 'Chat-Informatioune verstoppen',
-          about_place_label: 'Plaz ukucken',
-          govisit_place_link_text: 'Op GoVisit kucken',
-          language_selector_text: 'Sprooch wiesselen',
-          contact_form_confirmation_email_failed_text:
-            'Äre Message gouf geschéckt, mee mir konnten Iech keng Bestätegung per E-Mail schécken.',
-          agent_card_required_text:
-            'Gitt eng valabel URL vun der Agentekaart an.',
-          agent_card_discovery_text:
-            'Dir fannt se am AI Business Profile vun {govisit_place_link} > Iwwersiicht > KI-Agenten.',
-          default_agent_greeting_text: 'Moien! Wéi kann ech Iech hëllefen?',
-          default_admin_role_text: 'Administrativen Assistent',
-          default_reservations_role_text: 'Reservatiounsassistent',
-          agent_card_place_link_text: 'Ärer Plaz op GoVisit',
-        },
-        ca: {
-          chat_header_title_text: 'Et donem la benvinguda!',
-          chat_header_subtitle_text: 'Com et podem ajudar?',
-          chat_input_message_placeholder_text: 'Escriu un missatge…',
-          email_input_placeholder_text: 'Introdueix el teu correu electrònic',
-          new_messages_notification_text: 'Mostra els missatges nous',
-          agent_available_text: 'Ara mateix estem en línia!',
-          agent_unavailable_text: 'Ara mateix no estem disponibles.',
-          open_chat_text: 'Obre el xat',
-          close_chat_text: 'Tanca el xat',
-          send_message_button_text: 'Envia el missatge',
-          message_sending_text: "S'està enviant…",
-          message_failed_text: "No s'ha lliurat",
-          message_retry_text: 'Torna-ho a provar',
-          message_sent_text: 'Enviat {timestamp}',
-          contact_copy_hint_text: 'Fes clic per copiar',
-          contact_copied_text: 'Copiat!',
-          contact_copy_failed_text: "No s'ha pogut copiar",
-          contact_form_title_text: 'Contacta amb nosaltres',
-          contact_form_first_name_label_text: 'Nom',
-          contact_form_last_name_label_text: 'Cognoms',
-          contact_form_email_label_text: 'Correu electrònic',
-          contact_form_message_label_text: 'Missatge',
-          contact_form_send_label_text: 'Envia',
-          contact_form_sending_label_text: "S'està enviant",
-          contact_form_discard_label_text: 'Descarta',
-          contact_form_confirmation_text: 'Gràcies pel teu missatge.',
-          contact_form_error_text:
-            "No s'ha pogut enviar el teu missatge. Torna-ho a provar.",
-          contact_form_timeout_text:
-            "No s'ha rebut cap confirmació. Torna-ho a provar.",
-          contact_form_required_fields_text: 'Emplena els camps obligatoris.',
-          branding_text: 'Amb el suport de',
-          privacy_policy_link_text: 'Política de privadesa',
-          message_feedback_positive_text: "M'agrada",
-          message_feedback_negative_text: "No m'agrada",
-          ad_label_text: 'Anunci',
-          ad_position_text: 'Anunci {current} de {total}',
-          information_title_text: 'Quant a aquest xat',
-          open_information_text: 'Mostra la informació del xat',
-          close_information_text: 'Amaga la informació del xat',
-          about_place_label: 'Mostra el lloc',
-          govisit_place_link_text: 'Mostra a GoVisit',
-          language_selector_text: "Canvia d'idioma",
-          contact_form_confirmation_email_failed_text:
-            "El teu missatge s'ha enviat, però no hem pogut enviar-te un correu de confirmació.",
-          agent_card_required_text:
-            "Introdueix un URL vàlid de la targeta de l'agent.",
-          agent_card_discovery_text:
-            "El trobaràs a l'AI Business Profile de {govisit_place_link} > Visió general > Agents d'IA.",
-          default_agent_greeting_text: 'Hola! Com et puc ajudar?',
-          default_admin_role_text: "Assistent d'administració",
-          default_reservations_role_text: 'Assistent de reserves',
-          agent_card_place_link_text: 'la teva empresa a GoVisit',
-        },
-        eu: {
-          chat_header_title_text: 'Ongi etorri!',
-          chat_header_subtitle_text: 'Nola lagun zaitzakegu?',
-          chat_input_message_placeholder_text: 'Idatzi mezua…',
-          email_input_placeholder_text: 'Sartu zure helbide elektronikoa',
-          new_messages_notification_text: 'Ikusi mezu berriak',
-          agent_available_text: 'Une honetan konektatuta gaude!',
-          agent_unavailable_text: 'Une honetan ez gaude erabilgarri.',
-          open_chat_text: 'Ireki txata',
-          close_chat_text: 'Itxi txata',
-          send_message_button_text: 'Bidali mezua',
-          message_sending_text: 'Bidaltzen…',
-          message_failed_text: 'Ez da entregatu',
-          message_retry_text: 'Saiatu berriro',
-          message_sent_text: 'Bidalita {timestamp}',
-          contact_copy_hint_text: 'Egin klik kopiatzeko',
-          contact_copied_text: 'Kopiatu da!',
-          contact_copy_failed_text: 'Ezin izan da kopiatu',
-          contact_form_title_text: 'Jarri gurekin harremanetan',
-          contact_form_first_name_label_text: 'Izena',
-          contact_form_last_name_label_text: 'Abizena',
-          contact_form_email_label_text: 'Helbide elektronikoa',
-          contact_form_message_label_text: 'Mezua',
-          contact_form_send_label_text: 'Bidali',
-          contact_form_sending_label_text: 'Bidaltzen',
-          contact_form_discard_label_text: 'Baztertu',
-          contact_form_confirmation_text: 'Eskerrik asko zure mezuagatik.',
-          contact_form_error_text:
-            'Ezin izan da zure mezua bidali. Saiatu berriro.',
-          contact_form_timeout_text: 'Ez da baieztapenik jaso. Saiatu berriro.',
-          contact_form_required_fields_text: 'Bete derrigorrezko eremuak.',
-          branding_text: 'Hornitzailea',
-          privacy_policy_link_text: 'Pribatutasun-politika',
-          message_feedback_positive_text: 'Atsegin dut',
-          message_feedback_negative_text: 'Ez dut atsegin',
-          ad_label_text: 'Iragarkia',
-          ad_position_text: '{total} iragarkietatik {current}.a',
-          information_title_text: 'Txat honi buruz',
-          open_information_text: 'Erakutsi txataren informazioa',
-          close_information_text: 'Ezkutatu txataren informazioa',
-          about_place_label: 'Ikusi tokia',
-          govisit_place_link_text: 'Ikusi GoVisit-en',
-          language_selector_text: 'Aldatu hizkuntza',
-          contact_form_confirmation_email_failed_text:
-            'Zure mezua bidali da, baina ezin izan dizugu baieztapen-mezurik bidali posta elektronikoz.',
-          agent_card_required_text:
-            'Sartu agentearen txartelaren baliozko URLa.',
-          agent_card_discovery_text:
-            '{govisit_place_link}: AI Business Profile > Ikuspegi orokorra > AA agenteak atalean aurki dezakezu.',
-          default_agent_greeting_text: 'Kaixo! Nola lagun zaitzaket?',
-          default_admin_role_text: 'Administrazio-laguntzailea',
-          default_reservations_role_text: 'Erreserba-laguntzailea',
-          agent_card_place_link_text: 'Zure GoVisit lekua',
-        },
-        gl: {
-          chat_header_title_text: 'Dámosche a benvida!',
-          chat_header_subtitle_text: 'Como podemos axudarche?',
-          chat_input_message_placeholder_text: 'Escribe unha mensaxe…',
-          email_input_placeholder_text: 'Introduce o teu correo electrónico',
-          new_messages_notification_text: 'Ver mensaxes novas',
-          agent_available_text: 'Estamos en liña agora mesmo!',
-          agent_unavailable_text: 'Non estamos dispoñibles neste momento.',
-          open_chat_text: 'Abrir a conversa',
-          close_chat_text: 'Pechar a conversa',
-          send_message_button_text: 'Enviar mensaxe',
-          message_sending_text: 'Enviando…',
-          message_failed_text: 'Non entregada',
-          message_retry_text: 'Tentar de novo',
-          message_sent_text: 'Enviada {timestamp}',
-          contact_copy_hint_text: 'Preme para copiar',
-          contact_copied_text: 'Copiado!',
-          contact_copy_failed_text: 'Non se puido copiar',
-          contact_form_title_text: 'Contacta connosco',
-          contact_form_first_name_label_text: 'Nome',
-          contact_form_last_name_label_text: 'Apelidos',
-          contact_form_email_label_text: 'Correo electrónico',
-          contact_form_message_label_text: 'Mensaxe',
-          contact_form_send_label_text: 'Enviar',
-          contact_form_sending_label_text: 'Enviando',
-          contact_form_discard_label_text: 'Descartar',
-          contact_form_confirmation_text: 'Grazas pola túa mensaxe.',
-          contact_form_error_text:
-            'Non se puido enviar a túa mensaxe. Téntao de novo.',
-          contact_form_timeout_text:
-            'Non se recibiu ningunha confirmación. Téntao de novo.',
-          contact_form_required_fields_text: 'Completa os campos obrigatorios.',
-          branding_text: 'Co apoio de',
-          privacy_policy_link_text: 'Política de privacidade',
-          message_feedback_positive_text: 'Gústame',
-          message_feedback_negative_text: 'Non me gusta',
-          ad_label_text: 'Anuncio',
-          ad_position_text: 'Anuncio {current} de {total}',
-          information_title_text: 'Sobre esta conversa',
-          open_information_text: 'Amosar información da conversa',
-          close_information_text: 'Agochar información da conversa',
-          about_place_label: 'Ver lugar',
-          govisit_place_link_text: 'Ver en GoVisit',
-          language_selector_text: 'Cambiar idioma',
-          contact_form_confirmation_email_failed_text:
-            'A túa mensaxe enviouse, pero non puidemos enviarche un correo de confirmación.',
-          agent_card_required_text:
-            'Introduce un URL válido da tarxeta do axente.',
-          agent_card_discovery_text:
-            'Atoparalo no AI Business Profile de {govisit_place_link} > Visión xeral > Axentes de IA.',
-          default_agent_greeting_text: 'Ola! Como podo axudarche?',
-          default_admin_role_text: 'Asistente administrativo',
-          default_reservations_role_text: 'Asistente de reservas',
-          agent_card_place_link_text: 'o teu negocio en GoVisit',
-        },
-        ga: {
-          chat_header_title_text: 'Fáilte!',
-          chat_header_subtitle_text: 'Conas is féidir linn cabhrú leat?',
-          chat_input_message_placeholder_text: 'Clóscríobh teachtaireacht…',
-          email_input_placeholder_text: 'Cuir isteach do sheoladh ríomhphoist',
-          new_messages_notification_text: 'Féach ar theachtaireachtaí nua',
-          agent_available_text: 'Táimid ar líne faoi láthair!',
-          agent_unavailable_text: 'Níl muid ar fáil faoi láthair.',
-          open_chat_text: 'Oscail an comhrá',
-          close_chat_text: 'Dún an comhrá',
-          send_message_button_text: 'Seol teachtaireacht',
-          message_sending_text: 'Á seoladh…',
-          message_failed_text: 'Níor seachadadh',
-          message_retry_text: 'Bain triail eile as',
-          message_sent_text: 'Seolta {timestamp}',
-          contact_copy_hint_text: 'Cliceáil chun cóipeáil',
-          contact_copied_text: 'Cóipeáilte!',
-          contact_copy_failed_text: 'Theip ar an gcóipeáil',
-          contact_form_title_text: 'Déan teagmháil linn',
-          contact_form_first_name_label_text: 'Céadainm',
-          contact_form_last_name_label_text: 'Sloinne',
-          contact_form_email_label_text: 'Ríomhphost',
-          contact_form_message_label_text: 'Teachtaireacht',
-          contact_form_send_label_text: 'Seol',
-          contact_form_sending_label_text: 'Á seoladh',
-          contact_form_discard_label_text: 'Caith amach',
-          contact_form_confirmation_text:
-            'Go raibh maith agat as do theachtaireacht.',
-          contact_form_error_text:
-            'Níorbh fhéidir do theachtaireacht a sheoladh. Bain triail eile as.',
-          contact_form_timeout_text:
-            'Ní bhfuarthas aon deimhniú. Bain triail eile as.',
-          contact_form_required_fields_text:
-            'Líon isteach na réimsí riachtanacha.',
-          branding_text: 'Arna chumhachtú ag',
-          privacy_policy_link_text: 'Polasaí príobháideachais',
-          message_feedback_positive_text: 'Is maith liom é',
-          message_feedback_negative_text: 'Ní maith liom é',
-          ad_label_text: 'Fógra',
-          ad_position_text: 'Fógra {current} as {total}',
-          information_title_text: 'Maidir leis an gcomhrá seo',
-          open_information_text: 'Taispeáin eolas faoin gcomhrá',
-          close_information_text: 'Folaigh eolas faoin gcomhrá',
-          about_place_label: 'Féach ar an áit',
-          govisit_place_link_text: 'Féach ar GoVisit',
-          language_selector_text: 'Athraigh teanga',
-          contact_form_confirmation_email_failed_text:
-            'Seoladh do theachtaireacht, ach níorbh fhéidir linn ríomhphost deimhnithe a sheoladh chugat.',
-          agent_card_required_text:
-            'Cuir isteach URL bailí chárta an ghníomhaire.',
-          agent_card_discovery_text:
-            'Tá sé le fáil in AI Business Profile {govisit_place_link} > Forbhreathnú > Gníomhairí AI.',
-          default_agent_greeting_text:
-            'Dia duit! Conas is féidir liom cabhrú leat?',
-          default_admin_role_text: 'Cúntóir riaracháin',
-          default_reservations_role_text: 'Cúntóir áirithintí',
-          agent_card_place_link_text: "d'áite ar GoVisit",
-        },
-        fy: {
-          chat_header_title_text: 'Wolkom!',
-          chat_header_subtitle_text: 'Hoe kinne wy jo helpe?',
-          chat_input_message_placeholder_text: 'Typ in berjocht…',
-          email_input_placeholder_text: 'Fier jo e-mailadres yn',
-          new_messages_notification_text: 'Nije berjochten besjen',
-          agent_available_text: 'Wy binne no online!',
-          agent_unavailable_text: 'Wy binne op dit stuit net beskikber.',
-          open_chat_text: 'Petear iepenje',
-          close_chat_text: 'Petear slute',
-          send_message_button_text: 'Berjocht ferstjoere',
-          message_sending_text: 'Wurdt ferstjoerd…',
-          message_failed_text: 'Net ôflevere',
-          message_retry_text: 'Besykje opnij',
-          message_sent_text: 'Ferstjoerd {timestamp}',
-          contact_copy_hint_text: 'Klik om te kopiearjen',
-          contact_copied_text: 'Kopiearre!',
-          contact_copy_failed_text: 'Kopiearjen is mislearre',
-          contact_form_title_text: 'Nim kontakt mei ús op',
-          contact_form_first_name_label_text: 'Foarnamme',
-          contact_form_last_name_label_text: 'Efternamme',
-          contact_form_email_label_text: 'E-mail',
-          contact_form_message_label_text: 'Berjocht',
-          contact_form_send_label_text: 'Ferstjoere',
-          contact_form_sending_label_text: 'Wurdt ferstjoerd',
-          contact_form_discard_label_text: 'Fuortsmite',
-          contact_form_confirmation_text: 'Tank foar jo berjocht.',
-          contact_form_error_text:
-            'Jo berjocht koe net ferstjoerd wurde. Besykje it opnij.',
-          contact_form_timeout_text:
-            'Der is gjin befêstiging ûntfongen. Besykje it opnij.',
-          contact_form_required_fields_text: 'Folje de ferplichte fjilden yn.',
-          branding_text: 'Mooglik makke troch',
-          privacy_policy_link_text: 'Privacybelied',
-          message_feedback_positive_text: 'Tomme omheech',
-          message_feedback_negative_text: 'Tomme omleech',
-          ad_label_text: 'Advertinsje',
-          ad_position_text: 'Advertinsje {current} fan {total}',
-          information_title_text: 'Oer dit petear',
-          open_information_text: 'Ynformaasje oer it petear sjen litte',
-          close_information_text: 'Ynformaasje oer it petear ferbergje',
-          about_place_label: 'Besjoch it plak',
-          govisit_place_link_text: 'Op GoVisit besjen',
-          language_selector_text: 'Taal feroarje',
-          contact_form_confirmation_email_failed_text:
-            'Jo berjocht is ferstjoerd, mar wy koene jo gjin befêstiging per e-mail stjoere.',
-          agent_card_required_text: 'Fier in jildige URL fan de agentkaart yn.',
-          agent_card_discovery_text:
-            'Jo fine dy yn it AI Business Profile fan {govisit_place_link} > Oersjoch > AI-aginten.',
-          default_agent_greeting_text: 'Hallo! Hoe kin ik jo helpe?',
-          default_admin_role_text: 'Bestjoerlik assistint',
-          default_reservations_role_text: 'Reservearringsassistint',
-          agent_card_place_link_text: 'jo plak op GoVisit',
-        },
-        mi: {
-          chat_header_title_text: 'Nau mai!',
-          chat_header_subtitle_text: 'Me pēhea mātou e āwhina ai i a koe?',
-          chat_input_message_placeholder_text: 'Patohia tō karere…',
-          email_input_placeholder_text: 'Tāurua tō wāhitau īmēra',
-          new_messages_notification_text: 'Tirohia ngā karere hou',
-          agent_available_text: 'Kei te ipurangi mātou ināianei!',
-          agent_unavailable_text: 'Kāore mātou e wātea ana i tēnei wā.',
-          open_chat_text: 'Whakatuwhera kōrerorero',
-          close_chat_text: 'Kati te kōrerorero',
-          send_message_button_text: 'Tuku karere',
-          message_sending_text: 'E tukuna ana…',
-          message_failed_text: 'Kāore i tukuna',
-          message_retry_text: 'Ngana anō',
-          message_sent_text: 'I tukuna {timestamp}',
-          contact_copy_hint_text: 'Pāwhiria hei tārua',
-          contact_copied_text: 'Kua tāruatia!',
-          contact_copy_failed_text: 'Kāore i taea te tārua',
-          contact_form_title_text: 'Whakapā mai',
-          contact_form_first_name_label_text: 'Ingoa tuatahi',
-          contact_form_last_name_label_text: 'Ingoa whānau',
-          contact_form_email_label_text: 'Īmēra',
-          contact_form_message_label_text: 'Karere',
-          contact_form_send_label_text: 'Tuku',
-          contact_form_sending_label_text: 'E tukuna ana',
-          contact_form_discard_label_text: 'Mukua',
-          contact_form_confirmation_text: 'Ngā mihi mō tō karere.',
-          contact_form_error_text:
-            'Kāore i taea te tuku i tō karere. Ngana anō.',
-          contact_form_timeout_text: 'Kāore i tae mai he whakaūnga. Ngana anō.',
-          contact_form_required_fields_text:
-            'Whakakīa ngā āpure e hiahiatia ana.',
-          branding_text: 'Nā',
-          privacy_policy_link_text: 'Kaupapa here tūmataiti',
-          message_feedback_positive_text: 'Koromatua ki runga',
-          message_feedback_negative_text: 'Koromatua ki raro',
-          ad_label_text: 'Pānuitanga',
-          ad_position_text: 'Pānuitanga {current} o {total}',
-          information_title_text: 'Mō tēnei kōrerorero',
-          open_information_text: 'Whakaatuhia ngā kōrero mō te kōrerorero',
-          close_information_text: 'Hunahia ngā kōrero mō te kōrerorero',
-          about_place_label: 'Tirohia te wāhi',
-          govisit_place_link_text: 'Tirohia i GoVisit',
-          language_selector_text: 'Huri reo',
-          contact_form_confirmation_email_failed_text:
-            'Kua tukuna tō karere, engari kāore i taea e mātou te tuku īmēra whakaū ki a koe.',
-          agent_card_required_text: 'Tāurua he URL tika mō te kāri māngai.',
-          agent_card_discovery_text:
-            'Kei te AI Business Profile o {govisit_place_link} > Tirohanga whānui > Ngā māngai AI te URL.',
-          default_agent_greeting_text:
-            'Kia ora! Me pēhea au e āwhina ai i a koe?',
-          default_admin_role_text: 'Kaiāwhina whakahaere',
-          default_reservations_role_text: 'Kaiāwhina tāpuitanga',
-          agent_card_place_link_text: 'tō wāhi i GoVisit',
-        },
-        am: {
-          chat_header_title_text: 'እንኳን ደህና መጡ!',
-          chat_header_subtitle_text: 'እንዴት ልንረዳዎት እንችላለን?',
-          chat_input_message_placeholder_text: 'መልዕክት ይጻፉ…',
-          email_input_placeholder_text: 'የኢሜል አድራሻዎን ያስገቡ',
-          new_messages_notification_text: 'አዳዲስ መልዕክቶችን ይመልከቱ',
-          agent_available_text: 'አሁን ኦንላይን ነን!',
-          agent_unavailable_text: 'በአሁኑ ጊዜ አንገኝም።',
-          open_chat_text: 'ውይይት ይክፈቱ',
-          close_chat_text: 'ውይይት ይዝጉ',
-          send_message_button_text: 'መልዕክት ይላኩ',
-          message_sending_text: 'በመላክ ላይ…',
-          message_failed_text: 'አልደረሰም',
-          message_retry_text: 'እንደገና ይሞክሩ',
-          message_sent_text: 'ተልኳል {timestamp}',
-          contact_copy_hint_text: 'ለመቅዳት ጠቅ ያድርጉ',
-          contact_copied_text: 'ተቀድቷል!',
-          contact_copy_failed_text: 'መቅዳት አልተቻለም',
-          contact_form_title_text: 'ያግኙን',
-          contact_form_first_name_label_text: 'ስም',
-          contact_form_last_name_label_text: 'የአባት ስም',
-          contact_form_email_label_text: 'ኢሜል',
-          contact_form_message_label_text: 'መልዕክት',
-          contact_form_send_label_text: 'ላክ',
-          contact_form_sending_label_text: 'በመላክ ላይ',
-          contact_form_discard_label_text: 'ሰርዝ',
-          contact_form_confirmation_text: 'ለመልዕክትዎ እናመሰግናለን።',
-          contact_form_error_text: 'መልዕክትዎን መላክ አልተቻለም። እንደገና ይሞክሩ።',
-          contact_form_timeout_text: 'ማረጋገጫ አልደረሰም። እንደገና ይሞክሩ።',
-          contact_form_required_fields_text: 'እባክዎ አስፈላጊ መስኮችን ይሙሉ።',
-          branding_text: 'አገልግሎቱን የሚሰጠው',
-          privacy_policy_link_text: 'የግላዊነት መመሪያ',
-          message_feedback_positive_text: 'ወድጄዋለሁ',
-          message_feedback_negative_text: 'አልወደድኩትም',
-          ad_label_text: 'ማስታወቂያ',
-          ad_position_text: 'ማስታወቂያ {current} ከ {total}',
-          information_title_text: 'ስለዚህ ውይይት',
-          open_information_text: 'የውይይት መረጃ ያሳዩ',
-          close_information_text: 'የውይይት መረጃ ይደብቁ',
-          about_place_label: 'ቦታውን ይመልከቱ',
-          govisit_place_link_text: 'በ GoVisit ይመልከቱ',
-          language_selector_text: 'ቋንቋ ይቀይሩ',
-          contact_form_confirmation_email_failed_text:
-            'መልዕክትዎ ተልኳል፣ ግን የማረጋገጫ ኢሜል ልንልክልዎ አልቻልንም።',
-          agent_card_required_text: 'እባክዎ ትክክለኛ የወኪል ካርድ URL ያስገቡ።',
-          agent_card_discovery_text:
-            'በ{govisit_place_link} AI Business Profile > አጠቃላይ እይታ > AI ወኪሎች ስር ያገኙታል።',
-          default_agent_greeting_text: 'ሰላም! እንዴት ልርዳዎት?',
-          default_admin_role_text: 'የአስተዳደር ረዳት',
-          default_reservations_role_text: 'የቦታ ማስያዣ ረዳት',
-          agent_card_place_link_text: 'GoVisit ላይ ያለው ቦታዎ',
-        },
-        om: {
-          chat_header_title_text: 'Baga nagaan dhuftan!',
-          chat_header_subtitle_text: 'Akkamitti isin gargaaruu dandeenya?',
-          chat_input_message_placeholder_text: 'Ergaa barreessaa…',
-          email_input_placeholder_text: 'Teessoo imeelii keessanii galchaa',
-          new_messages_notification_text: 'Ergaawwan haaraa ilaalaa',
-          agent_available_text: 'Amma toora interneetii irra jirra!',
-          agent_unavailable_text: 'Yeroo ammaa kanatti hin argamnu.',
-          open_chat_text: 'Marii banaa',
-          close_chat_text: 'Marii cufaa',
-          send_message_button_text: 'Ergaa ergaa',
-          message_sending_text: 'Ergamaa jira…',
-          message_failed_text: 'Hin geenye',
-          message_retry_text: 'Irra deebiin yaalaa',
-          message_sent_text: 'Ergame {timestamp}',
-          contact_copy_hint_text: 'Garagalchuuf cuqaasaa',
-          contact_copied_text: 'Garagalfame!',
-          contact_copy_failed_text: "Garagalchuun hin danda'amne",
-          contact_form_title_text: 'Nu qunnamaa',
-          contact_form_first_name_label_text: 'Maqaa',
-          contact_form_last_name_label_text: 'Maqaa maatii',
-          contact_form_email_label_text: 'Imeelii',
-          contact_form_message_label_text: 'Ergaa',
-          contact_form_send_label_text: 'Ergaa',
-          contact_form_sending_label_text: 'Ergamaa jira',
-          contact_form_discard_label_text: 'Dhiisaa',
-          contact_form_confirmation_text: 'Ergaa keessaniif galatoomaa.',
-          contact_form_error_text:
-            'Ergaan keessan ergamuu hin dandeenye. Irra deebiin yaalaa.',
-          contact_form_timeout_text:
-            'Mirkaneessi hin argamne. Irra deebiin yaalaa.',
-          contact_form_required_fields_text:
-            'Maaloo dirreewwan barbaachisan guutaa.',
-          branding_text: 'Kan dhiyeessu',
-          privacy_policy_link_text: 'Imaammata iccitii',
-          message_feedback_positive_text: 'Nan jaalladha',
-          message_feedback_negative_text: 'Hin jaalladhu',
-          ad_label_text: 'Beeksisa',
-          ad_position_text: 'Beeksisa {total} keessaa {current}',
-          information_title_text: "Waa'ee marii kanaa",
-          open_information_text: 'Odeeffannoo marii agarsiisaa',
-          close_information_text: 'Odeeffannoo marii dhoksaa',
-          about_place_label: 'Bakka ilaali',
-          govisit_place_link_text: 'GoVisit irratti ilaalaa',
-          language_selector_text: 'Afaan jijjiiraa',
-          contact_form_confirmation_email_failed_text:
-            'Ergaan keessan ergameera, garuu imeelii mirkaneessaa isiniif erguu hin dandeenye.',
-          agent_card_required_text: "URL kaardii bakka bu'aa sirrii galchaa.",
-          agent_card_discovery_text:
-            "AI Business Profile kan {govisit_place_link} > Cuunfaa > Bakka bu'oota AI keessatti argachuu dandeessu.",
-          default_agent_greeting_text:
-            "Akkam! Akkamitti isin gargaaruu danda'a?",
-          default_admin_role_text: 'Gargaaraa bulchiinsaa',
-          default_reservations_role_text: 'Gargaaraa qabannaa bakka',
-          agent_card_place_link_text: 'bakka keessan GoVisit irratti',
-        },
-        so: {
-          chat_header_title_text: 'Soo dhowow!',
-          chat_header_subtitle_text: 'Sideen kuu caawin karnaa?',
-          chat_input_message_placeholder_text: 'Qor farriin…',
-          email_input_placeholder_text: 'Geli cinwaanka iimaylkaaga',
-          new_messages_notification_text: 'Eeg farriimaha cusub',
-          agent_available_text: 'Hadda khadka ayaan ku jirnaa!',
-          agent_unavailable_text: 'Hadda diyaar ma nihin.',
-          open_chat_text: 'Fur wada sheekaysiga',
-          close_chat_text: 'Xir wada sheekaysiga',
-          send_message_button_text: 'Dir farriin',
-          message_sending_text: 'Waa la dirayaa…',
-          message_failed_text: 'Lama gaarsiin',
-          message_retry_text: 'Mar kale isku day',
-          message_sent_text: 'La diray {timestamp}',
-          contact_copy_hint_text: 'Guji si aad u koobiyayso',
-          contact_copied_text: 'Waa la koobiyay!',
-          contact_copy_failed_text: 'Koobiyayntu way fashilantay',
-          contact_form_title_text: 'Nala soo xiriir',
-          contact_form_first_name_label_text: 'Magaca hore',
-          contact_form_last_name_label_text: 'Magaca dambe',
-          contact_form_email_label_text: 'Iimayl',
-          contact_form_message_label_text: 'Farriin',
-          contact_form_send_label_text: 'Dir',
-          contact_form_sending_label_text: 'Waa la dirayaa',
-          contact_form_discard_label_text: 'Iska tuur',
-          contact_form_confirmation_text:
-            'Waad ku mahadsan tahay farriintaada.',
-          contact_form_error_text:
-            'Farriintaada lama diri karin. Fadlan mar kale isku day.',
-          contact_form_timeout_text:
-            'Wax xaqiijin ah lama helin. Fadlan mar kale isku day.',
-          contact_form_required_fields_text:
-            'Fadlan buuxi meelaha loo baahan yahay.',
-          branding_text: 'Waxaa ku shaqeeya',
-          privacy_policy_link_text: 'Siyaasadda asturnaanta',
-          message_feedback_positive_text: 'Waan jeclahay',
-          message_feedback_negative_text: 'Ma jecli',
-          ad_label_text: 'Xayeysiis',
-          ad_position_text: 'Xayeysiis {current} ka mid ah {total}',
-          information_title_text: 'Ku saabsan wada sheekaysigan',
-          open_information_text: 'Muuji xogta wada sheekaysiga',
-          close_information_text: 'Qari xogta wada sheekaysiga',
-          about_place_label: 'Eeg goobta',
-          govisit_place_link_text: 'Ka eeg GoVisit',
-          language_selector_text: 'Beddel luqadda',
-          contact_form_confirmation_email_failed_text:
-            'Farriintaada waa la diray, laakiin ma awoodin inaan kuu dirno iimayl xaqiijin ah.',
-          agent_card_required_text: 'Geli URL sax ah oo kaarka wakiilka ah.',
-          agent_card_discovery_text:
-            'Waxaad ka heli kartaa AI Business Profile ee {govisit_place_link} > Dulmar > Wakiillada AI.',
-          default_agent_greeting_text: 'Salaan! Sideen kuu caawin karaa?',
-          default_admin_role_text: 'Kaaliyaha maamulka',
-          default_reservations_role_text: 'Kaaliyaha boos-qabsashada',
-          agent_card_place_link_text: 'goobtaada GoVisit',
-        },
-        ti: {
-          chat_header_title_text: 'እንቋዕ ብደሓን መጻእኩም!',
-          chat_header_subtitle_text: 'ከመይ ጌርና ክንሕግዘኩም ንኽእል?',
-          chat_input_message_placeholder_text: 'መልእኽቲ ጸሓፉ…',
-          email_input_placeholder_text: 'ኣድራሻ ኢመይልኩም ኣእትዉ',
-          new_messages_notification_text: 'ሓደስቲ መልእኽትታት ርኣዩ',
-          agent_available_text: 'ሕጂ ኣብ ኦንላይን ኣለና!',
-          agent_unavailable_text: 'ኣብዚ እዋን ኣይንርከብን።',
-          open_chat_text: 'ዕላል ክፈቱ',
-          close_chat_text: 'ዕላል ዕጸዉ',
-          send_message_button_text: 'መልእኽቲ ልኣኹ',
-          message_sending_text: 'ይለኣኽ ኣሎ…',
-          message_failed_text: 'ኣይበጽሐን',
-          message_retry_text: 'ደጊም ፈትኑ',
-          message_sent_text: 'ተላኢኹ {timestamp}',
-          contact_copy_hint_text: 'ንምቕዳሕ ጠውቑ',
-          contact_copied_text: 'ተቐዲሑ!',
-          contact_copy_failed_text: 'ምቕዳሕ ኣይተኻእለን',
-          contact_form_title_text: 'ርኸቡና',
-          contact_form_first_name_label_text: 'ስም',
-          contact_form_last_name_label_text: 'ስም ስድራ',
-          contact_form_email_label_text: 'ኢመይል',
-          contact_form_message_label_text: 'መልእኽቲ',
-          contact_form_send_label_text: 'ልኣኽ',
-          contact_form_sending_label_text: 'ይለኣኽ ኣሎ',
-          contact_form_discard_label_text: 'ደምስስ',
-          contact_form_confirmation_text: 'ስለ መልእኽትኹም ነመስግን።',
-          contact_form_error_text: 'መልእኽትኹም ክለኣኽ ኣይተኻእለን። ደጊም ፈትኑ።',
-          contact_form_timeout_text: 'መረጋገጺ ኣይተረኽበን። ደጊም ፈትኑ።',
-          contact_form_required_fields_text: 'በጃኹም ኣድለይቲ ቦታታት ምልኡ።',
-          branding_text: 'ዝቐረበ ብ',
-          privacy_policy_link_text: 'ፖሊሲ ብሕታውነት',
-          message_feedback_positive_text: 'ፈትየዮ',
-          message_feedback_negative_text: 'ኣይፈትየዮን',
-          ad_label_text: 'መወዓውዒ',
-          ad_position_text: 'መወዓውዒ {current} ካብ {total}',
-          information_title_text: 'ብዛዕባ እዚ ዕላል',
-          open_information_text: 'ሓበሬታ ዕላል ኣርእዩ',
-          close_information_text: 'ሓበሬታ ዕላል ሓብኡ',
-          about_place_label: 'ነቲ ቦታ ርኣዩ',
-          govisit_place_link_text: 'ኣብ GoVisit ርኣዩ',
-          language_selector_text: 'ቋንቋ ቀይሩ',
-          contact_form_confirmation_email_failed_text:
-            'መልእኽትኹም ተላኢኹ፣ ግን ናይ መረጋገጺ ኢመይል ክንልእኸልኩም ኣይከኣልናን።',
-          agent_card_required_text: 'ቅኑዕ URL ናይ ካርድ ወኪል ኣእትዉ።',
-          agent_card_discovery_text:
-            'ኣብ AI Business Profile ናይ {govisit_place_link} > ሓፈሻዊ እይታ > AI ወከልቲ ክትረኽብዎ ትኽእሉ።',
-          default_agent_greeting_text: 'ሰላም! ከመይ ጌረ ክሕግዘኩም እኽእል?',
-          default_admin_role_text: 'ናይ ምምሕዳር ሓጋዚ',
-          default_reservations_role_text: 'ናይ ቦታ ምሓዝ ሓጋዚ',
-          agent_card_place_link_text: 'ኣብ GoVisit ዘሎ ቦታኹም',
-        },
-        mt: {
-          chat_header_title_text: 'Merħba!',
-          chat_header_subtitle_text: 'Kif nistgħu ngħinuk?',
-          chat_input_message_placeholder_text: 'Ikteb messaġġ…',
-          email_input_placeholder_text: 'Daħħal l-indirizz tal-email tiegħek',
-          new_messages_notification_text: 'Ara messaġġi ġodda',
-          agent_available_text: 'Bħalissa qegħdin online!',
-          agent_unavailable_text: 'Bħalissa m’aħniex disponibbli.',
-          open_chat_text: 'Iftaħ iċ-chat',
-          close_chat_text: 'Agħlaq iċ-chat',
-          send_message_button_text: 'Ibgħat messaġġ',
-          message_sending_text: 'Qed jintbagħat…',
-          message_failed_text: 'Ma wasalx',
-          message_retry_text: 'Erġa’ pprova',
-          message_sent_text: 'Intbagħat {timestamp}',
-          contact_copy_hint_text: 'Ikklikkja biex tikkopja',
-          contact_copied_text: 'Ikkupjat!',
-          contact_copy_failed_text: 'Ma setax jiġi kkupjat',
-          contact_form_title_text: 'Ikkuntattjana',
-          contact_form_first_name_label_text: 'Isem',
-          contact_form_last_name_label_text: 'Kunjom',
-          contact_form_email_label_text: 'Email',
-          contact_form_message_label_text: 'Messaġġ',
-          contact_form_send_label_text: 'Ibgħat',
-          contact_form_sending_label_text: 'Qed jintbagħat',
-          contact_form_discard_label_text: 'Armi',
-          contact_form_confirmation_text: 'Grazzi tal-messaġġ tiegħek.',
-          contact_form_error_text:
-            'Il-messaġġ tiegħek ma setax jintbagħat. Jekk jogħġbok, erġa’ pprova.',
-          contact_form_timeout_text:
-            'Ma rċevejniex konferma. Jekk jogħġbok, erġa’ pprova.',
-          contact_form_required_fields_text:
-            'Jekk jogħġbok, imla l-oqsma obbligatorji.',
-          branding_text: 'Imħaddem minn',
-          privacy_policy_link_text: 'Politika tal-privatezza',
-          message_feedback_positive_text: 'Jogħġobni',
-          message_feedback_negative_text: 'Ma jogħġobnix',
-          ad_label_text: 'Reklam',
-          ad_position_text: 'Reklam {current} minn {total}',
-          information_title_text: 'Dwar dan iċ-chat',
-          open_information_text: 'Uri l-informazzjoni dwar iċ-chat',
-          close_information_text: 'Aħbi l-informazzjoni dwar iċ-chat',
-          about_place_label: 'Ara l-post',
-          govisit_place_link_text: 'Ara fuq GoVisit',
-          language_selector_text: 'Ibdel il-lingwa',
-          contact_form_confirmation_email_failed_text:
-            'Il-messaġġ tiegħek intbagħat, iżda ma stajniex nibagħtulek konferma bl-email.',
-          agent_card_required_text: 'Daħħal URL validu tal-karta tal-aġent.',
-          agent_card_discovery_text:
-            'Tista’ ssibu fl-AI Business Profile ta’ {govisit_place_link} > Ħarsa ġenerali > Aġenti tal-AI.',
-          default_agent_greeting_text: 'Bonġu! Kif nista’ ngħinek?',
-          default_admin_role_text: 'Assistent amministrattiv',
-          default_reservations_role_text: 'Assistent tal-prenotazzjonijiet',
-          agent_card_place_link_text: 'postek fuq GoVisit',
-        },
-      }
-    );
-    var launcherModes = (function createLauncherModes() {
-      const marker =
-        'a[data-floating-chat-trigger][href], a[href*="govisit.ai" i]';
-      const localizedPlace = /^\/[a-z]{2}\/places\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i;
-      const placeById = /^\/places\/(?:gers\/)?[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/[a-z]{2})?\/?$/i;
-      const closeImage =
-        'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E';
-
-      function mode(value) {
-        return value === 'basic' || value === 'flexible' ? value : undefined;
-      }
-
-      function size(value) {
-        const match = /^(\d+(?:\.\d+)?)px$/.exec(String(value || ''));
-        return match
-          ? `${Math.min(88, Math.max(32, Number(match[1])))}px`
-          : '60px';
-      }
-
-      function basicColor(value) {
-        const color =
-          value && typeof value === 'object'
-            ? value.light || value.dark
-            : value;
-        return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color || '')
-          ? color
-          : '#465ea4';
-      }
-
-      function isTrigger(link) {
-        if (
-          !link ||
-          !link.hasAttribute('href') ||
-          link.hasAttribute('download')
-        )
-          return false;
-        if (link.hasAttribute('data-floating-chat-trigger')) return true;
+        result[key] = chosen;
+      } else result[key] = value;
+    }
+    return result;
+  }
+  const defaultText = (key, language) => {
+    for (const tag of languageCandidates(language)) {
+      if (catalog[tag] && catalog[tag][key]) return catalog[tag][key];
+    }
+    return catalog.en[key];
+  };
+  function pageLanguage(doc, nav, explicit) {
+    const chosen =
+      locale(explicit) ||
+      locale(doc && doc.documentElement && doc.documentElement.lang);
+    if (chosen) return chosen;
+    if (doc && doc.location && typeof doc.querySelectorAll === 'function') {
+      const current = new URL(doc.location.href);
+      current.hash = '';
+      const canonical =
+        typeof doc.querySelector === 'function'
+          ? doc.querySelector('link[rel="canonical"][href]')
+          : null;
+      for (const link of doc.querySelectorAll(
+        'link[rel="alternate"][hreflang][href]'
+      )) {
         try {
-          const url = new URL(link.getAttribute('href'), link.baseURI);
-          return (
-            url.protocol === 'https:' &&
-            (url.hostname === 'govisit.ai' ||
-              url.hostname === 'www.govisit.ai') &&
-            !url.port &&
-            !url.username &&
-            !url.password &&
-            (localizedPlace.test(url.pathname) ||
-              placeById.test(url.pathname)) &&
-            url.searchParams.get('launch') === 'floating-chat'
-          );
-        } catch (_) {
-          return false;
-        }
+          const address = new URL(link.href, current.href);
+          address.hash = '';
+          const tag = locale(link.getAttribute('hreflang'));
+          if (
+            tag &&
+            (address.href === current.href ||
+              (canonical && address.href === canonical.href))
+          )
+            return tag;
+        } catch (_) {}
       }
+    }
+    return locale(nav && nav.language) || 'en';
+  }
+  return {
+    sanitize,
+    brandingSettings,
+    fetchBrandProfile,
+    select,
+    resolve,
+    overlay,
+    mode,
+    pageLanguage,
+    pageLocales,
+    localized,
+    locale,
+    runtimeLocales,
+    maxAds: properties.ads.max_items,
+    url,
+    languageCandidates,
+    defaultText,
+    cardConfiguration,
+    isLocalHost,
+  };
+})({"version":1,"properties":{"locale":{"type":"locale","component":"Chat","description":"Explicit UI language, using a BCP 47 language tag.","fallback":"Detect the page language (HTML lang, matching hreflang, then browser). Fall back to English."},"color_scheme":{"type":"option","component":"Chat","description":"Select the source of the light or dark theme.","default":"light","options":["light","dark","system","host"],"fallback":"Light, preserving the existing widget theme."},"agent_card_url":{"type":"url","component":"Agent","description":"The single-agent card URL.","fallback":"The script’s data-agent-card-url or the selected entry in agents. A usable card is required."},"agent_card_required_text":{"type":"texts","component":"Agent","description":"Setup message when no usable agent card is available.","fallback":"Localized catalog (English: Provide a valid agent card URL.)."},"chat_agent_card_required_background_color":{"type":"color","component":"Agent","description":"Background of the setup guidance shown when no usable agent card is available.","fallback":"The configured chat body background color, or the theme's muted surface."},"agent_card_discovery_text":{"type":"texts","component":"Agent","description":"Instructions for finding the agent card URL. The {govisit_place_link} variable inserts the GoVisit Places link.","fallback":"Localized catalog."},"agent_card_place_link_text":{"type":"texts","component":"Agent","description":"The clickable GoVisit Place label in the agent card setup instructions.","fallback":"Localized catalog (English: GoVisit Place’s)."},"agents":{"type":"agents","component":"Agent","description":"Up to 50 available agent definitions, keyed by their stable code.","max_items":50,"fallback":"Single-agent installation. No list is required."},"default_agent":{"type":"code","component":"Agent","description":"Agent code selected when no explicit card URL is provided.","fallback":"First valid agent in agents when an explicit card URL is absent."},"appearance_profile":{"type":"code","component":"Chat","description":"Code of a hosted appearance profile.","fallback":"The selected agent’s profile code, then the assistant’s default profile when available."},"brand_profile":{"type":"code","component":"Branding","aliases":["branding_profile"],"description":"Code of a publicly hosted brand profile, loaded from GoVisit. Accepts an ordinary profile code or a place GERS UUID followed by _default. Visual settings and product interface texts (including the header title, subtitle and input placeholder) are applied; explicit website settings take precedence.","fallback":"Existing assistant appearance and website settings when no public brand profile is selected or available."},"chat_header_title_text":{"type":"texts","component":"Header","description":"Localized chat title, configurable in a brand profile. Supports {organization_name}.","aliases":["title"],"fallback":"Basic and Flexible default to the agent card’s organization name when published. Existing explicit profile or embed text takes precedence. Legacy installations retain their original title fallback."},"chat_header_subtitle_text":{"type":"texts","component":"Header","description":"Localized chat subtitle, configurable in a brand profile. Supports {assistant_role}.","aliases":["subtitle"],"fallback":"Basic and Flexible default to the agent card’s role, with translations for supported standard roles. Existing explicit profile or embed text takes precedence. Legacy installations retain their original subtitle fallback."},"greeting_text":{"type":"texts","component":"Greeting","description":"Localized opening message from the assistant. Configurable in the agent card or assistant configuration.","aliases":["greeting"],"fallback":"Existing configured or profile greeting, if present. Basic and Flexible use the agent card’s localized greeting if provided, otherwise a localized welcome when the agent card is available. Legacy installations retain their original fallback."},"chat_input_message_placeholder_text":{"type":"texts","component":"Composer","description":"Localized message input placeholder, configurable in a brand profile.","aliases":["input_message_placeholder","newMessagePlaceholder","new_message_placeholder"],"fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Start typing...)."},"email_input_placeholder_text":{"type":"texts","component":"Composer","description":"Guest email placeholder","aliases":["emailInputPlaceholder"],"fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Enter your email)."},"new_messages_notification_text":{"type":"texts","component":"Launcher","description":"Unread message notification","aliases":["newMessagesNotificationText"],"fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: View new messages)."},"agent_available_text":{"type":"texts","component":"Header","description":"Available status","aliases":["agentAvailableText"],"fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're online right now!)."},"agent_unavailable_text":{"type":"texts","component":"Header","description":"Unavailable status","aliases":["agentUnavailableText"],"fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: We're away at the moment.)."},"open_chat_text":{"type":"texts","component":"Launcher","description":"Accessible open control name","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Open chat widget)."},"close_chat_text":{"type":"texts","component":"Header","description":"Accessible close control name and header button tooltip.","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Close chat widget)."},"send_message_button_text":{"type":"texts","component":"Composer","description":"Accessible send button name","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send message)."},"message_sending_text":{"type":"texts","component":"Messages","description":"Message delivery pending label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending…)."},"message_failed_text":{"type":"texts","component":"Messages","description":"Message delivery failure label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Not delivered)."},"message_retry_text":{"type":"texts","component":"Messages","description":"Message retry button label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Retry)."},"message_feedback_positive_text":{"type":"texts","component":"Messages","description":"Accessible positive feedback control label.","fallback":"Localized catalog (English: Thumbs up)."},"message_feedback_negative_text":{"type":"texts","component":"Messages","description":"Accessible negative feedback control label.","fallback":"Localized catalog (English: Thumbs down)."},"message_sent_text":{"type":"texts","component":"Messages","description":"Sent timestamp text, with {timestamp}","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp})."},"contact_copy_hint_text":{"type":"texts","component":"Contact","description":"Copy contact info hint","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Click to copy)."},"contact_copied_text":{"type":"texts","component":"Contact","description":"Copy succeeded notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Copied!)."},"contact_copy_failed_text":{"type":"texts","component":"Contact","description":"Copy failed notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Failed to copy)."},"contact_form_title_text":{"type":"texts","component":"ContactForm","description":"Contact form heading","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Contact Us)."},"contact_form_first_name_label_text":{"type":"texts","component":"ContactForm","description":"First name field label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: First Name)."},"contact_form_last_name_label_text":{"type":"texts","component":"ContactForm","description":"Last name field label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Last Name)."},"contact_form_email_label_text":{"type":"texts","component":"ContactForm","description":"Email field label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Email)."},"contact_form_message_label_text":{"type":"texts","component":"ContactForm","description":"Message field label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Message)."},"contact_form_send_label_text":{"type":"texts","component":"ContactForm","description":"Submit control label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Send)."},"contact_form_sending_label_text":{"type":"texts","component":"ContactForm","description":"Submitting control label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sending)."},"contact_form_discard_label_text":{"type":"texts","component":"ContactForm","description":"Discard control label","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Discard)."},"contact_form_confirmation_text":{"type":"texts","component":"ContactForm","description":"Successful submission notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Thank you for your message.)."},"contact_form_confirmation_email_failed_text":{"type":"texts","component":"ContactForm","description":"Localized notice when a contact message is sent but its confirmation email fails.","fallback":"Localized catalog."},"contact_form_error_text":{"type":"texts","component":"ContactForm","description":"Submission failure notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Your message could not be sent. Please try again.)."},"contact_form_timeout_text":{"type":"texts","component":"ContactForm","description":"Submission timeout notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: No confirmation was received. Please try again.)."},"contact_form_required_fields_text":{"type":"texts","component":"ContactForm","description":"Required fields validation notice","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Please complete the required fields.)."},"branding_text":{"type":"texts","component":"Branding","description":"Provider attribution prefix","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Powered by)."},"chat_accent_color":{"type":"color","component":"Chat","description":"Shared accent","aliases":["primaryColor","primary_color"],"fallback":"Existing profile or legacy primary color. Fallback light #465EA4, dark #34457A."},"chat_header_logo_image_url":{"type":"themed_url","component":"Header","description":"Optional company logo in the header, sized to align with the assistant message avatar. Supports light and dark image variants.","fallback":"No logo."},"chat_header_text_color":{"type":"color","component":"Header","description":"Header foreground","aliases":["header_color","title_color"],"fallback":"Existing theme foreground (white header text in the default theme. Subtitle uses translucent white)."},"chat_header_background_color":{"type":"color","component":"Header","description":"Header background","aliases":["title_background_color"],"fallback":"The accent color."},"chat_header_icon_hover_background_color":{"type":"color","component":"Header","description":"Header icon hover fill","aliases":["header_icon_hover_color"],"fallback":"rgba(255, 255, 255, 0.15)."},"chat_body_background_color":{"type":"color","component":"Chat","description":"Chat content background","fallback":"Light #FFFFFF. Dark #111627."},"chat_body_text_color":{"type":"color","component":"Chat","description":"Chat foreground","fallback":"Light #141414. Dark #F0F0F0."},"chat_selection_background_color":{"type":"color","component":"Chat","description":"Background color of highlighted text.","fallback":"Host page selection background when configured, otherwise the browser default."},"chat_selection_text_color":{"type":"color","component":"Chat","description":"Foreground color of highlighted text.","fallback":"Host page selection foreground when configured, otherwise the browser default."},"chat_branding_text_color":{"type":"color","component":"Branding","description":"Attribution text color","aliases":["branding_color"],"fallback":"Light rgba(0, 0, 0, 0.45). Dark #BFC8E4."},"chat_assistant_message_background_color":{"type":"color","component":"Messages","description":"Assistant bubble background","aliases":["assistant_message_bg_color"],"fallback":"Existing profile bubble color. Default light #F5F5F5, dark #232F52."},"chat_assistant_message_text_color":{"type":"color","component":"Messages","description":"Assistant bubble foreground","aliases":["assistant_message_color"],"fallback":"Contrast-based foreground for the assistant bubble."},"chat_user_message_background_color":{"type":"color","component":"Messages","description":"Guest bubble background","aliases":["user_message_bg_color"],"fallback":"Existing profile bubble color, otherwise accent color."},"chat_user_message_text_color":{"type":"color","component":"Messages","description":"Guest bubble foreground","aliases":["user_message_color"],"fallback":"Contrast-based foreground for the guest bubble."},"chat_input_background_color":{"type":"color","component":"Composer","description":"Message input and contact form field background. The contact form may override it separately.","aliases":["input_color"],"fallback":"Existing transparent message input over the composer background."},"chat_input_text_color":{"type":"color","component":"Composer","description":"Message input and contact form field text color.","fallback":"Light black. Dark theme text color."},"chat_input_message_placeholder_color":{"type":"color","component":"Composer","description":"Message input and contact form placeholder color.","fallback":"Browser/theme placeholder color."},"chat_send_button_background_color":{"type":"color","component":"Composer","description":"Send button fill in the conversation and contact form.","fallback":"Accent color."},"chat_send_button_disabled_background_color":{"type":"color","component":"Composer","description":"Fill of the disabled conversation send button.","fallback":"The theme's muted button color."},"chat_send_button_hover_background_color":{"type":"color","component":"Composer","description":"Send button hover fill in the conversation and contact form.","aliases":["send_hover_background_color"],"fallback":"Lightened accent color from the theme."},"chat_send_button_icon_color":{"type":"color","component":"Composer","description":"Send button icon foreground","fallback":"White (#FFFFFF)."},"chat_input_border_color":{"type":"color","component":"Composer","description":"Input border color","fallback":"No input border unless a border width is configured. Then currentColor."},"chat_launcher_background_color":{"type":"color","component":"Launcher","description":"Automatic launcher fill","fallback":"Accent color."},"chat_launcher_icon_color":{"type":"color","component":"Launcher","description":"Automatic launcher foreground","fallback":"White (#FFFFFF)."},"launcher_mode":{"type":"option","component":"Launcher","description":"Basic creates a standard bottom-right launcher. Flexible connects HTML links marked by data-floating-chat-trigger or a GoVisit place URL with launch=floating-chat to the chat window.","options":["basic","flexible"],"fallback":"Omit to preserve the existing automatic launcher and its legacy customization."},"chat_launcher_size":{"type":"dimension","component":"Launcher","description":"Launcher width and height in pixels (32 to 88 px).","fallback":"60px when explicitly using Basic; Flexible keeps the HTML launcher's size unless set."},"chat_launcher_closed_icon":{"type":"option","component":"Launcher","description":"Flexible launcher icon preset supplied by the HTML link markup, or the assistant's avatar.","options":["chat","bubbles","message","sparkle","concierge","headset","avatar","custom"],"fallback":"Keep the image in the HTML launcher."},"chat_launcher_closed_image_url":{"type":"url","component":"Launcher","description":"Custom Flexible launcher image URL.","fallback":"Use the image in the HTML launcher."},"chat_launcher_open_icon":{"type":"option","component":"Launcher","description":"Visual treatment of the Flexible launcher image when chat is open.","options":["close","same","mask"],"fallback":"Keep the closed image."},"chat_launcher_border_radius":{"type":"dimension","component":"Launcher","description":"Flexible launcher image corner radius.","fallback":"Keep the radius from the HTML launcher."},"chat_launcher_label_source":{"type":"option","component":"Launcher","description":"Flexible launcher label source. Name uses the published display name; role uses the published role without a trailing Assistant.","options":["none","name","role","custom"],"fallback":"Keep the label in the HTML launcher."},"chat_launcher_label_text":{"type":"texts","component":"Launcher","description":"Localized custom label for a Flexible launcher.","fallback":"Keep the label in the HTML launcher."},"chat_header_background_gradient":{"type":"gradient","component":"Header","description":"Gradient overlay on the solid background color.","fallback":"None. Use the solid background color."},"chat_body_background_gradient":{"type":"gradient","component":"Chat","description":"Gradient overlay on the solid body background for the conversation and contact form.","fallback":"None. Use the solid background color."},"chat_body_watermark_image_url":{"type":"themed_url","component":"Chat","description":"Optional decorative watermark centered behind conversation messages and the contact form, with light and dark image variants.","fallback":"No watermark."},"chat_body_watermark_opacity":{"type":"opacity","component":"Chat","description":"Watermark opacity from 0 to 1. Supports light and dark values.","fallback":"0.08."},"chat_body_watermark_width":{"type":"dimension","component":"Chat","description":"Maximum watermark width within the body area, preserving the original image aspect ratio.","fallback":"52% of the body width."},"chat_body_watermark_height":{"type":"dimension","component":"Chat","description":"Maximum watermark height within the body area, preserving the original image aspect ratio.","fallback":"72% of the body height."},"chat_body_watermark_position":{"type":"option","component":"Chat","description":"Position of the watermark within the body area.","options":["top-left","top","top-right","left","center","right","bottom-left","bottom","bottom-right"],"fallback":"center."},"chat_assistant_message_background_gradient":{"type":"gradient","component":"Messages","description":"Gradient overlay on the solid background color.","fallback":"None. Use the solid background color."},"chat_user_message_background_gradient":{"type":"gradient","component":"Messages","description":"Gradient overlay on the solid background color.","fallback":"None. Use the solid background color."},"chat_launcher_background_gradient":{"type":"gradient","component":"Launcher","description":"Gradient overlay on the solid launcher background in Basic and Flexible mode.","fallback":"None. Use the solid background color."},"chat_send_button_background_gradient":{"type":"gradient","component":"Composer","description":"Gradient overlay on the solid background color.","fallback":"None. Use the solid background color."},"chat_header_title_font_size":{"type":"dimension","component":"Header","description":"Title text size","aliases":["title_font_size"],"fallback":"Existing heading size (theme/CSS and responsive layout)."},"chat_message_font_size":{"type":"dimension","component":"Messages","description":"Message text size","fallback":"16px."},"chat_input_font_size":{"type":"dimension","component":"Composer","description":"Message input and contact form field text size.","fallback":"Existing theme textarea size."},"chat_input_message_padding":{"type":"dimension","component":"Composer","description":"Inner spacing of the conversation message input.","fallback":"8px."},"chat_message_border_radius":{"type":"dimension","component":"Messages","description":"Message bubble corner radius","fallback":"16px (assistant bubble tail keeps its original shape)."},"chat_input_border_radius":{"type":"dimension","component":"Composer","description":"Message input and contact form field corner radius.","fallback":"Existing textarea radius (theme/browser default)."},"chat_input_border_width":{"type":"dimension","component":"Composer","description":"Message input and contact form field border width.","fallback":"No border. Specifying only chat_input_border_color enables a 1px border."},"chat_header_padding":{"type":"dimension","component":"Header","description":"Header inner spacing","fallback":"16px top. 12px/16px bottom depending on availability. 20px horizontal."},"chat_message_padding":{"type":"dimension","component":"Messages","description":"Message inner spacing","fallback":"8px vertical and 14px horizontal."},"chat_window_border_radius":{"type":"dimension","component":"Chat","description":"Window corner radius","fallback":"16px for the floating window."},"chat_font_family":{"type":"font_family","component":"Chat","description":"Base UI font family.","fallback":"Existing system sans-serif stack."},"chat_header_title_font_weight":{"type":"font_weight","component":"Header","description":"Header title weight","aliases":["title_font_weight"],"fallback":"Existing heading weight (600)."},"chat_window_box_shadow":{"type":"shadow","component":"Chat","description":"Outer window shadow.","fallback":"rgba(0, 0, 0, 0.16) 0px 5px 40px."},"privacy_notice_text":{"type":"texts","component":"PrivacyNotice","description":"Optional localized notice about processing data in this conversation, displayed above the composer.","fallback":"No notice unless configured."},"privacy_policy_url":{"type":"url","component":"PrivacyNotice","description":"HTTPS privacy policy link displayed in the information panel.","fallback":"No policy link unless configured."},"privacy_policy_link_text":{"type":"texts","component":"PrivacyNotice","description":"Label of the privacy policy link.","fallback":"Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Privacy policy)."},"browser_storage_mode":{"type":"option","options":["persistent","memory"],"default":"persistent","component":"Chat","description":"Choose legacy browser storage or in-memory-only chat state.","fallback":"Persistent, preserving the existing browser storage behavior."},"analytics_tracking_enabled":{"type":"boolean","component":"Chat","description":"Enable optional Floating Chat error monitoring/analytics initialization when available.","default":true,"inverted_aliases":["disable_analytics_tracking","disableAnalyticsTracking"],"fallback":"Enabled when the widget has an analytics/error-monitoring DSN. Explicit false disables initialization."},"chat_contact_form_input_background_color":{"type":"color","component":"ContactForm","description":"Optional dedicated background for contact form fields, including translucent colors. Supports light and dark values.","fallback":"Shared chat_input_background_color when set, otherwise the existing contact form colors."},"chat_contact_form_discard_button_background_color":{"type":"color","component":"ContactForm","description":"Background color of the contact form discard/back button. Supports light and dark variants.","fallback":"Existing theme muted button color."},"chat_contact_background_color":{"type":"color","component":"Contact","description":"Shared background for the contact line and the adjacent ads area.","fallback":"Light #EFEFEF. Dark muted theme color."},"chat_composer_background_color":{"type":"color","component":"Composer","description":"Background of the message composer area.","fallback":"Chat content background."},"suggestion_texts":{"type":"text_list","component":"Suggestions","description":"Optional list of localized starter questions, each supplied as a string or language map. Up to six entries are accepted before the profile limit is applied.","max_items":6,"fallback":"Basic and Flexible hide starter questions by default. Legacy card installations use example questions from the active agent card. An empty list hides suggested questions."},"ad_label_text":{"type":"texts","component":"Ads","description":"Default localized label for promotional or recommended content.","fallback":"Localized catalog (English: Ad).","aliases":["partner_offer_text"]},"ads":{"type":"ads","component":"Ads","description":"Optional list of up to five ads or recommendations in a responsive, 100 CSS pixel high card with centered 320 × 100 pixel artwork.","max_items":5,"fallback":"Empty list. No ads are displayed.","aliases":["third_party_offers"]},"chat_ads_background_color":{"type":"color","component":"Ads","description":"Background of the ads area, independently of the message composer and contact area.","fallback":"Contact background when a contact line is displayed. Otherwise light #F1F4F5 or dark #111627."},"chat_ad_background_color":{"type":"color","component":"Ads","description":"Individual ad card background.","fallback":"Light #FFFFFF. Dark #232F52."},"chat_ad_background_gradient":{"type":"gradient","component":"Ads","description":"Optional individual ad card background gradient.","fallback":"No gradient."},"chat_ad_background_image_overlay_gradient":{"type":"gradient","component":"Ads","description":"Optional theme-specific gradient above the background image and below the ad text and badge.","fallback":"A translucent gradient derived from the ad card background for text contrast."},"chat_ad_text_color":{"type":"color","component":"Ads","description":"Ad text foreground.","fallback":"Chat text color."},"chat_ad_label_color":{"type":"color","component":"Ads","description":"Ad label foreground.","fallback":"Light #596576. Dark #BFC8E4."},"chat_ad_border_color":{"type":"color","component":"Ads","description":"Ad card border.","fallback":"Light #DBE3E9. Dark #34457A."},"ad_position_text":{"type":"texts","component":"Ads","description":"Accessible selector label with {current} and {total}.","fallback":"Localized catalog."},"information_title_text":{"type":"texts","component":"Information","description":"Accessible heading of the chat information panel.","fallback":"Localized catalog."},"open_information_text":{"type":"texts","component":"Information","description":"Accessible label for opening chat information and header button tooltip.","fallback":"Localized catalog."},"close_information_text":{"type":"texts","component":"Information","description":"Accessible label for closing chat information and header button tooltip.","fallback":"Localized catalog."},"chat_information_background_color":{"type":"color","component":"Information","description":"Information panel background.","fallback":"Chat background color."},"chat_information_text_color":{"type":"color","component":"Information","description":"Information panel foreground.","fallback":"Chat text color."},"about_place_url":{"type":"localized_url","component":"Information","aliases":["govisit_place_url"],"description":"Optional link to a page with more information about the place, supplied as a URL or a BCP 47 language map.","fallback":"The information panel omits the place link when no URL is configured."},"about_place_label":{"type":"texts","component":"Information","aliases":["govisit_place_link_text"],"description":"Visible label for the place information link. Accepts a string or localized text map.","fallback":"Localized catalog (English: View place). Legacy GoVisit link settings retain their previous localized label."},"supported_locales":{"type":"locales","component":"Language","description":"Up to eight distinct two-letter BCP 47 primary language codes offered in the language selector.","max_items":8,"fallback":"The detected page language, English, website hreflang languages, and the place country's official and common languages, filtered to the built-in translation catalog and capped at eight. A single available language hides the selector."},"chat_language_selector_background_color":{"type":"color","component":"Language","description":"Language pull-down panel background.","fallback":"Information panel background, then chat body background."},"chat_language_selector_text_color":{"type":"color","component":"Language","description":"Language pull-down panel foreground.","fallback":"Information panel text color, then chat body text color."},"chat_language_selector_hover_background_color":{"type":"color","component":"Language","description":"Background of a language option on pointer hover.","fallback":"A subtle translucent tint derived from the panel text color and theme."},"language_selector_text":{"type":"texts","component":"Language","description":"Accessible label for the language selector and header button tooltip.","fallback":"Localized catalog."}},"agent_fields":{"code":{"type":"code","required":true,"description":"Stable agent identifier within the embed.","fallback":"Required (no default)."},"agent_card_url":{"type":"url","required":true,"description":"Address of this agent’s A2A card.","fallback":"Required (no default)."},"name_text":{"type":"texts","description":"Optional localized display name.","fallback":"Name from the agent card or existing settings."},"role_text":{"type":"texts","description":"Optional localized role.","fallback":"Role from the agent card if available."},"organization_name_text":{"type":"texts","description":"Optional localized organization name.","fallback":"Organization from the agent card if available."},"avatar_url":{"type":"url","description":"Optional override of the card’s avatar.","fallback":"Agent-card avatar. Default widget avatar if unavailable."},"appearance_profile":{"type":"code","description":"Optional assistant-specific hosted appearance profile.","fallback":"The embed’s or assistant’s default profile."},"configuration":{"type":"configuration","description":"Per-agent overrides of the shared settings.","fallback":"No per-agent overrides."},"description_text":{"type":"texts","description":"Optional localized assistant description in the information panel.","fallback":"Description from the agent card."}},"text_catalog":"translations.json","ad_fields":{"code":{"type":"code","required":true,"description":"Stable ad identifier.","fallback":"Required (no default)."},"text":{"type":"texts","required":true,"description":"Localized ad text shown in the chat.","fallback":"Required (no default)."},"tooltip_text":{"type":"texts","description":"Localized ad tooltip.","fallback":"The localized ad text."},"disclosure_text":{"type":"texts","description":"Optional localized label for this ad, including a promotion disclosure when appropriate.","fallback":"Localized ad_label_text."},"icon_image_url":{"type":"themed_url","description":"Optional icon image URL. Accepts a URL or a light/dark URL map.","fallback":"No icon."},"background_image_url":{"type":"themed_url","description":"Optional background photo or artwork. Accepts a URL or a light/dark URL map. Artwork is centered in a 320 × 100 CSS pixel area that narrows on small screens. A softly blurred version of the image fills any extra width. Recommended artwork is 640 × 200 pixels.","fallback":"No background image. The configured card color or gradient remains visible."},"badge_image_url":{"type":"themed_url","description":"Optional badge image URL. Accepts a URL or a light/dark URL map.","fallback":"No badge."},"target_url":{"type":"url","required":true,"description":"Destination URL for a guest-initiated click.","fallback":"Required (no default)."}}}, {"en":{"chat_header_title_text":"Welcome!","chat_header_subtitle_text":"How can we help you?","chat_input_message_placeholder_text":"Start typing...","email_input_placeholder_text":"Enter your email","new_messages_notification_text":"View new messages","agent_available_text":"We're online right now!","agent_unavailable_text":"We're away at the moment.","open_chat_text":"Open chat widget","close_chat_text":"Close chat widget","send_message_button_text":"Send message","message_sending_text":"Sending…","message_failed_text":"Not delivered","message_retry_text":"Retry","message_sent_text":"Sent {timestamp}","contact_copy_hint_text":"Click to copy","contact_copied_text":"Copied!","contact_copy_failed_text":"Failed to copy","contact_form_title_text":"Contact Us","contact_form_first_name_label_text":"First Name","contact_form_last_name_label_text":"Last Name","contact_form_email_label_text":"Email","contact_form_message_label_text":"Message","contact_form_send_label_text":"Send","contact_form_sending_label_text":"Sending","contact_form_discard_label_text":"Discard","contact_form_confirmation_text":"Thank you for your message.","contact_form_error_text":"Your message could not be sent. Please try again.","contact_form_timeout_text":"No confirmation was received. Please try again.","contact_form_required_fields_text":"Please complete the required fields.","branding_text":"Powered by","privacy_policy_link_text":"Privacy policy","message_feedback_positive_text":"Thumbs up","message_feedback_negative_text":"Thumbs down","ad_label_text":"Ad","ad_position_text":"Ad {current} of {total}","information_title_text":"About this chat","open_information_text":"Show chat information","close_information_text":"Hide chat information","about_place_label":"View place","govisit_place_link_text":"View on GoVisit","language_selector_text":"Change language","contact_form_confirmation_email_failed_text":"Your message was sent, but we could not email you a confirmation.","agent_card_required_text":"Provide a valid agent card URL.","agent_card_discovery_text":"You can find it in your {govisit_place_link} AI Business Profile > Overview > AI agents.","default_agent_greeting_text":"Hello! How can I help you?","default_admin_role_text":"Admin Assistant","default_reservations_role_text":"Reservations Assistant","agent_card_place_link_text":"GoVisit Place’s"},"cs":{"chat_header_title_text":"Vítejte!","chat_header_subtitle_text":"Jak vám můžeme pomoci?","chat_input_message_placeholder_text":"Napište zprávu…","email_input_placeholder_text":"Zadejte svůj e-mail","new_messages_notification_text":"Zobrazit nové zprávy","agent_available_text":"Právě jsme online!","agent_unavailable_text":"Momentálně jsme nedostupní.","open_chat_text":"Otevřít chat","close_chat_text":"Zavřít chat","send_message_button_text":"Odeslat zprávu","message_sending_text":"Odesílání…","message_failed_text":"Nedoručeno","message_retry_text":"Zkusit znovu","message_sent_text":"Odesláno {timestamp}","contact_copy_hint_text":"Kliknutím zkopírujte","contact_copied_text":"Zkopírováno!","contact_copy_failed_text":"Kopírování se nezdařilo","contact_form_title_text":"Kontaktujte nás","contact_form_first_name_label_text":"Jméno","contact_form_last_name_label_text":"Příjmení","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Zpráva","contact_form_send_label_text":"Odeslat","contact_form_sending_label_text":"Odesílání","contact_form_discard_label_text":"Zahodit","contact_form_confirmation_text":"Děkujeme za vaši zprávu.","contact_form_error_text":"Zprávu se nepodařilo odeslat. Zkuste to znovu.","contact_form_timeout_text":"Potvrzení nebylo přijato. Zkuste to znovu.","contact_form_required_fields_text":"Vyplňte prosím povinná pole.","branding_text":"Provozuje","privacy_policy_link_text":"Zásady ochrany osobních údajů","message_feedback_positive_text":"Palec nahoru","message_feedback_negative_text":"Palec dolů","ad_label_text":"Reklama","ad_position_text":"Reklama {current} z {total}","information_title_text":"O tomto chatu","open_information_text":"Zobrazit informace o chatu","close_information_text":"Skrýt informace o chatu","about_place_label":"Zobrazit místo","govisit_place_link_text":"Zobrazit na GoVisit","language_selector_text":"Změnit jazyk","contact_form_confirmation_email_failed_text":"Vaše zpráva byla odeslána, ale nepodařilo se nám zaslat potvrzení e-mailem.","agent_card_required_text":"Zadejte platnou URL adresu karty agenta.","agent_card_discovery_text":"Najdete ji v {govisit_place_link} v části AI Business Profile > Přehled > AI agenti.","default_agent_greeting_text":"Dobrý den! Jak vám mohu pomoci?","default_admin_role_text":"Administrativní asistent","default_reservations_role_text":"Rezervační asistent","agent_card_place_link_text":"profilu svého podniku na GoVisit"},"de":{"chat_header_title_text":"Willkommen!","chat_header_subtitle_text":"Wie können wir Ihnen helfen?","chat_input_message_placeholder_text":"Nachricht schreiben…","email_input_placeholder_text":"E-Mail-Adresse eingeben","new_messages_notification_text":"Neue Nachrichten anzeigen","agent_available_text":"Wir sind gerade online!","agent_unavailable_text":"Wir sind gerade nicht erreichbar.","open_chat_text":"Chat öffnen","close_chat_text":"Chat schließen","send_message_button_text":"Nachricht senden","message_sending_text":"Wird gesendet…","message_failed_text":"Nicht zugestellt","message_retry_text":"Erneut versuchen","message_sent_text":"Gesendet {timestamp}","contact_copy_hint_text":"Zum Kopieren klicken","contact_copied_text":"Kopiert!","contact_copy_failed_text":"Kopieren fehlgeschlagen","contact_form_title_text":"Kontaktieren Sie uns","contact_form_first_name_label_text":"Vorname","contact_form_last_name_label_text":"Nachname","contact_form_email_label_text":"E-Mail","contact_form_message_label_text":"Nachricht","contact_form_send_label_text":"Senden","contact_form_sending_label_text":"Wird gesendet","contact_form_discard_label_text":"Verwerfen","contact_form_confirmation_text":"Vielen Dank für Ihre Nachricht.","contact_form_error_text":"Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.","contact_form_timeout_text":"Keine Bestätigung erhalten. Bitte versuchen Sie es erneut.","contact_form_required_fields_text":"Bitte füllen Sie die Pflichtfelder aus.","branding_text":"Bereitgestellt von","privacy_policy_link_text":"Datenschutzerklärung","message_feedback_positive_text":"Daumen hoch","message_feedback_negative_text":"Daumen runter","ad_label_text":"Anzeige","ad_position_text":"Anzeige {current} von {total}","information_title_text":"Über diesen Chat","open_information_text":"Chat-Informationen anzeigen","close_information_text":"Chat-Informationen ausblenden","about_place_label":"Ort ansehen","govisit_place_link_text":"Auf GoVisit ansehen","language_selector_text":"Sprache ändern","contact_form_confirmation_email_failed_text":"Ihre Nachricht wurde versendet, aber wir konnten keine Bestätigung per E-Mail senden.","agent_card_required_text":"Geben Sie eine gültige Agentenkarten-URL ein.","agent_card_discovery_text":"Sie finden sie im AI Business Profile Ihres {govisit_place_link} unter Übersicht > KI-Agenten.","default_agent_greeting_text":"Hallo! Wie kann ich Ihnen helfen?","default_admin_role_text":"Verwaltungsassistent","default_reservations_role_text":"Reservierungsassistent","agent_card_place_link_text":"GoVisit-Betriebs"},"fr":{"chat_header_title_text":"Bienvenue !","chat_header_subtitle_text":"Comment pouvons-nous vous aider ?","chat_input_message_placeholder_text":"Écrivez votre message…","email_input_placeholder_text":"Saisissez votre e-mail","new_messages_notification_text":"Voir les nouveaux messages","agent_available_text":"Nous sommes en ligne !","agent_unavailable_text":"Nous sommes indisponibles pour le moment.","open_chat_text":"Ouvrir le chat","close_chat_text":"Fermer le chat","send_message_button_text":"Envoyer le message","message_sending_text":"Envoi…","message_failed_text":"Non distribué","message_retry_text":"Réessayer","message_sent_text":"Envoyé {timestamp}","contact_copy_hint_text":"Cliquer pour copier","contact_copied_text":"Copié !","contact_copy_failed_text":"Échec de la copie","contact_form_title_text":"Contactez-nous","contact_form_first_name_label_text":"Prénom","contact_form_last_name_label_text":"Nom","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Message","contact_form_send_label_text":"Envoyer","contact_form_sending_label_text":"Envoi","contact_form_discard_label_text":"Annuler","contact_form_confirmation_text":"Merci pour votre message.","contact_form_error_text":"Le message n'a pas pu être envoyé. Veuillez réessayer.","contact_form_timeout_text":"Aucune confirmation reçue. Veuillez réessayer.","contact_form_required_fields_text":"Veuillez remplir les champs obligatoires.","branding_text":"Propulsé par","privacy_policy_link_text":"Politique de confidentialité","message_feedback_positive_text":"Pouce levé","message_feedback_negative_text":"Pouce baissé","ad_label_text":"Annonce","ad_position_text":"Annonce {current} sur {total}","information_title_text":"À propos de ce chat","open_information_text":"Afficher les informations du chat","close_information_text":"Masquer les informations du chat","about_place_label":"Voir le lieu","govisit_place_link_text":"Voir sur GoVisit","language_selector_text":"Changer de langue","contact_form_confirmation_email_failed_text":"Votre message a été envoyé, mais nous n’avons pas pu vous envoyer de confirmation par e-mail.","agent_card_required_text":"Saisissez une URL de carte d’agent valide.","agent_card_discovery_text":"Vous la trouverez dans l’AI Business Profile de votre {govisit_place_link}, sous Aperçu > Agents IA.","default_agent_greeting_text":"Bonjour ! Comment puis-je vous aider ?","default_admin_role_text":"Assistant administratif","default_reservations_role_text":"Assistant de réservation","agent_card_place_link_text":"établissement GoVisit"},"es":{"chat_header_title_text":"¡Bienvenido!","chat_header_subtitle_text":"¿Cómo podemos ayudarte?","chat_input_message_placeholder_text":"Escribe tu mensaje…","email_input_placeholder_text":"Introduce tu correo electrónico","new_messages_notification_text":"Ver mensajes nuevos","agent_available_text":"¡Estamos en línea!","agent_unavailable_text":"No estamos disponibles en este momento.","open_chat_text":"Abrir chat","close_chat_text":"Cerrar chat","send_message_button_text":"Enviar mensaje","message_sending_text":"Enviando…","message_failed_text":"No entregado","message_retry_text":"Reintentar","message_sent_text":"Enviado {timestamp}","contact_copy_hint_text":"Haz clic para copiar","contact_copied_text":"¡Copiado!","contact_copy_failed_text":"No se pudo copiar","contact_form_title_text":"Contáctanos","contact_form_first_name_label_text":"Nombre","contact_form_last_name_label_text":"Apellidos","contact_form_email_label_text":"Correo electrónico","contact_form_message_label_text":"Mensaje","contact_form_send_label_text":"Enviar","contact_form_sending_label_text":"Enviando","contact_form_discard_label_text":"Descartar","contact_form_confirmation_text":"Gracias por tu mensaje.","contact_form_error_text":"No se pudo enviar el mensaje. Inténtalo de nuevo.","contact_form_timeout_text":"No se recibió confirmación. Inténtalo de nuevo.","contact_form_required_fields_text":"Completa los campos obligatorios.","branding_text":"Con tecnología de","privacy_policy_link_text":"Política de privacidad","message_feedback_positive_text":"Me gusta","message_feedback_negative_text":"No me gusta","ad_label_text":"Anuncio","ad_position_text":"Anuncio {current} de {total}","information_title_text":"Acerca de este chat","open_information_text":"Mostrar información del chat","close_information_text":"Ocultar información del chat","about_place_label":"Ver lugar","govisit_place_link_text":"Ver en GoVisit","language_selector_text":"Cambiar idioma","contact_form_confirmation_email_failed_text":"Tu mensaje se ha enviado, pero no hemos podido enviarte una confirmación por correo electrónico.","agent_card_required_text":"Introduzca una URL válida de la tarjeta del agente.","agent_card_discovery_text":"Puede encontrarla en el AI Business Profile de su {govisit_place_link}, en Vista general > Agentes de IA.","default_agent_greeting_text":"¡Hola! ¿En qué puedo ayudarle?","default_admin_role_text":"Asistente administrativo","default_reservations_role_text":"Asistente de reservas","agent_card_place_link_text":"establecimiento en GoVisit"},"it":{"chat_header_title_text":"Benvenuto!","chat_header_subtitle_text":"Come possiamo aiutarti?","chat_input_message_placeholder_text":"Inizia a scrivere...","email_input_placeholder_text":"Inserisci la tua email","new_messages_notification_text":"Visualizza i nuovi messaggi","agent_available_text":"Siamo online in questo momento!","agent_unavailable_text":"Al momento non siamo disponibili.","open_chat_text":"Apri la chat","close_chat_text":"Chiudi la chat","send_message_button_text":"Invia messaggio","message_sending_text":"Invio in corso…","message_failed_text":"Non consegnato","message_retry_text":"Riprova","message_sent_text":"Inviato {timestamp}","contact_copy_hint_text":"Clicca per copiare","contact_copied_text":"Copiato!","contact_copy_failed_text":"Impossibile copiare","contact_form_title_text":"Contattaci","contact_form_first_name_label_text":"Nome","contact_form_last_name_label_text":"Cognome","contact_form_email_label_text":"Email","contact_form_message_label_text":"Messaggio","contact_form_send_label_text":"Invia","contact_form_sending_label_text":"Invio in corso","contact_form_discard_label_text":"Annulla","contact_form_confirmation_text":"Grazie per il tuo messaggio.","contact_form_error_text":"Impossibile inviare il messaggio. Riprova.","contact_form_timeout_text":"Nessuna conferma ricevuta. Riprova.","contact_form_required_fields_text":"Compila i campi obbligatori.","branding_text":"Tecnologia di","privacy_policy_link_text":"Informativa sulla privacy","message_feedback_positive_text":"Pollice su","message_feedback_negative_text":"Pollice giù","ad_label_text":"Annuncio","ad_position_text":"Annuncio {current} di {total}","information_title_text":"Informazioni su questa chat","open_information_text":"Mostra informazioni sulla chat","close_information_text":"Nascondi informazioni sulla chat","about_place_label":"Visualizza il luogo","govisit_place_link_text":"Visualizza su GoVisit","language_selector_text":"Cambia lingua","contact_form_confirmation_email_failed_text":"Il tuo messaggio è stato inviato, ma non siamo riusciti a inviarti una conferma via email.","agent_card_required_text":"Inserisci un URL valido della scheda dell’agente.","agent_card_discovery_text":"Puoi trovarlo nell’AI Business Profile della tua {govisit_place_link}, in Panoramica > Agenti IA.","default_agent_greeting_text":"Buongiorno! Come posso aiutarla?","default_admin_role_text":"Assistente amministrativo","default_reservations_role_text":"Assistente alle prenotazioni","agent_card_place_link_text":"struttura su GoVisit"},"pt":{"chat_header_title_text":"Bem-vindo!","chat_header_subtitle_text":"Como podemos ajudar?","chat_input_message_placeholder_text":"Comece a escrever...","email_input_placeholder_text":"Introduza o seu e-mail","new_messages_notification_text":"Ver novas mensagens","agent_available_text":"Estamos online agora!","agent_unavailable_text":"De momento estamos indisponíveis.","open_chat_text":"Abrir chat","close_chat_text":"Fechar chat","send_message_button_text":"Enviar mensagem","message_sending_text":"A enviar…","message_failed_text":"Não entregue","message_retry_text":"Tentar novamente","message_sent_text":"Enviado {timestamp}","contact_copy_hint_text":"Clique para copiar","contact_copied_text":"Copiado!","contact_copy_failed_text":"Não foi possível copiar","contact_form_title_text":"Contacte-nos","contact_form_first_name_label_text":"Nome","contact_form_last_name_label_text":"Apelido","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Mensagem","contact_form_send_label_text":"Enviar","contact_form_sending_label_text":"A enviar","contact_form_discard_label_text":"Descartar","contact_form_confirmation_text":"Obrigado pela sua mensagem.","contact_form_error_text":"Não foi possível enviar a mensagem. Tente novamente.","contact_form_timeout_text":"Não foi recebida confirmação. Tente novamente.","contact_form_required_fields_text":"Preencha os campos obrigatórios.","branding_text":"Desenvolvido por","privacy_policy_link_text":"Política de privacidade","message_feedback_positive_text":"Gostei","message_feedback_negative_text":"Não gostei","ad_label_text":"Anúncio","ad_position_text":"Anúncio {current} de {total}","information_title_text":"Sobre este chat","open_information_text":"Mostrar informações do chat","close_information_text":"Ocultar informações do chat","about_place_label":"Ver local","govisit_place_link_text":"Ver no GoVisit","language_selector_text":"Alterar idioma","contact_form_confirmation_email_failed_text":"A sua mensagem foi enviada, mas não foi possível enviar uma confirmação por e-mail.","agent_card_required_text":"Introduza um URL válido do cartão do agente.","agent_card_discovery_text":"Pode encontrá-lo no AI Business Profile do seu {govisit_place_link}, em Visão geral > Agentes de IA.","default_agent_greeting_text":"Olá! Como posso ajudar?","default_admin_role_text":"Assistente administrativo","default_reservations_role_text":"Assistente de reservas","agent_card_place_link_text":"estabelecimento no GoVisit"},"nl":{"chat_header_title_text":"Welkom!","chat_header_subtitle_text":"Hoe kunnen we je helpen?","chat_input_message_placeholder_text":"Begin met typen...","email_input_placeholder_text":"Voer je e-mailadres in","new_messages_notification_text":"Bekijk nieuwe berichten","agent_available_text":"We zijn nu online!","agent_unavailable_text":"We zijn momenteel niet beschikbaar.","open_chat_text":"Chat openen","close_chat_text":"Chat sluiten","send_message_button_text":"Bericht versturen","message_sending_text":"Versturen…","message_failed_text":"Niet afgeleverd","message_retry_text":"Opnieuw proberen","message_sent_text":"Verstuurd {timestamp}","contact_copy_hint_text":"Klik om te kopiëren","contact_copied_text":"Gekopieerd!","contact_copy_failed_text":"Kopiëren mislukt","contact_form_title_text":"Neem contact op","contact_form_first_name_label_text":"Voornaam","contact_form_last_name_label_text":"Achternaam","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Bericht","contact_form_send_label_text":"Versturen","contact_form_sending_label_text":"Versturen","contact_form_discard_label_text":"Verwijderen","contact_form_confirmation_text":"Bedankt voor je bericht.","contact_form_error_text":"Het bericht kon niet worden verstuurd. Probeer het opnieuw.","contact_form_timeout_text":"Geen bevestiging ontvangen. Probeer het opnieuw.","contact_form_required_fields_text":"Vul de verplichte velden in.","branding_text":"Mogelijk gemaakt door","privacy_policy_link_text":"Privacybeleid","message_feedback_positive_text":"Duim omhoog","message_feedback_negative_text":"Duim omlaag","ad_label_text":"Advertentie","ad_position_text":"Advertentie {current} van {total}","information_title_text":"Over deze chat","open_information_text":"Chatinformatie tonen","close_information_text":"Chatinformatie verbergen","about_place_label":"Bekijk de locatie","govisit_place_link_text":"Bekijk op GoVisit","language_selector_text":"Taal wijzigen","contact_form_confirmation_email_failed_text":"Je bericht is verstuurd, maar we konden geen bevestiging per e-mail sturen.","agent_card_required_text":"Voer een geldige URL van de agentkaart in.","agent_card_discovery_text":"U vindt deze in het AI Business Profile van uw {govisit_place_link} onder Overzicht > AI-agenten.","default_agent_greeting_text":"Hallo! Hoe kan ik u helpen?","default_admin_role_text":"Administratief assistent","default_reservations_role_text":"Reserveringsassistent","agent_card_place_link_text":"bedrijf op GoVisit"},"pl":{"chat_header_title_text":"Witamy!","chat_header_subtitle_text":"W czym możemy pomóc?","chat_input_message_placeholder_text":"Zacznij pisać...","email_input_placeholder_text":"Wpisz adres e-mail","new_messages_notification_text":"Zobacz nowe wiadomości","agent_available_text":"Jesteśmy teraz online!","agent_unavailable_text":"Obecnie jesteśmy niedostępni.","open_chat_text":"Otwórz czat","close_chat_text":"Zamknij czat","send_message_button_text":"Wyślij wiadomość","message_sending_text":"Wysyłanie…","message_failed_text":"Nie dostarczono","message_retry_text":"Spróbuj ponownie","message_sent_text":"Wysłano {timestamp}","contact_copy_hint_text":"Kliknij, aby skopiować","contact_copied_text":"Skopiowano!","contact_copy_failed_text":"Nie udało się skopiować","contact_form_title_text":"Skontaktuj się z nami","contact_form_first_name_label_text":"Imię","contact_form_last_name_label_text":"Nazwisko","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Wiadomość","contact_form_send_label_text":"Wyślij","contact_form_sending_label_text":"Wysyłanie","contact_form_discard_label_text":"Odrzuć","contact_form_confirmation_text":"Dziękujemy za wiadomość.","contact_form_error_text":"Nie udało się wysłać wiadomości. Spróbuj ponownie.","contact_form_timeout_text":"Nie otrzymano potwierdzenia. Spróbuj ponownie.","contact_form_required_fields_text":"Uzupełnij wymagane pola.","branding_text":"Obsługiwane przez","privacy_policy_link_text":"Polityka prywatności","message_feedback_positive_text":"Kciuk w górę","message_feedback_negative_text":"Kciuk w dół","ad_label_text":"Reklama","ad_position_text":"Reklama {current} z {total}","information_title_text":"Informacje o czacie","open_information_text":"Pokaż informacje o czacie","close_information_text":"Ukryj informacje o czacie","about_place_label":"Zobacz miejsce","govisit_place_link_text":"Zobacz w GoVisit","language_selector_text":"Zmień język","contact_form_confirmation_email_failed_text":"Wiadomość została wysłana, ale nie udało się wysłać potwierdzenia e-mailem.","agent_card_required_text":"Podaj prawidłowy adres URL karty agenta.","agent_card_discovery_text":"Znajdziesz go w AI Business Profile swojego {govisit_place_link} w sekcji Przegląd > Agenci AI.","default_agent_greeting_text":"Dzień dobry! Jak mogę pomóc?","default_admin_role_text":"Asystent administracyjny","default_reservations_role_text":"Asystent ds. rezerwacji","agent_card_place_link_text":"obiektu na GoVisit"},"sk":{"chat_header_title_text":"Vitajte!","chat_header_subtitle_text":"Ako vám môžeme pomôcť?","chat_input_message_placeholder_text":"Začnite písať...","email_input_placeholder_text":"Zadajte svoj e-mail","new_messages_notification_text":"Zobraziť nové správy","agent_available_text":"Práve sme online!","agent_unavailable_text":"Momentálne nie sme k dispozícii.","open_chat_text":"Otvoriť chat","close_chat_text":"Zavrieť chat","send_message_button_text":"Odoslať správu","message_sending_text":"Odosiela sa…","message_failed_text":"Nedoručené","message_retry_text":"Skúsiť znova","message_sent_text":"Odoslané {timestamp}","contact_copy_hint_text":"Kliknite pre kopírovanie","contact_copied_text":"Skopírované!","contact_copy_failed_text":"Kopírovanie zlyhalo","contact_form_title_text":"Kontaktujte nás","contact_form_first_name_label_text":"Meno","contact_form_last_name_label_text":"Priezvisko","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Správa","contact_form_send_label_text":"Odoslať","contact_form_sending_label_text":"Odosielanie","contact_form_discard_label_text":"Zahodiť","contact_form_confirmation_text":"Ďakujeme za vašu správu.","contact_form_error_text":"Správu sa nepodarilo odoslať. Skúste znova.","contact_form_timeout_text":"Nebolo prijaté potvrdenie. Skúste znova.","contact_form_required_fields_text":"Vyplňte povinné polia.","branding_text":"Prevádzkuje","privacy_policy_link_text":"Zásady ochrany osobných údajov","message_feedback_positive_text":"Palec hore","message_feedback_negative_text":"Palec dole","ad_label_text":"Reklama","ad_position_text":"Reklama {current} z {total}","information_title_text":"O tomto chate","open_information_text":"Zobraziť informácie o chate","close_information_text":"Skryť informácie o chate","about_place_label":"Zobraziť miesto","govisit_place_link_text":"Zobraziť na GoVisit","language_selector_text":"Zmeniť jazyk","contact_form_confirmation_email_failed_text":"Vaša správa bola odoslaná, ale nepodarilo sa nám zaslať potvrdenie e-mailom.","agent_card_required_text":"Zadajte platnú URL adresu karty agenta.","agent_card_discovery_text":"Nájdete ju v {govisit_place_link} v časti AI Business Profile > Prehľad > AI agenti.","default_agent_greeting_text":"Dobrý deň! Ako vám môžem pomôcť?","default_admin_role_text":"Administratívny asistent","default_reservations_role_text":"Rezervačný asistent","agent_card_place_link_text":"profile svojho podniku na GoVisit"},"ru":{"chat_header_title_text":"Добро пожаловать!","chat_header_subtitle_text":"Чем мы можем помочь?","chat_input_message_placeholder_text":"Начните вводить сообщение...","email_input_placeholder_text":"Введите адрес электронной почты","new_messages_notification_text":"Просмотреть новые сообщения","agent_available_text":"Мы сейчас онлайн!","agent_unavailable_text":"Сейчас мы недоступны.","open_chat_text":"Открыть чат","close_chat_text":"Закрыть чат","send_message_button_text":"Отправить сообщение","message_sending_text":"Отправка…","message_failed_text":"Не доставлено","message_retry_text":"Повторить","message_sent_text":"Отправлено {timestamp}","contact_copy_hint_text":"Нажмите, чтобы скопировать","contact_copied_text":"Скопировано!","contact_copy_failed_text":"Не удалось скопировать","contact_form_title_text":"Свяжитесь с нами","contact_form_first_name_label_text":"Имя","contact_form_last_name_label_text":"Фамилия","contact_form_email_label_text":"Электронная почта","contact_form_message_label_text":"Сообщение","contact_form_send_label_text":"Отправить","contact_form_sending_label_text":"Отправка","contact_form_discard_label_text":"Отменить","contact_form_confirmation_text":"Спасибо за ваше сообщение.","contact_form_error_text":"Не удалось отправить сообщение. Попробуйте ещё раз.","contact_form_timeout_text":"Подтверждение не получено. Попробуйте ещё раз.","contact_form_required_fields_text":"Заполните обязательные поля.","branding_text":"Работает на платформе","privacy_policy_link_text":"Политика конфиденциальности","message_feedback_positive_text":"Нравится","message_feedback_negative_text":"Не нравится","ad_label_text":"Реклама","ad_position_text":"Реклама {current} из {total}","information_title_text":"Об этом чате","open_information_text":"Показать информацию о чате","close_information_text":"Скрыть информацию о чате","about_place_label":"Посмотреть место","govisit_place_link_text":"Посмотреть на GoVisit","language_selector_text":"Изменить язык","contact_form_confirmation_email_failed_text":"Ваше сообщение отправлено, но нам не удалось отправить подтверждение по электронной почте.","agent_card_required_text":"Укажите действительный URL карточки агента.","agent_card_discovery_text":"Его можно найти в AI Business Profile вашего {govisit_place_link} в разделе Обзор > ИИ-агенты.","default_agent_greeting_text":"Здравствуйте! Чем могу помочь?","default_admin_role_text":"Административный помощник","default_reservations_role_text":"Помощник по бронированию","agent_card_place_link_text":"заведения на GoVisit"},"uk":{"chat_header_title_text":"Вітаємо!","chat_header_subtitle_text":"Чим ми можемо допомогти?","chat_input_message_placeholder_text":"Почніть вводити повідомлення...","email_input_placeholder_text":"Введіть електронну адресу","new_messages_notification_text":"Переглянути нові повідомлення","agent_available_text":"Ми зараз онлайн!","agent_unavailable_text":"Наразі ми недоступні.","open_chat_text":"Відкрити чат","close_chat_text":"Закрити чат","send_message_button_text":"Надіслати повідомлення","message_sending_text":"Надсилання…","message_failed_text":"Не доставлено","message_retry_text":"Спробувати ще раз","message_sent_text":"Надіслано {timestamp}","contact_copy_hint_text":"Натисніть, щоб скопіювати","contact_copied_text":"Скопійовано!","contact_copy_failed_text":"Не вдалося скопіювати","contact_form_title_text":"Зв’яжіться з нами","contact_form_first_name_label_text":"Ім’я","contact_form_last_name_label_text":"Прізвище","contact_form_email_label_text":"Електронна пошта","contact_form_message_label_text":"Повідомлення","contact_form_send_label_text":"Надіслати","contact_form_sending_label_text":"Надсилання","contact_form_discard_label_text":"Скасувати","contact_form_confirmation_text":"Дякуємо за ваше повідомлення.","contact_form_error_text":"Не вдалося надіслати повідомлення. Спробуйте ще раз.","contact_form_timeout_text":"Підтвердження не отримано. Спробуйте ще раз.","contact_form_required_fields_text":"Заповніть обов’язкові поля.","branding_text":"Працює на платформі","privacy_policy_link_text":"Політика конфіденційності","message_feedback_positive_text":"Подобається","message_feedback_negative_text":"Не подобається","ad_label_text":"Реклама","ad_position_text":"Реклама {current} з {total}","information_title_text":"Про цей чат","open_information_text":"Показати інформацію про чат","close_information_text":"Приховати інформацію про чат","about_place_label":"Переглянути місце","govisit_place_link_text":"Переглянути на GoVisit","language_selector_text":"Змінити мову","contact_form_confirmation_email_failed_text":"Ваше повідомлення надіслано, але нам не вдалося надіслати підтвердження електронною поштою.","agent_card_required_text":"Вкажіть дійсну URL-адресу картки агента.","agent_card_discovery_text":"Її можна знайти в AI Business Profile вашого {govisit_place_link} у розділі Огляд > ШІ-агенти.","default_agent_greeting_text":"Вітаю! Чим можу допомогти?","default_admin_role_text":"Адміністративний помічник","default_reservations_role_text":"Помічник з бронювання","agent_card_place_link_text":"закладу на GoVisit"},"tr":{"chat_header_title_text":"Hoş geldiniz!","chat_header_subtitle_text":"Size nasıl yardımcı olabiliriz?","chat_input_message_placeholder_text":"Yazmaya başlayın...","email_input_placeholder_text":"E-posta adresinizi girin","new_messages_notification_text":"Yeni mesajları görüntüle","agent_available_text":"Şu anda çevrimiçiyiz!","agent_unavailable_text":"Şu anda müsait değiliz.","open_chat_text":"Sohbeti aç","close_chat_text":"Sohbeti kapat","send_message_button_text":"Mesaj gönder","message_sending_text":"Gönderiliyor…","message_failed_text":"İletilmedi","message_retry_text":"Tekrar dene","message_sent_text":"Gönderildi {timestamp}","contact_copy_hint_text":"Kopyalamak için tıklayın","contact_copied_text":"Kopyalandı!","contact_copy_failed_text":"Kopyalanamadı","contact_form_title_text":"Bize ulaşın","contact_form_first_name_label_text":"Ad","contact_form_last_name_label_text":"Soyadı","contact_form_email_label_text":"E-posta","contact_form_message_label_text":"Mesaj","contact_form_send_label_text":"Gönder","contact_form_sending_label_text":"Gönderiliyor","contact_form_discard_label_text":"Vazgeç","contact_form_confirmation_text":"Mesajınız için teşekkür ederiz.","contact_form_error_text":"Mesaj gönderilemedi. Lütfen tekrar deneyin.","contact_form_timeout_text":"Onay alınamadı. Lütfen tekrar deneyin.","contact_form_required_fields_text":"Lütfen zorunlu alanları doldurun.","branding_text":"Altyapı sağlayıcısı","privacy_policy_link_text":"Gizlilik politikası","message_feedback_positive_text":"Beğendim","message_feedback_negative_text":"Beğenmedim","ad_label_text":"Reklam","ad_position_text":"Reklam {current}/{total}","information_title_text":"Bu sohbet hakkında","open_information_text":"Sohbet bilgilerini göster","close_information_text":"Sohbet bilgilerini gizle","about_place_label":"Mekânı görüntüle","govisit_place_link_text":"GoVisit’te görüntüle","language_selector_text":"Dili değiştir","contact_form_confirmation_email_failed_text":"Mesajınız gönderildi ancak e-posta ile bir onay gönderemedik.","agent_card_required_text":"Geçerli bir ajan kartı URL’si girin.","agent_card_discovery_text":"URL’yi {govisit_place_link} AI Business Profile sayfasında Genel Bakış > AI Ajanları bölümünde bulabilirsiniz.","default_agent_greeting_text":"Merhaba! Size nasıl yardımcı olabilirim?","default_admin_role_text":"İdari asistan","default_reservations_role_text":"Rezervasyon asistanı","agent_card_place_link_text":"GoVisit işletmenizin"},"ar":{"chat_header_title_text":"أهلًا وسهلًا!","chat_header_subtitle_text":"كيف يمكننا مساعدتك؟","chat_input_message_placeholder_text":"ابدأ الكتابة...","email_input_placeholder_text":"أدخل بريدك الإلكتروني","new_messages_notification_text":"عرض الرسائل الجديدة","agent_available_text":"نحن متصلون الآن!","agent_unavailable_text":"لسنا متاحين في الوقت الحالي.","open_chat_text":"فتح المحادثة","close_chat_text":"إغلاق المحادثة","send_message_button_text":"إرسال رسالة","message_sending_text":"جارٍ الإرسال…","message_failed_text":"لم يتم التسليم","message_retry_text":"إعادة المحاولة","message_sent_text":"تم الإرسال {timestamp}","contact_copy_hint_text":"انقر للنسخ","contact_copied_text":"تم النسخ!","contact_copy_failed_text":"تعذر النسخ","contact_form_title_text":"اتصل بنا","contact_form_first_name_label_text":"الاسم الأول","contact_form_last_name_label_text":"اسم العائلة","contact_form_email_label_text":"البريد الإلكتروني","contact_form_message_label_text":"الرسالة","contact_form_send_label_text":"إرسال","contact_form_sending_label_text":"جارٍ الإرسال","contact_form_discard_label_text":"إلغاء","contact_form_confirmation_text":"شكرًا على رسالتك.","contact_form_error_text":"تعذر إرسال الرسالة. يرجى المحاولة مرة أخرى.","contact_form_timeout_text":"لم يتم استلام تأكيد. يرجى المحاولة مرة أخرى.","contact_form_required_fields_text":"يرجى إكمال الحقول المطلوبة.","branding_text":"بدعم من","privacy_policy_link_text":"سياسة الخصوصية","message_feedback_positive_text":"أعجبني","message_feedback_negative_text":"لم يعجبني","ad_label_text":"إعلان","ad_position_text":"إعلان {current} من {total}","information_title_text":"حول هذه المحادثة","open_information_text":"عرض معلومات المحادثة","close_information_text":"إخفاء معلومات المحادثة","about_place_label":"عرض المكان","govisit_place_link_text":"عرض على GoVisit","language_selector_text":"تغيير اللغة","contact_form_confirmation_email_failed_text":"تم إرسال رسالتك، ولكن تعذر إرسال رسالة تأكيد إلى بريدك الإلكتروني.","agent_card_required_text":"أدخل عنوان URL صالحًا لبطاقة الوكيل.","agent_card_discovery_text":"يمكنك العثور عليه في AI Business Profile الخاص بـ{govisit_place_link} ضمن نظرة عامة > وكلاء الذكاء الاصطناعي.","default_agent_greeting_text":"مرحبًا! كيف يمكنني مساعدتك؟","default_admin_role_text":"مساعد إداري","default_reservations_role_text":"مساعد الحجوزات","agent_card_place_link_text":"منشأتك على GoVisit"},"ja":{"chat_header_title_text":"ようこそ！","chat_header_subtitle_text":"どのようなご用件でしょうか？","chat_input_message_placeholder_text":"メッセージを入力...","email_input_placeholder_text":"メールアドレスを入力","new_messages_notification_text":"新着メッセージを表示","agent_available_text":"ただいまオンラインです！","agent_unavailable_text":"現在対応できません。","open_chat_text":"チャットを開く","close_chat_text":"チャットを閉じる","send_message_button_text":"メッセージを送信","message_sending_text":"送信中…","message_failed_text":"未配信","message_retry_text":"再試行","message_sent_text":"送信済み {timestamp}","contact_copy_hint_text":"クリックしてコピー","contact_copied_text":"コピーしました！","contact_copy_failed_text":"コピーできませんでした","contact_form_title_text":"お問い合わせ","contact_form_first_name_label_text":"名","contact_form_last_name_label_text":"姓","contact_form_email_label_text":"メールアドレス","contact_form_message_label_text":"メッセージ","contact_form_send_label_text":"送信","contact_form_sending_label_text":"送信中","contact_form_discard_label_text":"破棄","contact_form_confirmation_text":"メッセージありがとうございます。","contact_form_error_text":"メッセージを送信できませんでした。もう一度お試しください。","contact_form_timeout_text":"確認が届きませんでした。もう一度お試しください。","contact_form_required_fields_text":"必須項目を入力してください。","branding_text":"提供元","privacy_policy_link_text":"プライバシーポリシー","message_feedback_positive_text":"高評価","message_feedback_negative_text":"低評価","ad_label_text":"広告","ad_position_text":"広告 {current}/{total}","information_title_text":"このチャットについて","open_information_text":"チャット情報を表示","close_information_text":"チャット情報を非表示","about_place_label":"場所を見る","govisit_place_link_text":"GoVisitで見る","language_selector_text":"言語を変更","contact_form_confirmation_email_failed_text":"メッセージは送信されましたが、確認メールを送信できませんでした。","agent_card_required_text":"有効なエージェントカードの URL を入力してください。","agent_card_discovery_text":"{govisit_place_link}の AI Business Profile の「概要 > AI エージェント」で確認できます。","default_agent_greeting_text":"こんにちは！どのようなご用件でしょうか？","default_admin_role_text":"管理アシスタント","default_reservations_role_text":"予約アシスタント","agent_card_place_link_text":"GoVisit 上の施設"},"ko":{"chat_header_title_text":"환영합니다!","chat_header_subtitle_text":"무엇을 도와드릴까요?","chat_input_message_placeholder_text":"메시지를 입력하세요...","email_input_placeholder_text":"이메일 주소를 입력하세요","new_messages_notification_text":"새 메시지 보기","agent_available_text":"지금 온라인입니다!","agent_unavailable_text":"현재 이용할 수 없습니다.","open_chat_text":"채팅 열기","close_chat_text":"채팅 닫기","send_message_button_text":"메시지 보내기","message_sending_text":"전송 중…","message_failed_text":"전송되지 않음","message_retry_text":"다시 시도","message_sent_text":"전송됨 {timestamp}","contact_copy_hint_text":"클릭하여 복사","contact_copied_text":"복사되었습니다!","contact_copy_failed_text":"복사하지 못했습니다","contact_form_title_text":"문의하기","contact_form_first_name_label_text":"이름","contact_form_last_name_label_text":"성","contact_form_email_label_text":"이메일","contact_form_message_label_text":"메시지","contact_form_send_label_text":"보내기","contact_form_sending_label_text":"전송 중","contact_form_discard_label_text":"취소","contact_form_confirmation_text":"메시지를 보내 주셔서 감사합니다.","contact_form_error_text":"메시지를 보내지 못했습니다. 다시 시도해 주세요.","contact_form_timeout_text":"확인을 받지 못했습니다. 다시 시도해 주세요.","contact_form_required_fields_text":"필수 항목을 모두 입력해 주세요.","branding_text":"제공","privacy_policy_link_text":"개인정보 처리방침","message_feedback_positive_text":"좋아요","message_feedback_negative_text":"싫어요","ad_label_text":"광고","ad_position_text":"광고 {current}/{total}","information_title_text":"채팅 정보","open_information_text":"채팅 정보 표시","close_information_text":"채팅 정보 숨기기","about_place_label":"장소 보기","govisit_place_link_text":"GoVisit에서 보기","language_selector_text":"언어 변경","contact_form_confirmation_email_failed_text":"메시지는 전송되었지만 확인 이메일을 보내지 못했습니다.","agent_card_required_text":"유효한 에이전트 카드 URL을 입력하세요.","agent_card_discovery_text":"{govisit_place_link}의 AI Business Profile에서 개요 > AI 에이전트로 이동하면 확인할 수 있습니다.","default_agent_greeting_text":"안녕하세요! 무엇을 도와드릴까요?","default_admin_role_text":"관리 지원 담당자","default_reservations_role_text":"예약 지원 담당자","agent_card_place_link_text":"GoVisit에 등록된 시설"},"zh":{"chat_header_title_text":"欢迎！","chat_header_subtitle_text":"有什么可以帮您？","chat_input_message_placeholder_text":"开始输入...","email_input_placeholder_text":"请输入您的电子邮箱","new_messages_notification_text":"查看新消息","agent_available_text":"我们现在在线！","agent_unavailable_text":"我们暂时不在线。","open_chat_text":"打开聊天","close_chat_text":"关闭聊天","send_message_button_text":"发送消息","message_sending_text":"正在发送…","message_failed_text":"未送达","message_retry_text":"重试","message_sent_text":"已发送 {timestamp}","contact_copy_hint_text":"点击复制","contact_copied_text":"已复制！","contact_copy_failed_text":"复制失败","contact_form_title_text":"联系我们","contact_form_first_name_label_text":"名","contact_form_last_name_label_text":"姓","contact_form_email_label_text":"电子邮箱","contact_form_message_label_text":"消息","contact_form_send_label_text":"发送","contact_form_sending_label_text":"正在发送","contact_form_discard_label_text":"取消","contact_form_confirmation_text":"感谢您的留言。","contact_form_error_text":"消息发送失败，请重试。","contact_form_timeout_text":"未收到确认，请重试。","contact_form_required_fields_text":"请填写必填项。","branding_text":"技术支持","privacy_policy_link_text":"隐私政策","message_feedback_positive_text":"赞","message_feedback_negative_text":"不赞","ad_label_text":"广告","ad_position_text":"广告 {current}/{total}","information_title_text":"关于此聊天","open_information_text":"显示聊天信息","close_information_text":"隐藏聊天信息","about_place_label":"查看地点","govisit_place_link_text":"在 GoVisit 上查看","language_selector_text":"切换语言","contact_form_confirmation_email_failed_text":"您的消息已发送，但我们未能向您发送确认邮件。","agent_card_required_text":"请输入有效的智能体卡片 URL。","agent_card_discovery_text":"您可以在{govisit_place_link}的 AI Business Profile 中的“概览 > AI 智能体”找到它。","default_agent_greeting_text":"您好！有什么可以帮您？","default_admin_role_text":"行政助理","default_reservations_role_text":"预订助理","agent_card_place_link_text":"GoVisit 商家"},"hi":{"chat_header_title_text":"स्वागत है!","chat_header_subtitle_text":"हम आपकी कैसे मदद कर सकते हैं?","chat_input_message_placeholder_text":"लिखना शुरू करें...","email_input_placeholder_text":"अपना ईमेल दर्ज करें","new_messages_notification_text":"नए संदेश देखें","agent_available_text":"हम अभी ऑनलाइन हैं!","agent_unavailable_text":"हम अभी उपलब्ध नहीं हैं।","open_chat_text":"चैट खोलें","close_chat_text":"चैट बंद करें","send_message_button_text":"संदेश भेजें","message_sending_text":"भेजा जा रहा है…","message_failed_text":"नहीं पहुँचा","message_retry_text":"फिर कोशिश करें","message_sent_text":"भेजा गया {timestamp}","contact_copy_hint_text":"कॉपी करने के लिए क्लिक करें","contact_copied_text":"कॉपी हो गया!","contact_copy_failed_text":"कॉपी नहीं हो सका","contact_form_title_text":"हमसे संपर्क करें","contact_form_first_name_label_text":"पहला नाम","contact_form_last_name_label_text":"उपनाम","contact_form_email_label_text":"ईमेल","contact_form_message_label_text":"संदेश","contact_form_send_label_text":"भेजें","contact_form_sending_label_text":"भेजा जा रहा है","contact_form_discard_label_text":"रद्द करें","contact_form_confirmation_text":"आपके संदेश के लिए धन्यवाद।","contact_form_error_text":"संदेश नहीं भेजा जा सका। कृपया फिर कोशिश करें।","contact_form_timeout_text":"पुष्टि नहीं मिली। कृपया फिर कोशिश करें।","contact_form_required_fields_text":"कृपया आवश्यक फ़ील्ड भरें।","branding_text":"द्वारा संचालित","privacy_policy_link_text":"गोपनीयता नीति","message_feedback_positive_text":"पसंद आया","message_feedback_negative_text":"पसंद नहीं आया","ad_label_text":"विज्ञापन","ad_position_text":"विज्ञापन {current} / {total}","information_title_text":"इस चैट के बारे में","open_information_text":"चैट की जानकारी दिखाएँ","close_information_text":"चैट की जानकारी छिपाएँ","about_place_label":"स्थान देखें","govisit_place_link_text":"GoVisit पर देखें","language_selector_text":"भाषा बदलें","contact_form_confirmation_email_failed_text":"आपका संदेश भेज दिया गया है, लेकिन हम आपको पुष्टि का ईमेल नहीं भेज सके।","agent_card_required_text":"एक मान्य एजेंट कार्ड URL दर्ज करें।","agent_card_discovery_text":"इसे आप अपने {govisit_place_link} के AI Business Profile में अवलोकन > AI एजेंट पर पा सकते हैं।","default_agent_greeting_text":"नमस्ते! मैं आपकी कैसे मदद कर सकता हूँ?","default_admin_role_text":"प्रशासनिक सहायक","default_reservations_role_text":"आरक्षण सहायक","agent_card_place_link_text":"GoVisit प्रतिष्ठान"},"el":{"chat_header_title_text":"Καλώς ήρθατε!","chat_header_subtitle_text":"Πώς μπορούμε να σας βοηθήσουμε;","chat_input_message_placeholder_text":"Πληκτρολογήστε το μήνυμά σας…","email_input_placeholder_text":"Εισαγάγετε το email σας","new_messages_notification_text":"Προβολή νέων μηνυμάτων","agent_available_text":"Είμαστε διαθέσιμοι τώρα!","agent_unavailable_text":"Δεν είμαστε διαθέσιμοι αυτή τη στιγμή.","open_chat_text":"Άνοιγμα συνομιλίας","close_chat_text":"Κλείσιμο συνομιλίας","send_message_button_text":"Αποστολή μηνύματος","message_sending_text":"Αποστολή…","message_failed_text":"Δεν παραδόθηκε","message_retry_text":"Δοκιμάστε ξανά","message_sent_text":"Εστάλη {timestamp}","contact_copy_hint_text":"Κάντε κλικ για αντιγραφή","contact_copied_text":"Αντιγράφηκε!","contact_copy_failed_text":"Η αντιγραφή απέτυχε","contact_form_title_text":"Επικοινωνήστε μαζί μας","contact_form_first_name_label_text":"Όνομα","contact_form_last_name_label_text":"Επώνυμο","contact_form_email_label_text":"Email","contact_form_message_label_text":"Μήνυμα","contact_form_send_label_text":"Αποστολή","contact_form_sending_label_text":"Αποστολή","contact_form_discard_label_text":"Απόρριψη","contact_form_confirmation_text":"Σας ευχαριστούμε για το μήνυμά σας.","contact_form_error_text":"Δεν ήταν δυνατή η αποστολή του μηνύματός σας. Δοκιμάστε ξανά.","contact_form_timeout_text":"Δεν ελήφθη επιβεβαίωση. Δοκιμάστε ξανά.","contact_form_required_fields_text":"Συμπληρώστε τα υποχρεωτικά πεδία.","branding_text":"Με την υποστήριξη του","privacy_policy_link_text":"Πολιτική απορρήτου","message_feedback_positive_text":"Μου αρέσει","message_feedback_negative_text":"Δεν μου αρέσει","ad_label_text":"Διαφήμιση","ad_position_text":"Διαφήμιση {current} από {total}","information_title_text":"Σχετικά με αυτή τη συνομιλία","open_information_text":"Εμφάνιση πληροφοριών συνομιλίας","close_information_text":"Απόκρυψη πληροφοριών συνομιλίας","about_place_label":"Προβολή τοποθεσίας","govisit_place_link_text":"Προβολή στο GoVisit","language_selector_text":"Αλλαγή γλώσσας","contact_form_confirmation_email_failed_text":"Το μήνυμά σας εστάλη, αλλά δεν μπορέσαμε να σας στείλουμε επιβεβαίωση μέσω email.","agent_card_required_text":"Εισαγάγετε μια έγκυρη διεύθυνση URL κάρτας πράκτορα.","agent_card_discovery_text":"Μπορείτε να τη βρείτε στο AI Business Profile του {govisit_place_link} > Επισκόπηση > Πράκτορες AI.","default_agent_greeting_text":"Γεια σας! Πώς μπορώ να σας βοηθήσω;","default_admin_role_text":"Βοηθός διοίκησης","default_reservations_role_text":"Βοηθός κρατήσεων","agent_card_place_link_text":"χώρου σας στο GoVisit"},"th":{"chat_header_title_text":"ยินดีต้อนรับ!","chat_header_subtitle_text":"เราช่วยอะไรคุณได้บ้าง?","chat_input_message_placeholder_text":"พิมพ์ข้อความ…","email_input_placeholder_text":"กรอกอีเมลของคุณ","new_messages_notification_text":"ดูข้อความใหม่","agent_available_text":"เราพร้อมให้บริการแล้ว!","agent_unavailable_text":"ขณะนี้เราไม่พร้อมให้บริการ","open_chat_text":"เปิดแชท","close_chat_text":"ปิดแชท","send_message_button_text":"ส่งข้อความ","message_sending_text":"กำลังส่ง…","message_failed_text":"ส่งไม่สำเร็จ","message_retry_text":"ลองอีกครั้ง","message_sent_text":"ส่งเมื่อ {timestamp}","contact_copy_hint_text":"คลิกเพื่อคัดลอก","contact_copied_text":"คัดลอกแล้ว!","contact_copy_failed_text":"คัดลอกไม่สำเร็จ","contact_form_title_text":"ติดต่อเรา","contact_form_first_name_label_text":"ชื่อ","contact_form_last_name_label_text":"นามสกุล","contact_form_email_label_text":"อีเมล","contact_form_message_label_text":"ข้อความ","contact_form_send_label_text":"ส่ง","contact_form_sending_label_text":"กำลังส่ง","contact_form_discard_label_text":"ยกเลิก","contact_form_confirmation_text":"ขอบคุณสำหรับข้อความของคุณ","contact_form_error_text":"ไม่สามารถส่งข้อความของคุณได้ โปรดลองอีกครั้ง","contact_form_timeout_text":"ไม่ได้รับการยืนยัน โปรดลองอีกครั้ง","contact_form_required_fields_text":"โปรดกรอกข้อมูลที่จำเป็นให้ครบถ้วน","branding_text":"ขับเคลื่อนโดย","privacy_policy_link_text":"นโยบายความเป็นส่วนตัว","message_feedback_positive_text":"ถูกใจ","message_feedback_negative_text":"ไม่ถูกใจ","ad_label_text":"โฆษณา","ad_position_text":"โฆษณา {current} จาก {total}","information_title_text":"เกี่ยวกับแชทนี้","open_information_text":"แสดงข้อมูลแชท","close_information_text":"ซ่อนข้อมูลแชท","about_place_label":"ดูสถานที่","govisit_place_link_text":"ดูบน GoVisit","language_selector_text":"เปลี่ยนภาษา","contact_form_confirmation_email_failed_text":"ส่งข้อความของคุณแล้ว แต่เราไม่สามารถส่งอีเมลยืนยันให้คุณได้","agent_card_required_text":"โปรดระบุ URL ของการ์ดเอเจนต์ที่ถูกต้อง","agent_card_discovery_text":"คุณสามารถค้นหาได้ใน AI Business Profile ของ{govisit_place_link} > ภาพรวม > เอเจนต์ AI","default_agent_greeting_text":"สวัสดี! ฉันช่วยอะไรคุณได้บ้าง?","default_admin_role_text":"ผู้ช่วยฝ่ายบริหาร","default_reservations_role_text":"ผู้ช่วยด้านการจอง","agent_card_place_link_text":"สถานที่ของคุณบน GoVisit"},"vi":{"chat_header_title_text":"Chào mừng!","chat_header_subtitle_text":"Chúng tôi có thể giúp gì cho bạn?","chat_input_message_placeholder_text":"Nhập tin nhắn…","email_input_placeholder_text":"Nhập email của bạn","new_messages_notification_text":"Xem tin nhắn mới","agent_available_text":"Chúng tôi đang trực tuyến!","agent_unavailable_text":"Hiện tại chúng tôi không có mặt.","open_chat_text":"Mở cuộc trò chuyện","close_chat_text":"Đóng cuộc trò chuyện","send_message_button_text":"Gửi tin nhắn","message_sending_text":"Đang gửi…","message_failed_text":"Chưa gửi được","message_retry_text":"Thử lại","message_sent_text":"Đã gửi lúc {timestamp}","contact_copy_hint_text":"Nhấp để sao chép","contact_copied_text":"Đã sao chép!","contact_copy_failed_text":"Không thể sao chép","contact_form_title_text":"Liên hệ với chúng tôi","contact_form_first_name_label_text":"Tên","contact_form_last_name_label_text":"Họ","contact_form_email_label_text":"Email","contact_form_message_label_text":"Tin nhắn","contact_form_send_label_text":"Gửi","contact_form_sending_label_text":"Đang gửi","contact_form_discard_label_text":"Hủy bỏ","contact_form_confirmation_text":"Cảm ơn bạn đã gửi tin nhắn.","contact_form_error_text":"Không thể gửi tin nhắn của bạn. Vui lòng thử lại.","contact_form_timeout_text":"Chưa nhận được xác nhận. Vui lòng thử lại.","contact_form_required_fields_text":"Vui lòng điền đầy đủ các trường bắt buộc.","branding_text":"Được cung cấp bởi","privacy_policy_link_text":"Chính sách quyền riêng tư","message_feedback_positive_text":"Thích","message_feedback_negative_text":"Không thích","ad_label_text":"Quảng cáo","ad_position_text":"Quảng cáo {current}/{total}","information_title_text":"Giới thiệu về cuộc trò chuyện này","open_information_text":"Hiển thị thông tin trò chuyện","close_information_text":"Ẩn thông tin trò chuyện","about_place_label":"Xem địa điểm","govisit_place_link_text":"Xem trên GoVisit","language_selector_text":"Đổi ngôn ngữ","contact_form_confirmation_email_failed_text":"Tin nhắn của bạn đã được gửi, nhưng chúng tôi không thể gửi email xác nhận.","agent_card_required_text":"Vui lòng cung cấp URL thẻ tác nhân hợp lệ.","agent_card_discovery_text":"Bạn có thể tìm URL trong AI Business Profile của {govisit_place_link} > Tổng quan > Tác nhân AI.","default_agent_greeting_text":"Xin chào! Tôi có thể giúp gì cho bạn?","default_admin_role_text":"Trợ lý hành chính","default_reservations_role_text":"Trợ lý đặt chỗ","agent_card_place_link_text":"địa điểm của bạn trên GoVisit"},"sv":{"chat_header_title_text":"Välkommen!","chat_header_subtitle_text":"Hur kan vi hjälpa dig?","chat_input_message_placeholder_text":"Skriv ett meddelande…","email_input_placeholder_text":"Ange din e-postadress","new_messages_notification_text":"Visa nya meddelanden","agent_available_text":"Vi är online just nu!","agent_unavailable_text":"Vi är inte tillgängliga just nu.","open_chat_text":"Öppna chatten","close_chat_text":"Stäng chatten","send_message_button_text":"Skicka meddelande","message_sending_text":"Skickar…","message_failed_text":"Inte levererat","message_retry_text":"Försök igen","message_sent_text":"Skickat {timestamp}","contact_copy_hint_text":"Klicka för att kopiera","contact_copied_text":"Kopierat!","contact_copy_failed_text":"Kunde inte kopiera","contact_form_title_text":"Kontakta oss","contact_form_first_name_label_text":"Förnamn","contact_form_last_name_label_text":"Efternamn","contact_form_email_label_text":"E-post","contact_form_message_label_text":"Meddelande","contact_form_send_label_text":"Skicka","contact_form_sending_label_text":"Skickar","contact_form_discard_label_text":"Kassera","contact_form_confirmation_text":"Tack för ditt meddelande.","contact_form_error_text":"Ditt meddelande kunde inte skickas. Försök igen.","contact_form_timeout_text":"Ingen bekräftelse mottogs. Försök igen.","contact_form_required_fields_text":"Fyll i de obligatoriska fälten.","branding_text":"Drivs av","privacy_policy_link_text":"Integritetspolicy","message_feedback_positive_text":"Tummen upp","message_feedback_negative_text":"Tummen ner","ad_label_text":"Annons","ad_position_text":"Annons {current} av {total}","information_title_text":"Om den här chatten","open_information_text":"Visa chattinformation","close_information_text":"Dölj chattinformation","about_place_label":"Visa plats","govisit_place_link_text":"Visa på GoVisit","language_selector_text":"Byt språk","contact_form_confirmation_email_failed_text":"Ditt meddelande skickades, men vi kunde inte skicka en bekräftelse via e-post.","agent_card_required_text":"Ange en giltig URL till agentkortet.","agent_card_discovery_text":"Du hittar den under AI Business Profile för {govisit_place_link} > Översikt > AI-agenter.","default_agent_greeting_text":"Hej! Hur kan jag hjälpa dig?","default_admin_role_text":"Administrativ assistent","default_reservations_role_text":"Bokningsassistent","agent_card_place_link_text":"din plats på GoVisit"},"fi":{"chat_header_title_text":"Tervetuloa!","chat_header_subtitle_text":"Kuinka voimme auttaa?","chat_input_message_placeholder_text":"Kirjoita viesti…","email_input_placeholder_text":"Anna sähköpostiosoitteesi","new_messages_notification_text":"Näytä uudet viestit","agent_available_text":"Olemme nyt verkossa!","agent_unavailable_text":"Emme ole tällä hetkellä tavoitettavissa.","open_chat_text":"Avaa keskustelu","close_chat_text":"Sulje keskustelu","send_message_button_text":"Lähetä viesti","message_sending_text":"Lähetetään…","message_failed_text":"Ei toimitettu","message_retry_text":"Yritä uudelleen","message_sent_text":"Lähetetty {timestamp}","contact_copy_hint_text":"Kopioi napsauttamalla","contact_copied_text":"Kopioitu!","contact_copy_failed_text":"Kopiointi epäonnistui","contact_form_title_text":"Ota yhteyttä","contact_form_first_name_label_text":"Etunimi","contact_form_last_name_label_text":"Sukunimi","contact_form_email_label_text":"Sähköposti","contact_form_message_label_text":"Viesti","contact_form_send_label_text":"Lähetä","contact_form_sending_label_text":"Lähetetään","contact_form_discard_label_text":"Hylkää","contact_form_confirmation_text":"Kiitos viestistäsi.","contact_form_error_text":"Viestiäsi ei voitu lähettää. Yritä uudelleen.","contact_form_timeout_text":"Vahvistusta ei saatu. Yritä uudelleen.","contact_form_required_fields_text":"Täytä pakolliset kentät.","branding_text":"Palvelun tarjoaa","privacy_policy_link_text":"Tietosuojakäytäntö","message_feedback_positive_text":"Peukku ylös","message_feedback_negative_text":"Peukku alas","ad_label_text":"Mainos","ad_position_text":"Mainos {current}/{total}","information_title_text":"Tietoa tästä keskustelusta","open_information_text":"Näytä keskustelun tiedot","close_information_text":"Piilota keskustelun tiedot","about_place_label":"Näytä paikka","govisit_place_link_text":"Katso GoVisitissä","language_selector_text":"Vaihda kieltä","contact_form_confirmation_email_failed_text":"Viestisi lähetettiin, mutta emme voineet lähettää vahvistusta sähköpostitse.","agent_card_required_text":"Anna kelvollinen agenttikortin URL-osoite.","agent_card_discovery_text":"Löydät sen kohdasta {govisit_place_link} > AI Business Profile > Yleiskatsaus > AI-agentit.","default_agent_greeting_text":"Hei! Kuinka voin auttaa?","default_admin_role_text":"Hallinnollinen avustaja","default_reservations_role_text":"Varausavustaja","agent_card_place_link_text":"oma GoVisit-kohteesi"},"cy":{"chat_header_title_text":"Croeso!","chat_header_subtitle_text":"Sut gallwn ni eich helpu?","chat_input_message_placeholder_text":"Teipiwch neges…","email_input_placeholder_text":"Rhowch eich cyfeiriad e-bost","new_messages_notification_text":"Gweld negeseuon newydd","agent_available_text":"Rydym ar-lein ar hyn o bryd!","agent_unavailable_text":"Nid ydym ar gael ar hyn o bryd.","open_chat_text":"Agor y sgwrs","close_chat_text":"Cau'r sgwrs","send_message_button_text":"Anfon neges","message_sending_text":"Wrthi'n anfon…","message_failed_text":"Heb ei danfon","message_retry_text":"Rhowch gynnig arall arni","message_sent_text":"Anfonwyd {timestamp}","contact_copy_hint_text":"Cliciwch i gopïo","contact_copied_text":"Wedi copïo!","contact_copy_failed_text":"Methwyd copïo","contact_form_title_text":"Cysylltwch â ni","contact_form_first_name_label_text":"Enw cyntaf","contact_form_last_name_label_text":"Cyfenw","contact_form_email_label_text":"E-bost","contact_form_message_label_text":"Neges","contact_form_send_label_text":"Anfon","contact_form_sending_label_text":"Wrthi'n anfon","contact_form_discard_label_text":"Gwaredu","contact_form_confirmation_text":"Diolch am eich neges.","contact_form_error_text":"Ni ellid anfon eich neges. Rhowch gynnig arall arni.","contact_form_timeout_text":"Ni dderbyniwyd cadarnhad. Rhowch gynnig arall arni.","contact_form_required_fields_text":"Llenwch y meysydd gofynnol.","branding_text":"Wedi'i bweru gan","privacy_policy_link_text":"Polisi preifatrwydd","message_feedback_positive_text":"Bawd i fyny","message_feedback_negative_text":"Bawd i lawr","ad_label_text":"Hysbyseb","ad_position_text":"Hysbyseb {current} o {total}","information_title_text":"Am y sgwrs hon","open_information_text":"Dangos gwybodaeth am y sgwrs","close_information_text":"Cuddio gwybodaeth am y sgwrs","about_place_label":"Gweld y lle","govisit_place_link_text":"Gweld ar GoVisit","language_selector_text":"Newid iaith","contact_form_confirmation_email_failed_text":"Anfonwyd eich neges, ond ni allem anfon e-bost cadarnhau atoch.","agent_card_required_text":"Rhowch URL cerdyn asiant dilys.","agent_card_discovery_text":"Gallwch ddod o hyd iddo yn AI Business Profile ar gyfer {govisit_place_link} > Trosolwg > Asiantau AI.","default_agent_greeting_text":"Helo! Sut gallaf eich helpu?","default_admin_role_text":"Cynorthwyydd gweinyddol","default_reservations_role_text":"Cynorthwyydd archebion","agent_card_place_link_text":"eich lle ar GoVisit"},"is":{"chat_header_title_text":"Velkomin!","chat_header_subtitle_text":"Hvernig getum við aðstoðað þig?","chat_input_message_placeholder_text":"Skrifaðu skilaboð…","email_input_placeholder_text":"Sláðu inn netfangið þitt","new_messages_notification_text":"Skoða ný skilaboð","agent_available_text":"Við erum á netinu núna!","agent_unavailable_text":"Við erum ekki tiltæk í augnablikinu.","open_chat_text":"Opna spjall","close_chat_text":"Loka spjalli","send_message_button_text":"Senda skilaboð","message_sending_text":"Sendi…","message_failed_text":"Ekki afhent","message_retry_text":"Reyna aftur","message_sent_text":"Sent {timestamp}","contact_copy_hint_text":"Smelltu til að afrita","contact_copied_text":"Afritað!","contact_copy_failed_text":"Ekki tókst að afrita","contact_form_title_text":"Hafðu samband","contact_form_first_name_label_text":"Fornafn","contact_form_last_name_label_text":"Eftirnafn","contact_form_email_label_text":"Netfang","contact_form_message_label_text":"Skilaboð","contact_form_send_label_text":"Senda","contact_form_sending_label_text":"Sendi","contact_form_discard_label_text":"Henda","contact_form_confirmation_text":"Takk fyrir skilaboðin.","contact_form_error_text":"Ekki tókst að senda skilaboðin þín. Reyndu aftur.","contact_form_timeout_text":"Engin staðfesting barst. Reyndu aftur.","contact_form_required_fields_text":"Fylltu út nauðsynlega reiti.","branding_text":"Knúið af","privacy_policy_link_text":"Persónuverndarstefna","message_feedback_positive_text":"Þumall upp","message_feedback_negative_text":"Þumall niður","ad_label_text":"Auglýsing","ad_position_text":"Auglýsing {current} af {total}","information_title_text":"Um þetta spjall","open_information_text":"Sýna upplýsingar um spjallið","close_information_text":"Fela upplýsingar um spjallið","about_place_label":"Skoða stað","govisit_place_link_text":"Skoða á GoVisit","language_selector_text":"Breyta tungumáli","contact_form_confirmation_email_failed_text":"Skilaboðin þín voru send en ekki tókst að senda þér staðfestingu í tölvupósti.","agent_card_required_text":"Sláðu inn gilda vefslóð (URL) umboðskortsins.","agent_card_discovery_text":"Þú finnur hana í AI Business Profile fyrir {govisit_place_link} > Yfirlit > AI-umboðsmenn.","default_agent_greeting_text":"Halló! Hvernig get ég aðstoðað þig?","default_admin_role_text":"Stjórnunaraðstoðarmaður","default_reservations_role_text":"Bókunaraðstoðarmaður","agent_card_place_link_text":"staðinn þinn á GoVisit"},"lb":{"chat_header_title_text":"Wëllkomm!","chat_header_subtitle_text":"Wéi kënne mir Iech hëllefen?","chat_input_message_placeholder_text":"Schreift e Message…","email_input_placeholder_text":"Gitt Är E-Mail-Adress an","new_messages_notification_text":"Nei Messagë weisen","agent_available_text":"Mir sinn elo online!","agent_unavailable_text":"Mir sinn am Moment net disponibel.","open_chat_text":"Chat opmaachen","close_chat_text":"Chat zoumaachen","send_message_button_text":"Message schécken","message_sending_text":"Gëtt geschéckt…","message_failed_text":"Net zougestallt","message_retry_text":"Nach eng Kéier probéieren","message_sent_text":"Geschéckt {timestamp}","contact_copy_hint_text":"Klicke fir ze kopéieren","contact_copied_text":"Kopéiert!","contact_copy_failed_text":"Kopéieren ass feelgeschloen","contact_form_title_text":"Kontaktéiert eis","contact_form_first_name_label_text":"Virnumm","contact_form_last_name_label_text":"Familljennumm","contact_form_email_label_text":"E-Mail","contact_form_message_label_text":"Message","contact_form_send_label_text":"Schécken","contact_form_sending_label_text":"Gëtt geschéckt","contact_form_discard_label_text":"Verwerfen","contact_form_confirmation_text":"Merci fir Äre Message.","contact_form_error_text":"Äre Message konnt net geschéckt ginn. Probéiert et nach eng Kéier.","contact_form_timeout_text":"Et ass keng Bestätegung ukomm. Probéiert et nach eng Kéier.","contact_form_required_fields_text":"Fëllt wgl. déi obligatoresch Felder aus.","branding_text":"Ugedriwwe vun","privacy_policy_link_text":"Dateschutzpolitik","message_feedback_positive_text":"Daum erop","message_feedback_negative_text":"Daum erof","ad_label_text":"Annonce","ad_position_text":"Annonce {current} vun {total}","information_title_text":"Iwwer dësen Chat","open_information_text":"Chat-Informatioune weisen","close_information_text":"Chat-Informatioune verstoppen","about_place_label":"Plaz ukucken","govisit_place_link_text":"Op GoVisit kucken","language_selector_text":"Sprooch wiesselen","contact_form_confirmation_email_failed_text":"Äre Message gouf geschéckt, mee mir konnten Iech keng Bestätegung per E-Mail schécken.","agent_card_required_text":"Gitt eng valabel URL vun der Agentekaart an.","agent_card_discovery_text":"Dir fannt se am AI Business Profile vun {govisit_place_link} > Iwwersiicht > KI-Agenten.","default_agent_greeting_text":"Moien! Wéi kann ech Iech hëllefen?","default_admin_role_text":"Administrativen Assistent","default_reservations_role_text":"Reservatiounsassistent","agent_card_place_link_text":"Ärer Plaz op GoVisit"},"ca":{"chat_header_title_text":"Et donem la benvinguda!","chat_header_subtitle_text":"Com et podem ajudar?","chat_input_message_placeholder_text":"Escriu un missatge…","email_input_placeholder_text":"Introdueix el teu correu electrònic","new_messages_notification_text":"Mostra els missatges nous","agent_available_text":"Ara mateix estem en línia!","agent_unavailable_text":"Ara mateix no estem disponibles.","open_chat_text":"Obre el xat","close_chat_text":"Tanca el xat","send_message_button_text":"Envia el missatge","message_sending_text":"S'està enviant…","message_failed_text":"No s'ha lliurat","message_retry_text":"Torna-ho a provar","message_sent_text":"Enviat {timestamp}","contact_copy_hint_text":"Fes clic per copiar","contact_copied_text":"Copiat!","contact_copy_failed_text":"No s'ha pogut copiar","contact_form_title_text":"Contacta amb nosaltres","contact_form_first_name_label_text":"Nom","contact_form_last_name_label_text":"Cognoms","contact_form_email_label_text":"Correu electrònic","contact_form_message_label_text":"Missatge","contact_form_send_label_text":"Envia","contact_form_sending_label_text":"S'està enviant","contact_form_discard_label_text":"Descarta","contact_form_confirmation_text":"Gràcies pel teu missatge.","contact_form_error_text":"No s'ha pogut enviar el teu missatge. Torna-ho a provar.","contact_form_timeout_text":"No s'ha rebut cap confirmació. Torna-ho a provar.","contact_form_required_fields_text":"Emplena els camps obligatoris.","branding_text":"Amb el suport de","privacy_policy_link_text":"Política de privadesa","message_feedback_positive_text":"M'agrada","message_feedback_negative_text":"No m'agrada","ad_label_text":"Anunci","ad_position_text":"Anunci {current} de {total}","information_title_text":"Quant a aquest xat","open_information_text":"Mostra la informació del xat","close_information_text":"Amaga la informació del xat","about_place_label":"Mostra el lloc","govisit_place_link_text":"Mostra a GoVisit","language_selector_text":"Canvia d'idioma","contact_form_confirmation_email_failed_text":"El teu missatge s'ha enviat, però no hem pogut enviar-te un correu de confirmació.","agent_card_required_text":"Introdueix un URL vàlid de la targeta de l'agent.","agent_card_discovery_text":"El trobaràs a l'AI Business Profile de {govisit_place_link} > Visió general > Agents d'IA.","default_agent_greeting_text":"Hola! Com et puc ajudar?","default_admin_role_text":"Assistent d'administració","default_reservations_role_text":"Assistent de reserves","agent_card_place_link_text":"la teva empresa a GoVisit"},"eu":{"chat_header_title_text":"Ongi etorri!","chat_header_subtitle_text":"Nola lagun zaitzakegu?","chat_input_message_placeholder_text":"Idatzi mezua…","email_input_placeholder_text":"Sartu zure helbide elektronikoa","new_messages_notification_text":"Ikusi mezu berriak","agent_available_text":"Une honetan konektatuta gaude!","agent_unavailable_text":"Une honetan ez gaude erabilgarri.","open_chat_text":"Ireki txata","close_chat_text":"Itxi txata","send_message_button_text":"Bidali mezua","message_sending_text":"Bidaltzen…","message_failed_text":"Ez da entregatu","message_retry_text":"Saiatu berriro","message_sent_text":"Bidalita {timestamp}","contact_copy_hint_text":"Egin klik kopiatzeko","contact_copied_text":"Kopiatu da!","contact_copy_failed_text":"Ezin izan da kopiatu","contact_form_title_text":"Jarri gurekin harremanetan","contact_form_first_name_label_text":"Izena","contact_form_last_name_label_text":"Abizena","contact_form_email_label_text":"Helbide elektronikoa","contact_form_message_label_text":"Mezua","contact_form_send_label_text":"Bidali","contact_form_sending_label_text":"Bidaltzen","contact_form_discard_label_text":"Baztertu","contact_form_confirmation_text":"Eskerrik asko zure mezuagatik.","contact_form_error_text":"Ezin izan da zure mezua bidali. Saiatu berriro.","contact_form_timeout_text":"Ez da baieztapenik jaso. Saiatu berriro.","contact_form_required_fields_text":"Bete derrigorrezko eremuak.","branding_text":"Hornitzailea","privacy_policy_link_text":"Pribatutasun-politika","message_feedback_positive_text":"Atsegin dut","message_feedback_negative_text":"Ez dut atsegin","ad_label_text":"Iragarkia","ad_position_text":"{total} iragarkietatik {current}.a","information_title_text":"Txat honi buruz","open_information_text":"Erakutsi txataren informazioa","close_information_text":"Ezkutatu txataren informazioa","about_place_label":"Ikusi tokia","govisit_place_link_text":"Ikusi GoVisit-en","language_selector_text":"Aldatu hizkuntza","contact_form_confirmation_email_failed_text":"Zure mezua bidali da, baina ezin izan dizugu baieztapen-mezurik bidali posta elektronikoz.","agent_card_required_text":"Sartu agentearen txartelaren baliozko URLa.","agent_card_discovery_text":"{govisit_place_link}: AI Business Profile > Ikuspegi orokorra > AA agenteak atalean aurki dezakezu.","default_agent_greeting_text":"Kaixo! Nola lagun zaitzaket?","default_admin_role_text":"Administrazio-laguntzailea","default_reservations_role_text":"Erreserba-laguntzailea","agent_card_place_link_text":"Zure GoVisit lekua"},"gl":{"chat_header_title_text":"Dámosche a benvida!","chat_header_subtitle_text":"Como podemos axudarche?","chat_input_message_placeholder_text":"Escribe unha mensaxe…","email_input_placeholder_text":"Introduce o teu correo electrónico","new_messages_notification_text":"Ver mensaxes novas","agent_available_text":"Estamos en liña agora mesmo!","agent_unavailable_text":"Non estamos dispoñibles neste momento.","open_chat_text":"Abrir a conversa","close_chat_text":"Pechar a conversa","send_message_button_text":"Enviar mensaxe","message_sending_text":"Enviando…","message_failed_text":"Non entregada","message_retry_text":"Tentar de novo","message_sent_text":"Enviada {timestamp}","contact_copy_hint_text":"Preme para copiar","contact_copied_text":"Copiado!","contact_copy_failed_text":"Non se puido copiar","contact_form_title_text":"Contacta connosco","contact_form_first_name_label_text":"Nome","contact_form_last_name_label_text":"Apelidos","contact_form_email_label_text":"Correo electrónico","contact_form_message_label_text":"Mensaxe","contact_form_send_label_text":"Enviar","contact_form_sending_label_text":"Enviando","contact_form_discard_label_text":"Descartar","contact_form_confirmation_text":"Grazas pola túa mensaxe.","contact_form_error_text":"Non se puido enviar a túa mensaxe. Téntao de novo.","contact_form_timeout_text":"Non se recibiu ningunha confirmación. Téntao de novo.","contact_form_required_fields_text":"Completa os campos obrigatorios.","branding_text":"Co apoio de","privacy_policy_link_text":"Política de privacidade","message_feedback_positive_text":"Gústame","message_feedback_negative_text":"Non me gusta","ad_label_text":"Anuncio","ad_position_text":"Anuncio {current} de {total}","information_title_text":"Sobre esta conversa","open_information_text":"Amosar información da conversa","close_information_text":"Agochar información da conversa","about_place_label":"Ver lugar","govisit_place_link_text":"Ver en GoVisit","language_selector_text":"Cambiar idioma","contact_form_confirmation_email_failed_text":"A túa mensaxe enviouse, pero non puidemos enviarche un correo de confirmación.","agent_card_required_text":"Introduce un URL válido da tarxeta do axente.","agent_card_discovery_text":"Atoparalo no AI Business Profile de {govisit_place_link} > Visión xeral > Axentes de IA.","default_agent_greeting_text":"Ola! Como podo axudarche?","default_admin_role_text":"Asistente administrativo","default_reservations_role_text":"Asistente de reservas","agent_card_place_link_text":"o teu negocio en GoVisit"},"ga":{"chat_header_title_text":"Fáilte!","chat_header_subtitle_text":"Conas is féidir linn cabhrú leat?","chat_input_message_placeholder_text":"Clóscríobh teachtaireacht…","email_input_placeholder_text":"Cuir isteach do sheoladh ríomhphoist","new_messages_notification_text":"Féach ar theachtaireachtaí nua","agent_available_text":"Táimid ar líne faoi láthair!","agent_unavailable_text":"Níl muid ar fáil faoi láthair.","open_chat_text":"Oscail an comhrá","close_chat_text":"Dún an comhrá","send_message_button_text":"Seol teachtaireacht","message_sending_text":"Á seoladh…","message_failed_text":"Níor seachadadh","message_retry_text":"Bain triail eile as","message_sent_text":"Seolta {timestamp}","contact_copy_hint_text":"Cliceáil chun cóipeáil","contact_copied_text":"Cóipeáilte!","contact_copy_failed_text":"Theip ar an gcóipeáil","contact_form_title_text":"Déan teagmháil linn","contact_form_first_name_label_text":"Céadainm","contact_form_last_name_label_text":"Sloinne","contact_form_email_label_text":"Ríomhphost","contact_form_message_label_text":"Teachtaireacht","contact_form_send_label_text":"Seol","contact_form_sending_label_text":"Á seoladh","contact_form_discard_label_text":"Caith amach","contact_form_confirmation_text":"Go raibh maith agat as do theachtaireacht.","contact_form_error_text":"Níorbh fhéidir do theachtaireacht a sheoladh. Bain triail eile as.","contact_form_timeout_text":"Ní bhfuarthas aon deimhniú. Bain triail eile as.","contact_form_required_fields_text":"Líon isteach na réimsí riachtanacha.","branding_text":"Arna chumhachtú ag","privacy_policy_link_text":"Polasaí príobháideachais","message_feedback_positive_text":"Is maith liom é","message_feedback_negative_text":"Ní maith liom é","ad_label_text":"Fógra","ad_position_text":"Fógra {current} as {total}","information_title_text":"Maidir leis an gcomhrá seo","open_information_text":"Taispeáin eolas faoin gcomhrá","close_information_text":"Folaigh eolas faoin gcomhrá","about_place_label":"Féach ar an áit","govisit_place_link_text":"Féach ar GoVisit","language_selector_text":"Athraigh teanga","contact_form_confirmation_email_failed_text":"Seoladh do theachtaireacht, ach níorbh fhéidir linn ríomhphost deimhnithe a sheoladh chugat.","agent_card_required_text":"Cuir isteach URL bailí chárta an ghníomhaire.","agent_card_discovery_text":"Tá sé le fáil in AI Business Profile {govisit_place_link} > Forbhreathnú > Gníomhairí AI.","default_agent_greeting_text":"Dia duit! Conas is féidir liom cabhrú leat?","default_admin_role_text":"Cúntóir riaracháin","default_reservations_role_text":"Cúntóir áirithintí","agent_card_place_link_text":"d'áite ar GoVisit"},"fy":{"chat_header_title_text":"Wolkom!","chat_header_subtitle_text":"Hoe kinne wy jo helpe?","chat_input_message_placeholder_text":"Typ in berjocht…","email_input_placeholder_text":"Fier jo e-mailadres yn","new_messages_notification_text":"Nije berjochten besjen","agent_available_text":"Wy binne no online!","agent_unavailable_text":"Wy binne op dit stuit net beskikber.","open_chat_text":"Petear iepenje","close_chat_text":"Petear slute","send_message_button_text":"Berjocht ferstjoere","message_sending_text":"Wurdt ferstjoerd…","message_failed_text":"Net ôflevere","message_retry_text":"Besykje opnij","message_sent_text":"Ferstjoerd {timestamp}","contact_copy_hint_text":"Klik om te kopiearjen","contact_copied_text":"Kopiearre!","contact_copy_failed_text":"Kopiearjen is mislearre","contact_form_title_text":"Nim kontakt mei ús op","contact_form_first_name_label_text":"Foarnamme","contact_form_last_name_label_text":"Efternamme","contact_form_email_label_text":"E-mail","contact_form_message_label_text":"Berjocht","contact_form_send_label_text":"Ferstjoere","contact_form_sending_label_text":"Wurdt ferstjoerd","contact_form_discard_label_text":"Fuortsmite","contact_form_confirmation_text":"Tank foar jo berjocht.","contact_form_error_text":"Jo berjocht koe net ferstjoerd wurde. Besykje it opnij.","contact_form_timeout_text":"Der is gjin befêstiging ûntfongen. Besykje it opnij.","contact_form_required_fields_text":"Folje de ferplichte fjilden yn.","branding_text":"Mooglik makke troch","privacy_policy_link_text":"Privacybelied","message_feedback_positive_text":"Tomme omheech","message_feedback_negative_text":"Tomme omleech","ad_label_text":"Advertinsje","ad_position_text":"Advertinsje {current} fan {total}","information_title_text":"Oer dit petear","open_information_text":"Ynformaasje oer it petear sjen litte","close_information_text":"Ynformaasje oer it petear ferbergje","about_place_label":"Besjoch it plak","govisit_place_link_text":"Op GoVisit besjen","language_selector_text":"Taal feroarje","contact_form_confirmation_email_failed_text":"Jo berjocht is ferstjoerd, mar wy koene jo gjin befêstiging per e-mail stjoere.","agent_card_required_text":"Fier in jildige URL fan de agentkaart yn.","agent_card_discovery_text":"Jo fine dy yn it AI Business Profile fan {govisit_place_link} > Oersjoch > AI-aginten.","default_agent_greeting_text":"Hallo! Hoe kin ik jo helpe?","default_admin_role_text":"Bestjoerlik assistint","default_reservations_role_text":"Reservearringsassistint","agent_card_place_link_text":"jo plak op GoVisit"},"mi":{"chat_header_title_text":"Nau mai!","chat_header_subtitle_text":"Me pēhea mātou e āwhina ai i a koe?","chat_input_message_placeholder_text":"Patohia tō karere…","email_input_placeholder_text":"Tāurua tō wāhitau īmēra","new_messages_notification_text":"Tirohia ngā karere hou","agent_available_text":"Kei te ipurangi mātou ināianei!","agent_unavailable_text":"Kāore mātou e wātea ana i tēnei wā.","open_chat_text":"Whakatuwhera kōrerorero","close_chat_text":"Kati te kōrerorero","send_message_button_text":"Tuku karere","message_sending_text":"E tukuna ana…","message_failed_text":"Kāore i tukuna","message_retry_text":"Ngana anō","message_sent_text":"I tukuna {timestamp}","contact_copy_hint_text":"Pāwhiria hei tārua","contact_copied_text":"Kua tāruatia!","contact_copy_failed_text":"Kāore i taea te tārua","contact_form_title_text":"Whakapā mai","contact_form_first_name_label_text":"Ingoa tuatahi","contact_form_last_name_label_text":"Ingoa whānau","contact_form_email_label_text":"Īmēra","contact_form_message_label_text":"Karere","contact_form_send_label_text":"Tuku","contact_form_sending_label_text":"E tukuna ana","contact_form_discard_label_text":"Mukua","contact_form_confirmation_text":"Ngā mihi mō tō karere.","contact_form_error_text":"Kāore i taea te tuku i tō karere. Ngana anō.","contact_form_timeout_text":"Kāore i tae mai he whakaūnga. Ngana anō.","contact_form_required_fields_text":"Whakakīa ngā āpure e hiahiatia ana.","branding_text":"Nā","privacy_policy_link_text":"Kaupapa here tūmataiti","message_feedback_positive_text":"Koromatua ki runga","message_feedback_negative_text":"Koromatua ki raro","ad_label_text":"Pānuitanga","ad_position_text":"Pānuitanga {current} o {total}","information_title_text":"Mō tēnei kōrerorero","open_information_text":"Whakaatuhia ngā kōrero mō te kōrerorero","close_information_text":"Hunahia ngā kōrero mō te kōrerorero","about_place_label":"Tirohia te wāhi","govisit_place_link_text":"Tirohia i GoVisit","language_selector_text":"Huri reo","contact_form_confirmation_email_failed_text":"Kua tukuna tō karere, engari kāore i taea e mātou te tuku īmēra whakaū ki a koe.","agent_card_required_text":"Tāurua he URL tika mō te kāri māngai.","agent_card_discovery_text":"Kei te AI Business Profile o {govisit_place_link} > Tirohanga whānui > Ngā māngai AI te URL.","default_agent_greeting_text":"Kia ora! Me pēhea au e āwhina ai i a koe?","default_admin_role_text":"Kaiāwhina whakahaere","default_reservations_role_text":"Kaiāwhina tāpuitanga","agent_card_place_link_text":"tō wāhi i GoVisit"},"am":{"chat_header_title_text":"እንኳን ደህና መጡ!","chat_header_subtitle_text":"እንዴት ልንረዳዎት እንችላለን?","chat_input_message_placeholder_text":"መልዕክት ይጻፉ…","email_input_placeholder_text":"የኢሜል አድራሻዎን ያስገቡ","new_messages_notification_text":"አዳዲስ መልዕክቶችን ይመልከቱ","agent_available_text":"አሁን ኦንላይን ነን!","agent_unavailable_text":"በአሁኑ ጊዜ አንገኝም።","open_chat_text":"ውይይት ይክፈቱ","close_chat_text":"ውይይት ይዝጉ","send_message_button_text":"መልዕክት ይላኩ","message_sending_text":"በመላክ ላይ…","message_failed_text":"አልደረሰም","message_retry_text":"እንደገና ይሞክሩ","message_sent_text":"ተልኳል {timestamp}","contact_copy_hint_text":"ለመቅዳት ጠቅ ያድርጉ","contact_copied_text":"ተቀድቷል!","contact_copy_failed_text":"መቅዳት አልተቻለም","contact_form_title_text":"ያግኙን","contact_form_first_name_label_text":"ስም","contact_form_last_name_label_text":"የአባት ስም","contact_form_email_label_text":"ኢሜል","contact_form_message_label_text":"መልዕክት","contact_form_send_label_text":"ላክ","contact_form_sending_label_text":"በመላክ ላይ","contact_form_discard_label_text":"ሰርዝ","contact_form_confirmation_text":"ለመልዕክትዎ እናመሰግናለን።","contact_form_error_text":"መልዕክትዎን መላክ አልተቻለም። እንደገና ይሞክሩ።","contact_form_timeout_text":"ማረጋገጫ አልደረሰም። እንደገና ይሞክሩ።","contact_form_required_fields_text":"እባክዎ አስፈላጊ መስኮችን ይሙሉ።","branding_text":"አገልግሎቱን የሚሰጠው","privacy_policy_link_text":"የግላዊነት መመሪያ","message_feedback_positive_text":"ወድጄዋለሁ","message_feedback_negative_text":"አልወደድኩትም","ad_label_text":"ማስታወቂያ","ad_position_text":"ማስታወቂያ {current} ከ {total}","information_title_text":"ስለዚህ ውይይት","open_information_text":"የውይይት መረጃ ያሳዩ","close_information_text":"የውይይት መረጃ ይደብቁ","about_place_label":"ቦታውን ይመልከቱ","govisit_place_link_text":"በ GoVisit ይመልከቱ","language_selector_text":"ቋንቋ ይቀይሩ","contact_form_confirmation_email_failed_text":"መልዕክትዎ ተልኳል፣ ግን የማረጋገጫ ኢሜል ልንልክልዎ አልቻልንም።","agent_card_required_text":"እባክዎ ትክክለኛ የወኪል ካርድ URL ያስገቡ።","agent_card_discovery_text":"በ{govisit_place_link} AI Business Profile > አጠቃላይ እይታ > AI ወኪሎች ስር ያገኙታል።","default_agent_greeting_text":"ሰላም! እንዴት ልርዳዎት?","default_admin_role_text":"የአስተዳደር ረዳት","default_reservations_role_text":"የቦታ ማስያዣ ረዳት","agent_card_place_link_text":"GoVisit ላይ ያለው ቦታዎ"},"om":{"chat_header_title_text":"Baga nagaan dhuftan!","chat_header_subtitle_text":"Akkamitti isin gargaaruu dandeenya?","chat_input_message_placeholder_text":"Ergaa barreessaa…","email_input_placeholder_text":"Teessoo imeelii keessanii galchaa","new_messages_notification_text":"Ergaawwan haaraa ilaalaa","agent_available_text":"Amma toora interneetii irra jirra!","agent_unavailable_text":"Yeroo ammaa kanatti hin argamnu.","open_chat_text":"Marii banaa","close_chat_text":"Marii cufaa","send_message_button_text":"Ergaa ergaa","message_sending_text":"Ergamaa jira…","message_failed_text":"Hin geenye","message_retry_text":"Irra deebiin yaalaa","message_sent_text":"Ergame {timestamp}","contact_copy_hint_text":"Garagalchuuf cuqaasaa","contact_copied_text":"Garagalfame!","contact_copy_failed_text":"Garagalchuun hin danda'amne","contact_form_title_text":"Nu qunnamaa","contact_form_first_name_label_text":"Maqaa","contact_form_last_name_label_text":"Maqaa maatii","contact_form_email_label_text":"Imeelii","contact_form_message_label_text":"Ergaa","contact_form_send_label_text":"Ergaa","contact_form_sending_label_text":"Ergamaa jira","contact_form_discard_label_text":"Dhiisaa","contact_form_confirmation_text":"Ergaa keessaniif galatoomaa.","contact_form_error_text":"Ergaan keessan ergamuu hin dandeenye. Irra deebiin yaalaa.","contact_form_timeout_text":"Mirkaneessi hin argamne. Irra deebiin yaalaa.","contact_form_required_fields_text":"Maaloo dirreewwan barbaachisan guutaa.","branding_text":"Kan dhiyeessu","privacy_policy_link_text":"Imaammata iccitii","message_feedback_positive_text":"Nan jaalladha","message_feedback_negative_text":"Hin jaalladhu","ad_label_text":"Beeksisa","ad_position_text":"Beeksisa {total} keessaa {current}","information_title_text":"Waa'ee marii kanaa","open_information_text":"Odeeffannoo marii agarsiisaa","close_information_text":"Odeeffannoo marii dhoksaa","about_place_label":"Bakka ilaali","govisit_place_link_text":"GoVisit irratti ilaalaa","language_selector_text":"Afaan jijjiiraa","contact_form_confirmation_email_failed_text":"Ergaan keessan ergameera, garuu imeelii mirkaneessaa isiniif erguu hin dandeenye.","agent_card_required_text":"URL kaardii bakka bu'aa sirrii galchaa.","agent_card_discovery_text":"AI Business Profile kan {govisit_place_link} > Cuunfaa > Bakka bu'oota AI keessatti argachuu dandeessu.","default_agent_greeting_text":"Akkam! Akkamitti isin gargaaruu danda'a?","default_admin_role_text":"Gargaaraa bulchiinsaa","default_reservations_role_text":"Gargaaraa qabannaa bakka","agent_card_place_link_text":"bakka keessan GoVisit irratti"},"so":{"chat_header_title_text":"Soo dhowow!","chat_header_subtitle_text":"Sideen kuu caawin karnaa?","chat_input_message_placeholder_text":"Qor farriin…","email_input_placeholder_text":"Geli cinwaanka iimaylkaaga","new_messages_notification_text":"Eeg farriimaha cusub","agent_available_text":"Hadda khadka ayaan ku jirnaa!","agent_unavailable_text":"Hadda diyaar ma nihin.","open_chat_text":"Fur wada sheekaysiga","close_chat_text":"Xir wada sheekaysiga","send_message_button_text":"Dir farriin","message_sending_text":"Waa la dirayaa…","message_failed_text":"Lama gaarsiin","message_retry_text":"Mar kale isku day","message_sent_text":"La diray {timestamp}","contact_copy_hint_text":"Guji si aad u koobiyayso","contact_copied_text":"Waa la koobiyay!","contact_copy_failed_text":"Koobiyayntu way fashilantay","contact_form_title_text":"Nala soo xiriir","contact_form_first_name_label_text":"Magaca hore","contact_form_last_name_label_text":"Magaca dambe","contact_form_email_label_text":"Iimayl","contact_form_message_label_text":"Farriin","contact_form_send_label_text":"Dir","contact_form_sending_label_text":"Waa la dirayaa","contact_form_discard_label_text":"Iska tuur","contact_form_confirmation_text":"Waad ku mahadsan tahay farriintaada.","contact_form_error_text":"Farriintaada lama diri karin. Fadlan mar kale isku day.","contact_form_timeout_text":"Wax xaqiijin ah lama helin. Fadlan mar kale isku day.","contact_form_required_fields_text":"Fadlan buuxi meelaha loo baahan yahay.","branding_text":"Waxaa ku shaqeeya","privacy_policy_link_text":"Siyaasadda asturnaanta","message_feedback_positive_text":"Waan jeclahay","message_feedback_negative_text":"Ma jecli","ad_label_text":"Xayeysiis","ad_position_text":"Xayeysiis {current} ka mid ah {total}","information_title_text":"Ku saabsan wada sheekaysigan","open_information_text":"Muuji xogta wada sheekaysiga","close_information_text":"Qari xogta wada sheekaysiga","about_place_label":"Eeg goobta","govisit_place_link_text":"Ka eeg GoVisit","language_selector_text":"Beddel luqadda","contact_form_confirmation_email_failed_text":"Farriintaada waa la diray, laakiin ma awoodin inaan kuu dirno iimayl xaqiijin ah.","agent_card_required_text":"Geli URL sax ah oo kaarka wakiilka ah.","agent_card_discovery_text":"Waxaad ka heli kartaa AI Business Profile ee {govisit_place_link} > Dulmar > Wakiillada AI.","default_agent_greeting_text":"Salaan! Sideen kuu caawin karaa?","default_admin_role_text":"Kaaliyaha maamulka","default_reservations_role_text":"Kaaliyaha boos-qabsashada","agent_card_place_link_text":"goobtaada GoVisit"},"ti":{"chat_header_title_text":"እንቋዕ ብደሓን መጻእኩም!","chat_header_subtitle_text":"ከመይ ጌርና ክንሕግዘኩም ንኽእል?","chat_input_message_placeholder_text":"መልእኽቲ ጸሓፉ…","email_input_placeholder_text":"ኣድራሻ ኢመይልኩም ኣእትዉ","new_messages_notification_text":"ሓደስቲ መልእኽትታት ርኣዩ","agent_available_text":"ሕጂ ኣብ ኦንላይን ኣለና!","agent_unavailable_text":"ኣብዚ እዋን ኣይንርከብን።","open_chat_text":"ዕላል ክፈቱ","close_chat_text":"ዕላል ዕጸዉ","send_message_button_text":"መልእኽቲ ልኣኹ","message_sending_text":"ይለኣኽ ኣሎ…","message_failed_text":"ኣይበጽሐን","message_retry_text":"ደጊም ፈትኑ","message_sent_text":"ተላኢኹ {timestamp}","contact_copy_hint_text":"ንምቕዳሕ ጠውቑ","contact_copied_text":"ተቐዲሑ!","contact_copy_failed_text":"ምቕዳሕ ኣይተኻእለን","contact_form_title_text":"ርኸቡና","contact_form_first_name_label_text":"ስም","contact_form_last_name_label_text":"ስም ስድራ","contact_form_email_label_text":"ኢመይል","contact_form_message_label_text":"መልእኽቲ","contact_form_send_label_text":"ልኣኽ","contact_form_sending_label_text":"ይለኣኽ ኣሎ","contact_form_discard_label_text":"ደምስስ","contact_form_confirmation_text":"ስለ መልእኽትኹም ነመስግን።","contact_form_error_text":"መልእኽትኹም ክለኣኽ ኣይተኻእለን። ደጊም ፈትኑ።","contact_form_timeout_text":"መረጋገጺ ኣይተረኽበን። ደጊም ፈትኑ።","contact_form_required_fields_text":"በጃኹም ኣድለይቲ ቦታታት ምልኡ።","branding_text":"ዝቐረበ ብ","privacy_policy_link_text":"ፖሊሲ ብሕታውነት","message_feedback_positive_text":"ፈትየዮ","message_feedback_negative_text":"ኣይፈትየዮን","ad_label_text":"መወዓውዒ","ad_position_text":"መወዓውዒ {current} ካብ {total}","information_title_text":"ብዛዕባ እዚ ዕላል","open_information_text":"ሓበሬታ ዕላል ኣርእዩ","close_information_text":"ሓበሬታ ዕላል ሓብኡ","about_place_label":"ነቲ ቦታ ርኣዩ","govisit_place_link_text":"ኣብ GoVisit ርኣዩ","language_selector_text":"ቋንቋ ቀይሩ","contact_form_confirmation_email_failed_text":"መልእኽትኹም ተላኢኹ፣ ግን ናይ መረጋገጺ ኢመይል ክንልእኸልኩም ኣይከኣልናን።","agent_card_required_text":"ቅኑዕ URL ናይ ካርድ ወኪል ኣእትዉ።","agent_card_discovery_text":"ኣብ AI Business Profile ናይ {govisit_place_link} > ሓፈሻዊ እይታ > AI ወከልቲ ክትረኽብዎ ትኽእሉ።","default_agent_greeting_text":"ሰላም! ከመይ ጌረ ክሕግዘኩም እኽእል?","default_admin_role_text":"ናይ ምምሕዳር ሓጋዚ","default_reservations_role_text":"ናይ ቦታ ምሓዝ ሓጋዚ","agent_card_place_link_text":"ኣብ GoVisit ዘሎ ቦታኹም"},"mt":{"chat_header_title_text":"Merħba!","chat_header_subtitle_text":"Kif nistgħu ngħinuk?","chat_input_message_placeholder_text":"Ikteb messaġġ…","email_input_placeholder_text":"Daħħal l-indirizz tal-email tiegħek","new_messages_notification_text":"Ara messaġġi ġodda","agent_available_text":"Bħalissa qegħdin online!","agent_unavailable_text":"Bħalissa m’aħniex disponibbli.","open_chat_text":"Iftaħ iċ-chat","close_chat_text":"Agħlaq iċ-chat","send_message_button_text":"Ibgħat messaġġ","message_sending_text":"Qed jintbagħat…","message_failed_text":"Ma wasalx","message_retry_text":"Erġa’ pprova","message_sent_text":"Intbagħat {timestamp}","contact_copy_hint_text":"Ikklikkja biex tikkopja","contact_copied_text":"Ikkupjat!","contact_copy_failed_text":"Ma setax jiġi kkupjat","contact_form_title_text":"Ikkuntattjana","contact_form_first_name_label_text":"Isem","contact_form_last_name_label_text":"Kunjom","contact_form_email_label_text":"Email","contact_form_message_label_text":"Messaġġ","contact_form_send_label_text":"Ibgħat","contact_form_sending_label_text":"Qed jintbagħat","contact_form_discard_label_text":"Armi","contact_form_confirmation_text":"Grazzi tal-messaġġ tiegħek.","contact_form_error_text":"Il-messaġġ tiegħek ma setax jintbagħat. Jekk jogħġbok, erġa’ pprova.","contact_form_timeout_text":"Ma rċevejniex konferma. Jekk jogħġbok, erġa’ pprova.","contact_form_required_fields_text":"Jekk jogħġbok, imla l-oqsma obbligatorji.","branding_text":"Imħaddem minn","privacy_policy_link_text":"Politika tal-privatezza","message_feedback_positive_text":"Jogħġobni","message_feedback_negative_text":"Ma jogħġobnix","ad_label_text":"Reklam","ad_position_text":"Reklam {current} minn {total}","information_title_text":"Dwar dan iċ-chat","open_information_text":"Uri l-informazzjoni dwar iċ-chat","close_information_text":"Aħbi l-informazzjoni dwar iċ-chat","about_place_label":"Ara l-post","govisit_place_link_text":"Ara fuq GoVisit","language_selector_text":"Ibdel il-lingwa","contact_form_confirmation_email_failed_text":"Il-messaġġ tiegħek intbagħat, iżda ma stajniex nibagħtulek konferma bl-email.","agent_card_required_text":"Daħħal URL validu tal-karta tal-aġent.","agent_card_discovery_text":"Tista’ ssibu fl-AI Business Profile ta’ {govisit_place_link} > Ħarsa ġenerali > Aġenti tal-AI.","default_agent_greeting_text":"Bonġu! Kif nista’ ngħinek?","default_admin_role_text":"Assistent amministrattiv","default_reservations_role_text":"Assistent tal-prenotazzjonijiet","agent_card_place_link_text":"postek fuq GoVisit"}});
+    var launcherModes = (function createLauncherModes() {
+  const marker = 'a[data-floating-chat-trigger][href], a[href*="govisit.ai" i]';
+  const localizedPlace = /^\/[a-z]{2}\/places\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i;
+  const placeById = /^\/places\/(?:gers\/)?[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\/[a-z]{2})?\/?$/i;
+  const closeImage =
+    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E';
 
-      function getTrigger(event) {
+  function mode(value) {
+    return value === 'basic' || value === 'flexible' ? value : undefined;
+  }
+
+  function size(value) {
+    const match = /^(\d+(?:\.\d+)?)px$/.exec(String(value || ''));
+    return match ? `${Math.min(88, Math.max(32, Number(match[1])))}px` : '60px';
+  }
+
+  function basicColor(value) {
+    const color =
+      value && typeof value === 'object' ? value.light || value.dark : value;
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color || '')
+      ? color
+      : '#465ea4';
+  }
+
+  function isTrigger(link) {
+    if (!link || !link.hasAttribute('href') || link.hasAttribute('download'))
+      return false;
+    if (link.hasAttribute('data-floating-chat-trigger')) return true;
+    try {
+      const url = new URL(link.getAttribute('href'), link.baseURI);
+      return (
+        url.protocol === 'https:' &&
+        (url.hostname === 'govisit.ai' || url.hostname === 'www.govisit.ai') &&
+        !url.port && !url.username && !url.password &&
+        (localizedPlace.test(url.pathname) || placeById.test(url.pathname)) &&
+        url.searchParams.get('launch') === 'floating-chat'
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getTrigger(event) {
+    if (
+      event.defaultPrevented ||
+      (event.button !== undefined && event.button !== 0) ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return null;
+    const link =
+      event.target && event.target.closest && event.target.closest(marker);
+    return isTrigger(link) ? link : null;
+  }
+
+  function cardIdentity(card, cardUrl, webAddress, isLocalHost) {
+    if (!card || typeof card !== 'object') return {};
+    const extensions = Array.isArray(
+      card.capabilities && card.capabilities.extensions
+    )
+      ? card.capabilities.extensions
+      : [];
+    const metadata = extensions.find(
+      (extension) =>
+        extension &&
+        extension.uri ===
+          'https://www.inhotel.io/agents/extensions/inhotel-metadata'
+    );
+    const details =
+      metadata ||
+      extensions.find(
+        (extension) =>
+          extension?.params?.displayName ||
+          extension?.params?.fullName ||
+          extension?.params?.role
+      );
+    const identity = (details && details.params) || {};
+    let avatar;
+    if (typeof card.iconUrl === 'string' && card.iconUrl) {
+      try {
+        avatar = webAddress(new URL(card.iconUrl, cardUrl).href);
         if (
-          event.defaultPrevented ||
-          (event.button !== undefined && event.button !== 0) ||
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          event.shiftKey
+          avatar &&
+          !isLocalHost(new URL(cardUrl).hostname) &&
+          isLocalHost(new URL(avatar).hostname)
         )
-          return null;
-        const link =
-          event.target && event.target.closest && event.target.closest(marker);
-        return isTrigger(link) ? link : null;
-      }
+          avatar = undefined;
+      } catch (_) {}
+    }
+    const text = (value) =>
+      typeof value === 'string' ? value.trim().slice(0, 160) : undefined;
+    return {
+      avatar,
+      name: text(
+        identity.displayName || identity.fullName || (!details ? card.name : '')
+      ),
+      role: text(
+        identity.role || identity.position || identity.jobTitle
+      )?.replace(/\s+Assistant$/i, ''),
+    };
+  }
 
-      function cardIdentity(card, cardUrl, webAddress, isLocalHost) {
-        if (!card || typeof card !== 'object') return {};
-        const extensions = Array.isArray(
-          card.capabilities && card.capabilities.extensions
-        )
-          ? card.capabilities.extensions
-          : [];
-        const metadata = extensions.find(
-          (extension) =>
-            extension &&
-            extension.uri ===
-              'https://www.inhotel.io/agents/extensions/inhotel-metadata'
-        );
-        const details =
-          metadata ||
-          extensions.find(
-            (extension) =>
-              extension?.params?.displayName ||
-              extension?.params?.fullName ||
-              extension?.params?.role
-          );
-        const identity = (details && details.params) || {};
-        let avatar;
-        if (typeof card.iconUrl === 'string' && card.iconUrl) {
-          try {
-            avatar = webAddress(new URL(card.iconUrl, cardUrl).href);
-            if (
-              avatar &&
-              !isLocalHost(new URL(cardUrl).hostname) &&
-              isLocalHost(new URL(avatar).hostname)
-            )
-              avatar = undefined;
-          } catch (_) {}
+  function bindFlexible(doc, getState, onToggle) {
+    const originals = new Map();
+    const remember = (link) => {
+      const image = link.querySelector('[data-floating-chat-launcher-image]');
+      const label = link.querySelector('[data-floating-chat-launcher-label]');
+      const saved = {
+        expanded: link.getAttribute('aria-expanded'),
+        controls: link.getAttribute('aria-controls'),
+        ariaLabel: link.getAttribute('aria-label'),
+        image,
+        source: image && image.getAttribute('src'),
+        style: image && image.getAttribute('style'),
+        label,
+        labelText: label && label.textContent,
+        labelHidden: label && label.hidden,
+      };
+      originals.set(link, saved);
+      return saved;
+    };
+    const attribute = (element, name, value) => {
+      if (value === null) element.removeAttribute(name);
+      else element.setAttribute(name, value);
+    };
+    const restore = (link, saved) => {
+      attribute(link, 'aria-expanded', saved.expanded);
+      attribute(link, 'aria-controls', saved.controls);
+      attribute(link, 'aria-label', saved.ariaLabel);
+      if (saved.image) {
+        attribute(saved.image, 'src', saved.source);
+        attribute(saved.image, 'style', saved.style);
+      }
+      if (saved.label) {
+        saved.label.textContent = saved.labelText;
+        saved.label.hidden = saved.labelHidden;
+      }
+    };
+    const sync = () => {
+      const state = getState();
+      for (const [link, saved] of originals) {
+        if (!link.isConnected || !state.ready || !isTrigger(link)) {
+          restore(link, saved);
+          originals.delete(link);
         }
-        const text = (value) =>
-          typeof value === 'string' ? value.trim().slice(0, 160) : undefined;
-        return {
-          avatar,
-          name: text(
-            identity.displayName ||
-              identity.fullName ||
-              (!details ? card.name : '')
-          ),
-          role: text(
-            identity.role || identity.position || identity.jobTitle
-          )?.replace(/\s+Assistant$/i, ''),
-        };
       }
-
-      function bindFlexible(doc, getState, onToggle) {
-        const originals = new Map();
-        const remember = (link) => {
-          const image = link.querySelector(
-            '[data-floating-chat-launcher-image]'
-          );
-          const label = link.querySelector(
-            '[data-floating-chat-launcher-label]'
-          );
-          const saved = {
-            expanded: link.getAttribute('aria-expanded'),
-            controls: link.getAttribute('aria-controls'),
-            ariaLabel: link.getAttribute('aria-label'),
+      if (!state.ready) return;
+      for (const link of doc.querySelectorAll(marker)) {
+        if (!isTrigger(link)) continue;
+        const saved = originals.get(link) || remember(link);
+        const values = state.values || {};
+        link.setAttribute('aria-expanded', String(state.open));
+        link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
+        link.setAttribute(
+          'aria-label',
+          (state.open ? state.closeLabel : state.openLabel) ||
+            (state.open ? 'Close chat widget' : 'Open chat widget')
+        );
+        if (saved.image) {
+          const image = saved.image;
+          const closed =
+            values.chat_launcher_closed_icon === 'avatar' && state.avatar
+              ? state.avatar
+              : values.chat_launcher_closed_image_url || saved.source;
+          attribute(image, 'style', saved.style);
+          attribute(
             image,
-            source: image && image.getAttribute('src'),
-            style: image && image.getAttribute('style'),
-            label,
-            labelText: label && label.textContent,
-            labelHidden: label && label.hidden,
-          };
-          originals.set(link, saved);
-          return saved;
-        };
-        const attribute = (element, name, value) => {
-          if (value === null) element.removeAttribute(name);
-          else element.setAttribute(name, value);
-        };
-        const restore = (link, saved) => {
-          attribute(link, 'aria-expanded', saved.expanded);
-          attribute(link, 'aria-controls', saved.controls);
-          attribute(link, 'aria-label', saved.ariaLabel);
-          if (saved.image) {
-            attribute(saved.image, 'src', saved.source);
-            attribute(saved.image, 'style', saved.style);
+            'src',
+            state.open && values.chat_launcher_open_icon === 'close'
+              ? closeImage
+              : closed
+          );
+          if (values.chat_launcher_background_color)
+            image.style.backgroundColor = values.chat_launcher_background_color;
+          if (values.chat_launcher_background_gradient)
+            image.style.backgroundImage = values.chat_launcher_background_gradient;
+          if (values.chat_launcher_border_radius)
+            image.style.borderRadius = values.chat_launcher_border_radius;
+          if (values.chat_launcher_size)
+            image.style.width = image.style.height = size(values.chat_launcher_size);
+          if (values.chat_launcher_closed_icon === 'avatar' && state.avatar) {
+            image.style.padding = '0';
+            image.style.objectFit = 'cover';
+            image.style.filter = 'none';
           }
-          if (saved.label) {
-            saved.label.textContent = saved.labelText;
-            saved.label.hidden = saved.labelHidden;
+          if (state.open && values.chat_launcher_open_icon === 'mask')
+            image.style.filter = 'brightness(.65)';
+          if (state.open && values.chat_launcher_open_icon === 'close') {
+            const width = values.chat_launcher_size
+              ? Number.parseFloat(size(values.chat_launcher_size))
+              : image.getBoundingClientRect?.().width || image.width || 60;
+            image.style.padding = `${Math.round(width * 14 / 60)}px`;
+            image.style.boxSizing = 'border-box';
+            image.style.filter =
+              values.chat_launcher_background_color === 'transparent' &&
+              (!values.chat_launcher_background_gradient || values.chat_launcher_background_gradient === 'none') &&
+              state.colorMode === 'light'
+                ? 'brightness(.3)'
+                : 'none';
           }
-        };
-        const sync = () => {
-          const state = getState();
-          for (const [link, saved] of originals) {
-            if (!link.isConnected || !state.ready || !isTrigger(link)) {
-              restore(link, saved);
-              originals.delete(link);
-            }
-          }
-          if (!state.ready) return;
-          for (const link of doc.querySelectorAll(marker)) {
-            if (!isTrigger(link)) continue;
-            const saved = originals.get(link) || remember(link);
-            const values = state.values || {};
-            link.setAttribute('aria-expanded', String(state.open));
-            link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
-            link.setAttribute(
-              'aria-label',
-              (state.open ? state.closeLabel : state.openLabel) ||
-                (state.open ? 'Close chat widget' : 'Open chat widget')
-            );
-            if (saved.image) {
-              const image = saved.image;
-              const closed =
-                values.chat_launcher_closed_icon === 'avatar' && state.avatar
-                  ? state.avatar
-                  : values.chat_launcher_closed_image_url || saved.source;
-              attribute(image, 'style', saved.style);
-              attribute(
-                image,
-                'src',
-                state.open && values.chat_launcher_open_icon === 'close'
-                  ? closeImage
-                  : closed
-              );
-              if (values.chat_launcher_background_color)
-                image.style.backgroundColor =
-                  values.chat_launcher_background_color;
-              if (values.chat_launcher_background_gradient)
-                image.style.backgroundImage =
-                  values.chat_launcher_background_gradient;
-              if (values.chat_launcher_border_radius)
-                image.style.borderRadius = values.chat_launcher_border_radius;
-              if (values.chat_launcher_size)
-                image.style.width = image.style.height = size(
-                  values.chat_launcher_size
-                );
-              if (
-                values.chat_launcher_closed_icon === 'avatar' &&
-                state.avatar
-              ) {
-                image.style.padding = '0';
-                image.style.objectFit = 'cover';
-                image.style.filter = 'none';
-              }
-              if (state.open && values.chat_launcher_open_icon === 'mask')
-                image.style.filter = 'brightness(.65)';
-              if (state.open && values.chat_launcher_open_icon === 'close') {
-                const width = values.chat_launcher_size
-                  ? Number.parseFloat(size(values.chat_launcher_size))
-                  : image.getBoundingClientRect?.().width || image.width || 60;
-                image.style.padding = `${Math.round((width * 14) / 60)}px`;
-                image.style.boxSizing = 'border-box';
-                image.style.filter =
-                  values.chat_launcher_background_color === 'transparent' &&
-                  (!values.chat_launcher_background_gradient ||
-                    values.chat_launcher_background_gradient === 'none') &&
-                  state.colorMode === 'light'
-                    ? 'brightness(.3)'
-                    : 'none';
-              }
-            }
-            if (saved.label && values.chat_launcher_label_source) {
-              const text = {
-                name: state.name,
-                role: state.role,
-                custom: values.chat_launcher_label_text,
-                none: '',
-              }[values.chat_launcher_label_source];
-              saved.label.textContent = text || '';
-              saved.label.hidden = !text;
-            }
-          }
-        };
-        const click = (event) => {
-          const link = getTrigger(event);
-          if (!link || !getState().ready) return;
-          event.preventDefault();
-          onToggle(link);
-        };
-        doc.addEventListener('click', click);
-        const Observer = doc.defaultView && doc.defaultView.MutationObserver;
-        const observer =
-          Observer &&
-          new Observer((records) => {
-            if (
-              records.some((record) =>
-                record.type === 'attributes'
-                  ? originals.has(record.target) ||
-                    record.target.matches(marker)
-                  : [...record.addedNodes, ...record.removedNodes].some(
-                      (node) =>
-                        node.nodeType === 1 &&
-                        (node.matches(marker) || node.querySelector(marker))
-                    )
-              )
-            )
-              sync();
-          });
-        if (observer)
-          observer.observe(doc.documentElement, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['href', 'data-floating-chat-trigger', 'download'],
-          });
-        return {
-          sync,
-          dispose() {
-            doc.removeEventListener('click', click);
-            if (observer) observer.disconnect();
-            for (const [link, saved] of originals) restore(link, saved);
-            originals.clear();
-          },
-        };
+        }
+        if (saved.label && values.chat_launcher_label_source) {
+          const text = {
+            name: state.name,
+            role: state.role,
+            custom: values.chat_launcher_label_text,
+            none: '',
+          }[values.chat_launcher_label_source];
+          saved.label.textContent = text || '';
+          saved.label.hidden = !text;
+        }
       }
+    };
+    const click = (event) => {
+      const link = getTrigger(event);
+      if (!link || !getState().ready) return;
+      event.preventDefault();
+      onToggle(link);
+    };
+    doc.addEventListener('click', click);
+    const Observer = doc.defaultView && doc.defaultView.MutationObserver;
+    const observer =
+      Observer &&
+      new Observer((records) => {
+        if (
+          records.some((record) =>
+            record.type === 'attributes'
+              ? originals.has(record.target) || record.target.matches(marker)
+              : [...record.addedNodes, ...record.removedNodes].some(
+                  (node) =>
+                    node.nodeType === 1 &&
+                    (node.matches(marker) || node.querySelector(marker))
+                )
+          )
+        )
+          sync();
+      });
+    if (observer)
+      observer.observe(doc.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['href', 'data-floating-chat-trigger', 'download'],
+      });
+    return {
+      sync,
+      dispose() {
+        doc.removeEventListener('click', click);
+        if (observer) observer.disconnect();
+        for (const [link, saved] of originals) restore(link, saved);
+        originals.clear();
+      },
+    };
+  }
 
-      return {mode, size, basicColor, bindFlexible, getTrigger, cardIdentity};
-    })();
+  return {mode, size, basicColor, bindFlexible, getTrigger, cardIdentity};
+})();
     // shared-ui:end
 
     var ye = function () {},
-      ga =
-        (window.FloatingChatWindow && window.FloatingChatWindow.config) || {},
-      sharedSelection = sharedUI.select(
-        ga,
-        document.currentScript &&
-          document.currentScript.getAttribute('data-agent-card-url')
-      ),
-      launcherMode =
-        launcherModes.mode(
-          document.currentScript &&
-            document.currentScript.getAttribute('data-launcher-mode')
-        ) || launcherModes.mode(ga.launcher_mode),
+      ga = (window.FloatingChatWindow && window.FloatingChatWindow.config) || {},
+      sharedSelection = sharedUI.select(ga, document.currentScript && document.currentScript.getAttribute('data-agent-card-url')),
+      launcherMode = launcherModes.mode(document.currentScript && document.currentScript.getAttribute('data-launcher-mode')) || launcherModes.mode(ga.launcher_mode),
       _q = ACCOUNT_ID,
       // Only inHotel agent cards are accepted: the backend settings, the
       // contact form and the A2A endpoint are all keyed by the assistant
@@ -28189,8 +24700,7 @@ OD =
       agentCardUrl =
         (document.currentScript &&
           document.currentScript.getAttribute('data-agent-card-url')) ||
-        ga.agent_card_url ||
-        sharedSelection.agent_card_url,
+        ga.agent_card_url || sharedSelection.agent_card_url,
       cardMatch = /^https:\/\/([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.agents\.inhotel\.io\/\.well-known\/agent-card\.json$/i.exec(
         agentCardUrl || ''
       ),
@@ -28214,8 +24724,7 @@ OD =
       appearanceProfile =
         (document.currentScript &&
           document.currentScript.getAttribute('data-appearance-profile')) ||
-        sharedSelection.configuration.appearance_profile ||
-        ga.appearance_profile,
+        sharedSelection.configuration.appearance_profile || ga.appearance_profile,
       // A whole profile the page gives itself, drawn in place of the
       // assistant's: `config.appearance`, a list of elements.
       ownAppearance = ga.appearance,
@@ -28276,72 +24785,63 @@ OD =
       );
     var sr = document.createElement('div');
     var jE = za(qs);
-    var brandProfile =
-      (document.currentScript &&
-        (document.currentScript.getAttribute('data-brand-profile') ||
-          document.currentScript.getAttribute('data-branding-profile'))) ||
-      sharedSelection.configuration.brand_profile;
+    var brandProfile = (document.currentScript && (document.currentScript.getAttribute('data-brand-profile') || document.currentScript.getAttribute('data-branding-profile'))) || sharedSelection.configuration.brand_profile;
     function renderWidget(brandingSettings) {
-      sharedSelection.configuration = sharedUI.overlay(
-        brandingSettings,
-        sharedSelection.configuration
+      sharedSelection.configuration = sharedUI.overlay(brandingSettings, sharedSelection.configuration);
+    (sr.id = 'InhotelChatWidget'),
+      document.body.appendChild(sr),
+      jE.d.render(
+        Q.d.createElement(Zq, {
+          token: _q,
+          inbox: DD,
+          appearanceProfile: appearanceProfile,
+          appearance: ownAppearance,
+          sharedConfig: sharedSelection.configuration,
+          sharedAgent: sharedSelection.agent,
+          launcherMode: launcherMode,
+          launcherCardUrl: DD ? agentCardUrl : anyCard,
+          agentCard: anyCard,
+          onContactFormSubmit: ga.onContactFormSubmit,
+          onMessageFeedback: ga.onMessageFeedback,
+          accountId: ar,
+          title: ED,
+          subtitle: FD,
+          newMessagePlaceholder: GD,
+          emailInputPlaceholder: HD,
+          newMessagesNotificationText: ID,
+          primaryColor: JD,
+          greeting: KD,
+          awayMessage: LD,
+          customer: MD,
+          baseUrl: ND,
+          iframeUrlOverride: OD,
+          customIconUrl: PD,
+          agentAvailableText: QD,
+          agentUnavailableText: RD,
+          showAgentAvailability: SD,
+          requireEmailUpfront: VD,
+          defaultIsOpen: WD,
+          isOpenByDefault: XD,
+          persistOpenState: YD,
+          iconVariant: br,
+          hideToggleButton: UD,
+          hideOutsideWorkingHours: ZD,
+          popUpInitialMessage: $D,
+          styles: cE,
+          position: bE,
+          debug: aE,
+          disableAnalyticsTracking: _D,
+          onChatLoaded: dE,
+          onChatOpened: eE,
+          onChatClosed: fE,
+          onMessageSent: gE,
+          onMessageReceived: hE,
+        }),
+        document.getElementById('InhotelChatWidget')
       );
-      (sr.id = 'InhotelChatWidget'),
-        document.body.appendChild(sr),
-        jE.d.render(
-          Q.d.createElement(Zq, {
-            token: _q,
-            inbox: DD,
-            appearanceProfile: appearanceProfile,
-            appearance: ownAppearance,
-            sharedConfig: sharedSelection.configuration,
-            sharedAgent: sharedSelection.agent,
-            launcherMode: launcherMode,
-            launcherCardUrl: DD ? agentCardUrl : anyCard,
-            agentCard: anyCard,
-            onContactFormSubmit: ga.onContactFormSubmit,
-            onMessageFeedback: ga.onMessageFeedback,
-            accountId: ar,
-            title: ED,
-            subtitle: FD,
-            newMessagePlaceholder: GD,
-            emailInputPlaceholder: HD,
-            newMessagesNotificationText: ID,
-            primaryColor: JD,
-            greeting: KD,
-            awayMessage: LD,
-            customer: MD,
-            baseUrl: ND,
-            iframeUrlOverride: OD,
-            customIconUrl: PD,
-            agentAvailableText: QD,
-            agentUnavailableText: RD,
-            showAgentAvailability: SD,
-            requireEmailUpfront: VD,
-            defaultIsOpen: WD,
-            isOpenByDefault: XD,
-            persistOpenState: YD,
-            iconVariant: br,
-            hideToggleButton: UD,
-            hideOutsideWorkingHours: ZD,
-            popUpInitialMessage: $D,
-            styles: cE,
-            position: bE,
-            debug: aE,
-            disableAnalyticsTracking: _D,
-            onChatLoaded: dE,
-            onChatOpened: eE,
-            onChatClosed: fE,
-            onMessageSent: gE,
-            onMessageReceived: hE,
-          }),
-          document.getElementById('InhotelChatWidget')
-        );
     }
     if (brandProfile && typeof window.fetch === 'function') {
-      sharedUI
-        .fetchBrandProfile(brandProfile, window.fetch.bind(window))
-        .then(renderWidget);
+      sharedUI.fetchBrandProfile(brandProfile, window.fetch.bind(window)).then(renderWidget);
     } else {
       renderWidget({});
     }

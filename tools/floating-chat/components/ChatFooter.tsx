@@ -84,11 +84,7 @@ const ChatFooter = ({
       </form>
 
       <form onSubmit={handleSendMessage}>
-        <Flex
-          data-component="ComposerInputRow"
-          sx={{alignItems: 'center'}}
-          py="10px"
-        >
+        <Flex data-component="ComposerInputRow" sx={{alignItems: 'center'}} py="10px">
           <Box mr={2} sx={{flex: 1}}>
             <ResizableTextArea
               sx={{
@@ -108,8 +104,7 @@ const ChatFooter = ({
                   ? {
                       borderStyle: 'solid',
                       borderWidth: inputBorderWidth,
-                      borderColor:
-                        values.chat_input_border_color || 'currentColor',
+                      borderColor: values.chat_input_border_color || 'currentColor',
                       '&:hover, &:focus, &:active': {
                         borderStyle: 'solid',
                         borderWidth: inputBorderWidth,
@@ -171,9 +166,7 @@ const ChatFooter = ({
                     }
                   : {}),
                 '&:disabled, &:disabled:hover, &:disabled:active': {
-                  bg:
-                    values?.chat_send_button_disabled_background_color ||
-                    'mutedButton',
+                  bg: values?.chat_send_button_disabled_background_color || 'mutedButton',
                   backgroundImage: 'none',
                   cursor: 'default',
                 },
