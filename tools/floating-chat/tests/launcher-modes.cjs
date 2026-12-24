@@ -137,6 +137,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     open: false,
     values: {
       chat_launcher_open_icon: 'close',
+      chat_launcher_size: '32px',
       chat_launcher_background_gradient: 'linear-gradient(145deg, #465ea4, #232f52)',
       chat_launcher_label_source: 'custom',
       chat_launcher_label_text: 'Ask us',
@@ -177,6 +178,7 @@ test('Flexible links retain normal navigation before readiness, and marked launc
     links.every((link) => link.getAttribute('aria-expanded') === 'true')
   );
   assert.match(image.getAttribute('src'), /^data:image\/svg\+xml,/);
+  assert.equal(image.style.padding, '7px');
   assert.equal(label.textContent, 'Ask us');
   assert.equal(click(links[1]), true);
   assert.ok(

@@ -131,7 +131,11 @@ same shared configuration codes. For example:
 Both GoVisit profiles use the organization and assistant role templates, plus
 localized input placeholder text for all supported languages. The templates
 use identity metadata from the connected agent; a custom brand may instead
-provide its own locale-keyed heading and subtitle. Supported standard
+provide its own locale-keyed heading and subtitle. When a localized brand
+title, subtitle or message placeholder has no value for the active locale
+and no `und` fallback, the title and subtitle use the identity templates and
+the placeholder uses the built-in translation, on initial load and after a
+guest switches languages. Supported standard
 assistant roles use the built-in translations. Custom roles can supply a
 localized `role_text` map in the agent card's identity metadata.
 

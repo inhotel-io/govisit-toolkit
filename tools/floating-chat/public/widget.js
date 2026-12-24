@@ -24618,7 +24618,10 @@ OD =
           if (state.open && values.chat_launcher_open_icon === 'mask')
             image.style.filter = 'brightness(.65)';
           if (state.open && values.chat_launcher_open_icon === 'close') {
-            image.style.padding = '14px';
+            const width = values.chat_launcher_size
+              ? Number.parseFloat(size(values.chat_launcher_size))
+              : image.getBoundingClientRect?.().width || image.width || 60;
+            image.style.padding = `${Math.round(width * 14 / 60)}px`;
             image.style.boxSizing = 'border-box';
             image.style.filter =
               values.chat_launcher_background_color === 'transparent' &&

@@ -4304,6 +4304,33 @@ test('the branded body and header are shared by conversation and contact form', 
   }
 });
 
+test('sparse brand text maps use the same defaults on initial load and language selection', () => {
+  const configuration = {
+    chat_header_title_text: {en: 'Our hotel'},
+    chat_header_subtitle_text: {en: 'Ask our team'},
+    chat_input_message_placeholder_text: {en: 'Write here'},
+  };
+  const identity = {organization: 'Sample Hotel', role: 'Recepce'};
+  const base = settingsAppearance({});
+  for (const languageSelected of [false, true]) {
+    const localized = applySharedAppearance(
+      base, configuration, 'cs', 'light', identity, [], languageSelected
+    );
+    assert.deepEqual(localized.header, {
+      title: 'Sample Hotel',
+      subtitle: 'Recepce',
+    });
+    assert.equal(localized.composer.placeholder, 'Napište zprávu…');
+  }
+  const english = applySharedAppearance(base, configuration, 'en', 'light', identity);
+  assert.equal(english.header.title, 'Our hotel');
+  const inherited = applySharedAppearance(
+    base, {...configuration, chat_header_title_text: {en: 'Our hotel', und: 'Shared title'}},
+    'cs', 'light', identity, [], true
+  );
+  assert.equal(inherited.header.title, 'Shared title');
+});
+
 test('brand profiles accept localized product text and exclude agent greetings', () => {
   const profile = {
     chat_header_title_text: '{organization_name}',

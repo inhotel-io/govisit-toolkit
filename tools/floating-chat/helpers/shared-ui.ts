@@ -86,19 +86,27 @@ export function applySharedAppearance(
     ...resolved
   } = uiConfig.resolve(configured, locale, mode, undefined, languageSelected);
   const values = resolved as UIValues;
-  // A configured language map with no translation for the guest's chosen
-  // language uses the corresponding localized UI default, when one exists.
-  // Scalar text remains a deliberately language-independent override.
-  if (languageSelected) {
-    for (const key of Object.keys(catalog.en)) {
-      const raw = configured[key];
-      if (
-        raw &&
-        typeof raw === 'object' &&
-        !uiConfig.localized(raw, locale, locale)
-      )
-        values[key] = template(key, locale);
-    }
+  // Brand texts use the same defaults on initial render and guest language
+  // changes. Other labels retain their existing localized fallback on a
+  // manual language change. Scalar text and the und locale stay independent
+  // of the selected language.
+  const brandTextDefaults: Record<string, string> = {
+    chat_header_title_text: '{organization_name}',
+    chat_header_subtitle_text: '{assistant_role}',
+    chat_input_message_placeholder_text: template(
+      'chat_input_message_placeholder_text',
+      locale
+    ),
+  };
+  for (const key of Object.keys(catalog.en)) {
+    if (!languageSelected && !brandTextDefaults[key]) continue;
+    const raw = configured[key];
+    if (
+      raw &&
+      typeof raw === 'object' &&
+      !uiConfig.localized(raw, locale, locale)
+    )
+      values[key] = brandTextDefaults[key] || template(key, locale);
   }
   if (
     !languageSelected &&
