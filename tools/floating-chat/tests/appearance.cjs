@@ -4255,6 +4255,23 @@ test('the open contact form divider adapts to its background brightness', () => 
   }
 });
 
+test('brand profiles control message input padding independently of contact fields', () => {
+  const profile = {chat_input_message_padding: '8px 16px'};
+  assert.equal(uiConfig.brandingSettings(profile).chat_input_message_padding, '8px 16px');
+  for (const mode of ['light', 'dark']) {
+    const base = withForm();
+    const appearance = applySharedAppearance(base, profile, 'en', mode);
+    const conversation = html(chat({appearance, hotelEmail: HOTEL_EMAIL}));
+    const input = declared(conversation, /<textarea[^>]*class="([^"]+)"/).values;
+    assert.equal(input.padding, '8px 16px');
+    const defaultInput = declared(html(chat({appearance: base})), /<textarea[^>]*class="([^"]+)"/).values;
+    assert.equal(defaultInput.padding, '8px');
+    const contactInput = declared(html(openForm(appearance)), /<textarea[^>]*class="([^"]+)"/).values;
+    const defaultContactInput = declared(html(openForm(base)), /<textarea[^>]*class="([^"]+)"/).values;
+    assert.equal(contactInput.padding, defaultContactInput.padding);
+  }
+});
+
 test('the branded body and header are shared by conversation and contact form', () => {
   const profile = {
     chat_body_background_gradient: {light: 'linear-gradient(120deg, #ffffff, #dfe3f1)', dark: 'linear-gradient(120deg, #111627, #34457a)'},

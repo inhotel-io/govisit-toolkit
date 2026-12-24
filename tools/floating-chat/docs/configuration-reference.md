@@ -92,6 +92,7 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 | `chat_input_border_color` | `color` | Input border color | No input border unless a border width is configured. Then currentColor. | — |
 | `chat_send_button_background_gradient` | `gradient` | Gradient overlay on the solid background color. | None. Use the solid background color. | — |
 | `chat_input_font_size` | `dimension` | Message input and contact form field text size. | Existing theme textarea size. | — |
+| `chat_input_message_padding` | `dimension` | Inner spacing of the conversation message input. | 8px. | — |
 | `chat_input_border_radius` | `dimension` | Message input and contact form field corner radius. | Existing textarea radius (theme/browser default). | — |
 | `chat_input_border_width` | `dimension` | Message input and contact form field border width. | No border. Specifying only chat_input_border_color enables a 1px border. | — |
 | `chat_composer_background_color` | `color` | Background of the message composer area. | Chat content background. | — |
