@@ -1802,6 +1802,7 @@ test('brand identity templates and assistant-owned greeting update with the sele
       extensions: [{
         uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
         params: {
+          displayName: 'Alex',
           role: 'Admin Assistant',
           organization: {name: 'Sample Hotel'},
           greeting_text: {en: 'Welcome to our hotel!', cs: 'Vítejte v našem hotelu!'},
@@ -1820,7 +1821,7 @@ test('brand identity templates and assistant-owned greeting update with the sele
           supported_locales: ['en', 'cs'],
           chat_header_title_text: '{organization_name}',
           chat_header_subtitle_text: '{assistant_role}',
-          chat_input_message_placeholder_text: {en: 'Ask a question', cs: 'Zeptejte se'},
+          chat_input_message_placeholder_text: {en: 'Ask {assistant_name}', cs: 'Zeptejte se asistenta {assistant_name}'},
         },
       });
       assert.deepEqual(handed(wrapper).appearance.header, {
@@ -1828,14 +1829,14 @@ test('brand identity templates and assistant-owned greeting update with the sele
         subtitle: 'Admin Assistant',
       });
       assert.equal(handed(wrapper).appearance.greeting.text, 'Welcome to our hotel!');
-      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Ask a question');
+      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Ask Alex');
       wrapper.selectLocale('cs');
       assert.deepEqual(handed(wrapper).appearance.header, {
         title: 'Sample Hotel',
         subtitle: 'Administrativní asistent',
       });
       assert.equal(handed(wrapper).appearance.greeting.text, 'Vítejte v našem hotelu!');
-      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Zeptejte se');
+      assert.equal(handed(wrapper).appearance.composer.placeholder, 'Zeptejte se asistenta Alex');
       wrapper.componentWillUnmount();
     }
   );
@@ -2111,6 +2112,36 @@ test('the documentation contact preview offers sample details and never submits 
       assert.equal(instance.state.isContactFormSubmitted, true);
       assert.match(html(instance), /Thank you for your message/);
       assert.equal(instance.events.length, 0);
+      assert.equal(calls.length, 0);
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
+test('identity templates stay visible until an agent card is selected', async () => {
+  await withFetch(
+    async () => { throw Error('Unexpected request'); },
+    async (calls) => {
+      const wrapper = widget({launcherMode: 'flexible', locale: 'en'});
+      wrapper.componentDidMount();
+      await settle();
+      wrapper.handleConfigUpdate({
+        sharedConfiguration: {
+          chat_header_title_text: '{organization_name}',
+          chat_header_subtitle_text: 'Ask {assistant_name}, {assistant_role}',
+          chat_input_message_placeholder_text: '{assistant_name}',
+        },
+      });
+      const props = handed(wrapper);
+      assert.deepEqual(props.appearance.header, {
+        title: '{organization_name}',
+        subtitle: 'Ask {assistant_name}, {assistant_role}',
+      });
+      assert.equal(props.appearance.composer.placeholder, '{assistant_name}');
+      const markup = html(chat(props, {isOpen: true}));
+      assert.match(markup, /\{organization_name\}/);
+      assert.match(markup, /Ask \{assistant_name\}, \{assistant_role\}/);
+      assert.match(markup, /Provide a valid agent card URL/);
       assert.equal(calls.length, 0);
       wrapper.componentWillUnmount();
     }

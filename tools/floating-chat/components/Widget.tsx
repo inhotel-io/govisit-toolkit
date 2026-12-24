@@ -691,19 +691,26 @@ class Wrapper extends React.Component<Props, State> {
       shared,
       language,
       mode,
-      {
-        name:
-          uiConfig.localized(selected?.name_text, language) ||
-          card?.name ||
-          config.title,
-        role: uiConfig.localized(selected?.role_text, language) || localizedRole,
-        organization:
-          uiConfig.localized(selected?.organization_name_text, language) ||
-          card?.organization,
-        ...(card?.personName && !selected?.name_text
-          ? {name: card.personName}
-          : {}),
-      },
+      address
+        ? {
+            name:
+              uiConfig.localized(selected?.name_text, language) ||
+              card?.name ||
+              config.title,
+            role:
+              uiConfig.localized(selected?.role_text, language) || localizedRole,
+            organization:
+              uiConfig.localized(selected?.organization_name_text, language) ||
+              card?.organization,
+            ...(card?.personName && !selected?.name_text
+              ? {name: card.personName}
+              : {}),
+          }
+        : {
+            name: '{assistant_name}',
+            role: '{assistant_role}',
+            organization: '{organization_name}',
+          },
       legacyTextKeys,
       !!this.state.languageOverride
     );
