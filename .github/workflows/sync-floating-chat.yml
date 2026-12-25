@@ -1,0 +1,101 @@
+name: Sync Floating Chat
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: floating-chat-sync
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'inhotel-io/govisit-toolkit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      revision: ${{ steps.source.outputs.revision }}
+      changed: ${{ steps.source.outputs.changed }}
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: inhotel-io/agent-extensions
+          ref: main
+          path: .agent-extensions
+          persist-credentials: false
+      - id: source
+        name: Check canonical source tree
+        run: |
+          set -euo pipefail
+          revision=$(git -C .agent-extensions rev-parse HEAD)
+          upstream_tree=$(git -C .agent-extensions rev-parse HEAD:tools/floating-chat)
+          local_tree=$(git rev-parse HEAD:tools/floating-chat)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if [[ "$upstream_tree" == "$local_tree" ]]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.changed == 'true'
+        with:
+          node-version-file: .agent-extensions/tools/floating-chat/.nvmrc
+          cache: npm
+          cache-dependency-path: .agent-extensions/tools/floating-chat/package-lock.json
+      - if: steps.source.outputs.changed == 'true'
+        name: Build and test the pinned upstream source
+        working-directory: .agent-extensions/tools/floating-chat
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
+          docker build --tag floating-chat:sync .
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      # The publication job copies the tested commit only; upstream application
+      # code runs in the read-only validate job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: inhotel-io/agent-extensions
+          ref: ${{ needs.validate.outputs.revision }}
+          path: .agent-extensions
+          persist-credentials: false
+      - name: Synchronize the tested files
+        run: scripts/sync-floating-chat.sh .agent-extensions
+      - name: Publish the synchronized tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Sync Floating Chat from Agent Extensions'
+            gh auth setup-git
+            git push origin HEAD:main
+          fi
+          # Pushes made with GITHUB_TOKEN do not start other workflows. An
+          # explicit workflow_dispatch does, using the established deploy identity.
+          gh workflow run floating-chat.yml --ref main --repo "$GITHUB_REPOSITORY"

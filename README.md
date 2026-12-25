@@ -103,7 +103,7 @@ explains each tool's inputs and interpretation limits.
 
 | Tool | Purpose | Source and setup |
 | --- | --- | --- |
-| Floating Chat | A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents | [tools/floating-chat](tools/floating-chat/README.md) |
+| Floating Chat | A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents | [GoVisit distribution](tools/floating-chat/README.md) · [Canonical source](https://github.com/inhotel-io/agent-extensions/tree/main/tools/floating-chat) |
 
 Each tool has its own dependencies, build, and deployment instructions. See
 [tools/README.md](tools/README.md) for the directory conventions. Agent skills and

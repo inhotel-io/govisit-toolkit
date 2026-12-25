@@ -8,6 +8,26 @@ license notices, tests, and deployment examples.
 | --- | --- |
 | [Floating Chat](floating-chat/README.md) | A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents |
 
+### Floating Chat source and distribution
+
+[Agent Extensions](https://github.com/inhotel-io/agent-extensions/tree/main/tools/floating-chat)
+is the canonical source. The complete GoVisit distribution remains at
+`tools/floating-chat/`, including the launcher and self-hostable application.
+Propose changes to the tool in Agent Extensions.
+
+The [source provenance](floating-chat.upstream.json) records the exact upstream
+commit and Git tree. The [Sync Floating Chat workflow](../.github/workflows/sync-floating-chat.yml)
+checks upstream `main` hourly and can also be run manually. When the tree
+changes, it builds and tests the pinned upstream revision, synchronizes the
+complete source directory, and dispatches the existing GoVisit Floating Chat
+deployment workflow. The mirror CI checks the precise upstream tree identity.
+
+For a manual update, check out the desired Agent Extensions commit and run
+`bash scripts/sync-floating-chat.sh /path/to/agent-extensions/worktree` from a
+GoVisit Toolkit checkout. Review and commit the staged changes.
+
+The public embed URL remains `https://floating-chat.govisit.ai/widget.js`.
+
 ## Adding a tool
 
 - Use a descriptive directory name in lowercase with hyphens and a human-readable
