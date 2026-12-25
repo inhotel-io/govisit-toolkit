@@ -16,7 +16,7 @@ The historic head-only injection fixture originates from inHotel Content commit 
 
 ## Shared appearance defaults
 
-Focus Chat v0.3.0 accepts the current shared settings listed below. The [legacy v0.2 migration reference](https://www.inhotel.io/en/docs/products/focus-chat/api/legacy-v0-2) is the public mapping of previous names and alternate spellings, including historical text and background color semantics.
+Focus Chat v0.3.x accepts the current shared settings listed below. The [legacy v0.2 migration reference](https://www.inhotel.io/en/docs/products/focus-chat/api/legacy-v0-2) is the public mapping of previous names and alternate spellings, including historical text and background color semantics.
 
 | Shared setting | Focus Chat default |
 | --- | --- |
@@ -65,3 +65,5 @@ A connected `focus-chat` has an open shadow root and a hidden `button.tip-btn`. 
 The new loader handles modified clicks without launching a popup, resolves scoped CSS variables at Flexible triggers, accepts the shared settings listed above, and provides error feedback inside the popup. The send control uses the shared native Send button with the shared paper-plane icon. The compact agent profile panel uses the shared parsed card model and safe link handling. An absent card image is represented by the local profile icon. The shared Markdown renderer accepts standard Markdown and tables while retaining native emoji and the Focus message-bubble layout. Raw HTML is rendered safely. Request and DOM listeners are cancelled when the host or active popup is removed.
 
 A browser cannot replace a custom element definition that has already been registered by an older loader. Load v0.3.0 first to use its new features on pages that retain old script tags during migration; existing tag definitions continue to work when the older loader registers first.
+
+In v0.3.0 the sidecar keeps its identity strip with or without organization metadata. It snaps to the main popup at the measured header bottom with 5% horizontal overlap, follows pointer movement and external placement changes, chooses a fitting side when possible, and occupies the message area without obscuring the header or composer in narrow viewports.

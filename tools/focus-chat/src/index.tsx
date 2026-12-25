@@ -78,6 +78,9 @@ function getStableRect(anchor: Element) {
 }
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(Math.max(min, max), value));
+const VIEWPORT_MARGIN = 12;
+const DEFAULT_PANEL_WIDTH = 240;
+const MAX_PANEL_HEIGHT = 360;
 
 class Overlay {
   readonly container = document.createElement("div");
@@ -183,8 +186,20 @@ class Overlay {
     this.position();
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(() => this.schedule());
-      observer.observe(popup);
-      if (this.anchor.isConnected) observer.observe(this.anchor);
+      observer.observe(popup, { box: "border-box" });
+      const header = popup.querySelector(".ih-header");
+      const input = popup.querySelector(".ih-input-area");
+      if (header) observer.observe(header, { box: "border-box" });
+      if (input) observer.observe(input, { box: "border-box" });
+      if (this.anchor.isConnected)
+        observer.observe(this.anchor, { box: "border-box" });
+      this.cleanup.push(() => observer.disconnect());
+    }
+    // Place-page integrations can align the popup with a trigger by writing its
+    // inline left/top. Follow those writes without resetting the popup anchor.
+    if (typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(() => this.alignAgentPanel());
+      observer.observe(popup, { attributes: true, attributeFilter: ["style"] });
       this.cleanup.push(() => observer.disconnect());
     }
   }
@@ -212,7 +227,7 @@ class Overlay {
       this.dragRect = popup._anchorRect;
     const rect = this.dragRect || getStableRect(this.anchor);
     popup._anchorRect = this.lastAnchor = rect;
-    const margin = 12;
+    const margin = VIEWPORT_MARGIN;
     const width = window.innerWidth;
     const height = window.visualViewport?.height || window.innerHeight;
     const cssVars = getComputedStyle(
@@ -225,11 +240,25 @@ class Overlay {
       width - margin * 2,
     );
     const panelWidth = Math.min(
-      parseInt(cssVars.getPropertyValue("--agent-panel-w")) || 240,
+      parseInt(cssVars.getPropertyValue("--agent-panel-w")) ||
+        DEFAULT_PANEL_WIDTH,
       width - margin * 2,
     );
     popup.style.width = Math.max(0, popupWidth) + "px";
     popup.style.maxHeight = Math.max(0, height - margin * 2) + "px";
+    // When the sidecar is open, provide room for its contents between the
+    // actual header and composer, subject to the available viewport height.
+    const panel = this.shadow.querySelector<HTMLElement>(".agent-panel");
+    const header = popup.querySelector<HTMLElement>(".ih-header");
+    const input = popup.querySelector<HTMLElement>(".ih-input-area");
+    popup.style.minHeight = panel
+      ? Math.min(
+          MAX_PANEL_HEIGHT +
+            (header?.offsetHeight || 0) +
+            (input?.offsetHeight || 0),
+          Math.max(0, height - margin * 2),
+        ) + "px"
+      : "";
     const popupHeight = popup.offsetHeight;
     const top = rect.top || 0;
     const bottom = rect.bottom ?? top + (rect.height || 0);
@@ -272,25 +301,109 @@ class Overlay {
     popup.style.top =
       clamp(desiredTop, margin, height - popupHeight - margin) + "px";
     popup.dataset.pos = position;
+    this.alignAgentPanel();
+    if ((this.dragRect as { _absolute?: boolean } | null)?._absolute)
+      this.rememberDraggedRect(popup);
+  }
+
+  alignAgentPanel() {
+    const popup = this.popup;
     const panel = this.shadow.querySelector<HTMLElement>(".agent-panel");
-    if (panel) {
-      const popupRect = popup.getBoundingClientRect();
-      // Small screens place information over the chat while retaining the
-      // header toggle. On wide screens keep it aligned to its left.
-      panel.style.width = panelWidth + "px";
-      panel.style.left =
-        clamp(
-          popupRect.left - panelWidth + 12,
-          margin,
-          width - panelWidth - margin,
-        ) + "px";
-      panel.style.top =
-        clamp(
-          popupRect.top + 36,
-          margin,
-          height - panel.offsetHeight - margin,
-        ) + "px";
+    if (!popup || !panel || this.closed) return;
+
+    const header = popup.querySelector<HTMLElement>(".ih-header");
+    const input = popup.querySelector<HTMLElement>(".ih-input-area");
+    if (!header || !input) return;
+
+    const margin = VIEWPORT_MARGIN;
+    const width = window.innerWidth;
+    const height = window.visualViewport?.height || window.innerHeight;
+    const availableWidth = Math.max(0, width - margin * 2);
+    const cssVars = getComputedStyle(
+      this.host.hasAttribute("data-focus-chat-generated")
+        ? this.anchor
+        : this.host,
+    );
+    const configuredWidth = parseInt(
+      cssVars.getPropertyValue("--agent-panel-w"),
+    );
+    const requestedWidth =
+      configuredWidth > 0 ? configuredWidth : DEFAULT_PANEL_WIDTH;
+    let panelWidth = Math.min(requestedWidth, availableWidth);
+    const overlap = Math.round(panelWidth * 0.05);
+    let rect = popup.getBoundingClientRect();
+
+    // Only adjust an externally placed popup when its actual coordinates
+    // cannot fit the viewport or neither side can accommodate the sidecar.
+    let popupLeft = clamp(rect.left, margin, width - rect.width - margin);
+    const popupTop = clamp(rect.top, margin, height - rect.height - margin);
+    let placement: "left" | "right" | "overlay" = "overlay";
+    if (rect.width + panelWidth - overlap <= availableWidth) {
+      const leftEdge = popupLeft - panelWidth + overlap;
+      const rightEdge = popupLeft + rect.width - overlap + panelWidth;
+      if (leftEdge >= margin) {
+        placement = "left";
+      } else if (rightEdge <= width - margin) {
+        placement = "right";
+      } else {
+        // Both panes fit, but not at this particular anchor. Move the popup
+        // the shorter distance to a valid two-pane arrangement.
+        const shiftLeft = rightEdge - (width - margin);
+        const shiftRight = margin - leftEdge;
+        if (shiftRight <= shiftLeft) {
+          placement = "left";
+          popupLeft += shiftRight;
+        } else {
+          placement = "right";
+          popupLeft -= shiftLeft;
+        }
+      }
     }
+
+    // The mutation observer also runs after our own positioning writes.
+    // Avoid writing identical values so it settles after external alignment.
+    if (Math.abs(popupLeft - rect.left) > 0.5)
+      popup.style.left = popupLeft + "px";
+    if (Math.abs(popupTop - rect.top) > 0.5) popup.style.top = popupTop + "px";
+    rect = popup.getBoundingClientRect();
+
+    const panelTop = header.getBoundingClientRect().bottom;
+    const panelHeight = Math.max(
+      0,
+      Math.min(
+        MAX_PANEL_HEIGHT,
+        input.getBoundingClientRect().top - panelTop,
+        height - margin - panelTop,
+      ),
+    );
+    let panelLeft = rect.left;
+    if (placement === "left") {
+      panelLeft = rect.left - panelWidth + overlap;
+    } else if (placement === "right") {
+      panelLeft = rect.right - overlap;
+    } else {
+      // A narrow viewport shares the message-body area with the agent panel.
+      // Both the header toggle and the composer retain their own space.
+      panelWidth = rect.width;
+    }
+    panel.style.width = panelWidth + "px";
+    panel.style.height = panelHeight + "px";
+    panel.style.left = panelLeft + "px";
+    panel.style.top = panelTop + "px";
+    panel.dataset.placement = placement;
+  }
+
+  rememberDraggedRect(popup: PopupElement) {
+    const rect = popup.getBoundingClientRect();
+    this.dragRect = {
+      _absolute: true,
+      left: rect.left,
+      top: rect.top - 8,
+      bottom: rect.top - 8,
+      width: 0,
+      height: 0,
+    };
+    popup._anchorRect = this.lastAnchor = this.dragRect;
   }
 
   enableDrag(popup: PopupElement) {
@@ -319,27 +432,20 @@ class Overlay {
       if (pointer !== event.pointerId) return;
       const x = clamp(
         left + event.clientX - startX,
-        12,
-        window.innerWidth - popup.offsetWidth - 12,
+        VIEWPORT_MARGIN,
+        window.innerWidth - popup.offsetWidth - VIEWPORT_MARGIN,
       );
       const y = clamp(
         top + event.clientY - startY,
-        12,
+        VIEWPORT_MARGIN,
         (window.visualViewport?.height || window.innerHeight) -
           popup.offsetHeight -
-          12,
+          VIEWPORT_MARGIN,
       );
       popup.style.left = x + "px";
       popup.style.top = y + "px";
-      this.dragRect = {
-        _absolute: true,
-        left: x,
-        top: y - 8,
-        bottom: y - 8,
-        width: 0,
-        height: 0,
-      };
-      popup._anchorRect = this.lastAnchor = this.dragRect;
+      this.alignAgentPanel();
+      this.rememberDraggedRect(popup);
     };
     const finish = (event: PointerEvent) => {
       if (pointer !== event.pointerId) return;

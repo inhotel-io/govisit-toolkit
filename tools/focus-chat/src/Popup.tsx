@@ -114,7 +114,12 @@ function AgentPanel({ agent }: { agent: FocusAgent }) {
         </div>
       )}
       <div className="display-overlay">{name}</div>
-      {organization && <div className="org-overlay">{organization}</div>}
+      <div
+        className="org-overlay"
+        aria-hidden={organization ? undefined : true}
+      >
+        {organization}
+      </div>
     </>
   );
   return (
