@@ -185,6 +185,18 @@
       "description": "Sent timestamp text, with {timestamp}",
       "fallback": "Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Sent {timestamp})."
     },
+    "contact_phone": {
+      "type": "phone",
+      "component": "Contact",
+      "description": "Public fallback telephone number in E.164 format, configured by the website deploying the chat.",
+      "fallback": "Used only when the selected assistant and its existing contact settings supply no phone. Omit to hide the phone when no other source provides it."
+    },
+    "contact_email": {
+      "type": "email",
+      "component": "Contact",
+      "description": "Public fallback email address, configured by the website deploying the chat. Does not change the contact form recipient.",
+      "fallback": "Used only when the selected assistant and its existing contact settings supply no email. Omit to hide the email when no other source provides it."
+    },
     "contact_copy_hint_text": {
       "type": "texts",
       "component": "Contact",
@@ -543,7 +555,17 @@
       "type": "option",
       "component": "Chat",
       "description": "Position of the watermark within the body area.",
-      "options": ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"],
+      "options": [
+        "top-left",
+        "top",
+        "top-right",
+        "left",
+        "center",
+        "right",
+        "bottom-left",
+        "bottom",
+        "bottom-right"
+      ],
       "fallback": "center."
     },
     "chat_assistant_message_background_gradient": {

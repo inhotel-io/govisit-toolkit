@@ -1430,8 +1430,7 @@ test('a contact line with nothing to show is not drawn, and a phone comes with i
   assert.ok(mailed.includes('front@hotel.example'));
   assert.ok(!mailed.includes(PHONE_ICON));
   assert.equal(line(chat({appearance: contactOnly({})})), null);
-  // inHotel's chat drawn from its settings keeps its line and its icon, as it
-  // always has.
+  // Legacy managed chats also omit an empty contact line.
   const legacy = line(
     chat({
       inboxId: 'hotel-example',
@@ -1439,7 +1438,7 @@ test('a contact line with nothing to show is not drawn, and a phone comes with i
       appearance: settingsAppearance({}),
     })
   );
-  assert.ok(legacy && legacy.includes(PHONE_ICON));
+  assert.equal(legacy, null);
 });
 
 test('with nowhere to send, the guest cannot write: nothing written is lost', () => {

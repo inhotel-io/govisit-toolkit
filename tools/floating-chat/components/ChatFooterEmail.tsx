@@ -105,7 +105,6 @@ const ChatFooterEmail = ({
   isSubmittedCF,
   hotelEmail,
   hotelPhone,
-  isPhoneShown = true,
   shouldShowContactForm,
   isLoading,
   statusMessageCF,
@@ -119,9 +118,6 @@ const ChatFooterEmail = ({
   isSubmittedCF: boolean;
   hotelEmail: string;
   hotelPhone: string;
-  // Whether the phone and its icon are drawn: with a phone, and always on a
-  // line drawn from inHotel's settings.
-  isPhoneShown?: boolean;
   shouldShowContactForm: boolean;
   isLoading: boolean;
   statusMessageCF: string;
@@ -132,6 +128,7 @@ const ChatFooterEmail = ({
   ui?: UISettings;
 }) => {
   const {form} = look;
+  const isPhoneShown = !!hotelPhone?.trim();
   const values = ui?.values;
 
   return (
@@ -174,7 +171,9 @@ const ChatFooterEmail = ({
                     width: '36px',
                     padding: 0,
                     border: 0,
-                    bg: values?.chat_contact_form_discard_button_background_color || 'mutedButton',
+                    bg:
+                      values?.chat_contact_form_discard_button_background_color ||
+                      'mutedButton',
                     color: 'text',
                     cursor: 'pointer',
                     transition: 'filter 0.2s',
@@ -190,7 +189,9 @@ const ChatFooterEmail = ({
                 <Box
                   sx={{
                     display: 'flex',
-                    color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
+                    color:
+                      values?.chat_body_text_color ||
+                      'rgba(148, 148, 156, 1.0)',
                     marginLeft: '8px',
                   }}
                 >
@@ -219,7 +220,9 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
+                      color:
+                        values?.chat_body_text_color ||
+                        'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
@@ -230,7 +233,9 @@ const ChatFooterEmail = ({
                   <Box
                     sx={{
                       display: 'flex',
-                      color: values?.chat_body_text_color || 'rgba(148, 148, 156, 1.0)',
+                      color:
+                        values?.chat_body_text_color ||
+                        'rgba(148, 148, 156, 1.0)',
                       marginRight: '8px',
                     }}
                   >
@@ -266,11 +271,23 @@ const ChatFooterEmail = ({
                         chat_send_button_background_gradient: 'backgroundImage',
                       }),
                       ...(values?.chat_send_button_hover_background_color
-                        ? {'&:hover': {backgroundColor: values.chat_send_button_hover_background_color, backgroundImage: 'none'}}
+                        ? {
+                            '&:hover': {
+                              backgroundColor:
+                                values.chat_send_button_hover_background_color,
+                              backgroundImage: 'none',
+                            },
+                          }
                         : {}),
                     }}
                   >
-                    {!isLoading && <SendIcon fill={values?.chat_send_button_icon_color || 'background'} />}
+                    {!isLoading && (
+                      <SendIcon
+                        fill={
+                          values?.chat_send_button_icon_color || 'background'
+                        }
+                      />
+                    )}
                     {isLoading && (
                       <div
                         style={{

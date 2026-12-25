@@ -1680,6 +1680,33 @@ test('the contact form cannot stay open once the look has no contact line', () =
   assert.doesNotMatch(markup, /name="firstName"/);
 });
 
+test('the legacy contact row shows a phone icon only with a phone number', () => {
+  const phoneIcon = /viewBox="0 0 100000 100000"/;
+  for (const hotelPhone of [undefined, '', '   ']) {
+    const empty = html(chat({hotelPhone, hotelEmail: ''}));
+    assert.doesNotMatch(empty, phoneIcon);
+    assert.doesNotMatch(empty, /data-component="Contact"/);
+    const emailOnly = html(chat({hotelPhone, hotelEmail: 'stay@hotel.example'}));
+    assert.doesNotMatch(emailOnly, phoneIcon);
+    assert.match(emailOnly, /stay@hotel\.example/);
+  }
+  assert.match(html(chat({hotelPhone: '+32 50 34 13 36'})), phoneIcon);
+});
+
+test('shared contact details are a last-resort product fallback for each field', () => {
+  const config = {contact_phone: '+3250341336', contact_email: 'fallback@hotel.example'};
+  const appearance = applySharedAppearance(settingsAppearance({}), config, 'en', 'light');
+  const fallback = html(chat({appearance}));
+  assert.match(fallback, /\+3250341336/);
+  assert.match(fallback, /fallback@hotel\.example/);
+  assert.doesNotMatch(fallback, /data-contact-form-control/);
+  const preferred = html(chat({appearance, hotelEmail: 'stay@hotel.example'}));
+  assert.match(preferred, /stay@hotel\.example/);
+  assert.doesNotMatch(preferred, /fallback@hotel\.example/);
+  assert.match(preferred, /\+3250341336/);
+  assert.deepEqual(uiConfig.sanitize({contact_phone: 'abc', contact_email: 'not-an-email'}), {});
+});
+
 test('without a profile the chat looks as it always has', () => {
   const plain = html(chat());
   assert.match(plain, /<h2[^>]*>Welcome!<\/h2>/);
@@ -1690,11 +1717,10 @@ test('without a profile the chat looks as it always has', () => {
     'Header',
     'Messages',
     'Composer',
-    'Contact',
   ]);
   assert.deepEqual(
     blocksIn(html(chat({}, {shouldDisplayBranding: true}))),
-    BLOCKS
+    ['Header', 'Messages', 'Composer']
   );
 
   const set = html(
