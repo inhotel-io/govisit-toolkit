@@ -69,8 +69,8 @@ promoting the prior approved discovery/docs metadata, never by replacing assets.
 There is no legacy-archive redirect requirement for the undistributed pre-launch
 website packages.
 
-MIT applies to toolkit files. Service access and returned data are governed by
-the separate [GoVisit Data Use License](https://govisit.ai/en/docs/general/data-use-license).
+MIT applies to the toolkit skills and plugin release artifacts. Service access
+and returned data are governed by the separate [GoVisit Data Use License](https://govisit.ai/en/docs/general/data-use-license).
 Coordinate license changes using the internal licensing maintenance standard.
 
 Native marketplace sources use paths inside the selected repository checkout.

@@ -6,9 +6,10 @@
     "build": "next build",
     "prettier": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
     "start": "next start -p ${PORT:-3000}",
-    "test": "npm run check:configuration && npm run test:security && node --test tests/launcher-modes.cjs && node tests/appearance.cjs && node tests/agent.cjs && node tests/smoke.cjs",
+    "test": "npm run check:licenses && npm run check:configuration && npm run test:security && node --test tests/launcher-modes.cjs && node tests/appearance.cjs && node tests/agent.cjs && node tests/smoke.cjs",
     "agent:echo": "node dev/echo-agent.cjs",
     "test:security": "node tests/security.cjs",
+    "check:licenses": "node scripts/sync-licenses.cjs --check",
     "check:configuration": "node scripts/sync-ui-config.cjs --check && node scripts/sync-configuration-reference.cjs --check"
   },
   "husky": {
@@ -60,7 +61,7 @@
   },
   "private": true,
   "description": "A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/inhotel-io/govisit-toolkit.git",
