@@ -181,16 +181,25 @@ test("sidecar is snapped inside the installer iframe viewport", async ({
 }) => {
   const { popup } = await arrange(page);
   await expectSnapped(page);
+  // Let the initial panel-open resize and positioning callbacks settle before
+  // simulating a host that explicitly overrides the popup's coordinates.
+  await page.evaluate(
+    () => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }),
+  );
   // At x=210 neither side fits without a small translation. Keep the two
   // panes snapped with the smallest adjustment to the externally chosen x.
   await popup.evaluate((element) => {
     element.style.left = "210px";
   });
   await expectSnapped(page, "right");
-  expect((await geometry(page)).popup.left).toBeCloseTo(182, 0);
+  await expect
+    .poll(async () => (await geometry(page)).popup.left)
+    .toBeCloseTo(182, 0);
 });
 
-test("sidecar tracks pointer movement before pointer release", async ({
+test("left sidecar moves as one pane and stops at the viewport boundary", async ({
   page,
 }) => {
   const { popup } = await arrange(page, {
@@ -219,21 +228,95 @@ test("sidecar tracks pointer movement before pointer release", async ({
   expect(during.popup.left - before.popup.left).toBeCloseTo(85, 0);
   expect(during.panel.left - before.panel.left).toBeCloseTo(85, 0);
   expect(during.panel.top - before.panel.top).toBeCloseTo(-30, 0);
-  // Cross to the opposite side while still holding the drag pointer.
-  await page.mouse.move(
-    spacer.x + spacer.width / 2 - 300,
-    spacer.y + spacer.height / 2 - 30,
-    { steps: 10 },
-  );
+  // Drag farther left than the combined widget can fit. The sidecar must
+  // remain attached on the left and stop at the viewport margin.
+  const pointerY = spacer.y + spacer.height / 2 - 30;
+  await page.mouse.move(spacer.x + spacer.width / 2 - 300, pointerY, {
+    steps: 10,
+  });
   expect(await popup.evaluate((element) => (element as any)._isDragging)).toBe(
     true,
   );
-  await expectSnapped(page, "right");
+  await expectSnapped(page, "left");
+  const boundary = await geometry(page);
+  expect(boundary.panel.left).toBeCloseTo(margin, 0);
+  expect(boundary.popup.left - boundary.panel.left).toBeCloseTo(
+    before.popup.left - before.panel.left,
+    0,
+  );
+  // Continuing beyond the boundary must not move either pane.
+  await page.mouse.move(spacer.x + spacer.width / 2 - 450, pointerY, {
+    steps: 5,
+  });
+  const held = await geometry(page);
+  expect(held.popup.left).toBeCloseTo(boundary.popup.left, 0);
+  expect(held.panel.left).toBeCloseTo(boundary.panel.left, 0);
   await page.mouse.up();
-  await expectSnapped(page, "right");
+  await expectSnapped(page, "left");
+  const released = await geometry(page);
+  expect(released.popup.left).toBeCloseTo(boundary.popup.left, 0);
+  expect(released.panel.left).toBeCloseTo(margin, 0);
   expect(
     await popup.evaluate((element) => !!(element as any)._anchorRect._absolute),
   ).toBe(true);
+});
+
+test("right sidecar stays on the right and clamps the combined widget at both edges", async ({
+  page,
+}) => {
+  const { popup } = await arrange(page, {
+    width: 1200,
+    height: 850,
+    anchorLeft: 450,
+    anchorTop: 250,
+  });
+  // Move the closed chat to the left edge, then open its naturally
+  // right-attached sidecar. This exercises the actual user interaction.
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(page.locator(panelSelector)).toHaveCount(0);
+  const closedSpacer = (await popup.locator(".ih-header-spacer").boundingBox())!;
+  const closedX = closedSpacer.x + closedSpacer.width / 2;
+  const closedY = closedSpacer.y + closedSpacer.height / 2;
+  await page.mouse.move(closedX, closedY);
+  await page.mouse.down();
+  await page.mouse.move(1, closedY, { steps: 12 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await popup.boundingBox())!.x)
+    .toBeCloseTo(margin, 0);
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(page.locator(panelSelector)).toBeVisible();
+  await expectSnapped(page, "right");
+  const start = await geometry(page);
+  const spacer = (await popup.locator(".ih-header-spacer").boundingBox())!;
+  const x = spacer.x + spacer.width / 2;
+  const y = spacer.y + spacer.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 800, y, { steps: 12 });
+  await expectSnapped(page, "right");
+  const edge = await geometry(page);
+  expect(edge.panel.right).toBeCloseTo(edge.width - margin, 0);
+  expect(edge.panel.left - edge.popup.left).toBeCloseTo(
+    start.panel.left - start.popup.left,
+    0,
+  );
+  await page.mouse.up();
+  await expectSnapped(page, "right");
+  expect((await geometry(page)).panel.right).toBeCloseTo(edge.width - margin, 0);
+
+  // A later drag must preserve the existing side, including when the chat
+  // itself reaches the opposite viewport boundary.
+  const moved = (await popup.locator(".ih-header-spacer").boundingBox())!;
+  const movedX = moved.x + moved.width / 2;
+  const movedY = moved.y + moved.height / 2;
+  await page.mouse.move(movedX, movedY);
+  await page.mouse.down();
+  await page.mouse.move(movedX - 650, movedY, { steps: 12 });
+  await expectSnapped(page, "right");
+  expect((await geometry(page)).popup.left).toBeCloseTo(margin, 0);
+  await page.mouse.up();
+  await expectSnapped(page, "right");
 });
 
 test("sidecar follows host alignment writes, scrolling, resize, and reopen", async ({
