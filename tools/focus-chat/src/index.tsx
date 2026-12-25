@@ -333,15 +333,34 @@ class Overlay {
     const overlap = Math.round(panelWidth * 0.05);
     let rect = popup.getBoundingClientRect();
 
-    // Only adjust an externally placed popup when its actual coordinates
-    // cannot fit the viewport or neither side can accommodate the sidecar.
+    // Start with the chat's own viewport bounds, then constrain the combined
+    // width when a previously chosen sidecar placement must be preserved.
     let popupLeft = clamp(rect.left, margin, width - rect.width - margin);
     const popupTop = clamp(rect.top, margin, height - rect.height - margin);
     let placement: "left" | "right" | "overlay" = "overlay";
     if (rect.width + panelWidth - overlap <= availableWidth) {
-      const leftEdge = popupLeft - panelWidth + overlap;
-      const rightEdge = popupLeft + rect.width - overlap + panelWidth;
-      if (leftEdge >= margin) {
+      // Once the user drags an expanded chat, preserve its existing sidecar
+      // placement. Clamp the outer edge of the combined widget instead of
+      // choosing another side when the pointer reaches the viewport boundary.
+      const manuallyPositioned =
+        popup._isDragging ||
+        (this.dragRect as { _absolute?: boolean } | null)?._absolute;
+      const pinnedPlacement = manuallyPositioned
+        ? panel.dataset.placement
+        : undefined;
+      const panelExtension = panelWidth - overlap;
+      const leftEdge = popupLeft - panelExtension;
+      const rightEdge = popupLeft + rect.width + panelExtension;
+      if (pinnedPlacement === "left") {
+        placement = "left";
+        popupLeft = Math.max(popupLeft, margin + panelExtension);
+      } else if (pinnedPlacement === "right") {
+        placement = "right";
+        popupLeft = Math.min(
+          popupLeft,
+          width - margin - rect.width - panelExtension,
+        );
+      } else if (leftEdge >= margin) {
         placement = "left";
       } else if (rightEdge <= width - margin) {
         placement = "right";
