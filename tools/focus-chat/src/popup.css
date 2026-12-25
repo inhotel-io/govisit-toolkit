@@ -305,12 +305,25 @@
   box-shadow:
     0 28px 68px rgba(10, 20, 30, 0.18),
     inset 0 14px 36px rgba(0, 0, 0, 0.06);
-  border-radius: 12px 0 0 12px;
+  border-radius: 12px;
   color: #222;
   font:
     14px system-ui,
     sans-serif;
   padding: 0;
+}
+.agent-panel:not([data-placement]) {
+  visibility: hidden;
+}
+.agent-panel[data-placement="left"] {
+  border-radius: 12px 0 0 12px;
+}
+.agent-panel[data-placement="right"] {
+  border-radius: 0 12px 12px 0;
+}
+.agent-panel[data-placement="overlay"] {
+  z-index: 100000;
+  border-radius: 0;
 }
 .compact-card-root,
 .compact-card {
@@ -319,6 +332,7 @@
   box-sizing: border-box;
 }
 .compact-card {
+  min-height: 240px;
   background: white;
   display: flex;
   flex-direction: column;
@@ -366,28 +380,64 @@
   font-weight: 900;
   font-size: 0.95rem;
   line-height: 1;
+  letter-spacing: 0.2px;
+  z-index: 7;
+  pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-align: left;
   text-shadow:
     -1px -1px 0 #fff,
     1px -1px 0 #fff,
     -1px 1px 0 #fff,
-    1px 1px 0 #fff;
+    1px 1px 0 #fff,
+    0 -1px 0 #fff,
+    0 1px 0 #fff,
+    -1px 0 0 #fff,
+    1px 0 0 #fff;
 }
 .org-overlay {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   padding: 2px 10px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.08));
+  box-sizing: content-box;
+  height: 16px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.38) 30%,
+    rgba(0, 0, 0, 0.18) 60%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
   color: white;
   font-size: 11px;
   font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.agent-panel[data-placement="left"] .display-overlay {
+  right: calc(10px + 5%);
+}
+.agent-panel[data-placement="left"] .org-overlay,
+.agent-panel[data-placement="left"] .compact-body {
+  padding-right: calc(10px + 5%);
+}
+.agent-panel[data-placement="right"] .display-overlay {
+  left: calc(10px + 5%);
+}
+.agent-panel[data-placement="right"] .org-overlay,
+.agent-panel[data-placement="right"] .compact-body {
+  padding-left: calc(10px + 5%);
 }
 .compact-body {
   padding: 10px;
@@ -415,12 +465,6 @@
 }
 .desc p {
   margin: 0 0 8px;
-}
-@media (max-width: 700px) {
-  .agent-panel {
-    z-index: 100000;
-    border-radius: 12px;
-  }
 }
 @media (max-width: 480px) {
   .ih-popup {

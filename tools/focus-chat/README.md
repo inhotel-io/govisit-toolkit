@@ -2,7 +2,7 @@
 
 Contextual chat for hotel, travel, and other websites. Focus Chat opens a chat beside the link or button the guest chooses and sends the assistant the configured part of that page.
 
-The current numbered release, v0.3.0, is a standalone React/TypeScript implementation using the shared chat components and agent transport from Agent Extensions. It can be built and tested independently.
+Focus Chat v0.3.0 is a standalone React/TypeScript implementation using shared chat components and agent transport from Agent Extensions. It includes the sidecar attachment and identity-strip fix and can be built and tested independently.
 
 ## Flexible installation
 
