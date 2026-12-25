@@ -511,6 +511,35 @@ test("phone viewport fills the screen before and after sidecar toggles, and retu
   await expectSnapped(page);
 });
 
+test.describe("mobile sidecar dismissal", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("tapping exposed message body closes only the overlay sidecar", async ({ page }) => {
+    const { popup, panel } = await arrange(page, { width: 390, height: 844 });
+    await expect(panel).toHaveAttribute("data-placement", "overlay");
+    await popup.locator("textarea").fill("My unfinished question");
+    await panel.locator(".desc").tap();
+    await expect(panel).toBeVisible();
+    const { panel: card, input } = await geometry(page);
+    expect(input.top - card.bottom).toBeGreaterThan(20);
+    await page.touchscreen.tap(card.left + card.width / 2, (card.bottom + input.top) / 2);
+    await expect(panel).toHaveCount(0);
+    await expect(popup).toBeVisible();
+    await expect(popup.locator("textarea")).toHaveValue("My unfinished question");
+    await expect(popup.locator(".ih-avatar-btn")).toHaveAttribute("aria-expanded", "false");
+    await popup.locator(".ih-avatar-btn").tap();
+    await expect(panel).toBeVisible();
+  });
+});
+
+test("clicking the desktop message body leaves the attached sidecar open", async ({ page }) => {
+  const { popup, panel } = await arrange(page, { width: 1200, height: 850 });
+  await expect(panel).toHaveAttribute("data-placement", "left");
+  await popup.locator(".ih-body").click();
+  await expect(panel).toBeVisible();
+  await expect(popup).toBeVisible();
+});
+
 test.describe("landscape mobile fullscreen", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
   test("short coarse-pointer screens use fullscreen", async ({ page }) => {

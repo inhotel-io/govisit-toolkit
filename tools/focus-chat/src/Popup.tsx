@@ -333,7 +333,22 @@ export function Popup({
             <CloseIcon width={24} height={24} />
           </button>
         </header>
-        <div className="ih-body" ref={body} role="log" aria-live="polite">
+        <div
+          className="ih-body"
+          ref={body}
+          role="log"
+          aria-live="polite"
+          onClick={() => {
+            if (
+              panel &&
+              popup.current?.parentElement?.querySelector(
+                '.agent-panel[data-placement="overlay"]',
+              )
+            ) {
+              setPanel(false);
+            }
+          }}
+        >
           {greeting && (
             <div className="ih-msg assistant greeting">{greeting}</div>
           )}
