@@ -1,7 +1,7 @@
 import React from 'react';
-import {Box, Button, Flex, Input} from 'theme-ui';
+import {Box, Flex, Input} from 'theme-ui';
 import ResizableTextArea from './ResizableTextArea';
-import SendIcon from './SendIcon';
+import SendButton from './SendButton';
 import {Message} from '../helpers/types';
 import {UISettings, uiStyle, uiText} from '../helpers/shared-ui';
 
@@ -135,7 +135,10 @@ const ChatFooter = ({
           </Box>
 
           <Flex>
-            <Button
+            <SendButton
+              iconWidth={16}
+              iconHeight={16}
+              iconFill={values?.chat_send_button_icon_color || '#fff'}
               variant="primary"
               type="submit"
               aria-label={uiText(
@@ -171,13 +174,7 @@ const ChatFooter = ({
                   cursor: 'default',
                 },
               }}
-            >
-              <SendIcon
-                width={16}
-                height={16}
-                fill={values?.chat_send_button_icon_color || '#fff'}
-              />
-            </Button>
+            />
           </Flex>
         </Flex>
       </form>

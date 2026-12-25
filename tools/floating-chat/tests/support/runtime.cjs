@@ -50,7 +50,7 @@ function createRuntime(environment = {}, replacements = {}) {
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,
         target: ts.ScriptTarget.ES2019,
-        jsx: ts.JsxEmit.React,
+        jsx: ts.JsxEmit.ReactJSX,
         esModuleInterop: true,
       },
     }).outputText;

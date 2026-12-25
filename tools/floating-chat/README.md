@@ -60,8 +60,8 @@ library.
 
 ## Development
 
-Run the following from this directory, using Node.js **16.20.2** and npm
-**8.19.4**, the versions pinned for this imported application:
+Run the following from this directory, using Node.js **24.24.0** and npm
+**11.21.3**, the versions pinned for this application:
 
 ```sh
 nvm install
@@ -544,10 +544,10 @@ issuer named `letsencrypt-prod`; adapt it to your own cluster.
 
 ## Maintenance status
 
-This import preserves Next.js 9, React 16, and the pinned Node 16 toolchain.
-They are legacy dependencies; a supported runtime and dependency upgrade should
-precede new production deployments. The Node 22+ runtime used by the toolkit's
-skills/release scripts is separate from this application.
+Floating Chat uses Next.js 16, React 19 and the pinned Node 24 toolchain.
+The React application and shared UI library are verified together using the
+existing standalone tests and rendered appearance fixtures. The tool-specific
+Node version is separate from the toolkit skills/release runtime.
 
 Chat history is stored in the browser per assistant (up to 50 messages, with a
 24-hour expiry checked when history is read); A2A context IDs use session storage.

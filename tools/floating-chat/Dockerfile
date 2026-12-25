@@ -1,17 +1,17 @@
-# Floating Chat (Next.js 9) — serves /widget.js (the embeddable launcher every
+# Floating Chat (Next.js 16) — serves /widget.js (the embeddable launcher every
 # customer site loads) and the iframe page the launcher opens.
 # Node is pinned to the version package.json declares in "engines".
-FROM node:16.20.2-alpine AS builder
+FROM node:24.24.0-alpine AS builder
 WORKDIR /app
 
 # Install deps against the committed lockfile first so this layer caches.
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --ignore-scripts --no-audit --no-fund
 
 COPY . .
 RUN npm run build
 
-FROM node:16.20.2-alpine AS app
+FROM node:24.24.0-alpine AS app
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000

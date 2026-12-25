@@ -1,6 +1,6 @@
 {
   "package": "@inhotel-io/shared-chat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "source": "inhotel-io/agent-extensions/tools/shared/chat",
   "files": [
     {
@@ -21,17 +21,17 @@
     {
       "source": "components/BotIcon.tsx",
       "path": "components/BotIcon.tsx",
-      "sha256": "ec6ba5d29f217c83dcd091926955b805d1d5f0d69c1fecbab634f3b80d48b603"
+      "sha256": "6fda4734921767b18207fba505ed51400dfcdb07b4c1f6e904abf7628c45a7b9"
     },
     {
       "source": "components/ChatFooter.tsx",
       "path": "components/ChatFooter.tsx",
-      "sha256": "528223671d31675bfba7b5a17b00ff787717ca0f606425d7b07ee15f59bd12be"
+      "sha256": "dff5ed16c4ecfbe13bd444bf0efb3c99261ceb5daacb6aad1d7e92ceb6cb0668"
     },
     {
       "source": "components/ChatFooterEmail.tsx",
       "path": "components/ChatFooterEmail.tsx",
-      "sha256": "fd148cc8c33bae386ec7c26b110acbb549998e9e097b30251fcc8872bd835228"
+      "sha256": "bf0c3380a1ff086063c8ff57083607a720b85a51c8d510af122646850b99a59b"
     },
     {
       "source": "components/ChatHeader.tsx",
@@ -42,6 +42,11 @@
       "source": "components/ChatInformation.tsx",
       "path": "components/ChatInformation.tsx",
       "sha256": "d9ecfa7e8f6cb96e52b5e9821aacc98017767b6f43353ec8530cec35f7d1c6c0"
+    },
+    {
+      "source": "components/ChatMarkdown.tsx",
+      "path": "components/ChatMarkdown.tsx",
+      "sha256": "6d91d3bfbbaf012ef3d82dad5076d7eaa618f8254e6f831ac15b02f81d098d96"
     },
     {
       "source": "components/ChatMessage.module.css",
@@ -56,7 +61,7 @@
     {
       "source": "components/ChatMessageBody.tsx",
       "path": "components/ChatMessageBody.tsx",
-      "sha256": "c67b24f8804de6a7bb4fdf760afe8f650a505c27112c258b46aa6df2737966d7"
+      "sha256": "89e29eaa865837522e6ecdedcdb8c9d6bba9568ff22cb6802e60a31e01b4827a"
     },
     {
       "source": "components/ChatMessages.tsx",
@@ -66,7 +71,7 @@
     {
       "source": "components/CloseIcon.tsx",
       "path": "components/CloseIcon.tsx",
-      "sha256": "a8d6391a9b77fc5ae29338a3635493f87630b7da983df163bbb10910d8d1f5e3"
+      "sha256": "77b979a5045e5e7f6358aedf894fc593c560bb0ee1ac28c0b558abeb408a3484"
     },
     {
       "source": "components/ContactForm.tsx",
@@ -81,7 +86,7 @@
     {
       "source": "components/DiscardIcon.tsx",
       "path": "components/DiscardIcon.tsx",
-      "sha256": "655233eac1c856f3a5fdbde29c345b46331b91efa93dd52bd66da89910edf0ef"
+      "sha256": "e221288fc401c260946e631a43987984e3621dec2ee7bdd3000278e1f1d10c53"
     },
     {
       "source": "components/InhotelBranding.tsx",
@@ -91,7 +96,7 @@
     {
       "source": "components/MailIcon.tsx",
       "path": "components/MailIcon.tsx",
-      "sha256": "fac7cae6b6ebd4b7066c2e3b5bfa2e7853dedc085d87358eb878a5aaeb5f1c3d"
+      "sha256": "5db656bf0bdaf3b29a48f081fe0e8e1fccdd7eee2ca4692bfd92d916f3facbff"
     },
     {
       "source": "components/MessageFeedback.tsx",
@@ -101,7 +106,7 @@
     {
       "source": "components/PhoneIcon.tsx",
       "path": "components/PhoneIcon.tsx",
-      "sha256": "559426c6fcef476bfdd848fb648523493e9c69779b3cc42ab502cd600af1fe3e"
+      "sha256": "2d1d7d8ec7515b22a4f253a4b1854d3be5c594a8c18b2cc5778efc611520d8fb"
     },
     {
       "source": "components/QuickReplies.tsx",
@@ -131,7 +136,7 @@
     {
       "source": "components/ResizableTextArea/index.tsx",
       "path": "components/ResizableTextArea/index.tsx",
-      "sha256": "edbd2e8430797e9201d69a3f4a43bc86baf75dd6b194df1f48d32d2d0c95848e"
+      "sha256": "da5688d96115a084837bc7f6ff35f20720f8e9b85e52d6d5462d170a46b59c7a"
     },
     {
       "source": "components/ResizableTextArea/utils.ts",
@@ -139,9 +144,14 @@
       "sha256": "ba6e8a424650add339e83c0607ad53b6b446c71908eaa767a368154d6ad5f5c4"
     },
     {
+      "source": "components/SendButton.tsx",
+      "path": "components/SendButton.tsx",
+      "sha256": "526df524eb990a0aaa9beb77f7668b6a1f2ec3c2c5cbdb75b91fd0fcff144dd8"
+    },
+    {
       "source": "components/SendIcon.tsx",
       "path": "components/SendIcon.tsx",
-      "sha256": "80e868bd06c7f937a99a2cd7a588b040bbad72ad42bb04882de070c75d458052"
+      "sha256": "2574f41cb189ede841de6180688e120e10c28207bb73219bd379b04949b8619e"
     },
     {
       "source": "components/SenderAvatar.tsx",
@@ -196,7 +206,7 @@
     {
       "source": "helpers/theme.ts",
       "path": "helpers/theme.ts",
-      "sha256": "8f9de070e7a2616a16429ab6538f0fc6dfaf952f3f7d5ef4e9bff6b4d9fa12d7"
+      "sha256": "dbc01adaa75f93ad9f7a353713a2750ac0517bc308149fb6f1f6332cb61c4ffe"
     },
     {
       "source": "helpers/types.ts",

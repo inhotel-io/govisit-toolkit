@@ -1,0 +1,2 @@
+# Preserve the upstream licensed CSS byte-for-byte, including line endings.
+styles/vendor/antd-4.4.2.css -text -diff

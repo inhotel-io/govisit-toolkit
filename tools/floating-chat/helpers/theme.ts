@@ -1,4 +1,5 @@
 import tinycolor from 'tinycolor2';
+import type {Theme} from 'theme-ui';
 import type {UISettings} from './shared-ui';
 
 // GoVisit brand token: blue-600.
@@ -45,7 +46,7 @@ export const getThemeConfig = (settings: ThemeSettings) => {
   const values = settings.ui?.values || {};
 
   return {
-    useBodyStyles: false,
+    config: {useRootStyles: false, useCustomProperties: false},
     space: [0, 4, 8, 16, 32, 64, 128, 256, 512],
     fonts: {
       body:
@@ -303,7 +304,7 @@ export const getThemeConfig = (settings: ThemeSettings) => {
         alignItems: 'center',
       },
     },
-  };
+  } satisfies Theme;
 };
 
 export default getThemeConfig;

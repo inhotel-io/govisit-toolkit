@@ -12,7 +12,7 @@ for (const ext of ['.ts', '.tsx']) {
   require.extensions[ext] = (module, filename) => {
     const result = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
       compilerOptions: {
-        jsx: ts.JsxEmit.React,
+        jsx: ts.JsxEmit.ReactJSX,
         module: ts.ModuleKind.CommonJS,
         target: ts.ScriptTarget.ES2019,
         esModuleInterop: true,
@@ -1487,18 +1487,21 @@ test('a field the form does not have is sent empty, whatever was typed before', 
 });
 
 test('only a field the form requires is marked when it is left empty', () => {
-  const marked = (look) =>
-    count(
-      html(openForm(look, {clickedSubmit: true, firstName: 'Ada'})),
-      /border-color:red/g
-    );
-  // First name is filled, last name is not required: e-mail and message.
-  assert.equal(marked(withForm()), 2);
-  assert.equal(
-    marked(withForm({message: {label: 'Zpráva', isRequired: false}})),
-    1
-  );
-  assert.equal(marked(withForm({email: null, message: null})), 0);
+  const marked = (look) => {
+    const markup = html(openForm(look, {clickedSubmit: true, firstName: 'Ada'}));
+    return [...markup.matchAll(/<(?:input|textarea)\b[^>]*>/g)]
+      .filter(([tag]) => {
+        const classes = /class="([^"]*)"/.exec(tag)?.[1].split(' ') || [];
+        return classes.some((name) => name.startsWith('css-') &&
+          new RegExp(`\\.${name}\\{[^}]*border-color:red(?:;|\\})`).test(markup));
+      })
+      .map(([tag]) => /id="([^"]+)"/.exec(tag)?.[1]);
+  };
+  // Inspect the fields themselves. Emotion may emit a style rule more than
+  // once, but only the missing required fields may have the red border.
+  assert.deepEqual(marked(withForm()), ['email', 'message']);
+  assert.deepEqual(marked(withForm({message: {label: 'Zpráva', isRequired: false}})), ['email']);
+  assert.deepEqual(marked(withForm({email: null, message: null})), []);
 });
 
 test('the contact line shows the phone and e-mail of its look, else the assistant’s own', () => {

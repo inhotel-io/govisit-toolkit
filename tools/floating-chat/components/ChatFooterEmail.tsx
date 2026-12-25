@@ -26,7 +26,7 @@ const CopyableContact = ({
 }) => {
   const [hint, setHint] = useState<CopyHint>('first');
   const tooltip = useRef<Instance>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const attempt = useRef(0);
 
   useEffect(

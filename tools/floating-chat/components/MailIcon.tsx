@@ -1,5 +1,4 @@
-/** @jsx jsx */
-import {jsx} from 'theme-ui';
+/** @jsxImportSource theme-ui */
 export const MailIcon = ({onClick}: {onClick?: (e: any) => void}) => {
   return (
     <svg

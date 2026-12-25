@@ -13,7 +13,7 @@ for (const ext of ['.ts', '.tsx']) {
   require.extensions[ext] = (module, filename) => {
     const result = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
       compilerOptions: {
-        jsx: ts.JsxEmit.React,
+        jsx: ts.JsxEmit.ReactJSX,
         module: ts.ModuleKind.CommonJS,
         target: ts.ScriptTarget.ES2019,
         esModuleInterop: true,

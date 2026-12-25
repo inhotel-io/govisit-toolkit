@@ -1,4 +1,4 @@
-@import '~antd/dist/antd.css';
+@import './vendor/antd-4.4.2.css';
 
 /* Restore native selection styling, with optional host or profile colors. */
 ::selection {

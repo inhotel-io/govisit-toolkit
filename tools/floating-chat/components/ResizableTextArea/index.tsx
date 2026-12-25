@@ -5,6 +5,7 @@
 
 import * as React from 'react';
 import {Textarea} from 'theme-ui';
+import type {ThemeUIStyleObject} from 'theme-ui';
 import calculateNodeHeight from './calculateNodeHeight';
 import getSizingData, {SizingData} from './getSizingData';
 import {useComposedRef, useWindowResizeListener} from './hooks';
@@ -28,6 +29,7 @@ export type TextareaAutosizeProps = Omit<TextareaProps, 'style'> & {
   onHeightChange?: (height: number, meta: TextareaHeightChangeMeta) => void;
   cacheMeasurements?: boolean;
   style?: Style;
+  sx?: ThemeUIStyleObject;
 };
 
 const TextareaAutosize: React.ForwardRefRenderFunction<
@@ -60,7 +62,7 @@ const TextareaAutosize: React.ForwardRefRenderFunction<
   const libRef = React.useRef<HTMLTextAreaElement | null>(null);
   const ref = useComposedRef(libRef, userRef);
   const heightRef = React.useRef(0);
-  const measurementsCacheRef = React.useRef<SizingData>();
+  const measurementsCacheRef = React.useRef<SizingData | undefined>(undefined);
 
   const resizeTextarea = () => {
     const node = libRef.current!;
