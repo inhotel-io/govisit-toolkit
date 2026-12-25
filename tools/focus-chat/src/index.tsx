@@ -219,6 +219,10 @@ class Overlay {
     const width = window.innerWidth;
     const height = visual?.height || window.innerHeight;
     const top = Math.max(0, visual?.offsetTop || 0);
+    // Match Floating Chat’s phone and short, coarse-pointer landscape layouts.
+    const fullscreen = window.matchMedia(
+      "(max-width: 480px), (max-height: 480px) and (pointer: coarse)",
+    ).matches;
     const bottom = top + height;
     if (Math.abs(width - this.keyboardBaseline.width) > 20)
       this.keyboardBaseline = { width, height: window.innerHeight };
@@ -244,9 +248,30 @@ class Overlay {
       height,
       top,
       bottom,
+      fullscreen,
+      visualWidth: visual?.width || width,
+      visualLeft: Math.max(0, visual?.offsetLeft || 0),
       keyboard,
       bottomMargin: keyboard ? 0 : VIEWPORT_MARGIN,
     };
+  }
+
+  fitFullscreen(popup: PopupElement, viewport: ReturnType<Overlay["viewport"]>) {
+    popup.dataset.fullscreen = "true";
+    const dimensions = {
+      left: viewport.visualLeft + "px",
+      top: viewport.top + "px",
+      width: viewport.visualWidth + "px",
+      height: viewport.height + "px",
+      maxHeight: viewport.height + "px",
+      minHeight: "0px",
+    };
+    // External launchers can write inline placement; keep the fullscreen
+    // geometry authoritative without creating a mutation-observer loop.
+    for (const [property, value] of Object.entries(dimensions)) {
+      const key = property as keyof typeof dimensions;
+      if (popup.style[key] !== value) popup.style[key] = value;
+    }
   }
 
   position() {
@@ -259,6 +284,19 @@ class Overlay {
     )
       return;
     if (!this.anchor.isConnected) return this.close();
+    const viewport = this.viewport();
+    if (viewport.fullscreen) {
+      this.keyboardRestoreTop = null;
+      this.fitFullscreen(popup, viewport);
+      this.alignAgentPanel();
+      return;
+    }
+    const wasFullscreen = popup.dataset.fullscreen === "true";
+    if (wasFullscreen) {
+      delete popup.dataset.fullscreen;
+      popup.style.height = "";
+      popup.style.minHeight = "";
+    }
     // The public compatibility field can be replaced by host integrations.
     const previousAnchor = this.lastAnchor;
     if (popup._anchorRect !== previousAnchor && popup._anchorRect)
@@ -275,7 +313,7 @@ class Overlay {
       previousAnchor.height === rect.height;
     const margin = VIEWPORT_MARGIN;
     const { width, height, top: viewportTop, bottom: viewportBottom, keyboard, bottomMargin } =
-      this.viewport();
+      viewport;
     const availableHeight = Math.max(0, height - margin - bottomMargin);
     const cssVars = getComputedStyle(
       this.host.hasAttribute("data-focus-chat-generated")
@@ -312,7 +350,7 @@ class Overlay {
     let desiredTop = bottom + 8;
     let desiredLeft = rect.left || 0;
     let position = "bottom";
-    if (sameAnchor && popup.dataset.pos) {
+    if (!wasFullscreen && sameAnchor && popup.dataset.pos) {
       // A layout update for the same launcher is a resize of the existing
       // chat, not a new launch. Keep its header in place and let the viewport
       // clamp move it upward only by the amount that would overflow.
@@ -380,16 +418,18 @@ class Overlay {
   alignAgentPanel() {
     const popup = this.popup;
     const panel = this.shadow.querySelector<HTMLElement>(".agent-panel");
-    if (!popup || !panel || this.closed) return;
+    if (!popup || this.closed) return;
+    const viewport = this.viewport();
+    if (viewport.fullscreen) this.fitFullscreen(popup, viewport);
+    if (!panel) return;
 
     const header = popup.querySelector<HTMLElement>(".ih-header");
     const input = popup.querySelector<HTMLElement>(".ih-input-area");
     if (!header || !input) return;
 
-    const margin = VIEWPORT_MARGIN;
-    const { width, top: viewportTop, bottom: viewportBottom, bottomMargin } =
-      this.viewport();
-    const availableWidth = Math.max(0, width - margin * 2);
+    const { width, top: viewportTop, bottom: viewportBottom, fullscreen, visualWidth, bottomMargin } = viewport;
+    const margin = fullscreen ? 0 : VIEWPORT_MARGIN;
+    const availableWidth = fullscreen ? visualWidth : Math.max(0, width - margin * 2);
     const cssVars = getComputedStyle(
       this.host.hasAttribute("data-focus-chat-generated")
         ? this.anchor
@@ -409,7 +449,7 @@ class Overlay {
     // The same bounds apply when opening the sidecar and while dragging.
     const panelExtension = panelWidth - overlap;
     const placement =
-      rect.width + panelExtension <= availableWidth ? "left" : "overlay";
+      !fullscreen && rect.width + panelExtension <= availableWidth ? "left" : "overlay";
     const popupLeft = clamp(
       rect.left,
       placement === "left" ? margin + panelExtension : margin,
@@ -423,9 +463,11 @@ class Overlay {
 
     // The mutation observer also runs after our own positioning writes.
     // Avoid writing identical values so it settles after external alignment.
-    if (Math.abs(popupLeft - rect.left) > 0.5)
-      popup.style.left = popupLeft + "px";
-    if (Math.abs(popupTop - rect.top) > 0.5) popup.style.top = popupTop + "px";
+    if (!fullscreen) {
+      if (Math.abs(popupLeft - rect.left) > 0.5)
+        popup.style.left = popupLeft + "px";
+      if (Math.abs(popupTop - rect.top) > 0.5) popup.style.top = popupTop + "px";
+    }
     rect = popup.getBoundingClientRect();
 
     const panelTop = header.getBoundingClientRect().bottom;
@@ -434,7 +476,7 @@ class Overlay {
       Math.min(
         MAX_PANEL_HEIGHT,
         input.getBoundingClientRect().top - panelTop,
-        viewportBottom - bottomMargin - panelTop,
+        viewportBottom - (fullscreen ? 0 : bottomMargin) - panelTop,
       ),
     );
     let panelLeft = rect.left;
@@ -474,10 +516,10 @@ class Overlay {
       left = 0,
       top = 0;
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || (event.target as Element)?.closest("button"))
+      const viewport = this.viewport();
+      if (viewport.fullscreen || event.button !== 0 || (event.target as Element)?.closest("button"))
         return;
       event.preventDefault();
-      const viewport = this.viewport();
       if (
         this.keyboardRestoreTop !== null &&
         viewport.top <= 2 &&

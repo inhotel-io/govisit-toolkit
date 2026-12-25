@@ -35,7 +35,7 @@ async function arrange(
     if (pathname === "/") {
       return route.fulfill({
         contentType: "text/html",
-        body: `<!doctype html><html><body style="height:1800px"><button id="trigger" style="position:absolute;left:${anchorLeft}px;top:${anchorTop}px;width:22px;height:18px;padding:0">?</button><focus-chat id="agent" agent_card_url="/agent-card.json" config='{"sourceTriggerSelector":"#trigger","title":"Preview Concierge"}'></focus-chat></body></html>`,
+        body: `<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="height:1800px"><button id="trigger" style="position:absolute;left:${anchorLeft}px;top:${anchorTop}px;width:22px;height:18px;padding:0">?</button><focus-chat id="agent" agent_card_url="/agent-card.json" config='{"sourceTriggerSelector":"#trigger","title":"Preview Concierge"}'></focus-chat></body></html>`,
       });
     }
     if (pathname === "/agent-card.json") {
@@ -415,7 +415,7 @@ test("a long assistant response grows upward at the bottom without teleporting t
 test("sidecar follows host alignment writes, scrolling, resize, and reopen", async ({
   page,
 }) => {
-  const { popup, panel, closedHeight } = await arrange(page, {
+  const { popup, panel } = await arrange(page, {
     width: 1200,
     height: 900,
     anchorLeft: 450,
@@ -461,9 +461,9 @@ test("sidecar follows host alignment writes, scrolling, resize, and reopen", asy
         Math.abs(panel.right - popup.right),
         Math.abs(panel.top - header.bottom),
         panel.bottom - input.top,
-        margin - panel.left,
-        panel.right - (width - margin),
-        panel.bottom - (height - margin),
+        -panel.left,
+        panel.right - width,
+        panel.bottom - height,
       );
     })
     .toBeLessThanOrEqual(1.5);
@@ -472,7 +472,7 @@ test("sidecar follows host alignment writes, scrolling, resize, and reopen", asy
   await expect(panel).toHaveCount(0);
   await expect
     .poll(async () => (await popup.boundingBox())!.height)
-    .toBeLessThanOrEqual(closedHeight + 10);
+    .toBeCloseTo(600, 0);
   await popup.locator(".ih-avatar-btn").click();
   await expect(panel).toBeVisible();
   await expect
@@ -485,6 +485,43 @@ test("sidecar follows host alignment writes, scrolling, resize, and reopen", asy
       );
     })
     .toBeLessThanOrEqual(1.5);
+});
+
+test("phone viewport fills the screen before and after sidecar toggles, and returns to a desktop popup", async ({ page }) => {
+  const { popup, panel } = await arrange(page, { width: 390, height: 844, openPanel: false });
+  const expectFullscreen = async (width: number, height: number) => {
+    await expect.poll(async () => {
+      const { x, y, width: w, height: h } = (await popup.boundingBox())!;
+      return Math.max(Math.abs(x), Math.abs(y), Math.abs(w - width), Math.abs(h - height));
+    }).toBeLessThanOrEqual(1);
+  };
+  await expectFullscreen(390, 844);
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(panel).toHaveAttribute("data-placement", "overlay");
+  await expectFullscreen(390, 844);
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(panel).toHaveCount(0);
+  await expectFullscreen(390, 844);
+  await popup.evaluate((element) => { element.style.left = "24px"; element.style.top = "30px"; });
+  await expectFullscreen(390, 844);
+  await page.setViewportSize({ width: 1000, height: 844 });
+  await expect.poll(async () => (await popup.boundingBox())!.width).toBeLessThan(600);
+  await expect.poll(async () => (await popup.boundingBox())!.height).toBeLessThan(844);
+  await popup.locator(".ih-avatar-btn").click();
+  await expectSnapped(page);
+});
+
+test.describe("landscape mobile fullscreen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  test("short coarse-pointer screens use fullscreen", async ({ page }) => {
+    const { popup, panel } = await arrange(page, { width: 844, height: 390 });
+    await expect(panel).toHaveAttribute("data-placement", "overlay");
+    await expect.poll(async () => {
+      const box = await popup.boundingBox();
+      const visual = await page.evaluate(() => ({ width: visualViewport!.width, height: visualViewport!.height, left: visualViewport!.offsetLeft, top: visualViewport!.offsetTop }));
+      return Math.max(Math.abs(box!.x - visual.left), Math.abs(box!.y - visual.top), Math.abs(box!.width - visual.width), Math.abs(box!.height - visual.height));
+    }).toBeLessThanOrEqual(1);
+  });
 });
 
 test("short mobile viewport keeps the compact card scrollable and the composer accessible", async ({
@@ -502,7 +539,7 @@ test("short mobile viewport keeps the compact card scrollable and the composer a
   expect(Math.abs(box.panel.right - box.popup.right)).toBeLessThanOrEqual(1.5);
   expect(Math.abs(box.panel.top - box.header.bottom)).toBeLessThanOrEqual(1.5);
   expect(box.panel.bottom).toBeLessThanOrEqual(box.input.top + 1.5);
-  expect(box.panel.bottom).toBeLessThanOrEqual(box.height - margin + 1.5);
+  expect(box.panel.bottom).toBeLessThanOrEqual(box.height + 1.5);
   expect(
     await panel.evaluate(
       (element) => element.scrollHeight > element.clientHeight,
@@ -535,7 +572,8 @@ test("mobile keyboard uses the shifted visual viewport and restores the previous
     .poll(async () => (await geometry(page)).popup.bottom)
     .toBeCloseTo(540, 0);
   const keyboard = await geometry(page);
-  expect(keyboard.popup.top).toBeGreaterThanOrEqual(40 + margin - 1);
+  expect(keyboard.popup.top).toBeCloseTo(40, 0);
+  expect(keyboard.popup.height).toBeCloseTo(500, 0);
   expect(keyboard.panel.top).toBeCloseTo(keyboard.header.bottom, 0);
   expect(keyboard.panel.bottom).toBeLessThanOrEqual(keyboard.input.top + 1);
   await expect(popup.locator(".ih-send")).toBeInViewport();
