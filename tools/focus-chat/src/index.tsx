@@ -223,10 +223,19 @@ class Overlay {
       return;
     if (!this.anchor.isConnected) return this.close();
     // The public compatibility field can be replaced by host integrations.
-    if (popup._anchorRect !== this.lastAnchor && popup._anchorRect)
+    const previousAnchor = this.lastAnchor;
+    if (popup._anchorRect !== previousAnchor && popup._anchorRect)
       this.dragRect = popup._anchorRect;
     const rect = this.dragRect || getStableRect(this.anchor);
     popup._anchorRect = this.lastAnchor = rect;
+    const sameAnchor =
+      previousAnchor &&
+      previousAnchor.left === rect.left &&
+      previousAnchor.top === rect.top &&
+      previousAnchor.right === rect.right &&
+      previousAnchor.bottom === rect.bottom &&
+      previousAnchor.width === rect.width &&
+      previousAnchor.height === rect.height;
     const margin = VIEWPORT_MARGIN;
     const width = window.innerWidth;
     const height = window.visualViewport?.height || window.innerHeight;
@@ -265,37 +274,49 @@ class Overlay {
     let desiredTop = bottom + 8;
     let desiredLeft = rect.left || 0;
     let position = "bottom";
-    if (
-      height - bottom < popupHeight + 16 &&
-      top > popupHeight + 16 &&
-      !(rect as { _absolute?: boolean })._absolute
-    ) {
-      desiredTop = top - popupHeight - 8;
-      position = "top";
-    }
-    const right = rect.right ?? desiredLeft + (rect.width || 0);
-    if (
-      position === "bottom" &&
-      height - bottom < popupHeight + 16 &&
-      top < popupHeight + 16 &&
-      !(rect as { _absolute?: boolean })._absolute
-    ) {
-      if (width - right >= popupWidth + margin + 8) {
-        desiredLeft = right + 8;
-        desiredTop = top;
-        position = "right";
-      } else if ((rect.left || 0) >= popupWidth + margin + 8) {
-        desiredLeft = (rect.left || 0) - popupWidth - 8;
-        desiredTop = top;
-        position = "left";
+    if (sameAnchor && popup.dataset.pos) {
+      // A layout update for the same launcher is a resize of the existing
+      // chat, not a new launch. Keep its header in place and let the viewport
+      // clamp move it upward only by the amount that would overflow.
+      const current = popup.getBoundingClientRect();
+      desiredLeft = current.left;
+      desiredTop = current.top;
+      position = (rect as { _absolute?: boolean })._absolute
+        ? "bottom"
+        : popup.dataset.pos;
+    } else {
+      if (
+        height - bottom < popupHeight + 16 &&
+        top > popupHeight + 16 &&
+        !(rect as { _absolute?: boolean })._absolute
+      ) {
+        desiredTop = top - popupHeight - 8;
+        position = "top";
       }
+      const right = rect.right ?? desiredLeft + (rect.width || 0);
+      if (
+        position === "bottom" &&
+        height - bottom < popupHeight + 16 &&
+        top < popupHeight + 16 &&
+        !(rect as { _absolute?: boolean })._absolute
+      ) {
+        if (width - right >= popupWidth + margin + 8) {
+          desiredLeft = right + 8;
+          desiredTop = top;
+          position = "right";
+        } else if ((rect.left || 0) >= popupWidth + margin + 8) {
+          desiredLeft = (rect.left || 0) - popupWidth - 8;
+          desiredTop = top;
+          position = "left";
+        }
+      }
+      if (
+        (position === "bottom" || position === "top") &&
+        !(rect as { _absolute?: boolean })._absolute &&
+        width >= popupWidth + panelWidth + margin * 2
+      )
+        desiredLeft = Math.max(panelWidth + margin, desiredLeft);
     }
-    if (
-      (position === "bottom" || position === "top") &&
-      !(rect as { _absolute?: boolean })._absolute &&
-      width >= popupWidth + panelWidth + margin * 2
-    )
-      desiredLeft = Math.max(panelWidth + margin, desiredLeft);
     popup.style.left =
       clamp(desiredLeft, margin, width - popupWidth - margin) + "px";
     popup.style.top =
