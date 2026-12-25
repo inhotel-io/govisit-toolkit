@@ -16,6 +16,8 @@ async function arrange(
     anchorLeft?: number;
     anchorTop?: number;
     organization?: string;
+    openPanel?: boolean;
+    answer?: string;
   } = {},
 ) {
   const {
@@ -24,6 +26,8 @@ async function arrange(
     anchorLeft = 139,
     anchorTop = 98,
     organization,
+    openPanel = true,
+    answer,
   } = options;
   await page.setViewportSize({ width, height });
   await page.route(origin + "/**", async (route) => {
@@ -58,6 +62,21 @@ async function arrange(
         },
       });
     }
+    if (pathname === "/rpc" && answer) {
+      const request = route.request().postDataJSON();
+      return route.fulfill({
+        json: {
+          jsonrpc: "2.0",
+          id: request.id,
+          result: {
+            kind: "message",
+            role: "agent",
+            messageId: "long-answer",
+            parts: [{ kind: "text", text: answer }],
+          },
+        },
+      });
+    }
     return route.fulfill({ status: 404 });
   });
   await page.goto(origin + "/");
@@ -69,9 +88,11 @@ async function arrange(
   const popup = page.locator(popupSelector);
   await expect(popup).toBeVisible();
   const closedHeight = (await popup.boundingBox())!.height;
-  await popup.locator(".ih-avatar-btn").click();
   const panel = page.locator(panelSelector);
-  await expect(panel).toBeVisible();
+  if (openPanel) {
+    await popup.locator(".ih-avatar-btn").click();
+    await expect(panel).toBeVisible();
+  }
   return { popup, panel, closedHeight };
 }
 
@@ -317,6 +338,74 @@ test("right sidecar stays on the right and clamps the combined widget at both ed
   expect((await geometry(page)).popup.left).toBeCloseTo(margin, 0);
   await page.mouse.up();
   await expectSnapped(page, "right");
+});
+
+test("opening the sidecar near the bottom grows upward without flipping above the trigger", async ({
+  page,
+}) => {
+  const { popup, panel } = await arrange(page, {
+    width: 1200,
+    height: 850,
+    anchorLeft: 450,
+    anchorTop: 600,
+    openPanel: false,
+  });
+  await expect(popup).toHaveAttribute("data-pos", "bottom");
+  const before = (await popup.boundingBox())!;
+  const anchor = (await page.locator("#trigger").boundingBox())!;
+  expect(before.y).toBeGreaterThan(anchor.y + anchor.height);
+  await popup.locator(".ih-avatar-btn").click();
+  await expect(panel).toBeVisible();
+  await expect
+    .poll(async () => (await geometry(page)).popup.bottom)
+    .toBeCloseTo(850 - margin, 0);
+  const expanded = await geometry(page);
+  expect(expanded.popup.height).toBeGreaterThan(before.height);
+  expect(expanded.popup.top).toBeCloseTo(850 - margin - expanded.popup.height, 0);
+  expect(expanded.popup.left).toBeCloseTo(before.x, 0);
+  await expect(popup).toHaveAttribute("data-pos", "bottom");
+  await expectSnapped(page, "left");
+  // The resize observer must not flip the placement after the first layout.
+  await page.evaluate(
+    () => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    }),
+  );
+  expect((await geometry(page)).popup.bottom).toBeCloseTo(850 - margin, 0);
+});
+
+test("a long assistant response grows upward at the bottom without teleporting the chat", async ({
+  page,
+}) => {
+  const answer = Array.from(
+    { length: 18 },
+    (_, i) => `Paragraph ${i + 1}: The hotel offers a welcoming restaurant and accommodations for guests. Please inquire about availability.`,
+  ).join("\n\n");
+  const { popup } = await arrange(page, {
+    width: 1200,
+    height: 850,
+    anchorLeft: 450,
+    anchorTop: 600,
+    openPanel: false,
+    answer,
+  });
+  await expect(popup).toHaveAttribute("data-pos", "bottom");
+  const before = (await popup.boundingBox())!;
+  await popup.locator("textarea").fill("What amenities are available?");
+  await popup.locator(".ih-send").click();
+  await expect(popup.locator(".ih-msg.assistant").last()).toContainText("Paragraph 18");
+  await expect
+    .poll(async () => {
+      const box = (await popup.boundingBox())!;
+      return box.y + box.height;
+    })
+    .toBeCloseTo(850 - margin, 0);
+  const expanded = (await popup.boundingBox())!;
+  expect(expanded.height).toBeGreaterThan(before.height);
+  expect(expanded.y).toBeCloseTo(850 - margin - expanded.height, 0);
+  expect(expanded.x).toBeCloseTo(before.x, 0);
+  await expect(popup).toHaveAttribute("data-pos", "bottom");
+  await expect(popup.locator(".ih-send")).toBeInViewport();
 });
 
 test("sidecar follows host alignment writes, scrolling, resize, and reopen", async ({
