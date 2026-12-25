@@ -104,6 +104,7 @@ explains each tool's inputs and interpretation limits.
 | Tool | Purpose | Source and setup |
 | --- | --- | --- |
 | Floating Chat | A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents | [GoVisit distribution](tools/floating-chat/README.md) · [Canonical source](https://github.com/inhotel-io/agent-extensions/tree/main/tools/floating-chat) |
+| Focus Chat | Contextual chat from ordinary website links and buttons with per-trigger agent selection | [Distribution preparation](tools/README.md#focus-chat-source-and-distribution) |
 
 Each tool has its own dependencies, build, and deployment instructions. See
 [tools/README.md](tools/README.md) for the directory conventions. Agent skills and

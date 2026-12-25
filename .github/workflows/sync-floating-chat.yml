@@ -37,6 +37,7 @@ jobs:
         name: Check canonical source tree
         run: |
           set -euo pipefail
+          scripts/verify-chat-tool.sh floating-chat --local
           revision=$(git -C .agent-extensions rev-parse HEAD)
           upstream_tree=$(git -C .agent-extensions rev-parse HEAD:tools/floating-chat)
           local_tree=$(git rev-parse HEAD:tools/floating-chat)
