@@ -24,11 +24,17 @@ on:
   pull_request:
     paths:
       - 'tools/floating-chat/**'
+      - 'tools/floating-chat.upstream.json'
+      - 'scripts/sync-floating-chat.sh'
+      - '.github/workflows/sync-floating-chat.yml'
       - '.github/workflows/floating-chat.yml'
   push:
     branches: [main]
     paths:
       - 'tools/floating-chat/**'
+      - 'tools/floating-chat.upstream.json'
+      - 'scripts/sync-floating-chat.sh'
+      - '.github/workflows/sync-floating-chat.yml'
       - '.github/workflows/floating-chat.yml'
   workflow_dispatch:
 
@@ -46,6 +52,18 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the mirror against its pinned upstream tree
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          revision=$(jq -er .revision tools/floating-chat.upstream.json)
+          expected_tree=$(jq -er .tree tools/floating-chat.upstream.json)
+          tools_tree=$(gh api "repos/inhotel-io/agent-extensions/git/trees/$revision" --jq '.tree[] | select(.path == "tools" and .type == "tree").sha')
+          upstream_tree=$(gh api "repos/inhotel-io/agent-extensions/git/trees/$tools_tree" --jq '.tree[] | select(.path == "floating-chat" and .type == "tree").sha')
+          test "$upstream_tree" = "$expected_tree"
+          test "$(git rev-parse HEAD:tools/floating-chat)" = "$expected_tree"
       - uses: actions/setup-node@v4
         with:
           node-version-file: tools/floating-chat/.nvmrc

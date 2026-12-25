@@ -6,8 +6,10 @@ sits above an existing website, with mobile layouts, conversation history, a
 contact form, and a look that can be set in every part. It needs no backend of
 its own: the guest's browser talks to the agent.
 
-This is a standalone tool in [GoVisit Toolkit](../../README.md). Its source code
-is distributed under the [Apache License 2.0](LICENSE), with inHotel attribution
+This is a standalone tool maintained in [inHotel Agent Extensions](https://github.com/inhotel-io/agent-extensions/tree/main/tools/floating-chat).
+[GoVisit Toolkit](https://github.com/inhotel-io/govisit-toolkit/tree/main/tools/floating-chat)
+distributes a synchronized copy at its established source path. Open tool issues
+and propose source changes in Agent Extensions. Its source code is distributed under the [Apache License 2.0](LICENSE), with inHotel attribution
 in [NOTICE](NOTICE). The inherited Papercups code retains its MIT license and
 original notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -499,16 +501,20 @@ GoVisit runs this tool at `https://floating-chat.govisit.ai`, following
 rollback, and migration from `chat.inhotel.io`. Versioned release routes are not
 implemented yet: the host serves the latest `main` at `/widget.js` and `/`.
 
-The toolkit's [Floating Chat workflow](../../.github/workflows/floating-chat.yml)
-builds, tests and builds the image for every pull request that touches this
-directory. A push to `main` that touches it also deploys: the workflow pushes the
+The [Agent Extensions Floating Chat workflow](https://github.com/inhotel-io/agent-extensions/blob/main/.github/workflows/floating-chat.yml)
+builds, tests and builds the image for changes to the canonical source.
+The [GoVisit Toolkit](https://github.com/inhotel-io/govisit-toolkit) synchronizes
+that source and operates its existing
+[Floating Chat workflow](https://github.com/inhotel-io/govisit-toolkit/blob/main/.github/workflows/floating-chat.yml).
+A push to toolkit `main` that touches its synchronized copy, or a dispatch
+after synchronization, deploys the hosted service: the workflow pushes the
 image tagged with the commit SHA, moves Deployment `govisit-floating-chat` onto
 it, and checks that `https://floating-chat.govisit.ai/widget.js` is the commit's
 launcher. If the new pods never become ready, it restores the previous image.
-Run the workflow by hand on `main` to deploy again.
+Run the GoVisit Toolkit Floating Chat workflow by hand on `main` to deploy again.
 
 The deploy signs in to Google Cloud through Workload Identity Federation, so the
-repository holds no key. Only this workflow, run on `main` by a push or by hand,
+repository holds no key. Only the GoVisit Toolkit deployment workflow, run on `main` by a push or by dispatch,
 can obtain that identity, and in the cluster it may change only that Deployment.
 [`k8s/govisit/`](k8s/govisit) holds the hosted service's resources. The workflow
 changes only the image, so apply changes to the others by hand.
@@ -551,5 +557,5 @@ application serves copies at `/licenses/LICENSE`, `/licenses/NOTICE`, and
 `node scripts/sync-licenses.cjs` to refresh the browser-distributed copies.
 
 The code license does not grant access to hosted agent services or rights to
-their returned data; see [the toolkit's service terms](../../SERVICE_TERMS.md)
+their returned data; see [the toolkit's service terms](https://github.com/inhotel-io/govisit-toolkit/blob/main/SERVICE_TERMS.md)
 for the GoVisit services.

@@ -3,8 +3,8 @@
 Status: accepted on 2026-11-02. Scope: hosting and release design for the
 GoVisit-operated service. Self-hosted installations may use their own hostname.
 Since 2026-11-04, `floating-chat.govisit.ai` has DNS and a Let's Encrypt
-certificate, and the toolkit's Floating Chat workflow deploys `main` to it (see
-the tool's README). The release routes described here are not implemented yet.
+certificate, and the GoVisit Toolkit Floating Chat workflow deploys the synchronized canonical
+source from toolkit `main` to it (see the tool's README). The release routes described here are not implemented yet.
 
 ## Hostname and application boundary
 
