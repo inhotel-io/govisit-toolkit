@@ -1678,6 +1678,9 @@ test('the contact form cannot stay open once the look has no contact line', () =
   );
   assert.deepEqual(blocksIn(markup), ['Header', 'Messages', 'Composer']);
   assert.doesNotMatch(markup, /name="firstName"/);
+  const legacy = html(chat({shouldShowContactForm: false, hotelEmail: '', hotelPhone: ''}, {isMailIconClicked: true}));
+  assert.deepEqual(blocksIn(legacy), ['Header', 'Messages', 'Composer']);
+  assert.doesNotMatch(legacy, /name="firstName"|data-component="ContactFormActions"/);
 });
 
 test('the legacy contact row shows a phone icon only with a phone number', () => {

@@ -1349,9 +1349,7 @@ class ChatWindow extends React.Component<Props, State> {
     const contactDividerColor = darkContactBackground
       ? 'rgba(255, 255, 255, 0.1)'
       : 'rgba(0, 0, 0, 0.1)';
-    const isFormOpen =
-      this.state.isMailIconClicked &&
-      (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
+    const isFormOpen = this.state.isMailIconClicked && hasContactForm;
     const hasComposer = !isFormOpen && !requiresAgentCard && !!look.composer;
     const offered = replies.length ? [] : this.suggestionReplies();
     // A profile lists the branding or leaves it out, whether it is the
