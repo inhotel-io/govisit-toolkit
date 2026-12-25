@@ -22961,6 +22961,26 @@ OD =
           console.error('Custom events are not supported in your browser!'), ed
         );
       },
+      observeMobileChatViewport = function (iframe, host) {
+        var viewport = host.visualViewport;
+        var update = function () {
+          iframe.style.setProperty('--floating-chat-viewport-top', Math.max(0, viewport && viewport.offsetTop || 0) + 'px');
+          iframe.style.setProperty('--floating-chat-viewport-height', (viewport && viewport.height || host.innerHeight) + 'px');
+        };
+        update();
+        host.addEventListener('resize', update);
+        if (viewport) {
+          viewport.addEventListener('resize', update);
+          viewport.addEventListener('scroll', update);
+        }
+        return function () {
+          host.removeEventListener('resize', update);
+          if (viewport) {
+            viewport.removeEventListener('resize', update);
+            viewport.removeEventListener('scroll', update);
+          }
+        };
+      },
       Xq = (function (e) {
         function t(t) {
           var n = e.call(this, t) || this;
@@ -23034,7 +23054,10 @@ OD =
               });
             }),
             (n.setIframeRef = function (e) {
+              if (n.iframeRef === e) return;
+              if (n.disposeMobileViewport) n.disposeMobileViewport();
               n.iframeRef = e;
+              n.disposeMobileViewport = e ? observeMobileChatViewport(e, window) : null;
             }),
             (n.getIframeUrl = function () {
               return n.props.iframeUrlOverride || xD;
@@ -23742,6 +23765,7 @@ OD =
             }
           }),
           (t.prototype.componentWillUnmount = function () {
+            if (this.disposeMobileViewport) this.disposeMobileViewport();
             this.subscriptions.forEach(function (e) {
               'function' == typeof e && e();
             });
@@ -24032,13 +24056,13 @@ OD =
                         : 'styles.WidgetContainer',
                     ...(n ? {
                       [mobileChatQuery]: {
-                        top: '0 !important', bottom: '0 !important',
+                        top: 'var(--floating-chat-viewport-top, 0px) !important', bottom: 'auto !important',
                         left: '0 !important', right: '0 !important',
-                        width: '100% !important', height: '100% !important',
+                        width: '100% !important', height: 'var(--floating-chat-viewport-height, 100%) !important',
                         minHeight: '0 !important', maxHeight: 'none !important',
                         maxWidth: 'none !important', borderRadius: '0 !important',
                         boxShadow: 'none !important',
-                        '@supports (height: 100dvh)': {height: '100dvh !important'},
+                        '@supports (height: 100dvh)': {height: 'var(--floating-chat-viewport-height, 100dvh) !important'},
                       },
                     } : {}),
                   },
