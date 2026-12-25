@@ -308,3 +308,36 @@ test('place-specific default brand profile codes resolve without relaxing other 
     {chat_header_background_color: '#334455'}
   );
 });
+
+test('the bundled mobile iframe tracks visual viewport height and panning and removes listeners', () => {
+  const served = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
+  const start = served.indexOf('      observeMobileChatViewport = function');
+  const end = served.indexOf('      Xq = (function', start);
+  assert.ok(start >= 0 && end > start, 'mobile viewport observer must be in the served launcher');
+  const definition = served.slice(start, end).trimEnd().replace(/,$/, ';');
+  const observe = vm.runInNewContext('var ' + definition + '\nobserveMobileChatViewport;');
+  const values = new Map();
+  const iframe = { style: { setProperty: (name, value) => values.set(name, value) } };
+  const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
+  const host = Object.assign(new EventTarget(), { visualViewport: viewport, innerHeight: 844 });
+  const cleanup = observe(iframe, host);
+  assert.equal(values.get('--floating-chat-viewport-height'), '844px');
+  assert.equal(values.get('--floating-chat-viewport-top'), '0px');
+  viewport.height = 500;
+  viewport.offsetTop = 40;
+  viewport.dispatchEvent(new Event('resize'));
+  viewport.dispatchEvent(new Event('scroll'));
+  assert.equal(values.get('--floating-chat-viewport-height'), '500px');
+  assert.equal(values.get('--floating-chat-viewport-top'), '40px');
+  viewport.height = 844;
+  viewport.offsetTop = 0;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(values.get('--floating-chat-viewport-height'), '844px');
+  assert.equal(values.get('--floating-chat-viewport-top'), '0px');
+  cleanup();
+  viewport.height = 450;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(values.get('--floating-chat-viewport-height'), '844px');
+  assert.match(served, /top: 'var\(--floating-chat-viewport-top, 0px\) !important'/);
+  assert.match(served, /height: 'var\(--floating-chat-viewport-height, 100dvh\) !important'/);
+});
