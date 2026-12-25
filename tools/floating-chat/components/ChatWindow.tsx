@@ -1308,10 +1308,13 @@ class ChatWindow extends React.Component<Props, State> {
     // so already. A card's chat's form is offered only when the page takes it.
     const form = look.contact ? look.contact.form : null;
     const {inboxId, agent} = this.props;
+    const contactText = (value: unknown): string =>
+      typeof value === 'string' ? value.trim() : '';
+    const legacyEmail = contactText(this.props.hotelEmail);
     const canSendForm =
       previewContact ||
       (inboxId
-        ? look.source !== 'profile' || !!this.props.hotelEmail
+        ? look.source !== 'profile' || !!legacyEmail
         : !!this.props.hasContactHandler);
     const hasContactForm =
       (!requiresAgentCard || previewContact) &&
@@ -1319,17 +1322,17 @@ class ChatWindow extends React.Component<Props, State> {
       form.isOffered &&
       canSendForm;
     const contactPhone =
-      (look.contact && look.contact.phone) || this.props.hotelPhone;
+      contactText(look.contact?.phone) ||
+      contactText(this.props.hotelPhone) ||
+      values?.contact_phone;
     const contactEmail =
-      (look.contact && look.contact.email) || this.props.hotelEmail;
-    // An inHotel chat drawn from its settings has always drawn its contact
-    // line and the phone's icon, whatever they hold. Any other line is drawn
-    // when it has something to show, and the icon with a phone.
-    const isSettingsLine = look.source === 'settings' && !!inboxId;
+      contactText(look.contact?.email) ||
+      legacyEmail ||
+      values?.contact_email;
     const hasContactLine =
       (!requiresAgentCard || previewContact) &&
       !!look.contact &&
-      (isSettingsLine || !!(contactPhone || contactEmail || hasContactForm));
+      !!(contactPhone || contactEmail || hasContactForm);
     const status = this.state.statusMessageCF;
     const contactStatus =
       typeof status === 'string' || !status
@@ -1346,9 +1349,7 @@ class ChatWindow extends React.Component<Props, State> {
     const contactDividerColor = darkContactBackground
       ? 'rgba(255, 255, 255, 0.1)'
       : 'rgba(0, 0, 0, 0.1)';
-    const isFormOpen =
-      this.state.isMailIconClicked &&
-      (look.source === 'profile' || !inboxId ? hasContactForm : !!form);
+    const isFormOpen = this.state.isMailIconClicked && hasContactForm;
     const hasComposer = !isFormOpen && !requiresAgentCard && !!look.composer;
     const offered = replies.length ? [] : this.suggestionReplies();
     // A profile lists the branding or leaves it out, whether it is the
@@ -1661,7 +1662,6 @@ class ChatWindow extends React.Component<Props, State> {
                   isSubmittedCF={this.state.isContactFormSubmitted}
                   hotelEmail={contactEmail}
                   hotelPhone={contactPhone}
-                  isPhoneShown={isSettingsLine || !!contactPhone}
                   shouldShowContactForm={hasContactForm}
                   isLoading={this.state.isLoading}
                   statusMessageCF={contactStatus}

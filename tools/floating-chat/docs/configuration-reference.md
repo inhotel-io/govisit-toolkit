@@ -140,6 +140,8 @@ Aliases are accepted for compatibility. A canonical code takes precedence when s
 
 | Code | Type | Purpose | Default or fallback | Legacy aliases |
 | --- | --- | --- | --- | --- |
+| `contact_phone` | `phone` | Public fallback telephone number in E.164 format, configured by the website deploying the chat. | Used only when the selected assistant and its existing contact settings supply no phone. Omit to hide the phone when no other source provides it. | — |
+| `contact_email` | `email` | Public fallback email address, configured by the website deploying the chat. Does not change the contact form recipient. | Used only when the selected assistant and its existing contact settings supply no email. Omit to hide the email when no other source provides it. | — |
 | `contact_copy_hint_text` | `texts` | Copy contact info hint | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Click to copy). | — |
 | `contact_copied_text` | `texts` | Copy succeeded notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Copied!). | — |
 | `contact_copy_failed_text` | `texts` | Copy failed notice | Existing legacy or profile value if supplied. Otherwise the localized catalog (English: Failed to copy). | — |

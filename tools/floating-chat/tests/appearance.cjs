@@ -1678,6 +1678,42 @@ test('the contact form cannot stay open once the look has no contact line', () =
   );
   assert.deepEqual(blocksIn(markup), ['Header', 'Messages', 'Composer']);
   assert.doesNotMatch(markup, /name="firstName"/);
+  const legacy = html(chat({shouldShowContactForm: false, hotelEmail: '', hotelPhone: ''}, {isMailIconClicked: true}));
+  assert.deepEqual(blocksIn(legacy), ['Header', 'Messages', 'Composer']);
+  assert.doesNotMatch(legacy, /name="firstName"|data-component="ContactFormActions"/);
+});
+
+test('the legacy contact row shows a phone icon only with a phone number', () => {
+  const phoneIcon = /viewBox="0 0 100000 100000"/;
+  for (const hotelPhone of [undefined, '', '   ', 123456789, ['+3250341336']]) {
+    const empty = html(chat({hotelPhone, hotelEmail: ''}));
+    assert.doesNotMatch(empty, phoneIcon);
+    assert.doesNotMatch(empty, /data-component="Contact"/);
+    const emailOnly = html(chat({hotelPhone, hotelEmail: 'stay@hotel.example'}));
+    assert.doesNotMatch(emailOnly, phoneIcon);
+    assert.match(emailOnly, /stay@hotel\.example/);
+  }
+  assert.match(html(chat({hotelPhone: '+32 50 34 13 36'})), phoneIcon);
+  for (const hotelEmail of [123, ['stay@hotel.example']]) {
+    assert.doesNotMatch(html(chat({hotelEmail})), /data-component="Contact"/);
+  }
+});
+
+test('shared contact details are a last-resort product fallback for each field', () => {
+  const config = {contact_phone: '+3250341336', contact_email: 'fallback@hotel.example'};
+  const appearance = applySharedAppearance(settingsAppearance({}), config, 'en', 'light');
+  const fallback = html(chat({appearance}));
+  assert.match(fallback, /\+3250341336/);
+  assert.match(fallback, /fallback@hotel\.example/);
+  assert.doesNotMatch(fallback, /data-contact-form-control/);
+  const preferred = html(chat({appearance, hotelEmail: 'stay@hotel.example'}));
+  assert.match(preferred, /stay@hotel\.example/);
+  assert.doesNotMatch(preferred, /fallback@hotel\.example/);
+  assert.match(preferred, /\+3250341336/);
+  const malformed = html(chat({appearance, hotelPhone: 123, hotelEmail: ['invalid']}));
+  assert.match(malformed, /\+3250341336/);
+  assert.match(malformed, /fallback@hotel\.example/);
+  assert.deepEqual(uiConfig.sanitize({contact_phone: 'abc', contact_email: 'not-an-email'}), {});
 });
 
 test('without a profile the chat looks as it always has', () => {
@@ -1690,11 +1726,10 @@ test('without a profile the chat looks as it always has', () => {
     'Header',
     'Messages',
     'Composer',
-    'Contact',
   ]);
   assert.deepEqual(
     blocksIn(html(chat({}, {shouldDisplayBranding: true}))),
-    BLOCKS
+    ['Header', 'Messages', 'Composer']
   );
 
   const set = html(

@@ -105,7 +105,6 @@ const ChatFooterEmail = ({
   isSubmittedCF,
   hotelEmail,
   hotelPhone,
-  isPhoneShown = true,
   shouldShowContactForm,
   isLoading,
   statusMessageCF,
@@ -119,9 +118,6 @@ const ChatFooterEmail = ({
   isSubmittedCF: boolean;
   hotelEmail: string;
   hotelPhone: string;
-  // Whether the phone and its icon are drawn: with a phone, and always on a
-  // line drawn from inHotel's settings.
-  isPhoneShown?: boolean;
   shouldShowContactForm: boolean;
   isLoading: boolean;
   statusMessageCF: string;
@@ -132,6 +128,7 @@ const ChatFooterEmail = ({
   ui?: UISettings;
 }) => {
   const {form} = look;
+  const isPhoneShown = !!hotelPhone?.trim();
   const values = ui?.values;
 
   return (
