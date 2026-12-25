@@ -512,3 +512,90 @@ test("short mobile viewport keeps the compact card scrollable and the composer a
   await popup.locator(".ih-avatar-btn").click();
   await expect(panel).toHaveCount(0);
 });
+
+test("mobile keyboard uses the shifted visual viewport and restores the previous popup position", async ({
+  page,
+}) => {
+  const { popup, panel } = await arrange(page, { width: 390, height: 844 });
+  await expect(panel).toHaveAttribute("data-placement", "overlay");
+  const initial = await geometry(page);
+  await popup.locator("textarea").focus();
+  // Mobile Chromium shrinks the visual viewport independently of the layout
+  // viewport and may pan its origin while revealing the focused composer.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      height: { configurable: true, value: 500 },
+      offsetTop: { configurable: true, value: 40 },
+    });
+    viewport.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("scroll"));
+  });
+  await expect
+    .poll(async () => (await geometry(page)).popup.bottom)
+    .toBeCloseTo(540, 0);
+  const keyboard = await geometry(page);
+  expect(keyboard.popup.top).toBeGreaterThanOrEqual(40 + margin - 1);
+  expect(keyboard.panel.top).toBeCloseTo(keyboard.header.bottom, 0);
+  expect(keyboard.panel.bottom).toBeLessThanOrEqual(keyboard.input.top + 1);
+  await expect(popup.locator(".ih-send")).toBeInViewport();
+
+  // The browser can emit several intermediate measurements while the keyboard
+  // closes. Keep restoring the original position until the viewport is full.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      height: { configurable: true, value: 800 },
+      offsetTop: { configurable: true, value: 10 },
+    });
+    viewport.dispatchEvent(new Event("resize"));
+  });
+  await expect
+    .poll(async () => (await geometry(page)).popup.bottom)
+    .toBeCloseTo(810, 0);
+
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Reflect.deleteProperty(viewport, "height");
+    Reflect.deleteProperty(viewport, "offsetTop");
+    viewport.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("scroll"));
+  });
+  await expect
+    .poll(async () => (await geometry(page)).popup.top)
+    .toBeCloseTo(initial.popup.top, 0);
+  await expect
+    .poll(async () => (await geometry(page)).popup.bottom)
+    .toBeCloseTo(initial.popup.bottom, 0);
+});
+
+test("mobile layout-resizing keyboards dock the composer and restore it on dismissal", async ({
+  page,
+}) => {
+  const { popup } = await arrange(page, {
+    width: 390,
+    height: 844,
+    openPanel: false,
+  });
+  const initial = (await popup.boundingBox())!;
+  await popup.locator("textarea").focus();
+  await page.setViewportSize({ width: 390, height: 480 });
+  await expect
+    .poll(async () => {
+      const box = (await popup.boundingBox())!;
+      return box.y + box.height;
+    })
+    .toBeCloseTo(480, 0);
+  await expect(popup.locator(".ih-send")).toBeInViewport();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect
+    .poll(async () => {
+      const box = (await popup.boundingBox())!;
+      return box.y + box.height;
+    })
+    .toBeCloseTo(800, 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(async () => (await popup.boundingBox())!.y)
+    .toBeCloseTo(initial.y, 0);
+});

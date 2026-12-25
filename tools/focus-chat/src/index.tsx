@@ -94,6 +94,8 @@ class Overlay {
   dragTimer = 0;
   dragRect: LegacyRect | null = null;
   lastAnchor: LegacyRect | null = null;
+  keyboardBaseline = { width: window.innerWidth, height: window.innerHeight };
+  keyboardRestoreTop: number | null = null;
   closed = false;
 
   constructor(
@@ -212,6 +214,41 @@ class Overlay {
     });
   }
 
+  viewport() {
+    const visual = window.visualViewport;
+    const width = window.innerWidth;
+    const height = visual?.height || window.innerHeight;
+    const top = Math.max(0, visual?.offsetTop || 0);
+    const bottom = top + height;
+    if (Math.abs(width - this.keyboardBaseline.width) > 20)
+      this.keyboardBaseline = { width, height: window.innerHeight };
+    const composerFocused = this.shadow.activeElement?.matches("textarea");
+    const mobile = width <= 600 || window.matchMedia("(pointer: coarse)").matches;
+    // The keyboard may shrink only the visual viewport (and pan its origin),
+    // or shrink the layout viewport as well. Track the undocked height for both.
+    const wasDocked = this.keyboardRestoreTop !== null;
+    const heightReduction =
+      Math.max(window.innerHeight, this.keyboardBaseline.height) - height;
+    // Use a smaller threshold during dismissal so intermediate viewport sizes
+    // cannot discard the original popup position before the keyboard is gone.
+    const keyboard = !!(
+      mobile &&
+      (composerFocused || wasDocked) &&
+      Math.abs((visual?.scale || 1) - 1) < 0.05 &&
+      (heightReduction > (wasDocked ? 2 : 80) || (wasDocked && top > 2))
+    );
+    if (!keyboard && this.keyboardRestoreTop === null)
+      this.keyboardBaseline = { width, height: window.innerHeight };
+    return {
+      width,
+      height,
+      top,
+      bottom,
+      keyboard,
+      bottomMargin: keyboard ? 0 : VIEWPORT_MARGIN,
+    };
+  }
+
   position() {
     const popup = this.popup;
     if (
@@ -237,8 +274,9 @@ class Overlay {
       previousAnchor.width === rect.width &&
       previousAnchor.height === rect.height;
     const margin = VIEWPORT_MARGIN;
-    const width = window.innerWidth;
-    const height = window.visualViewport?.height || window.innerHeight;
+    const { width, height, top: viewportTop, bottom: viewportBottom, keyboard, bottomMargin } =
+      this.viewport();
+    const availableHeight = Math.max(0, height - margin - bottomMargin);
     const cssVars = getComputedStyle(
       this.host.hasAttribute("data-focus-chat-generated")
         ? this.anchor
@@ -254,7 +292,7 @@ class Overlay {
       width - margin * 2,
     );
     popup.style.width = Math.max(0, popupWidth) + "px";
-    popup.style.maxHeight = Math.max(0, height - margin * 2) + "px";
+    popup.style.maxHeight = availableHeight + "px";
     // When the sidecar is open, provide room for its contents between the
     // actual header and composer, subject to the available viewport height.
     const panel = this.shadow.querySelector<HTMLElement>(".agent-panel");
@@ -265,7 +303,7 @@ class Overlay {
           MAX_PANEL_HEIGHT +
             (header?.offsetHeight || 0) +
             (input?.offsetHeight || 0),
-          Math.max(0, height - margin * 2),
+          availableHeight,
         ) + "px"
       : "";
     const popupHeight = popup.offsetHeight;
@@ -286,8 +324,8 @@ class Overlay {
         : popup.dataset.pos;
     } else {
       if (
-        height - bottom < popupHeight + 16 &&
-        top > popupHeight + 16 &&
+        viewportBottom - bottom < popupHeight + 16 &&
+        top - viewportTop > popupHeight + 16 &&
         !(rect as { _absolute?: boolean })._absolute
       ) {
         desiredTop = top - popupHeight - 8;
@@ -296,8 +334,8 @@ class Overlay {
       const right = rect.right ?? desiredLeft + (rect.width || 0);
       if (
         position === "bottom" &&
-        height - bottom < popupHeight + 16 &&
-        top < popupHeight + 16 &&
+        viewportBottom - bottom < popupHeight + 16 &&
+        top - viewportTop < popupHeight + 16 &&
         !(rect as { _absolute?: boolean })._absolute
       ) {
         if (width - right >= popupWidth + margin + 8) {
@@ -317,13 +355,25 @@ class Overlay {
       )
         desiredLeft = Math.max(panelWidth + margin, desiredLeft);
     }
+    if (keyboard) {
+      this.keyboardRestoreTop ??= popup.getBoundingClientRect().top;
+      desiredTop = viewportBottom - popupHeight;
+    } else if (this.keyboardRestoreTop !== null) {
+      desiredTop = this.keyboardRestoreTop;
+      this.keyboardRestoreTop = null;
+      this.keyboardBaseline = { width, height: window.innerHeight };
+    }
     popup.style.left =
       clamp(desiredLeft, margin, width - popupWidth - margin) + "px";
     popup.style.top =
-      clamp(desiredTop, margin, height - popupHeight - margin) + "px";
+      clamp(
+        desiredTop,
+        viewportTop + margin,
+        viewportBottom - popupHeight - bottomMargin,
+      ) + "px";
     popup.dataset.pos = position;
     this.alignAgentPanel();
-    if ((this.dragRect as { _absolute?: boolean } | null)?._absolute)
+    if (!keyboard && (this.dragRect as { _absolute?: boolean } | null)?._absolute)
       this.rememberDraggedRect(popup);
   }
 
@@ -337,8 +387,8 @@ class Overlay {
     if (!header || !input) return;
 
     const margin = VIEWPORT_MARGIN;
-    const width = window.innerWidth;
-    const height = window.visualViewport?.height || window.innerHeight;
+    const { width, top: viewportTop, bottom: viewportBottom, bottomMargin } =
+      this.viewport();
     const availableWidth = Math.max(0, width - margin * 2);
     const cssVars = getComputedStyle(
       this.host.hasAttribute("data-focus-chat-generated")
@@ -365,7 +415,11 @@ class Overlay {
       placement === "left" ? margin + panelExtension : margin,
       width - rect.width - margin,
     );
-    const popupTop = clamp(rect.top, margin, height - rect.height - margin);
+    const popupTop = clamp(
+      rect.top,
+      viewportTop + margin,
+      viewportBottom - rect.height - bottomMargin,
+    );
 
     // The mutation observer also runs after our own positioning writes.
     // Avoid writing identical values so it settles after external alignment.
@@ -380,7 +434,7 @@ class Overlay {
       Math.min(
         MAX_PANEL_HEIGHT,
         input.getBoundingClientRect().top - panelTop,
-        height - margin - panelTop,
+        viewportBottom - bottomMargin - panelTop,
       ),
     );
     let panelLeft = rect.left;
@@ -423,6 +477,21 @@ class Overlay {
       if (event.button !== 0 || (event.target as Element)?.closest("button"))
         return;
       event.preventDefault();
+      const viewport = this.viewport();
+      if (
+        this.keyboardRestoreTop !== null &&
+        viewport.top <= 2 &&
+        window.innerHeight - viewport.height <= 2 &&
+        this.keyboardBaseline.height - viewport.height <= 80
+      ) {
+        // An explicit new drag takes precedence if the browser has settled at
+        // a slightly different height after dismissing its keyboard.
+        this.keyboardRestoreTop = null;
+        this.keyboardBaseline = {
+          width: viewport.width,
+          height: window.innerHeight,
+        };
+      }
       pointer = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;
@@ -440,12 +509,11 @@ class Overlay {
         VIEWPORT_MARGIN,
         window.innerWidth - popup.offsetWidth - VIEWPORT_MARGIN,
       );
+      const viewport = this.viewport();
       const y = clamp(
         top + event.clientY - startY,
-        VIEWPORT_MARGIN,
-        (window.visualViewport?.height || window.innerHeight) -
-          popup.offsetHeight -
-          VIEWPORT_MARGIN,
+        viewport.top + VIEWPORT_MARGIN,
+        viewport.bottom - popup.offsetHeight - viewport.bottomMargin,
       );
       popup.style.left = x + "px";
       popup.style.top = y + "px";
