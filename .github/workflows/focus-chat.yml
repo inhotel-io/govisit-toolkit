@@ -1,0 +1,115 @@
+name: Focus Chat distribution
+
+on:
+  pull_request:
+    paths:
+      - 'tools/focus-chat/**'
+      - 'tools/focus-chat.upstream.json'
+      - 'scripts/sync-chat-tool.sh'
+      - 'scripts/verify-chat-tool.sh'
+      - '.github/workflows/focus-chat.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/focus-chat/**'
+      - 'tools/focus-chat.upstream.json'
+      - 'scripts/sync-chat-tool.sh'
+      - 'scripts/verify-chat-tool.sh'
+      - '.github/workflows/focus-chat.yml'
+  workflow_dispatch:
+    inputs:
+      source_revision:
+        description: 'Optional full Agent Extensions commit SHA on origin/main to prepare a Focus Chat candidate'
+        type: string
+        required: false
+
+# The toolkit verifies and packages the distribution. The existing CDN operator
+# controls hosted Focus Chat versions and promotion of its stable embed URL.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE_REVISION: ${{ inputs.source_revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.source_revision != ''
+        with:
+          repository: inhotel-io/agent-extensions
+          ref: main
+          fetch-depth: 0
+          path: .agent-extensions
+          persist-credentials: false
+      - name: Prepare pinned upstream candidate
+        if: github.event_name == 'workflow_dispatch' && inputs.source_revision != ''
+        run: |
+          set -euo pipefail
+          # An initial distribution requires a reviewed source already present in
+          # canonical main. The candidate is committed only in this ephemeral job.
+          [[ "$SOURCE_REVISION" =~ ^[a-f0-9]{40}$ ]]
+          git -C .agent-extensions merge-base --is-ancestor "$SOURCE_REVISION" HEAD
+          scripts/sync-chat-tool.sh focus-chat .agent-extensions "$SOURCE_REVISION"
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Prepare Focus Chat candidate'
+          fi
+      - id: distribution
+        name: Check distribution presence and provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! -e tools/focus-chat && ! -e tools/focus-chat.upstream.json ]]; then
+            echo 'present=false' >> "$GITHUB_OUTPUT"
+            echo 'Focus Chat has not yet been imported from its canonical source.'
+            exit 0
+          fi
+          if [[ -n "$SOURCE_REVISION" ]]; then
+            scripts/verify-chat-tool.sh focus-chat .agent-extensions
+          else
+            scripts/verify-chat-tool.sh focus-chat
+          fi
+          echo 'present=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.distribution.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/focus-chat/package-lock.json
+      - name: Verify standalone source package
+        if: steps.distribution.outputs.present == 'true'
+        working-directory: tools/focus-chat
+        run: |
+          set -euo pipefail
+          test -f LICENSE && test -f NOTICE && test -f THIRD_PARTY_NOTICES.md
+          node vendor/shared-chat/verify-distribution.cjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run typecheck --if-present
+          npm run build
+          release="dist/v$(node -p 'require("./package.json").version')"
+          for asset in focus-chat.js focus-chat.min.js manifest.json LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+            test -s "$release/$asset"
+          done
+          npx playwright install --with-deps chromium
+          npm test
+          if [[ -f Dockerfile ]]; then
+            docker build --tag focus-chat:ci .
+          fi
+      - name: Package verified source tree
+        if: steps.distribution.outputs.present == 'true'
+        run: git archive --format=tar.gz --output="$RUNNER_TEMP/focus-chat-source.tar.gz" HEAD tools/focus-chat tools/focus-chat.upstream.json
+      - uses: actions/upload-artifact@v4
+        if: steps.distribution.outputs.present == 'true'
+        with:
+          name: focus-chat-distribution-candidate
+          path: |
+            ${{ runner.temp }}/focus-chat-source.tar.gz
+            tools/focus-chat/dist/**
+          if-no-files-found: error
