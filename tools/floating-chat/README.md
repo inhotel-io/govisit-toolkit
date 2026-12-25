@@ -7,8 +7,9 @@ contact form, and a look that can be set in every part. It needs no backend of
 its own: the guest's browser talks to the agent.
 
 This is a standalone tool in [GoVisit Toolkit](../../README.md). Its source code
-is MIT-licensed, including the inherited Papercups code with its original notice
-preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+is distributed under the [Apache License 2.0](LICENSE), with inHotel attribution
+in [NOTICE](NOTICE). The inherited Papercups code retains its MIT license and
+original notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Current implementation
 
@@ -520,8 +521,8 @@ docker build -t floating-chat:local .
 docker run --rm -p 3000:3000 floating-chat:local
 ```
 
-The image includes the MIT license and third-party notices. The Kubernetes
-examples in `k8s/` use `floating-chat` resource names and the current kubectl
+The image includes the Apache License 2.0, NOTICE, and third-party notices. The
+Kubernetes examples in `k8s/` use `floating-chat` resource names and the current kubectl
 namespace. Replace the image and `chat.example.com` hostname before using them.
 Their ingress example assumes an NGINX ingress controller and a cert-manager
 issuer named `letsencrypt-prod`; adapt it to your own cluster.
@@ -539,8 +540,16 @@ Review these behaviors for your own guest data requirements.
 
 ## License
 
-[MIT](LICENSE). Preserve the Papercups copyright and permission notice in
+[Apache License 2.0](LICENSE). Preserve the applicable attribution in
+[NOTICE](NOTICE) and the original MIT copyright and permission notices in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) when redistributing this code.
+Earlier versions released under MIT retain their original license terms.
+
+The launcher includes these notices in its JavaScript license comment. The hosted
+application serves copies at `/licenses/LICENSE`, `/licenses/NOTICE`, and
+`/licenses/THIRD_PARTY_NOTICES.md`. After editing a license or notice, run
+`node scripts/sync-licenses.cjs` to refresh the browser-distributed copies.
+
 The code license does not grant access to hosted agent services or rights to
 their returned data; see [the toolkit's service terms](../../SERVICE_TERMS.md)
 for the GoVisit services.

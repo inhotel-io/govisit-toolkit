@@ -45,5 +45,5 @@ This candidate includes the reviewed source export and passes local archive
 verification. Human review is pending. No tag or public release has been
 created, and website
 discovery has not been promoted. Previous immutable releases retain their
-published bytes. MIT covers toolkit files; hosted services and returned data
-retain the separate GoVisit Data Use License.
+published bytes. MIT covers the toolkit skills and plugin release artifacts.
+Hosted services and returned data retain the separate GoVisit Data Use License.

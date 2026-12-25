@@ -10,7 +10,10 @@ The repository's code, skills, scripts, schemas, documentation, examples, and
 reference implementations are covered by the [MIT License](LICENSE), except
 where material is explicitly identified as third-party or separately licensed.
 MIT permits reuse, modification, redistribution, and commercial use subject to
-its copyright and license notice requirements.
+its copyright and license notice requirements. Standalone tools under
+[`tools/`](https://github.com/inhotel-io/govisit-toolkit/tree/main/tools) are
+covered by the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+and their tool-specific attribution and third-party notices.
 
 The repository license covers the files provided here. It does not grant a right
 to use GoVisit branding as your own or suggest endorsement by GoVisit or inHotel.
@@ -33,7 +36,7 @@ otherwise. Reusing a schema does not grant access to the corresponding service
 or change the terms governing responses obtained from it.
 
 The Data Use License does not impose additional conditions on reuse of the
-MIT-licensed toolkit files themselves. It governs the separately provided
+openly licensed toolkit files themselves. It governs the separately provided
 GoVisit-hosted read services and GoVisit Data within its stated scope.
 
 ### Attribution and source terms
@@ -52,8 +55,8 @@ described in that license; public availability alone is not a redistribution gra
 
 ### Capacity and access
 
-The MIT license provides no hosted-service quota, uptime commitment, bulk-access
-entitlement, or exemption from published request limits. Follow documented limits,
+The software licenses provide no hosted-service quota, uptime commitment,
+bulk-access entitlement, or exemption from published request limits. Follow documented limits,
 rate-limit responses, and applicable account-specific conditions. Do not evade
 technical controls or share access credentials.
 
@@ -72,8 +75,8 @@ permissions; the applicable interface determines which are available.
 Business information, destination content, and other material submitted through
 a service are governed by the applicable submission terms and rights held by the
 contributor. Such submissions and the associated GoVisit records do not become
-MIT-licensed merely because an MIT-licensed tool was used to prepare or submit
-them. This scope notice does not grant inHotel new rights in user submissions.
+openly licensed merely because an openly licensed tool was used to prepare or
+submit them. This scope notice does not grant inHotel new rights in user submissions.
 
 ## Examples, fixtures, and contributions
 
@@ -82,7 +85,8 @@ service responses, datasets, media, or other external content unless you have th
 necessary rights and can meet the applicable retention and redistribution terms.
 
 Identify separately licensed material and its source in an accompanying notice
-or license file. Keep its licensing distinct from the MIT-licensed toolkit code.
+or license file. Keep its licensing distinct from the applicable toolkit code
+license.
 Never include credentials, personal information, or confidential business data in
 public contributions.
 

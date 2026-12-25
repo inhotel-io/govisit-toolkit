@@ -304,6 +304,9 @@ The GoVisit Toolkit's code, skills, scripts, schemas, documentation, and example
 are licensed under the **[MIT License](LICENSE)** unless otherwise indicated.
 You can reuse, modify, redistribute, and commercially use these materials under
 that license. Preserve the required copyright and license notice when doing so.
+Standalone tools under [`tools/`](tools/README.md) use the
+**[Apache License 2.0](tools/LICENSE)**, with tool-specific attribution and
+third-party license notices.
 
 Access to GoVisit-hosted search, public read APIs, WebMCP tools, and use of
 returned GoVisit Data are governed separately by the
@@ -314,13 +317,14 @@ permissions. Third-party materials retain their identified licenses and notices.
 | Material or activity | Applicable terms |
 | --- | --- |
 | Toolkit code, skills, schemas, documentation, and examples | MIT, except explicitly identified third-party or separately licensed material |
+| Standalone tools under `tools/` | Apache-2.0, with applicable tool-specific NOTICE and third-party license terms |
 | Hosted search, public read APIs, WebMCP access, and returned GoVisit Data | GoVisit Data Use License and applicable source-specific terms |
 | Submitting recommendations or publishing content updates | Applicable service/submission terms and current account, resource, and role permissions |
 | Third-party content | Its identified source terms; inclusion in a response does not make it MIT-licensed |
 
 These are separate scopes. The Data Use License is not an additional restriction
-on reuse of the MIT-licensed toolkit files. Conversely, including a client or
-schema here does not make the hosted service or its returned data MIT-licensed.
+on reuse of openly licensed toolkit files. Conversely, including a client or
+schema here does not make the hosted service or its returned data openly licensed.
 
 See [Hosted services and data terms](SERVICE_TERMS.md) for the scope of each set
 of terms, attribution guidance, and handling of examples and submissions.

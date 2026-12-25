@@ -83,6 +83,7 @@ async function main() {
     const iframe = await get(port, '/?token=-1&inbox=smoke-test&version=1.0.0');
     assert.equal(iframe.status, 200, 'Iframe app must be served');
     assert.match(iframe.body, /id="__next"/);
+    assert.match(iframe.body, /rel="license" href="\/licenses\/LICENSE"/);
 
     const chunks = [...iframe.body.matchAll(/<script[^>]+src="([^"]+)"/g)]
       .map((match) => match[1])
@@ -101,16 +102,29 @@ async function main() {
       'Launcher preview page must be served'
     );
     assert.match(widgetPage.body, /src="\/widget.js"/);
-    assert.match(
-      await readFile(path.join(root, 'LICENSE'), 'utf8'),
-      /MIT License/
+    const license = await readFile(path.join(root, 'LICENSE'), 'utf8');
+    const notice = await readFile(path.join(root, 'NOTICE'), 'utf8');
+    const thirdParty = await readFile(
+      path.join(root, 'THIRD_PARTY_NOTICES.md'),
+      'utf8'
     );
-    assert.match(
-      await readFile(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8'),
-      /Copyright \(c\) 2020 Papercups/
-    );
+    assert.match(license, /Apache License\s+Version 2\.0/);
+    assert.match(notice, /Copyright 2026 inHotel Sàrl/);
+    assert.match(thirdParty, /Copyright \(c\) 2020 Papercups/);
+    assert.match(thirdParty, /Copyright \(c\) 2026 inHotel Sàrl/);
+    for (const [name, text] of [
+      ['LICENSE', license],
+      ['NOTICE', notice],
+      ['THIRD_PARTY_NOTICES.md', thirdParty],
+    ]) {
+      assert.ok(launcher.body.includes(text), `Launcher must include ${name}`);
+      const document = await get(port, `/licenses/${name}`);
+      assert.equal(document.status, 200, `Missing hosted ${name}`);
+      assert.equal(document.body, text, `Stale hosted ${name}`);
+      assert.ok(iframe.body.includes(`/licenses/${name}`));
+    }
     console.log(
-      `Floating Chat smoke checks passed: launcher, iframe, ${chunks.length} compiled scripts, preview, and MIT notices.`
+      `Floating Chat smoke checks passed: launcher, iframe, ${chunks.length} compiled scripts, preview, and license notices.`
     );
   } catch (error) {
     error.message += `\nProduction server output:\n${logs}`;

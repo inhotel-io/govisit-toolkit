@@ -14,8 +14,10 @@ license notices, tests, and deployment examples.
   name in the tool's README.
 - Document installation, configuration, development, build, tests, deployment,
   external service requirements, and maintenance status inside that directory.
-- Apply the repository's MIT license to contributed code and preserve upstream
-  copyright and license notices. Include the notices in standalone distributions.
+- Apply the [Apache License 2.0](LICENSE) to standalone tools and their new
+  contributions. Include a standalone LICENSE, NOTICE with applicable
+  attribution, and any upstream copyright and license notices in each
+  distribution.
 - Keep dependencies and build output inside the tool directory. Keep secrets and
   environment-specific production deployment credentials outside the repository.
 - Add a workflow under the repository's `.github/workflows/` that runs the tool's
