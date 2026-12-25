@@ -81,11 +81,7 @@ function agentCardDiscovery(ui: UISettings | undefined) {
       href="https://govisit.ai/en/places"
       target="_blank"
       rel="noopener noreferrer"
-      sx={{
-        color: 'text',
-        textDecoration: 'underline',
-        '&:hover': {color: 'text', textDecoration: 'underline'},
-      }}
+      sx={{color: 'text', textDecoration: 'underline', '&:hover': {color: 'text', textDecoration: 'underline'}}}
     >
       {label}
     </Link>
@@ -1297,14 +1293,10 @@ class ChatWindow extends React.Component<Props, State> {
     const watermarkPosition = values?.chat_body_watermark_position || 'center';
     const watermarkVertical = watermarkPosition.startsWith('top')
       ? 'top'
-      : watermarkPosition.startsWith('bottom')
-      ? 'bottom'
-      : 'center';
+      : watermarkPosition.startsWith('bottom') ? 'bottom' : 'center';
     const watermarkHorizontal = watermarkPosition.endsWith('left')
       ? 'left'
-      : watermarkPosition.endsWith('right')
-      ? 'right'
-      : 'center';
+      : watermarkPosition.endsWith('right') ? 'right' : 'center';
     const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
       ? 'rtl'
       : 'ltr';
@@ -1427,9 +1419,7 @@ class ChatWindow extends React.Component<Props, State> {
           className={isMobile ? 'Mobile' : ''}
           sx={{
             bg:
-              isFormOpen &&
-              ui?.mode !== 'dark' &&
-              !values?.chat_body_background_color
+              isFormOpen && ui?.mode !== 'dark' && !values?.chat_body_background_color
                 ? 'rgb(239, 239, 239)'
                 : 'background',
             color: 'text',
@@ -1481,9 +1471,7 @@ class ChatWindow extends React.Component<Props, State> {
                 position: 'relative',
                 isolation: 'isolate',
                 overflow: 'hidden',
-                ...uiStyle(values, {
-                  chat_body_background_gradient: 'backgroundImage',
-                }),
+                ...uiStyle(values, {chat_body_background_gradient: 'backgroundImage'}),
               }}
             >
               {values?.chat_body_watermark_image_url && (
@@ -1499,18 +1487,8 @@ class ChatWindow extends React.Component<Props, State> {
                     gridTemplateRows: 'minmax(0, 1fr)',
                     gridTemplateColumns: 'minmax(0, 1fr)',
                     direction: 'ltr',
-                    alignItems:
-                      watermarkVertical === 'top'
-                        ? 'start'
-                        : watermarkVertical === 'bottom'
-                        ? 'end'
-                        : 'center',
-                    justifyItems:
-                      watermarkHorizontal === 'left'
-                        ? 'start'
-                        : watermarkHorizontal === 'right'
-                        ? 'end'
-                        : 'center',
+                    alignItems: watermarkVertical === 'top' ? 'start' : watermarkVertical === 'bottom' ? 'end' : 'center',
+                    justifyItems: watermarkHorizontal === 'left' ? 'start' : watermarkHorizontal === 'right' ? 'end' : 'center',
                     p: '16px',
                   }}
                 >
@@ -1533,16 +1511,7 @@ class ChatWindow extends React.Component<Props, State> {
                 </Box>
               )}
               {requiresAgentCard && !isFormOpen && (
-                <Box
-                  sx={{
-                    flex: 1,
-                    minHeight: 0,
-                    overflowY: 'auto',
-                    p: 3,
-                    display: 'grid',
-                    placeItems: 'center',
-                  }}
-                >
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
                   <Box
                     role="status"
                     data-component="AgentCardSetup"
@@ -1553,13 +1522,9 @@ class ChatWindow extends React.Component<Props, State> {
                       textAlign: 'center',
                       borderRadius: 12,
                       p: 3,
-                      bg:
-                        values?.chat_agent_card_required_background_color ||
-                        values?.chat_body_background_color ||
-                        'muted',
+                      bg: values?.chat_agent_card_required_background_color || values?.chat_body_background_color || 'muted',
                       border: '1px solid',
-                      borderColor:
-                        'color-mix(in srgb, currentColor 10%, transparent)',
+                      borderColor: 'color-mix(in srgb, currentColor 10%, transparent)',
                     }}
                   >
                     <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
@@ -1569,9 +1534,7 @@ class ChatWindow extends React.Component<Props, State> {
                         'Provide a valid agent card URL.'
                       )}
                     </Text>
-                    <Text as="p" sx={{m: 0}}>
-                      {agentCardDiscovery(ui)}
-                    </Text>
+                    <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
                   </Box>
                 </Box>
               )}
@@ -1597,10 +1560,7 @@ class ChatWindow extends React.Component<Props, State> {
               )}
 
               {isFormOpen && (
-                <Box
-                  sx={{flex: 1, minHeight: 0, overflowY: 'auto'}}
-                  px={'20px'}
-                >
+                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
                   <ContactForm
                     handleChange={this.handleChangeCF}
                     handleSubmit={this.handleSubmitCF}
@@ -1617,6 +1577,7 @@ class ChatWindow extends React.Component<Props, State> {
                   />
                 </Box>
               )}
+
             </Box>
 
             {!requiresAgentCard && values?.privacy_notice_text && (
