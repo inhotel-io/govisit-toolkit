@@ -354,51 +354,18 @@ class Overlay {
     const overlap = Math.round(panelWidth * 0.05);
     let rect = popup.getBoundingClientRect();
 
-    // Start with the chat's own viewport bounds, then constrain the combined
-    // width when a previously chosen sidecar placement must be preserved.
-    let popupLeft = clamp(rect.left, margin, width - rect.width - margin);
+    // The separate sidecar always extends to the left. When both panes fit,
+    // reserve the sidecar's outer width before clamping the chat's position.
+    // The same bounds apply when opening the sidecar and while dragging.
+    const panelExtension = panelWidth - overlap;
+    const placement =
+      rect.width + panelExtension <= availableWidth ? "left" : "overlay";
+    const popupLeft = clamp(
+      rect.left,
+      placement === "left" ? margin + panelExtension : margin,
+      width - rect.width - margin,
+    );
     const popupTop = clamp(rect.top, margin, height - rect.height - margin);
-    let placement: "left" | "right" | "overlay" = "overlay";
-    if (rect.width + panelWidth - overlap <= availableWidth) {
-      // Once the user drags an expanded chat, preserve its existing sidecar
-      // placement. Clamp the outer edge of the combined widget instead of
-      // choosing another side when the pointer reaches the viewport boundary.
-      const manuallyPositioned =
-        popup._isDragging ||
-        (this.dragRect as { _absolute?: boolean } | null)?._absolute;
-      const pinnedPlacement = manuallyPositioned
-        ? panel.dataset.placement
-        : undefined;
-      const panelExtension = panelWidth - overlap;
-      const leftEdge = popupLeft - panelExtension;
-      const rightEdge = popupLeft + rect.width + panelExtension;
-      if (pinnedPlacement === "left") {
-        placement = "left";
-        popupLeft = Math.max(popupLeft, margin + panelExtension);
-      } else if (pinnedPlacement === "right") {
-        placement = "right";
-        popupLeft = Math.min(
-          popupLeft,
-          width - margin - rect.width - panelExtension,
-        );
-      } else if (leftEdge >= margin) {
-        placement = "left";
-      } else if (rightEdge <= width - margin) {
-        placement = "right";
-      } else {
-        // Both panes fit, but not at this particular anchor. Move the popup
-        // the shorter distance to a valid two-pane arrangement.
-        const shiftLeft = rightEdge - (width - margin);
-        const shiftRight = margin - leftEdge;
-        if (shiftRight <= shiftLeft) {
-          placement = "left";
-          popupLeft += shiftRight;
-        } else {
-          placement = "right";
-          popupLeft -= shiftLeft;
-        }
-      }
-    }
 
     // The mutation observer also runs after our own positioning writes.
     // Avoid writing identical values so it settles after external alignment.
@@ -418,9 +385,7 @@ class Overlay {
     );
     let panelLeft = rect.left;
     if (placement === "left") {
-      panelLeft = rect.left - panelWidth + overlap;
-    } else if (placement === "right") {
-      panelLeft = rect.right - overlap;
+      panelLeft = rect.left - panelExtension;
     } else {
       // A narrow viewport shares the message-body area with the agent panel.
       // Both the header toggle and the composer retain their own space.
