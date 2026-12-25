@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<head><title>Hotel details</title><style>:root{--hotel-header:#244b67;--hotel-text:#34234e} body{font-family:sans-serif;margin:30px} article{margin:40px 0}</style></head>
+<body>
+<article id="spa">
+  <h2 class="sourceContext_">Spa services</h2><p>The spa has three treatment rooms.</p>
+  <button id="spa-trigger">Ask about the spa</button>
+  <focus-chat id="spa-chat" agent_card_url=" /card/spa.json " config='{"sourceTriggerSelector":"#spa-trigger","sourceContext":".sourceContext_","headerBackgroundColor":"var(--hotel-header)","inputColor":"var(--hotel-text)","greeting":"Welcome to the spa"}'></focus-chat>
+</article>
+<article id="restaurant">
+  <h2 class="sourceContext_">Restaurant details</h2><p>The restaurant is open for dinner.</p>
+  <a id="restaurant-trigger" href="/restaurant">Ask about dinner</a>
+  <script type="application/json" id="restaurant-settings">{"source_trigger_selector":"#restaurant-trigger","source_context":".sourceContext_","title":"Dinner agent","source_channel":"web.page.test"}</script>
+  <focus-chat id="restaurant-chat" agent-card-url="/card/restaurant.json" config="#restaurant-settings"></focus-chat>
+</article>
+</body></html>
