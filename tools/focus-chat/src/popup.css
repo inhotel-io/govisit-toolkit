@@ -318,9 +318,6 @@
 .agent-panel[data-placement="left"] {
   border-radius: 12px 0 0 12px;
 }
-.agent-panel[data-placement="right"] {
-  border-radius: 0 12px 12px 0;
-}
 .agent-panel[data-placement="overlay"] {
   z-index: 100000;
   border-radius: 0;
@@ -431,13 +428,6 @@
 .agent-panel[data-placement="left"] .org-overlay,
 .agent-panel[data-placement="left"] .compact-body {
   padding-right: calc(10px + 5%);
-}
-.agent-panel[data-placement="right"] .display-overlay {
-  left: calc(10px + 5%);
-}
-.agent-panel[data-placement="right"] .org-overlay,
-.agent-panel[data-placement="right"] .compact-body {
-  padding-left: calc(10px + 5%);
 }
 .compact-body {
   padding: 10px;
