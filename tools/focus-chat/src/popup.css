@@ -25,6 +25,17 @@
   text-transform: none;
   letter-spacing: normal;
 }
+.ih-popup[data-fullscreen="true"] {
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ih-popup[data-fullscreen="true"] .ih-header {
+  cursor: default;
+}
+.ih-popup[data-fullscreen="true"] .ih-body {
+  max-height: none;
+}
 .ih-header {
   padding: 4px 12px;
   display: flex;
