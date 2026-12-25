@@ -1,0 +1,43 @@
+/* Delivery state follows the guest bubble's foreground colour. */
+.delivery {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.retry {
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.timestamp {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.timestamp[data-mine='true'] {
+  color: rgba(255, 255, 255, 0.85);
+}
+/* On a bubble of a colour the look sets, the time is whichever reads. */
+.timestamp[data-on='light'] {
+  color: rgba(0, 0, 0, 0.6);
+}
+.timestamp[data-on='dark'] {
+  color: rgba(255, 255, 255, 0.85);
+}

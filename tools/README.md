@@ -7,6 +7,7 @@ license notices, tests, and deployment examples.
 | Tool | Description |
 | --- | --- |
 | [Floating Chat](floating-chat/README.md) | A floating chatbot optimized for travel and hospitality websites and A2A-compatible agents |
+| [Focus Chat](focus-chat/README.md) | A contextual chatbot launched by ordinary website links or buttons, with per-trigger agent and page context |
 
 ### Floating Chat source and distribution
 
@@ -30,7 +31,7 @@ The public embed URL remains `https://floating-chat.govisit.ai/widget.js`.
 
 ### Focus Chat source and distribution
 
-Focus Chat is a contextual chat for ordinary website links and buttons, with a selectable agent and page context per trigger. Its distribution uses the same canonical [Agent Extensions repository](https://github.com/inhotel-io/agent-extensions) and the planned `tools/focus-chat/` standalone source directory. The distribution is introduced only after the canonical tool is available and its release candidate passes verification. The existing Focus Chat CDN operator controls its hosted script versions.
+Focus Chat is a contextual chat for ordinary website links and buttons, with a selectable agent and page context per trigger. Its standalone distribution is `tools/focus-chat/`, pinned to the [canonical Agent Extensions source](https://github.com/inhotel-io/agent-extensions/tree/main/tools/focus-chat) via [source provenance](focus-chat.upstream.json). See the [v0.3.0 candidate prerelease](https://github.com/inhotel-io/agent-extensions/releases/tag/focus-chat-v0.3.0) for the verified versioned assets. The existing Focus Chat CDN operator controls hosted script versions and stable promotion.
 
 For the initial import or any subsequent update, check out the approved full Agent Extensions commit and run:
 

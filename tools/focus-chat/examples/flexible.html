@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Focus Chat contextual example</title>
+<script>
+  window.InhotelFocusChat = {
+    defaults: {
+      agentCardUrl: "https://concierge.example.com/.well-known/agent-card.json",
+      sourceContext: "body"
+    }
+  };
+</script>
+<script defer src="../dist/v0.3.0/focus-chat.min.js"></script>
+<h1>Hotel concierge</h1>
+<a href="/contact" data-focus-chat-trigger>Ask the concierge</a>
+<section>
+  <h2>Spa and wellness</h2>
+  <p>Daily treatments by appointment.</p>
+  <button type="button" data-focus-chat-trigger
+    data-focus-chat-agent-card-url="https://spa.example.com/.well-known/agent-card.json"
+    data-focus-chat-source-context="h2"
+    data-focus-chat-source-trigger="Spa and wellness"
+    data-focus-chat-config='{"title":"Ask about the spa","headerBackgroundColor":"#356174"}'>
+    Ask the spa
+  </button>
+</section>
