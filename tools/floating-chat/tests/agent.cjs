@@ -559,6 +559,47 @@ test('an inHotel agent is still sent what it always was', async () => {
   assert.equal(sent.request.params.message.history.length, 1);
 });
 
+test('contextual chat keeps the legacy inHotel source context and non-streaming request', async () => {
+  const sourceContext = {
+    kind: 'data',
+    metadata: {purpose: 'source_context', trust: 'untrusted', source: 'dom', schema: 'web.source_context.v1'},
+    data: {url: 'https://hotel.example/rooms', selector: '#rooms', text: 'Deluxe rooms'},
+  };
+  const sent = await send(
+    json({result: {kind: 'message', context_id: 'focus-context', parts: [{kind: 'text', text: 'Connecting rooms are available.'}]}}),
+    {dialect: 'inhotel', streaming: false, responseMode: 'final'},
+    {
+      context_id: null,
+      sourceContext,
+      metadata: {sourceChannel: 'website', sourceTrigger: 'rooms', flowProfile: 'focus-chat'},
+    }
+  );
+  assert.equal(sent.request.method, 'message/stream');
+  assert.equal(sent.accept, 'application/json');
+  assert.deepEqual(sent.request.params.message.parts, [sourceContext, {kind: 'text', text: 'Hello'}]);
+  assert.equal(sent.request.params.message.contextId, null);
+  assert.deepEqual(sent.request.params.metadata, {sourceChannel: 'website', sourceTrigger: 'rooms', flowProfile: 'focus-chat'});
+  assert.equal(sent.text, 'Connecting rooms are available.');
+  assert.equal(sent.contextId, 'focus-context');
+});
+
+test('contextual chat uses the final artifact and ignores interim output', async () => {
+  const sent = await send(
+    sse([
+      {result: {kind: 'task', task: {context_id: 'nested-context'}, status: {state: 'submitted'}}},
+      {result: {kind: 'message', role: 'user', parts: [{kind: 'text', text: 'Echoed user question'}]}},
+      {result: {kind: 'status-update', status: {state: 'working', message: {parts: [{kind: 'text', text: 'Running the flow…'}]}}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'context', name: 'source_context', parts: [{kind: 'text', text: 'Guest page context (internal)'}]}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'answer', name: 'result', parts: [{kind: 'text', text: 'Breakfast is available.'}]}}},
+      {result: {kind: 'artifact-update', artifact: {artifactId: 'debug', name: 'flow_debug', parts: [{kind: 'text', text: 'Internal debug output'}]}}},
+      {result: {kind: 'status-update', final: true, status: {state: 'completed', message: {parts: [{kind: 'text', text: 'Breakfast is available.'}]}}}},
+    ]),
+    {dialect: 'inhotel', responseMode: 'final'}
+  );
+  assert.equal(sent.text, 'Breakfast is available.');
+  assert.equal(sent.contextId, 'nested-context');
+});
+
 test('the UI locale is sent in A2A metadata without changing the user message', async () => {
   for (const options of [
     {dialect: 'a2a', streaming: true},

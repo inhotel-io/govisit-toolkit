@@ -19,9 +19,21 @@ export interface ChatRequest {
   message: string;
   assistant_id: string; // inbox_id
   session_id?: string;
-  context_id?: string; // A2A contextId for session continuity
+  context_id?: string | null; // A2A contextId for session continuity
   history?: ChatMessage[];
   locale?: string;
+  // Source context is supplied by the embedding product as a bounded, untrusted
+  // data part. Keep it separate from the user's actual message.
+  sourceContext?: {
+    kind: 'data';
+    metadata: Record<string, unknown>;
+    data: Record<string, unknown>;
+  } | null;
+  metadata?: {
+    sourceChannel?: string;
+    sourceTrigger?: string;
+    flowProfile?: string;
+  };
 }
 
 export type Dialect = 'inhotel' | 'a2a';
@@ -33,6 +45,9 @@ export type SendOptions = {
   // How long, in milliseconds, an `a2a` agent may stay silent before its
   // reply is given up as an error. `SILENCE_MS` unless given.
   silenceMs?: number;
+  // Contextual chat displays the authoritative response, not progress events.
+  // Wire dialect and response selection are independent.
+  responseMode?: 'final';
 };
 
 // A plain A2A 0.3 message: what any agent takes.
@@ -46,10 +61,15 @@ function buildA2aPayload(request: ChatRequest, streaming: boolean): object {
         kind: 'message',
         messageId: newId('msg'),
         role: 'user',
-        parts: [{kind: 'text', text: request.message}],
+        parts: [
+          ...(request.sourceContext ? [request.sourceContext] : []),
+          {kind: 'text', text: request.message},
+        ],
         ...(request.context_id ? {contextId: request.context_id} : {}),
       },
-      ...(request.locale ? {metadata: {locale: request.locale}} : {}),
+      ...(request.locale || request.metadata
+        ? {metadata: {...request.metadata, ...(request.locale ? {locale: request.locale} : {})}}
+        : {}),
     },
   };
 }
@@ -85,7 +105,10 @@ function buildJsonRpcPayload(
         messageId,
         contextId: request.context_id, // Include contextId in message object
         role: 'user',
-        parts: [{kind: 'text', text: request.message}],
+        parts: [
+          ...(request.sourceContext ? [request.sourceContext] : []),
+          {kind: 'text', text: request.message},
+        ],
         history: sessionHistory,
       },
       metadata: {
@@ -93,6 +116,7 @@ function buildJsonRpcPayload(
         sourceTrigger: 'chat_window',
         sessionId: request.session_id,
         flowProfile: 'papercups',
+        ...request.metadata,
         ...(request.locale ? {locale: request.locale} : {}),
       },
     },
@@ -315,13 +339,18 @@ const LAST_WORD_STATES = ['completed', 'input-required', 'auth-required'];
 
 // What any A2A agent streams. Its answer is its artifacts, else its last word
 // (the message of its final state), else what it said as it worked.
-function a2aReply(onToken: StreamCallback): Reply {
+function a2aReply(onToken: StreamCallback, finalOnly = false): Reply {
   let progress = '';
   let lastWord = '';
   const artifactIds: string[] = [];
   const artifacts: string[] = [];
+  const artifactNames: string[] = [];
   const addArtifact = (artifact: any, append: boolean) => {
     const text = extractTextFromParts(artifact?.parts);
+    const name = String(artifact?.name || '').toLowerCase().trim();
+    // Context, diagnostics and intermediate artifacts are never the visible
+    // answer in Focus Chat's final-response mode.
+    if (finalOnly && /(?:^|[\s_-])(source|context|flow|progress|intermediate|debug|tool|diagnostic)(?:$|[\s_-])/.test(name)) return;
     const id = String(
       artifact && artifact.artifactId != null ? artifact.artifactId : ''
     );
@@ -329,10 +358,12 @@ function a2aReply(onToken: StreamCallback): Reply {
     if (at < 0) {
       artifactIds.push(id);
       artifacts.push('');
+      artifactNames.push(name);
       at = artifacts.length - 1;
     }
+    if (name) artifactNames[at] = name;
     artifacts[at] = append ? artifacts[at] + text : text;
-    if (text) onToken(text);
+    if (text && !finalOnly) onToken(text);
   };
   return {
     take(json) {
@@ -343,18 +374,22 @@ function a2aReply(onToken: StreamCallback): Reply {
         return false;
       }
       if (kind === 'message') {
+        if (finalOnly && result.role && !['agent', 'assistant'].includes(result.role)) return false;
         // A message is the whole answer, and the stream's end.
         lastWord = extractTextFromParts(result.parts) || lastWord;
         return true;
       }
       if (kind === 'status-update' || kind === 'task') {
         const state = result.status?.state;
-        const text = extractTextFromParts(result.status?.message?.parts);
+        const message = result.status?.message;
+        const text = finalOnly && message?.role && !['agent', 'assistant'].includes(message.role)
+          ? ''
+          : extractTextFromParts(message?.parts);
         if (LAST_WORD_STATES.includes(state)) {
           if (text) lastWord = text;
-        } else if (state !== 'submitted' && text) {
+        } else if (state !== 'submitted' && text && (!finalOnly || !isSystemMessage(text))) {
           progress += text;
-          onToken(text);
+          if (!finalOnly) onToken(text);
         }
         if (kind === 'task' && Array.isArray(result.artifacts))
           result.artifacts.forEach((artifact: any) =>
@@ -363,13 +398,23 @@ function a2aReply(onToken: StreamCallback): Reply {
         return kind === 'status-update' && result.final === true;
       }
       const text = extractAssistantText(json);
-      if (text) {
+      if (text && (!finalOnly || !isSystemMessage(text))) {
         progress += text;
-        onToken(text);
+        if (!finalOnly) onToken(text);
       }
       return false;
     },
-    text: () => artifacts.filter(Boolean).join('\n\n') || lastWord || progress,
+    text: () => {
+      if (!finalOnly) return artifacts.filter(Boolean).join('\n\n') || lastWord || progress;
+      // The deployed inHotel contract prefers the artifact called result. If
+      // no final artifact is named, use the final status message or last
+      // meaningful artifact instead of concatenating unrelated results.
+      const named = artifactNames.findIndex((name) => name === 'result');
+      const otherFinal = artifactNames.findIndex((name) => ['final', 'final-response', 'final_response', 'answer', 'response'].includes(name));
+      return (named >= 0 ? artifacts[named] : '') ||
+        (otherFinal >= 0 ? artifacts[otherFinal] : '') ||
+        lastWord || artifacts.filter(Boolean).slice(-1)[0] || progress;
+    },
   };
 }
 
@@ -387,11 +432,19 @@ export async function streamMessage(
 ): Promise<void> {
   const payload = buildJsonRpcPayload(request, options);
   const isA2a = options.dialect === 'a2a';
-  const isStreaming = !isA2a || options.streaming !== false;
+  const isStreaming = options.streaming !== false;
+  const finalOnly = options.responseMode === 'final';
+  function contextOf(json: any): string | undefined {
+    const result = json?.result;
+    // Older Focus Chat integrations also receive snake_case or nested task IDs.
+    return result?.contextId || (finalOnly
+      ? result?.context_id || result?.task?.contextId || result?.task?.context_id
+      : undefined);
+  }
 
   // A plain A2A agent that stays silent too long has stopped answering: its
   // request is ended, as it is when the caller ends it.
-  const silenceMs = isA2a ? options.silenceMs || SILENCE_MS : 0;
+  const silenceMs = options.silenceMs || (isA2a ? SILENCE_MS : 0);
   const control = new AbortController();
   const stop = () => control.abort();
   if (signal) {
@@ -461,7 +514,7 @@ export async function streamMessage(
       onToken(result);
       onComplete(
         result,
-        json?.result?.contextId || undefined,
+        contextOf(json),
         completedMessageId(json)
       );
       return;
@@ -477,7 +530,7 @@ export async function streamMessage(
     let buffer = '';
     let extractedContextId: string | undefined;
     let extractedMessageId: string | undefined;
-    const reply = isA2a ? a2aReply(onToken) : inhotelReply(onToken);
+    const reply = isA2a || finalOnly ? a2aReply(onToken, finalOnly) : inhotelReply(onToken);
     let hasEnded = false;
 
     while (!hasEnded) {
@@ -515,9 +568,7 @@ export async function streamMessage(
         if (error) throw error;
 
         // Extract contextId from response (present in all event types)
-        if (json?.result?.contextId && !extractedContextId) {
-          extractedContextId = json.result.contextId;
-        }
+        if (!extractedContextId) extractedContextId = contextOf(json);
 
         extractedMessageId = completedMessageId(json) || extractedMessageId;
         hasEnded = reply.take(json);

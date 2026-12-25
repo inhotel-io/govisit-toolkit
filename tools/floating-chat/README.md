@@ -49,6 +49,15 @@ ready. Missing or unusable icons use the built-in SVG fallback; card and image
 loading each have a timeout before showing the fallback. No guest message is
 required to load it.
 
+## Shared chat components
+
+The reusable chat components and configuration registry are maintained in
+[Agent Extensions shared chat](https://github.com/inhotel-io/agent-extensions/tree/main/tools/shared/chat).
+This tool ships their pinned, independently buildable source distribution at
+its existing paths. `npm test` verifies the generated sources against
+`shared-chat.upstream.json`. Propose shared component changes in the canonical
+library.
+
 ## Development
 
 Run the following from this directory, using Node.js **16.20.2** and npm

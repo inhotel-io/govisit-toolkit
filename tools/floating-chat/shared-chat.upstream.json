@@ -1,0 +1,243 @@
+{
+  "package": "@inhotel-io/shared-chat",
+  "version": "0.1.0",
+  "source": "inhotel-io/agent-extensions/tools/shared/chat",
+  "files": [
+    {
+      "source": "appearance-library.json",
+      "path": "appearance-library.json",
+      "sha256": "b759fce7444d6e1616606cf95382ebb0fce24c9300765ad3462b221042088ed9"
+    },
+    {
+      "source": "avatar-config.json",
+      "path": "avatar-config.json",
+      "sha256": "214b32cd50f6568e8a2291515430766b21fb4c46bcf669378ef8850c2052f7c1"
+    },
+    {
+      "source": "components/AgentAvailability.tsx",
+      "path": "components/AgentAvailability.tsx",
+      "sha256": "e0a5d2eea3cffd227733a3c820591e38eb6ce578511ee387240672c95e5bf3e8"
+    },
+    {
+      "source": "components/BotIcon.tsx",
+      "path": "components/BotIcon.tsx",
+      "sha256": "ec6ba5d29f217c83dcd091926955b805d1d5f0d69c1fecbab634f3b80d48b603"
+    },
+    {
+      "source": "components/ChatFooter.tsx",
+      "path": "components/ChatFooter.tsx",
+      "sha256": "528223671d31675bfba7b5a17b00ff787717ca0f606425d7b07ee15f59bd12be"
+    },
+    {
+      "source": "components/ChatFooterEmail.tsx",
+      "path": "components/ChatFooterEmail.tsx",
+      "sha256": "fd148cc8c33bae386ec7c26b110acbb549998e9e097b30251fcc8872bd835228"
+    },
+    {
+      "source": "components/ChatHeader.tsx",
+      "path": "components/ChatHeader.tsx",
+      "sha256": "306202d756e04b930265349be1403c5a0362f6f86a9b2afafd4452bacc3464b4"
+    },
+    {
+      "source": "components/ChatInformation.tsx",
+      "path": "components/ChatInformation.tsx",
+      "sha256": "d9ecfa7e8f6cb96e52b5e9821aacc98017767b6f43353ec8530cec35f7d1c6c0"
+    },
+    {
+      "source": "components/ChatMessage.module.css",
+      "path": "components/ChatMessage.module.css",
+      "sha256": "54b044ddaa0b42653e92aa4ac6ec88f359591974b41e9bc1ac15891869d2bbdd"
+    },
+    {
+      "source": "components/ChatMessage.tsx",
+      "path": "components/ChatMessage.tsx",
+      "sha256": "203f6efc04fda7fc400faa7cf6804532189a9e90413dbef3fcab04d9427a333e"
+    },
+    {
+      "source": "components/ChatMessageBody.tsx",
+      "path": "components/ChatMessageBody.tsx",
+      "sha256": "c67b24f8804de6a7bb4fdf760afe8f650a505c27112c258b46aa6df2737966d7"
+    },
+    {
+      "source": "components/ChatMessages.tsx",
+      "path": "components/ChatMessages.tsx",
+      "sha256": "606adeaa6b60faff7009b2cc73f18fd1e8f7e92ac6bf8bd52aa2c1358ddff720"
+    },
+    {
+      "source": "components/CloseIcon.tsx",
+      "path": "components/CloseIcon.tsx",
+      "sha256": "a8d6391a9b77fc5ae29338a3635493f87630b7da983df163bbb10910d8d1f5e3"
+    },
+    {
+      "source": "components/ContactForm.tsx",
+      "path": "components/ContactForm.tsx",
+      "sha256": "ea100f423f38b186eb36231a0d0dda01e674c52751a054952db7b7ca8df91564"
+    },
+    {
+      "source": "components/CustomEmoji.tsx",
+      "path": "components/CustomEmoji.tsx",
+      "sha256": "6a1b9bf9ad97c00bbbb7e6f90b4186e2a1b90bd8335560861d9876528fa15009"
+    },
+    {
+      "source": "components/DiscardIcon.tsx",
+      "path": "components/DiscardIcon.tsx",
+      "sha256": "655233eac1c856f3a5fdbde29c345b46331b91efa93dd52bd66da89910edf0ef"
+    },
+    {
+      "source": "components/InhotelBranding.tsx",
+      "path": "components/InhotelBranding.tsx",
+      "sha256": "c0e4ae10e74876ace378c1809d7dbded878024603685dc0def8b4ce17ff35c91"
+    },
+    {
+      "source": "components/MailIcon.tsx",
+      "path": "components/MailIcon.tsx",
+      "sha256": "fac7cae6b6ebd4b7066c2e3b5bfa2e7853dedc085d87358eb878a5aaeb5f1c3d"
+    },
+    {
+      "source": "components/MessageFeedback.tsx",
+      "path": "components/MessageFeedback.tsx",
+      "sha256": "c9dcd2f8537e24b9a5e04016083ac76694ba90bde2649df9f089e5f69ce8aa37"
+    },
+    {
+      "source": "components/PhoneIcon.tsx",
+      "path": "components/PhoneIcon.tsx",
+      "sha256": "559426c6fcef476bfdd848fb648523493e9c69779b3cc42ab502cd600af1fe3e"
+    },
+    {
+      "source": "components/QuickReplies.tsx",
+      "path": "components/QuickReplies.tsx",
+      "sha256": "9b970ad541f0a04f32406c9d32903def3fd17d4e34f7c490f9318ae9af03410b"
+    },
+    {
+      "source": "components/ResizableTextArea/calculateNodeHeight.ts",
+      "path": "components/ResizableTextArea/calculateNodeHeight.ts",
+      "sha256": "5c98eda47317605958f784968f5dd1437d3dfb775bd5df3baa6bd065c5a2d37a"
+    },
+    {
+      "source": "components/ResizableTextArea/forceHiddenStyles.ts",
+      "path": "components/ResizableTextArea/forceHiddenStyles.ts",
+      "sha256": "a00ef602eb73ce7f032c71bd24226d56beb46432e9a81af6f8c73a5e618958ea"
+    },
+    {
+      "source": "components/ResizableTextArea/getSizingData.ts",
+      "path": "components/ResizableTextArea/getSizingData.ts",
+      "sha256": "742525a5fe266cbe4babd5ae2d19b14fca4eb5cc8a61cc11bf3a1b1ff895cb7e"
+    },
+    {
+      "source": "components/ResizableTextArea/hooks.ts",
+      "path": "components/ResizableTextArea/hooks.ts",
+      "sha256": "117d3b326c6b93cee90017916df4e703dd607b79da70f0440312ba5a30604670"
+    },
+    {
+      "source": "components/ResizableTextArea/index.tsx",
+      "path": "components/ResizableTextArea/index.tsx",
+      "sha256": "edbd2e8430797e9201d69a3f4a43bc86baf75dd6b194df1f48d32d2d0c95848e"
+    },
+    {
+      "source": "components/ResizableTextArea/utils.ts",
+      "path": "components/ResizableTextArea/utils.ts",
+      "sha256": "ba6e8a424650add339e83c0607ad53b6b446c71908eaa767a368154d6ad5f5c4"
+    },
+    {
+      "source": "components/SendIcon.tsx",
+      "path": "components/SendIcon.tsx",
+      "sha256": "80e868bd06c7f937a99a2cd7a588b040bbad72ad42bb04882de070c75d458052"
+    },
+    {
+      "source": "components/SenderAvatar.tsx",
+      "path": "components/SenderAvatar.tsx",
+      "sha256": "4dbbf656bc1280864abf3db3669e133e8908cc126eabd45aef4e95694ba1da46"
+    },
+    {
+      "source": "components/SupplementalContent.tsx",
+      "path": "components/SupplementalContent.tsx",
+      "sha256": "07399b5a4403d228222831544a528300afaf198f2c08033c4c82ef8e75efd1d6"
+    },
+    {
+      "source": "components/UnreadMessages.tsx",
+      "path": "components/UnreadMessages.tsx",
+      "sha256": "dc260ebf2b107e67ac282dfaa5b76cd7c1b4f340cc777ba7f7ca036462e5e632"
+    },
+    {
+      "source": "helpers/a2a-client.ts",
+      "path": "helpers/a2a-client.ts",
+      "sha256": "8c9c360283fbb8cc6fa645e8834a5702b3446d33c10189948111b8f9cddecf15"
+    },
+    {
+      "source": "helpers/agent-card.ts",
+      "path": "helpers/agent-card.ts",
+      "sha256": "8b1701bb52047312c86488d09aa2a722ba13ed6eafe123380d2902e19c616003"
+    },
+    {
+      "source": "helpers/appearance.ts",
+      "path": "helpers/appearance.ts",
+      "sha256": "8fdf1b39087f7e768cccfc93fb00510d086bf7956ba438f9847047cd610e40c5"
+    },
+    {
+      "source": "helpers/clipboard.ts",
+      "path": "helpers/clipboard.ts",
+      "sha256": "f5054f84c425e70922f88e222d473e1c4ba776f640992dd83da0f7b48dc8ed1d"
+    },
+    {
+      "source": "helpers/country-languages.ts",
+      "path": "helpers/country-languages.ts",
+      "sha256": "692f5d56973c595cc6c85fd1254abb485dda4ec0bd04d8816594b2d493029b90"
+    },
+    {
+      "source": "helpers/embed-security.ts",
+      "path": "helpers/embed-security.ts",
+      "sha256": "2c01973bd87d9fbeb848fc00e307c596bfd5e575d1c398deea509a48a6f9d3ca"
+    },
+    {
+      "source": "helpers/shared-ui.ts",
+      "path": "helpers/shared-ui.ts",
+      "sha256": "49000cc9da576119c63c204eab6ebd4f2301257e0a76537c31893e0055c776f1"
+    },
+    {
+      "source": "helpers/theme.ts",
+      "path": "helpers/theme.ts",
+      "sha256": "8f9de070e7a2616a16429ab6538f0fc6dfaf952f3f7d5ef4e9bff6b4d9fa12d7"
+    },
+    {
+      "source": "helpers/types.ts",
+      "path": "helpers/types.ts",
+      "sha256": "a43293bda83a4d6701a2e9260e19845c0bd2b4a626f65d864bb4c348e5f6b317"
+    },
+    {
+      "source": "helpers/utils.ts",
+      "path": "helpers/utils.ts",
+      "sha256": "3098c09355939ee950d5dde2355ae302f93de12450509487021c6cc9c04692d9"
+    },
+    {
+      "source": "shared-ui/configuration-schema.json",
+      "path": "shared-ui/configuration-schema.json",
+      "sha256": "7a61936224f7eee96f56f50518c12aefdee2b16e8919099e1a2cac3bfc862307"
+    },
+    {
+      "source": "shared-ui/configuration.js",
+      "path": "shared-ui/configuration.js",
+      "sha256": "cd6a89f62550b59443416a3623a59f042a124abf90881ddcac48e542a8349dac"
+    },
+    {
+      "source": "shared-ui/translations.json",
+      "path": "shared-ui/translations.json",
+      "sha256": "c24e91d70382485a61f14e3cd9bf5c9c1e85108660b8118ba5d09879d0007d99"
+    },
+    {
+      "source": "styles/emoji.css",
+      "path": "styles/emoji.css",
+      "sha256": "be215fd02207b18c38901316bc847e588e828962a09f3d77aef9b30c4778d15e"
+    },
+    {
+      "source": "styles/markdown.css",
+      "path": "styles/global.css",
+      "region": "markdown",
+      "sha256": "a3488de655f4400c6decfead94000ad3bcf427e288d2705ea86126873e72e5b2"
+    },
+    {
+      "source": "verify-distribution.cjs",
+      "path": "scripts/check-shared-chat.cjs",
+      "sha256": "924a9a9028c6ff0fe5d7c32097272e9d28cca8f246f1bcef00729c84999362d4"
+    }
+  ]
+}
