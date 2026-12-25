@@ -1682,7 +1682,7 @@ test('the contact form cannot stay open once the look has no contact line', () =
 
 test('the legacy contact row shows a phone icon only with a phone number', () => {
   const phoneIcon = /viewBox="0 0 100000 100000"/;
-  for (const hotelPhone of [undefined, '', '   ']) {
+  for (const hotelPhone of [undefined, '', '   ', 123456789, ['+3250341336']]) {
     const empty = html(chat({hotelPhone, hotelEmail: ''}));
     assert.doesNotMatch(empty, phoneIcon);
     assert.doesNotMatch(empty, /data-component="Contact"/);
@@ -1691,6 +1691,9 @@ test('the legacy contact row shows a phone icon only with a phone number', () =>
     assert.match(emailOnly, /stay@hotel\.example/);
   }
   assert.match(html(chat({hotelPhone: '+32 50 34 13 36'})), phoneIcon);
+  for (const hotelEmail of [123, ['stay@hotel.example']]) {
+    assert.doesNotMatch(html(chat({hotelEmail})), /data-component="Contact"/);
+  }
 });
 
 test('shared contact details are a last-resort product fallback for each field', () => {
@@ -1704,6 +1707,9 @@ test('shared contact details are a last-resort product fallback for each field',
   assert.match(preferred, /stay@hotel\.example/);
   assert.doesNotMatch(preferred, /fallback@hotel\.example/);
   assert.match(preferred, /\+3250341336/);
+  const malformed = html(chat({appearance, hotelPhone: 123, hotelEmail: ['invalid']}));
+  assert.match(malformed, /\+3250341336/);
+  assert.match(malformed, /fallback@hotel\.example/);
   assert.deepEqual(uiConfig.sanitize({contact_phone: 'abc', contact_email: 'not-an-email'}), {});
 });
 

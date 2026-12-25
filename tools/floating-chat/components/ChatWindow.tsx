@@ -1308,10 +1308,13 @@ class ChatWindow extends React.Component<Props, State> {
     // so already. A card's chat's form is offered only when the page takes it.
     const form = look.contact ? look.contact.form : null;
     const {inboxId, agent} = this.props;
+    const contactText = (value: unknown): string =>
+      typeof value === 'string' ? value.trim() : '';
+    const legacyEmail = contactText(this.props.hotelEmail);
     const canSendForm =
       previewContact ||
       (inboxId
-        ? look.source !== 'profile' || !!this.props.hotelEmail
+        ? look.source !== 'profile' || !!legacyEmail
         : !!this.props.hasContactHandler);
     const hasContactForm =
       (!requiresAgentCard || previewContact) &&
@@ -1319,12 +1322,12 @@ class ChatWindow extends React.Component<Props, State> {
       form.isOffered &&
       canSendForm;
     const contactPhone =
-      look.contact?.phone?.trim() ||
-      this.props.hotelPhone?.trim() ||
+      contactText(look.contact?.phone) ||
+      contactText(this.props.hotelPhone) ||
       values?.contact_phone;
     const contactEmail =
-      look.contact?.email?.trim() ||
-      this.props.hotelEmail?.trim() ||
+      contactText(look.contact?.email) ||
+      legacyEmail ||
       values?.contact_email;
     const hasContactLine =
       (!requiresAgentCard || previewContact) &&
