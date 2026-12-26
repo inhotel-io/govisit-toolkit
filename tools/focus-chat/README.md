@@ -2,11 +2,11 @@
 
 Contextual chat for hotel, travel, and other websites. Focus Chat opens a chat beside the link or button the guest chooses and sends the assistant the configured part of that page.
 
-Focus Chat v0.3.0 is a standalone React/TypeScript implementation using shared chat components and agent transport from Agent Extensions. It includes the sidecar attachment and identity-strip fix and can be built and tested independently.
+Focus Chat v0.3.1 is a standalone React/TypeScript implementation using shared chat components and agent transport from Agent Extensions. It includes the sidecar attachment and identity-strip fix and can be built and tested independently.
 
 ## Flexible installation
 
-Load the numbered v0.3.0 browser script and mark ordinary links or buttons. Configure a default agent in the head when appropriate.
+Load the numbered v0.3.1 browser script and mark ordinary links or buttons. Configure a default agent in the head when appropriate.
 
 ```html
 <script>
@@ -17,7 +17,7 @@ Load the numbered v0.3.0 browser script and mark ordinary links or buttons. Conf
     }
   };
 </script>
-<script defer src="https://embed.agents.inhotel.io/focus-chat/v0.3.0/focus-chat.min.js"></script>
+<script defer src="https://embed.agents.inhotel.io/focus-chat/v0.3.1/focus-chat.min.js"></script>
 
 <a href="/contact" data-focus-chat-trigger>Ask the concierge</a>
 
@@ -51,7 +51,7 @@ Direct custom elements and external selector-based triggers continue to work.
 <focus-chat agent_card_url="/.well-known/agent-card.json"
   config='{"sourceTriggerSelector":"#open-agent","sourceContext":"h2"}'>
 </focus-chat>
-<script defer src="https://embed.agents.inhotel.io/focus-chat/v0.3.0/focus-chat.min.js"></script>
+<script defer src="https://embed.agents.inhotel.io/focus-chat/v0.3.1/focus-chat.min.js"></script>
 ```
 
 The legacy single-agent head-only script injects one custom element with `sourceTriggerSelector: 'a[href$="/focus-chat"]'` and `sourceContext: "body"`; that exact installation contract works. The historical script controls its own navigation interception. A bare `/focus-chat` link outside such an explicit selector is an ordinary link.
@@ -99,7 +99,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm run build` writes readable and minified browser scripts to `dist/v0.3.0/` with the license, notices, and SHA-256 manifest. React 19.3 and TypeScript 7.1 are the current supported build runtime. The standalone asset uses modern browser standards and contains its own React runtime.
+`npm run build` writes readable and minified browser scripts to `dist/v0.3.1/` with the license, notices, and SHA-256 manifest. React 19.3 and TypeScript 7.1 are the current supported build runtime. The standalone asset uses modern browser standards and contains its own React runtime.
 
 The browser tests use controlled loopback routes for agent cards and RPC responses. They compare the historical v0.2/latest fixtures and the current build, exercise v0.1 markup, and reproduce the original head-only snippet.
 

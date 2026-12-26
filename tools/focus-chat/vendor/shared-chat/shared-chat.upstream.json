@@ -66,7 +66,7 @@
     {
       "source": "components/ChatMessages.tsx",
       "path": "components/ChatMessages.tsx",
-      "sha256": "606adeaa6b60faff7009b2cc73f18fd1e8f7e92ac6bf8bd52aa2c1358ddff720"
+      "sha256": "c8ff149efd84244d3e15e6818ac92b905c455d452556461eb809b3b2af250d05"
     },
     {
       "source": "components/CloseIcon.tsx",
@@ -111,7 +111,7 @@
     {
       "source": "components/QuickReplies.tsx",
       "path": "components/QuickReplies.tsx",
-      "sha256": "9b970ad541f0a04f32406c9d32903def3fd17d4e34f7c490f9318ae9af03410b"
+      "sha256": "0d0549c79d1dc058e31a972679f911a80b7ae7d5e24ff3d8e558128318f51a79"
     },
     {
       "source": "components/ResizableTextArea/calculateNodeHeight.ts",
@@ -156,7 +156,7 @@
     {
       "source": "components/SenderAvatar.tsx",
       "path": "components/SenderAvatar.tsx",
-      "sha256": "4dbbf656bc1280864abf3db3669e133e8908cc126eabd45aef4e95694ba1da46"
+      "sha256": "af592f91d71ca9e15a14e559797257e80235e1e97d6757c3be3a140704bdcd9a"
     },
     {
       "source": "components/SupplementalContent.tsx",

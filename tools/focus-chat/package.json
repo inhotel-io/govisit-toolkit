@@ -1,6 +1,6 @@
 {
   "name": "@inhotel/focus-chat",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Contextual, embeddable A2A chat for web pages",
   "license": "Apache-2.0",
