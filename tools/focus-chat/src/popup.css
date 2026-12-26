@@ -26,6 +26,7 @@
   letter-spacing: normal;
 }
 .ih-popup[data-fullscreen="true"] {
+  position: absolute;
   max-width: none;
   border-radius: 0;
   box-shadow: none;
@@ -35,6 +36,11 @@
 }
 .ih-popup[data-fullscreen="true"] .ih-body {
   max-height: none;
+}
+/* iOS zooms focused controls below 16px, shrinking the visual viewport and
+   moving the keyboard boundary. Keep configured larger input sizes. */
+.ih-popup[data-fullscreen="true"] .ih-input textarea {
+  font-size: max(16px, var(--input-font-size, 15px));
 }
 .ih-header {
   padding: 4px 12px;

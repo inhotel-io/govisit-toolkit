@@ -13,6 +13,7 @@ type Props = {
   // The colour the look gives the guest's messages, when it gives one.
   guestBubbleColor?: string | null;
   ui?: UISettings;
+  animateReplies?: boolean;
 };
 
 // Suggested actions use an outline so they are distinct from sent messages.
@@ -22,6 +23,7 @@ const QuickReplies = ({
   component,
   guestBubbleColor,
   ui,
+  animateReplies = true,
 }: Props) => {
   if (!replies || !replies.length) {
     return null;
@@ -46,7 +48,7 @@ const QuickReplies = ({
         return (
           <motion.div
             key={action}
-            initial={{opacity: 0, x: -2}}
+            initial={animateReplies ? {opacity: 0, x: -2} : false}
             animate={{opacity: 1, x: 0}}
             transition={{duration: 0.2, ease: 'easeIn'}}
           >

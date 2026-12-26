@@ -16,6 +16,7 @@ type Props = {
   isReplying: boolean;
   avatarURL?: string | null;
   isAvatarLoading: boolean;
+  animateMessages?: boolean;
   // The picture of the row that shows the assistant writing.
   replyingAvatarURL?: string;
   replies: Array<QuickReply>;
@@ -41,6 +42,7 @@ const ChatMessages = ({
   isReplying,
   avatarURL,
   isAvatarLoading,
+  animateMessages = true,
   replyingAvatarURL,
   replies,
   isSuggestions,
@@ -113,7 +115,7 @@ const ChatMessages = ({
         return (
           <React.Fragment key={msg.id || key}>
             <motion.div
-              initial={{opacity: 0, x: isMe ? 2 : -2}}
+              initial={animateMessages ? {opacity: 0, x: isMe ? 2 : -2} : false}
               animate={{opacity: 1, x: 0}}
               transition={{duration: 0.2, ease: 'easeIn'}}
             >
@@ -133,7 +135,7 @@ const ChatMessages = ({
             </motion.div>
             {isReplyingHere && (
               <motion.div
-                initial={{opacity: 0}}
+                initial={animateMessages ? {opacity: 0} : false}
                 animate={{opacity: 1}}
                 transition={{duration: 0.2}}
               >
@@ -154,6 +156,7 @@ const ChatMessages = ({
       {replies && replies.length > 0 ? (
         <QuickReplies
           replies={replies}
+          animateReplies={animateMessages}
           onSelect={onSelectReply}
           component={isSuggestions ? 'Suggestions' : undefined}
           guestBubbleColor={look.guestBubbleColor}

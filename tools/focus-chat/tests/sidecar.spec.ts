@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const origin = "http://localhost:42003";
 const script =
-  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.0/focus-chat.min.js";
+  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.1/focus-chat.min.js";
 const overlay = '[data-ih-overlay="1"]';
 const popupSelector = overlay + " .ih-popup";
 const panelSelector = overlay + " .agent-panel";
@@ -83,7 +83,7 @@ async function arrange(
   await page.addScriptTag({ path: script });
   expect(
     await page.evaluate(() => (window as any).InhotelFocusChat?.version),
-  ).toBe("0.3.0");
+  ).toBe("0.3.1");
   await page.locator("#trigger").click();
   const popup = page.locator(popupSelector);
   await expect(popup).toBeVisible();
@@ -634,6 +634,29 @@ test("mobile keyboard uses the shifted visual viewport and restores the previous
   await expect
     .poll(async () => (await geometry(page)).popup.bottom)
     .toBeCloseTo(initial.popup.bottom, 0);
+});
+
+test("fullscreen keeps the composer flush with the keyboard even when the fixed overlay moves", async ({ page }) => {
+  const { popup } = await arrange(page, { width: 390, height: 844, openPanel: false });
+  const composer = popup.locator("textarea");
+  await expect(composer).toHaveCSS("font-size", "16px");
+  await composer.focus();
+  await page.evaluate(() => {
+    const frame = document.querySelector<HTMLElement>('[data-ih-overlay="1"]')!;
+    // Browser keyboard panning can move the containing fixed overlay.
+    frame.style.setProperty("top", "-28px", "important");
+    Object.defineProperties(window.visualViewport!, {
+      height: { configurable: true, value: 420 },
+      offsetTop: { configurable: true, value: 60 },
+    });
+    window.visualViewport!.dispatchEvent(new Event("scrollend"));
+  });
+  await expect.poll(async () => {
+    const box = (await popup.boundingBox())!;
+    const input = (await popup.locator(".ih-input-area").boundingBox())!;
+    return Math.max(Math.abs(box.y - 60), Math.abs(box.y + box.height - 480),
+      Math.abs(input.y + input.height - 480));
+  }).toBeLessThanOrEqual(1);
 });
 
 test("mobile layout-resizing keyboards dock the composer and restore it on dismissal", async ({

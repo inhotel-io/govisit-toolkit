@@ -141,7 +141,7 @@ async function arrange(page: Page, script: string) {
 for (const [suite, script] of [
   ["legacy v0.2.0", path.join(fixture, "legacy-v0.2.0.js")],
   ["legacy latest", path.join(fixture, "legacy-latest.js")],
-  ["candidate", "dist/v0.3.0/focus-chat.js"],
+  ["candidate", "dist/v0.3.1/focus-chat.js"],
 ]) {
   test(
     suite + " contextual triggers and controlled transport",
@@ -226,7 +226,7 @@ test("legacy v0.1.0 custom tag and candidate legacy alias", async ({
 }) => {
   for (const script of [
     path.join(fixture, "legacy-v0.1.0.js"),
-    "dist/v0.3.0/focus-chat.js",
+    "dist/v0.3.1/focus-chat.js",
   ]) {
     await arrange(page, script);
     await page.route(origin + "/legacy*", (route) =>
@@ -254,7 +254,7 @@ test("legacy v0.1.0 custom tag and candidate legacy alias", async ({
 test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explicit fallback", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.0/focus-chat.min.js");
+  const requests = await arrange(page, "dist/v0.3.1/focus-chat.min.js");
   await page.evaluate(() => {
     (window as any).InhotelFocusChat.defaults = {
       agentCardUrl: "/card/restaurant.json",
@@ -265,7 +265,7 @@ test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explic
       '<article id="flexspa" style="--link-color:#7a3421"><h2>Flexible spa</h2><a href="/spa" data-focus-chat-trigger data-focus-chat-agent-card-url="/card/spa.json" data-focus-chat-config=\'{"title":"Spa Flexible","headerBackgroundColor":"var(--link-color)"}\' data-focus-chat-source-context="h2">Private spa</a></article><article id="flexrestaurant"><h2>Flexible restaurant</h2><a id="query-trigger" href="/reserve?launch=focus-chat">Reserve</a></article><a id="unrelated" href="/unrelated">Unrelated</a>';
   });
   // Loading the script again must not attach duplicate delegates or popups.
-  await page.addScriptTag({ path: "dist/v0.3.0/focus-chat.js" });
+  await page.addScriptTag({ path: "dist/v0.3.1/focus-chat.js" });
   const popup = page.locator('[data-ih-overlay="1"] .ih-popup');
   await page.getByText("Private spa").click();
   await expect(popup).toHaveCount(1);
@@ -348,7 +348,7 @@ test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explic
 
 for (const [label, script] of [
   ["legacy v0.2.0", path.join(fixture, "legacy-v0.2.0.js")],
-  ["candidate", "dist/v0.3.0/focus-chat.js"],
+  ["candidate", "dist/v0.3.1/focus-chat.js"],
 ]) {
   test(
     label + " historical single-agent head-only fallback",
@@ -390,7 +390,7 @@ for (const [label, script] of [
 test("candidate programmatic opens, per-context sessions, viewport and cleanup", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.0/focus-chat.js");
+  await arrange(page, "dist/v0.3.1/focus-chat.js");
   await page.evaluate(() => {
     document.body.innerHTML =
       '<div style="height:200px"></div><section><div><h2 class="scope">First room</h2><button id="one">First</button></div><div><h2 class="scope">Second room</h2><button id="two">Second</button></div><focus-chat id="dynamic" agentCardUrl="/card/spa.json" config=\'{"sourceTriggerSelector":"#one,#two","sourceContext":".scope"}\'></focus-chat></section><div style="height:2000px"></div>';
@@ -443,7 +443,7 @@ test("candidate programmatic opens, per-context sessions, viewport and cleanup",
 test("candidate dynamic placeholder and mixed-version integration", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.0/focus-chat.min.js");
+  await arrange(page, "dist/v0.3.1/focus-chat.min.js");
   await page.addScriptTag({ path: path.join(fixture, "legacy-v0.2.0.js") });
   await page.addScriptTag({ path: path.join(fixture, "legacy-v0.1.0.js") });
   await page.evaluate(() => {
@@ -507,7 +507,7 @@ test("candidate dynamic placeholder and mixed-version integration", async ({
 test("candidate card/config precedence, malformed card and bounded source context", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.0/focus-chat.js");
+  const requests = await arrange(page, "dist/v0.3.1/focus-chat.js");
   await page.evaluate(() => {
     (window as any).InhotelSettings = {
       getFlat: () => ({
@@ -551,7 +551,7 @@ test("candidate card/config precedence, malformed card and bounded source contex
 test("candidate restores anonymous single-embed legacy storage and handles recoverable RPC failure", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.0/focus-chat.js");
+  const requests = await arrange(page, "dist/v0.3.1/focus-chat.js");
   await page.evaluate(() => {
     document.body.innerHTML =
       '<article><h2>Anonymous legacy</h2><button id="single">Ask</button><focus-chat agent-card-url="/card/restaurant.json" config=\'{"sourceTriggerSelector":"#single","sourceContext":"h2"}\'></focus-chat></article>';
@@ -611,7 +611,7 @@ test("candidate restores anonymous single-embed legacy storage and handles recov
 test("candidate shared Send button and native Markdown rendering", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.0/focus-chat.js");
+  await arrange(page, "dist/v0.3.1/focus-chat.js");
   const answer = [
     "**Guest details** 👋 [Amenities](https://example.com/amenities)",
     "- [x] Breakfast available",
