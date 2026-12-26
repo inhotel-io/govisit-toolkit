@@ -52,6 +52,7 @@ const SenderAvatar = ({
         alt={name}
         data-avatar-state={loadedUrl === url ? 'ready' : 'loading'}
         onLoad={() => setLoadedUrl(url)}
+        onError={() => setTimedOutUrl(url)}
         sx={{
           ...shape,
           objectFit: 'cover',

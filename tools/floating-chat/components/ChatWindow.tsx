@@ -1,6 +1,7 @@
 import React from 'react';
 import tinycolor from 'tinycolor2';
-import {Box, Flex, Image, Link, Text} from 'theme-ui';
+import {Box, Button, Flex, Image, Link, Text} from 'theme-ui';
+import CloseIcon from './CloseIcon';
 
 import {streamMessage} from '../helpers/a2a-client';
 import {
@@ -166,6 +167,7 @@ type Props = {
   // that is over, the greeting the launcher may show above its button is not
   // known.
   isAppearancePending?: boolean;
+  isInitialPresentationPending?: boolean;
 };
 
 type State = {
@@ -195,6 +197,7 @@ type State = {
   avatarURL: string;
   agentCardAvatarURL: string | null | undefined;
   isAvatarLoading: boolean;
+  initialPresentationReady: boolean;
 };
 
 class ChatWindow extends React.Component<Props, State> {
@@ -202,6 +205,8 @@ class ChatWindow extends React.Component<Props, State> {
   avatarRequest: AbortController | null = null;
   messageRequest: AbortController | null = null;
   avatarTimeout: ReturnType<typeof setTimeout> | null = null;
+  pane: HTMLElement | null = null;
+  cancelPresentationWait: (() => void) | null = null;
   subscriptions: Array<() => void> = [];
   logger: Logger;
   // The greeting the conversation was last opened with, and whether it was
@@ -270,6 +275,7 @@ class ChatWindow extends React.Component<Props, State> {
       avatarURL: props.avatarURL,
       agentCardAvatarURL: undefined,
       isAvatarLoading: true,
+      initialPresentationReady: false,
     };
   }
 
@@ -339,6 +345,7 @@ class ChatWindow extends React.Component<Props, State> {
     }
 
     this.loadAgentAvatar();
+    this.prepareInitialPresentation();
     this.emit('chat:loaded', {assistantRemount: this.props.assistantRemount});
     this.publishLanguage();
 
@@ -371,7 +378,60 @@ class ChatWindow extends React.Component<Props, State> {
     ) {
       this.setState(null, this.settlePreview);
     }
+    this.prepareInitialPresentation();
   }
+
+  // Keep the first complete pane hidden while its data and visible images
+  // settle. The existing request timeouts (and the image deadline here) keep
+  // an unavailable resource from trapping the guest on the loading screen.
+  prepareInitialPresentation = () => {
+    const {isInitialPresentationPending, inboxId, configuredAvatar} = this.props;
+    if (
+      isInitialPresentationPending === undefined ||
+      isInitialPresentationPending ||
+      (inboxId && !configuredAvatar && this.state.isAvatarLoading) ||
+      this.state.initialPresentationReady ||
+      !this.pane
+    ) {
+      this.cancelPresentationWait?.();
+      return;
+    }
+    if (this.cancelPresentationWait) return;
+    let cancelled = false;
+    let frame = 0;
+    let timeout: ReturnType<typeof setTimeout>;
+    const finish = () => {
+      if (cancelled) return;
+      this.cancelPresentationWait?.();
+      this.setState({initialPresentationReady: true}, () => {
+        this.scrollIntoView();
+        // The inert pane could not honor the composer’s autofocus while it
+        // was hidden. Restore desktop focus without summoning a mobile keyboard.
+        if (document.activeElement === document.body &&
+          !window.matchMedia('(pointer: coarse), (max-width: 480px)').matches) {
+          this.pane?.querySelector<HTMLElement>('[data-component="Composer"] textarea')?.focus({preventScroll: true});
+        }
+      });
+    };
+    this.cancelPresentationWait = () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      this.cancelPresentationWait = null;
+    };
+    timeout = setTimeout(finish, AVATAR_LOAD_TIMEOUT_MS);
+    // Wait until React has committed the final greeting and look before
+    // collecting the images, including the avatar and body watermark.
+    frame = requestAnimationFrame(() => {
+      const images = Array.from(this.pane?.querySelectorAll('img') || [])
+        .filter((image) => image.getAttribute('width') !== '0' || image.getAttribute('height') !== '0');
+      const resources = images.map((image) => image.decode());
+      if (document.fonts) resources.push(document.fonts.ready.then(() => {}));
+      Promise.allSettled(resources).then(() => {
+        if (!cancelled) frame = requestAnimationFrame(finish);
+      });
+    });
+  };
 
   // What the chat looks like. `Widget` passes the model it resolved from the
   // assistant's appearance profile; without one it is what the flat settings
@@ -495,6 +555,7 @@ class ChatWindow extends React.Component<Props, State> {
   };
 
   componentWillUnmount() {
+    this.cancelPresentationWait?.();
     if (this.messageRequest) this.messageRequest.abort();
     if (this.avatarRequest) this.avatarRequest.abort();
     if (this.avatarTimeout) clearTimeout(this.avatarTimeout);
@@ -1287,6 +1348,8 @@ class ChatWindow extends React.Component<Props, State> {
     // Each block below is one component of the UI's library. The look lists
     // the blocks the chat has; one it leaves out is not drawn.
     const look = this.look();
+    const initializing = this.props.isInitialPresentationPending !== undefined &&
+      !this.state.initialPresentationReady;
     const ui = look.ui;
     const values = ui?.values;
     const locale = uiConfig.locale(this.props.locale) || 'en';
@@ -1395,13 +1458,18 @@ class ChatWindow extends React.Component<Props, State> {
         dir={direction}
         data-color-scheme={ui?.mode || 'light'}
         sx={{
-          height: '100vh',
+          height: '100%',
           width: '100%',
           overflow: 'hidden',
           minHeight: 0,
           display: 'flex',
           flexDirection: 'column',
-          position: 'relative',
+          position: 'fixed',
+          inset: 0,
+          bg: 'background',
+          '@media (pointer: coarse)': {
+            '& input, & textarea': {fontSize: `max(16px, ${values?.chat_input_font_size || '16px'}) !important`},
+          },
         }}
         style={
           {
@@ -1415,7 +1483,27 @@ class ChatWindow extends React.Component<Props, State> {
           } as React.CSSProperties
         }
       >
+        {initializing && (
+          <Box
+            data-component="InitialLoading"
+            sx={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'gray'}}
+          >
+            <Box role="status" aria-label="Loading chat" className="InitialChatSpinner" />
+            {isCloseable && !this.isOnDeprecatedVersion() && (
+              <Button
+                aria-label={uiText(ui, 'close_chat_text', 'Close chat')}
+                onClick={this.emitCloseWindow}
+                sx={{position: 'absolute', top: 2, right: 2, bg: 'transparent', color: 'gray', p: 1, lineHeight: 0}}
+              >
+                <CloseIcon />
+              </Button>
+            )}
+          </Box>
+        )}
         <Flex
+          ref={(pane) => { this.pane = pane; }}
+          inert={initializing || undefined}
+          aria-hidden={initializing || undefined}
           data-component="ChatPane"
           className={isMobile ? 'Mobile' : ''}
           sx={{
@@ -1425,6 +1513,7 @@ class ChatWindow extends React.Component<Props, State> {
                 : 'background',
             color: 'text',
             flexDirection: 'column',
+            visibility: initializing ? 'hidden' : 'visible',
             height: '100%',
             width: '100%',
             flex: 1,
@@ -1547,6 +1636,7 @@ class ChatWindow extends React.Component<Props, State> {
                   isReplying={this.state.shouldShowMessageLoading}
                   avatarURL={assistantAvatarURL}
                   isAvatarLoading={assistantAvatarLoading}
+                  animateMessages={!initializing}
                   replyingAvatarURL={this.state.avatarURL}
                   replies={replies.length ? replies : offered}
                   isSuggestions={!replies.length && offered.length > 0}

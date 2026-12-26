@@ -1915,6 +1915,38 @@ test('a card’s chat is drawn from its card: its name, its description, its pic
   );
 });
 
+test('the initial pane stays hidden until the card and the host configuration arrive', async () => {
+  let deliverCard;
+  await withFetch(
+    () => new Promise((resolve) => { deliverCard = resolve; }),
+    async () => {
+      const wrapper = widget({agentCard: CARD_URL, sharedConfigurationInline: '1'});
+      assert.equal(handed(wrapper).isInitialPresentationPending, true);
+      wrapper.componentDidMount();
+      assert.equal(handed(wrapper).isInitialPresentationPending, true);
+      deliverCard({ok: true, json: async () => card()});
+      await settle();
+      assert.equal(handed(wrapper).isInitialPresentationPending, true);
+      wrapper.handleConfigUpdate({sharedConfiguration: {chat_header_title_text: 'Final title'}});
+      const props = handed(wrapper);
+      assert.equal(props.isInitialPresentationPending, false);
+      const instance = chat(props);
+      const loading = html(instance);
+      assert.match(loading, /data-component="InitialLoading"/);
+      assert.match(loading, /role="status" aria-label="Loading chat"/);
+      assert.match(loading, /inert="" aria-hidden="true" data-component="ChatPane"/);
+      instance.setState({initialPresentationReady: true});
+      const ready = html(instance);
+      assert.doesNotMatch(ready, /data-component="InitialLoading"/);
+      assert.doesNotMatch(ready, /inert=""/);
+      assert.match(ready, /Final title/);
+      assert.match(ready, /data-component="Composer"/);
+      instance.componentWillUnmount();
+      wrapper.componentWillUnmount();
+    }
+  );
+});
+
 test('what the page sets itself stands in front of the card', async () => {
   await withFetch(
     async () => ({ok: true, json: async () => card()}),

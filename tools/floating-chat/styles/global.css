@@ -361,3 +361,20 @@ textarea::placeholder {
   color: #f0f0f0;
   background-color: #232f52;
 }
+
+.InitialChatSpinner {
+  width: 26px;
+  height: 26px;
+  border: 2px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: initial-chat-spin 0.85s linear infinite;
+}
+
+@keyframes initial-chat-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .InitialChatSpinner { animation: none; }
+}

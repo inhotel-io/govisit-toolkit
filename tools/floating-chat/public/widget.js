@@ -22964,20 +22964,39 @@ OD =
       observeMobileChatViewport = function (iframe, host) {
         var viewport = host.visualViewport;
         var update = function () {
-          iframe.style.setProperty('--floating-chat-viewport-top', Math.max(0, viewport && viewport.offsetTop || 0) + 'px');
+          var top = Math.max(0, viewport && viewport.offsetTop || 0);
+          var left = Math.max(0, viewport && viewport.offsetLeft || 0);
+          // A browser may pan a fixed element while revealing an input. Use
+          // the actual fixed-position origin so the iframe still ends exactly
+          // at the visual viewport edge.
+          if (host.matchMedia && host.matchMedia('(max-width: 480px), (max-height: 480px) and (pointer: coarse)').matches && iframe.getAttribute('aria-hidden') === 'false') {
+            var computed = host.getComputedStyle(iframe);
+            var rect = iframe.getBoundingClientRect();
+            var fixedTop = parseFloat(computed.top);
+            var fixedLeft = parseFloat(computed.left);
+            if (Number.isFinite(fixedTop)) top -= rect.top - fixedTop;
+            if (Number.isFinite(fixedLeft)) left -= rect.left - fixedLeft;
+          }
+          iframe.style.setProperty('--floating-chat-viewport-top', top + 'px');
+          iframe.style.setProperty('--floating-chat-viewport-left', left + 'px');
+          iframe.style.setProperty('--floating-chat-viewport-width', (viewport && viewport.width || host.innerWidth) + 'px');
           iframe.style.setProperty('--floating-chat-viewport-height', (viewport && viewport.height || host.innerHeight) + 'px');
         };
         update();
         host.addEventListener('resize', update);
+        host.addEventListener('scroll', update);
         if (viewport) {
           viewport.addEventListener('resize', update);
           viewport.addEventListener('scroll', update);
+          viewport.addEventListener('scrollend', update);
         }
         return function () {
           host.removeEventListener('resize', update);
+          host.removeEventListener('scroll', update);
           if (viewport) {
             viewport.removeEventListener('resize', update);
             viewport.removeEventListener('scroll', update);
+            viewport.removeEventListener('scrollend', update);
           }
         };
       },
@@ -23685,6 +23704,7 @@ OD =
                         'function' == typeof this.props.onContactFormSubmit ? 1 : void 0),
                       (T.browserStorageMode = this.sharedConfig.browser_storage_mode),
                       (this.sharedLook = Object.keys(this.sharedConfig).length || i.sharedAgent ? cd.sharedLook(this.sharedConfig, T.locale) : null),
+                      (T.sharedConfigurationInline = this.sharedLook ? 1 : void 0),
                       (O = T),
                       (x = $FvpG$$interop$default.d.stringify(O, {
                         skipEmptyString: !0,
@@ -24057,8 +24077,9 @@ OD =
                     ...(n ? {
                       [mobileChatQuery]: {
                         top: 'var(--floating-chat-viewport-top, 0px) !important', bottom: 'auto !important',
-                        left: '0 !important', right: '0 !important',
-                        width: '100% !important', height: 'var(--floating-chat-viewport-height, 100%) !important',
+                        left: 'var(--floating-chat-viewport-left, 0px) !important', right: 'auto !important',
+                        width: 'var(--floating-chat-viewport-width, 100%) !important', height: 'var(--floating-chat-viewport-height, 100%) !important',
+                        transform: 'none !important',
                         minHeight: '0 !important', maxHeight: 'none !important',
                         maxWidth: 'none !important', borderRadius: '0 !important',
                         boxShadow: 'none !important',

@@ -317,18 +317,44 @@ test('the bundled mobile iframe tracks visual viewport height and panning and re
   const definition = served.slice(start, end).trimEnd().replace(/,$/, ';');
   const observe = vm.runInNewContext('var ' + definition + '\nobserveMobileChatViewport;');
   const values = new Map();
-  const iframe = { style: { setProperty: (name, value) => values.set(name, value) } };
-  const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
-  const host = Object.assign(new EventTarget(), { visualViewport: viewport, innerHeight: 844 });
+  let topShift = 0;
+  const iframe = {
+    style: { setProperty: (name, value) => values.set(name, value) },
+    getAttribute: () => 'false',
+    getBoundingClientRect: () => ({
+      top: Number.parseFloat(values.get('--floating-chat-viewport-top') || '0px') + topShift,
+      left: Number.parseFloat(values.get('--floating-chat-viewport-left') || '0px'),
+    }),
+  };
+  const viewport = Object.assign(new EventTarget(), { width: 390, height: 844, offsetLeft: 0, offsetTop: 0 });
+  const host = Object.assign(new EventTarget(), {
+    visualViewport: viewport, innerWidth: 390, innerHeight: 844,
+    matchMedia: () => ({matches: true}),
+    getComputedStyle: () => ({
+      top: values.get('--floating-chat-viewport-top') || '0px',
+      left: values.get('--floating-chat-viewport-left') || '0px',
+    }),
+  });
   const cleanup = observe(iframe, host);
   assert.equal(values.get('--floating-chat-viewport-height'), '844px');
   assert.equal(values.get('--floating-chat-viewport-top'), '0px');
   viewport.height = 500;
+  viewport.width = 340;
+  viewport.offsetLeft = 25;
   viewport.offsetTop = 40;
   viewport.dispatchEvent(new Event('resize'));
   viewport.dispatchEvent(new Event('scroll'));
   assert.equal(values.get('--floating-chat-viewport-height'), '500px');
   assert.equal(values.get('--floating-chat-viewport-top'), '40px');
+  assert.equal(values.get('--floating-chat-viewport-width'), '340px');
+  assert.equal(values.get('--floating-chat-viewport-left'), '25px');
+  topShift = -28;
+  viewport.dispatchEvent(new Event('scrollend'));
+  assert.equal(values.get('--floating-chat-viewport-top'), '68px');
+  assert.equal(iframe.getBoundingClientRect().top, 40);
+  topShift = 0;
+  viewport.width = 390;
+  viewport.offsetLeft = 0;
   viewport.height = 844;
   viewport.offsetTop = 0;
   viewport.dispatchEvent(new Event('resize'));

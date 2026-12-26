@@ -86,6 +86,7 @@ type Config = {
   // Set when the page gives a whole profile in its own embed. The launcher
   // sends that profile by message, and the assistant's is not read.
   appearanceInline?: string;
+  sharedConfigurationInline?: string;
   // Any agent that is not inHotel's: the address of its agent card. An
   // inHotel `inbox` stands in front of it.
   agentCard?: string;
@@ -174,12 +175,15 @@ type State = {
   sharedAgent: any;
   // Whether the assistant's profile is being read right now.
   isReadingProfile: boolean;
+  appearanceStarted: boolean;
   // The card of the agent the chat talks to, and the address it was read
   // from: a card that did not answer is null, read all the same.
   card: AgentCard | null;
   cardFor: string | null;
   isReadingCard: boolean;
   countryLocales: string[];
+  isReadingCountryLanguages: boolean;
+  hostConfigurationTimedOut: boolean;
 };
 
 class Wrapper extends React.Component<Props, State> {
@@ -188,6 +192,7 @@ class Wrapper extends React.Component<Props, State> {
   parentOrigin: string | null;
   appearanceRequest: AbortController | null = null;
   appearanceReadLocale: string | undefined;
+  hostConfigurationTimeout: ReturnType<typeof setTimeout> | null = null;
   appearanceTimeout: ReturnType<typeof setTimeout> | null = null;
   cardRequest: AbortController | null = null;
   cardTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -215,10 +220,13 @@ class Wrapper extends React.Component<Props, State> {
       sharedMode: null,
       sharedAgent: null,
       isReadingProfile: false,
+      appearanceStarted: false,
       card: null,
       cardFor: null,
       isReadingCard: false,
       countryLocales: [],
+      isReadingCountryLanguages: false,
+      hostConfigurationTimedOut: false,
     };
   }
 
@@ -233,6 +241,12 @@ class Wrapper extends React.Component<Props, State> {
     this.loadAppearance();
     this.loadCard();
     this.loadCountryLanguages();
+    if (this.waitingForHostConfiguration()) {
+      this.hostConfigurationTimeout = setTimeout(
+        () => this.setState({hostConfigurationTimedOut: true}),
+        CARD_LOAD_TIMEOUT_MS
+      );
+    }
   }
 
   componentDidUpdate(_: Props, previous: State) {
@@ -246,6 +260,7 @@ class Wrapper extends React.Component<Props, State> {
       : undefined;
 
     if (
+      !this.state.appearanceStarted ||
       before.inbox !== inbox ||
       before.appearanceProfile !== appearanceProfile ||
       before.locale !== locale ||
@@ -257,6 +272,10 @@ class Wrapper extends React.Component<Props, State> {
     }
     this.loadCard();
     this.loadCountryLanguages();
+    if (!this.waitingForHostConfiguration() && this.hostConfigurationTimeout) {
+      clearTimeout(this.hostConfigurationTimeout);
+      this.hostConfigurationTimeout = null;
+    }
   }
 
   componentWillUnmount() {
@@ -264,7 +283,14 @@ class Wrapper extends React.Component<Props, State> {
     this.cancelAppearance();
     this.cancelCard();
     this.cancelCountryLanguages();
+    if (this.hostConfigurationTimeout) clearTimeout(this.hostConfigurationTimeout);
   }
+
+  waitingForHostConfiguration = () =>
+    !this.state.hostConfigurationTimedOut &&
+    ((!!Number(this.state.config.appearanceInline) && this.state.embed === null) ||
+      (!!Number(this.state.config.sharedConfigurationInline) &&
+        this.state.sharedConfiguration === null));
 
   // Whether the chat talks to any agent by its card, rather than to an
   // inHotel assistant by its ID. It does so inside a page that frames it, or
@@ -376,10 +402,11 @@ class Wrapper extends React.Component<Props, State> {
     this.countryReadCard = address;
     const controller = new AbortController();
     this.countryRequest = controller;
-    this.countryTimeout = setTimeout(
-      () => this.cancelCountryLanguages(),
-      COUNTRY_LANGUAGES_TIMEOUT_MS
-    );
+    this.setState({isReadingCountryLanguages: true});
+    this.countryTimeout = setTimeout(() => {
+      this.cancelCountryLanguages();
+      this.setState({isReadingCountryLanguages: false});
+    }, COUNTRY_LANGUAGES_TIMEOUT_MS);
     const discover = async () => {
       const source = card || (await readAgentCard(address, controller.signal));
       return source?.location
@@ -390,7 +417,7 @@ class Wrapper extends React.Component<Props, State> {
       if (this.countryRequest !== controller || controller.signal.aborted)
         return;
       this.cancelCountryLanguages();
-      this.setState({countryLocales});
+      this.setState({countryLocales, isReadingCountryLanguages: false});
     });
   };
 
@@ -417,7 +444,8 @@ class Wrapper extends React.Component<Props, State> {
       !!Number(this.state.config.appearanceInline) ||
       !!embedProfile(this.state.embed, locale);
     if (!isAssistantId(inbox) || hasOwnProfile) {
-      if (this.state.isReadingProfile) this.setState({isReadingProfile: false});
+      if (this.state.isReadingProfile || !this.state.appearanceStarted)
+        this.setState({isReadingProfile: false, appearanceStarted: true});
       return;
     }
 
@@ -429,7 +457,7 @@ class Wrapper extends React.Component<Props, State> {
       if (this.appearanceRequest === controller)
         this.setState({isReadingProfile: false});
     }, APPEARANCE_LOAD_TIMEOUT_MS);
-    this.setState({isReadingProfile: true});
+    this.setState({isReadingProfile: true, appearanceStarted: true});
     fetchAppearanceProfile({
       assistantId: inbox,
       code: appearanceProfile,
@@ -502,6 +530,7 @@ class Wrapper extends React.Component<Props, State> {
       cardFor: isAnotherAssistant ? null : state.cardFor,
       isReadingCard: isAnotherAssistant ? false : state.isReadingCard,
       countryLocales: isAnotherAssistant ? [] : state.countryLocales,
+      isReadingCountryLanguages: isAnotherAssistant ? false : state.isReadingCountryLanguages,
       embed: hasEmbed ? payload.appearance : state.embed,
       sharedConfiguration: hasShared
         ? uiConfig.sanitize(payload.sharedConfiguration, false)
@@ -524,6 +553,7 @@ class Wrapper extends React.Component<Props, State> {
       sharedAgent:
         hasShared || isAnotherAssistant ? sharedAgent : state.sharedAgent,
       isReadingProfile: isOwnProfile ? false : state.isReadingProfile,
+      appearanceStarted: isAnotherAssistant ? false : state.appearanceStarted,
     }));
   };
 
@@ -765,6 +795,17 @@ class Wrapper extends React.Component<Props, State> {
     } = config;
 
     const {appearance, card, supportedLocales} = this.resolveLook();
+    const requiredCardAddress = this.cardAddress(appearance);
+    const isInitialPresentationPending =
+      this.waitingForHostConfiguration() ||
+      (isAssistantId(config.inbox) && !this.state.appearanceStarted &&
+        !Number(config.appearanceInline)) ||
+      this.state.isReadingProfile ||
+      (!!requiredCardAddress &&
+        this.state.cardFor !== requiredCardAddress &&
+        (this.readingCard !== requiredCardAddress || this.state.isReadingCard)) ||
+      (!!card?.location && !appearance.ui?.supportedLocales?.length &&
+        (this.countryReadCard !== card.url || this.state.isReadingCountryLanguages));
     const theme = getThemeConfig({
       primary: appearance.accentColor,
       ui: appearance.ui,
@@ -848,6 +889,7 @@ class Wrapper extends React.Component<Props, State> {
               : []
           }
           appearance={appearance}
+          isInitialPresentationPending={isInitialPresentationPending}
           isAppearancePending={
             isCardMode ? this.state.isReadingCard : this.state.isReadingProfile
           }
