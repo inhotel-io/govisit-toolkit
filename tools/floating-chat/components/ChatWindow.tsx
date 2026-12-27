@@ -206,6 +206,7 @@ class ChatWindow extends React.Component<Props, State> {
   messageRequest: AbortController | null = null;
   avatarTimeout: ReturnType<typeof setTimeout> | null = null;
   pane: HTMLElement | null = null;
+  private surfaceColor: string | null = null;
   cancelPresentationWait: (() => void) | null = null;
   subscriptions: Array<() => void> = [];
   logger: Logger;
@@ -347,6 +348,7 @@ class ChatWindow extends React.Component<Props, State> {
     this.loadAgentAvatar();
     this.prepareInitialPresentation();
     this.emit('chat:loaded', {assistantRemount: this.props.assistantRemount});
+    this.publishSurface();
     this.publishLanguage();
 
     if (this.isOnDeprecatedVersion()) {
@@ -357,8 +359,9 @@ class ChatWindow extends React.Component<Props, State> {
     }
   }
 
-  componentDidUpdate(previous: Props) {
+  componentDidUpdate(previous: Props, previousState: State) {
     this.publishLanguage(previous);
+    if (previous.appearance !== this.props.appearance || previousState?.isMailIconClicked !== this.state.isMailIconClicked) this.publishSurface();
     if (previous.inboxId !== this.props.inboxId) {
       this.setState({
         agentCardAvatarURL: undefined,
@@ -380,6 +383,17 @@ class ChatWindow extends React.Component<Props, State> {
     }
     this.prepareInitialPresentation();
   }
+
+  // Give the embedding page the actual surface color for the area behind
+  // translucent mobile browser controls.
+  publishSurface = () => {
+    if (!this.pane || typeof window.getComputedStyle !== 'function') return;
+    const color = window.getComputedStyle(this.pane).backgroundColor;
+    if (color && color !== this.surfaceColor) {
+      this.surfaceColor = color;
+      this.emit('chat:surface', {color});
+    }
+  };
 
   // Keep the first complete pane hidden while its data and visible images
   // settle. The existing request timeouts (and the image deadline here) keep

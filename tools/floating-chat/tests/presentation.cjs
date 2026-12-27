@@ -109,6 +109,22 @@ async function runPresentationChecks() {
   );
   const tests = [];
   const test = (name, run) => tests.push({name, run});
+  test('surface color is sent when the actual pane background changes', () => {
+    const {chat} = fixture(async () => response({}));
+    let color = 'rgb(240, 240, 240)';
+    window.getComputedStyle = () => ({backgroundColor: color});
+    chat.pane = {};
+    const events = [];
+    chat.emit = (event, payload) => events.push({event, payload});
+    chat.publishSurface();
+    chat.publishSurface();
+    color = 'rgb(17, 22, 39)';
+    chat.publishSurface();
+    assert.deepEqual(events, [
+      {event: 'chat:surface', payload: {color: 'rgb(240, 240, 240)'}},
+      {event: 'chat:surface', payload: {color: 'rgb(17, 22, 39)'}},
+    ]);
+  });
   test('messages do not offer ratings without a feedback delivery integration', () => {
     for (const type of ['bot', 'customer', 'agent']) {
       const html = renderToStaticMarkup(

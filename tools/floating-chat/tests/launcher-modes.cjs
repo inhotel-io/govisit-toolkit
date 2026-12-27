@@ -309,7 +309,7 @@ test('place-specific default brand profile codes resolve without relaxing other 
   );
 });
 
-test('the bundled mobile iframe tracks visual viewport height and panning and removes listeners', () => {
+test('the bundled mobile iframe tracks visual viewport height and panning and removes listeners', async () => {
   const served = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
   const start = served.indexOf('      observeMobileChatViewport = function');
   const end = served.indexOf('      Xq = (function', start);
@@ -318,9 +318,18 @@ test('the bundled mobile iframe tracks visual viewport height and panning and re
   const observe = vm.runInNewContext('var ' + definition + '\nobserveMobileChatViewport;');
   const values = new Map();
   let topShift = 0;
+  let hidden = false;
+  let mobile = true;
+  let onAttributeChange;
+  const original = 'width=device-width, initial-scale=1, interactive-widget=resizes-visual';
+  const meta = {
+    content: original,
+    getAttribute() { return this.content; },
+  };
+  const document = { querySelector: () => meta };
   const iframe = {
-    style: { setProperty: (name, value) => values.set(name, value) },
-    getAttribute: () => 'false',
+    style: { getPropertyValue: (name) => values.get(name) || '', setProperty: (name, value) => values.set(name, value) },
+    getAttribute: () => String(hidden),
     getBoundingClientRect: () => ({
       top: Number.parseFloat(values.get('--floating-chat-viewport-top') || '0px') + topShift,
       left: Number.parseFloat(values.get('--floating-chat-viewport-left') || '0px'),
@@ -329,13 +338,33 @@ test('the bundled mobile iframe tracks visual viewport height and panning and re
   const viewport = Object.assign(new EventTarget(), { width: 390, height: 844, offsetLeft: 0, offsetTop: 0 });
   const host = Object.assign(new EventTarget(), {
     visualViewport: viewport, innerWidth: 390, innerHeight: 844,
-    matchMedia: () => ({matches: true}),
+    setTimeout, clearTimeout,
+    document,
+    MutationObserver: class {
+      constructor(callback) { onAttributeChange = callback; }
+      observe() {}
+      disconnect() { onAttributeChange = null; }
+    },
+    matchMedia: () => ({matches: mobile}),
     getComputedStyle: () => ({
       top: values.get('--floating-chat-viewport-top') || '0px',
       left: values.get('--floating-chat-viewport-left') || '0px',
     }),
   });
   const cleanup = observe(iframe, host);
+  assert.equal(meta.content, 'width=device-width, initial-scale=1, interactive-widget=resizes-content');
+  hidden = true;
+  onAttributeChange();
+  assert.equal(meta.content, original);
+  hidden = false;
+  onAttributeChange();
+  assert.match(meta.content, /interactive-widget=resizes-content/);
+  mobile = false;
+  host.dispatchEvent(new Event('resize'));
+  assert.equal(meta.content, original);
+  mobile = true;
+  host.dispatchEvent(new Event('resize'));
+  assert.match(meta.content, /interactive-widget=resizes-content/);
   assert.equal(values.get('--floating-chat-viewport-height'), '844px');
   assert.equal(values.get('--floating-chat-viewport-top'), '0px');
   viewport.height = 500;
@@ -355,14 +384,35 @@ test('the bundled mobile iframe tracks visual viewport height and panning and re
   topShift = 0;
   viewport.width = 390;
   viewport.offsetLeft = 0;
+  // WebKit can emit the resize event before reporting the final pan. The
+  // visible area begins at 40px, but the event initially reports zero.
+  viewport.height = 500;
+  viewport.offsetTop = 0;
+  viewport.dispatchEvent(new Event('resize'));
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  viewport.offsetTop = 40;
+  // No further browser event is guaranteed when the measurement settles.
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  const bottom = () => iframe.getBoundingClientRect().top + Number.parseFloat(values.get('--floating-chat-viewport-height'));
+  assert.equal(bottom(), 540);
+  // The same race can change only the height, leaving the header aligned.
+  viewport.height = 450;
+  viewport.dispatchEvent(new Event('resize'));
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  viewport.height = 500;
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  assert.equal(bottom(), 540);
   viewport.height = 844;
   viewport.offsetTop = 0;
   viewport.dispatchEvent(new Event('resize'));
   assert.equal(values.get('--floating-chat-viewport-height'), '844px');
   assert.equal(values.get('--floating-chat-viewport-top'), '0px');
   cleanup();
+  assert.equal(meta.content, original);
+  assert.equal(onAttributeChange, null);
   viewport.height = 450;
   viewport.dispatchEvent(new Event('resize'));
+  await new Promise((resolve) => setTimeout(resolve, 120));
   assert.equal(values.get('--floating-chat-viewport-height'), '844px');
   assert.match(served, /top: 'var\(--floating-chat-viewport-top, 0px\) !important'/);
   assert.match(served, /height: 'var\(--floating-chat-viewport-height, 100dvh\) !important'/);

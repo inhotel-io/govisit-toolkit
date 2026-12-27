@@ -465,16 +465,20 @@ test('chat events target only the expected parent origin', () => {
 function parentBridge() {
   const iframeWindow = {};
   const received = [];
+  const styles = [];
   const bridge = {
-    iframeRef: {contentWindow: iframeWindow},
+    iframeRef: {contentWindow: iframeWindow, style: {setProperty: (...args) => styles.push(args)}},
     getIframeUrl: () => 'https://chat.example/',
     logger: {debug() {}, warn() {}},
     hasValidPayloadIdentity: () => true,
     handleMessageReceived: (payload) => received.push(payload),
   };
   return {
-    handler: bundledLauncherHandler('postMessageHandlers', bridge),
+    handler: bundledLauncherHandler('postMessageHandlers', bridge, {
+      window: {CSS: {supports: (property, color) => property === 'color' && color === 'rgb(240, 240, 240)'}},
+    }),
     received,
+    styles,
     iframeWindow,
   };
 }
@@ -485,6 +489,19 @@ test('the bundled parent bridge accepts only its actual iframe', () => {
   assert.equal(f.received.length, 0);
   f.handler({source: f.iframeWindow, origin: 'https://chat.example', data});
   assert.equal(f.received.length, 1);
+});
+
+test('only the actual chat frame can set a valid fullscreen surface color', () => {
+  const f = parentBridge();
+  const send = (source, origin, color) => f.handler({
+    source, origin, data: {event: 'chat:surface', payload: {color}},
+  });
+  send({}, 'https://chat.example', 'rgb(240, 240, 240)');
+  send(f.iframeWindow, 'https://other.example', 'rgb(240, 240, 240)');
+  send(f.iframeWindow, 'https://chat.example', 'url(https://other.example)');
+  assert.deepEqual(f.styles, []);
+  send(f.iframeWindow, 'https://chat.example', 'rgb(240, 240, 240)');
+  assert.deepEqual(f.styles, [['--floating-chat-surface', 'rgb(240, 240, 240)']]);
 });
 
 test('a remounted iframe keeps an already open launcher visible', () => {
