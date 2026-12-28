@@ -5,10 +5,10 @@ license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "get_statistics"
-  version: "1-d689474a0187e916"
+  version: "1-db7d791db2d7a5f8"
   contract-version: "1"
-  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-statistics/SKILL.md"
-  source-digest: "sha256:d689474a0187e916c2d185a8211feb31a68cb70bc1f14381f934d48fd3085c4f"
+  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-get-statistics/SKILL.md"
+  source-digest: "sha256:db7d791db2d7a5f839d1bed2a43f582ac89c692ed9978de7bd92c104a5f4c691"
 ---
 
 # Get statistics
@@ -36,7 +36,7 @@ SSE connection, cookies, or session is required.
 
 Read [references/contract.json](references/contract.json) for the exact input and
 output JSON schemas, supported fields, and defaults. On the website this reference
-is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-statistics/references/contract.json.
+is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-get-statistics/references/contract.json.
 
 The HTTP body requires pagePath plus the tool arguments. Use a canonical GoVisit pathname with no origin, query or fragment. Language and scope come from that public page. Browser WebMCP obtains this context from the loaded page and does not take pagePath. No inferred traveler location or browser session is used.
 
@@ -67,15 +67,15 @@ defaults above. Browser WebMCP uses `document.modelContext`, not an SSE server.
 
 ## Source and updates
 
-Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-get-statistics/SKILL.md
+Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-get-statistics/SKILL.md
 
-Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.5/govisit-skill-get-statistics.tar.gz
+Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.6/govisit-skill-get-statistics.tar.gz
 
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-d689474a0187e916`; its source digest is
-`sha256:d689474a0187e916c2d185a8211feb31a68cb70bc1f14381f934d48fd3085c4f`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-db7d791db2d7a5f8`; its source digest is
+`sha256:db7d791db2d7a5f839d1bed2a43f582ac89c692ed9978de7bd92c104a5f4c691`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.

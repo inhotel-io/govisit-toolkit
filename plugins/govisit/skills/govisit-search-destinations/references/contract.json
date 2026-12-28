@@ -16,7 +16,7 @@
         "type": "string",
         "minLength": 2,
         "maxLength": 120,
-        "description": "Place or destination name, or the traveler's intent."
+        "description": "Place or destination name, or the traveler’s intent, in the traveler’s language. The language field selects the response language."
       },
       "mode": {
         "type": "string",
@@ -218,6 +218,15 @@
                   "minimum": 0,
                   "description": "Indexed places in the destination."
                 },
+                "profileQuality": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "Published Destination Profile Quality Index; null when the search index has no score."
+                },
                 "match": {
                   "type": "string",
                   "enum": [
@@ -294,6 +303,6 @@
     "readOnlyHint": true,
     "untrustedContentHint": true
   },
-  "sourceDigest": "sha256:d689474a0187e916c2d185a8211feb31a68cb70bc1f14381f934d48fd3085c4f",
-  "version": "1-d689474a0187e916"
+  "sourceDigest": "sha256:db7d791db2d7a5f839d1bed2a43f582ac89c692ed9978de7bd92c104a5f4c691",
+  "version": "1-db7d791db2d7a5f8"
 }

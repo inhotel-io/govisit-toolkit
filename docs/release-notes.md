@@ -1,3 +1,9 @@
+# GoVisit Toolkit v0.2.6
+
+Updates place and destination search with progressive profile-quality ranking. Destination search now exposes its published profile quality score when available. The dedicated entity tools continue to include low-quality profiles and use the existing v1 HTTP endpoints. WebMCP discovery advances to 0.4.1. Shared semantic query normalization recognizes common travel phrases in Czech, French, German, Spanish, Italian, Portuguese, Dutch, and Polish without additional model calls.
+
+Packs contain 28 All, 24 Travel Planner, 15 Destination, and 10 Local Business skills.
+
 # GoVisit Toolkit v0.2.5
 
 Adds `govisit-search-discussions` and `govisit-get-discussion` to All, Travel Planner, and Destination. Search the public posts on one localized GoVisit Discussions page, then read a selected post with its sources, author bylines, public vote score, and visible replies.
