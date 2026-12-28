@@ -5,10 +5,10 @@ license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "get_documentation_page"
-  version: "1-577d912f2f6aaa32"
+  version: "1-db7d791db2d7a5f8"
   contract-version: "1"
   canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-get-documentation-page/SKILL.md"
-  source-digest: "sha256:577d912f2f6aaa32fe3f7296869595803a2fa4f499e0a2a7387d98fe5d636d46"
+  source-digest: "sha256:db7d791db2d7a5f839d1bed2a43f582ac89c692ed9978de7bd92c104a5f4c691"
 ---
 
 # Read documentation page
@@ -66,8 +66,8 @@ Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/dow
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-577d912f2f6aaa32`; its source digest is
-`sha256:577d912f2f6aaa32fe3f7296869595803a2fa4f499e0a2a7387d98fe5d636d46`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-db7d791db2d7a5f8`; its source digest is
+`sha256:db7d791db2d7a5f839d1bed2a43f582ac89c692ed9978de7bd92c104a5f4c691`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.
