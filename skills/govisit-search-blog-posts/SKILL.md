@@ -5,10 +5,10 @@ license: MIT
 metadata:
   author: "GoVisit.ai"
   tool: "search_blog_posts"
-  version: "1-d689474a0187e916"
+  version: "1-803f1f812d617787"
   contract-version: "1"
-  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-search-blog-posts/SKILL.md"
-  source-digest: "sha256:d689474a0187e916c2d185a8211feb31a68cb70bc1f14381f934d48fd3085c4f"
+  canonical-url: "https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-search-blog-posts/SKILL.md"
+  source-digest: "sha256:803f1f812d617787b740f5f83d062bfa9c9ff0381c236c3792ded2494d2c8180"
 ---
 
 # Search blog posts
@@ -31,11 +31,11 @@ SSE connection, cookies, or session is required.
 
 Read [references/contract.json](references/contract.json) for the exact input and
 output JSON schemas, supported fields, and defaults. On the website this reference
-is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-search-blog-posts/references/contract.json.
+is available at https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-search-blog-posts/references/contract.json.
 
 The HTTP body requires pagePath plus the tool arguments. Use a canonical GoVisit pathname with no origin, query or fragment. Language and scope come from that public page. Browser WebMCP obtains this context from the loaded page and does not take pagePath. No inferred traveler location or browser session is used.
 
-- Supply pagePath from a canonical published company or place blog URL. Send only its pathname, including the language prefix where present; do not send an origin, query, fragment, preview or draft flag. HTTP resolves the public page without cookies or browser state.
+- Supply pagePath from a canonical published company, place, or destination blog URL. Send only its pathname, including the language prefix where present; do not send an origin, query, fragment, preview or draft flag. HTTP resolves the public page without cookies or browser state.
 - Preserve canonicalUrl, pageId, locale, freshness and completeness. A rendered page projection is bounded public evidence; missing values are unknown. Read data.coverage and data.truncated before assuming the projection is complete.
 - Search matches all eligible cards in the bounded rendered snapshot before applying limit. Inspect matchedCount, renderedCount and coverage.scanTruncated. Follow pagination.nextPageUrl separately when needed; this is not a global blog search.
 
@@ -61,15 +61,15 @@ defaults above. Browser WebMCP uses `document.modelContext`, not an SSE server.
 
 ## Source and updates
 
-Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.5/skills/govisit-search-blog-posts/SKILL.md
+Canonical skill: https://raw.githubusercontent.com/inhotel-io/govisit-toolkit/v0.2.6/skills/govisit-search-blog-posts/SKILL.md
 
-Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.5/govisit-skill-search-blog-posts.tar.gz
+Downloadable package: https://github.com/inhotel-io/govisit-toolkit/releases/download/v0.2.6/govisit-skill-search-blog-posts.tar.gz
 
 Discovery index: https://govisit.ai/.well-known/agent-skills/index.json
 
 This package was generated from GoVisit's reviewed tool catalog, shared template,
-and implementation sources. Its version is `1-d689474a0187e916`; its source digest is
-`sha256:d689474a0187e916c2d185a8211feb31a68cb70bc1f14381f934d48fd3085c4f`. The index publishes the downloadable package's SHA-256 digest.
+and implementation sources. Its version is `1-803f1f812d617787`; its source digest is
+`sha256:803f1f812d617787b740f5f83d062bfa9c9ff0381c236c3792ded2494d2c8180`. The index publishes the downloadable package's SHA-256 digest.
 For updates, refresh this whole skill directory from the canonical source using
 your installer's update mechanism. If this is a directory submission, replace it
 with the freshly generated package; do not edit the copied contract independently.
