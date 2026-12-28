@@ -475,18 +475,6 @@
 .desc p {
   margin: 0 0 8px;
 }
-.agent-contact-links {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 16px;
-  overflow-wrap: anywhere;
-}
-.agent-contact-links a {
-  color: inherit;
-  text-decoration: underline;
-}
 @media (max-width: 480px) {
   .ih-popup {
     max-height: calc(100dvh - 24px);
