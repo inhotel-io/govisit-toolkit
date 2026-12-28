@@ -34,7 +34,6 @@ const {
   inhotelCardUrl,
   isAgentCardUrl,
   parseAgentCard,
-  primaryAgentContacts,
   readAgentCard,
   webAddress,
 } = require('../helpers/agent-card.ts');
@@ -142,31 +141,6 @@ test('a card gives the agent’s address, name, picture, streaming and example q
     examples: ['When is breakfast?', 'Is there parking?', 'What is near?'],
     appearance: null,
   });
-});
-
-test('native card contacts are validated and independently selected by channel', () => {
-  const given = card();
-  given.capabilities.extensions = [{
-    uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
-    params: {contactDetails: [
-      {phone_number: '+442079460958', owner_type: 'organizational_unit', labels: {en: 'Reception', cs: 'Recepce'}, display_rank: 1},
-      {email_address: 'assistant@hotel.example', owner_type: 'assistant'},
-      {phone_number: 'javascript:alert(1)'},
-      {email_address: 'mailto:bad@example.com'},
-      {phone_number: '+420222195195', email_address: 'both@example.com'},
-      {phone_number: '+420111111111', display_rank: 2},
-    ]},
-  }];
-  const details = parseAgentCard(given, CARD_URL).contactDetails;
-  assert.equal(details.length, 3);
-  assert.deepEqual(details[0].labels, {en: 'Reception', cs: 'Recepce'});
-  assert.deepEqual(primaryAgentContacts(details, {phone: '+420222222222', email: 'fallback@hotel.example'}),
-    {phone: '+442079460958', email: 'assistant@hotel.example'});
-  assert.deepEqual(primaryAgentContacts([details[1]], {phone: '+420222222222'}),
-    {phone: '+420222222222', email: 'assistant@hotel.example'});
-  assert.equal(parseAgentCard(card(), CARD_URL).contactDetails, undefined);
-  given.capabilities.extensions[0].params.contactDetails = [];
-  assert.deepEqual(parseAgentCard(given, CARD_URL).contactDetails, []);
 });
 
 test('agent details use the card biography and safe background image', () => {

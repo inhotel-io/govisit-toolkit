@@ -1,6 +1,6 @@
 {
   "package": "@inhotel-io/shared-chat",
-  "version": "0.2.1",
+  "version": "0.2.0",
   "source": "inhotel-io/agent-extensions/tools/shared/chat",
   "files": [
     {
@@ -176,7 +176,7 @@
     {
       "source": "helpers/agent-card.ts",
       "path": "helpers/agent-card.ts",
-      "sha256": "b1d27e0fe4b391ad7a998b25ca1873440481a60fc94ee5d6af1e96c678d95c0f"
+      "sha256": "8b1701bb52047312c86488d09aa2a722ba13ed6eafe123380d2902e19c616003"
     },
     {
       "source": "helpers/appearance.ts",

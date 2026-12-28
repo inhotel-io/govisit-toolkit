@@ -283,14 +283,12 @@ class Wrapper extends React.Component<Props, State> {
     this.cancelAppearance();
     this.cancelCard();
     this.cancelCountryLanguages();
-    if (this.hostConfigurationTimeout)
-      clearTimeout(this.hostConfigurationTimeout);
+    if (this.hostConfigurationTimeout) clearTimeout(this.hostConfigurationTimeout);
   }
 
   waitingForHostConfiguration = () =>
     !this.state.hostConfigurationTimedOut &&
-    ((!!Number(this.state.config.appearanceInline) &&
-      this.state.embed === null) ||
+    ((!!Number(this.state.config.appearanceInline) && this.state.embed === null) ||
       (!!Number(this.state.config.sharedConfigurationInline) &&
         this.state.sharedConfiguration === null));
 
@@ -316,13 +314,12 @@ class Wrapper extends React.Component<Props, State> {
   };
 
   // The card the chat needs: a card's chat always needs its own; an inHotel
-  // chat needs its card for managed launchers, identity variables or questions.
+  // chat needs its card only for the questions its look offers.
   cardAddress = (look: Appearance | null): string | null => {
     const {inbox, agentCard} = this.state.config;
     if (isValidAssistantProfileId(inbox))
       return look &&
         (this.usesNewLauncher() ||
-          isAgentCardUrl(agentCard) ||
           look.suggestions ||
           Object.values(look.ui?.values || {}).some((value) =>
             /\{(?:assistant_name|assistant_role|organization_name)\b/.test(
@@ -533,9 +530,7 @@ class Wrapper extends React.Component<Props, State> {
       cardFor: isAnotherAssistant ? null : state.cardFor,
       isReadingCard: isAnotherAssistant ? false : state.isReadingCard,
       countryLocales: isAnotherAssistant ? [] : state.countryLocales,
-      isReadingCountryLanguages: isAnotherAssistant
-        ? false
-        : state.isReadingCountryLanguages,
+      isReadingCountryLanguages: isAnotherAssistant ? false : state.isReadingCountryLanguages,
       embed: hasEmbed ? payload.appearance : state.embed,
       sharedConfiguration: hasShared
         ? uiConfig.sanitize(payload.sharedConfiguration, false)
@@ -545,8 +540,7 @@ class Wrapper extends React.Component<Props, State> {
             {
               chat_selection_background_color:
                 hostSelection.chat_selection_background_color,
-              chat_selection_text_color:
-                hostSelection.chat_selection_text_color,
+              chat_selection_text_color: hostSelection.chat_selection_text_color,
             },
             false
           )
@@ -734,8 +728,7 @@ class Wrapper extends React.Component<Props, State> {
               card?.name ||
               config.title,
             role:
-              uiConfig.localized(selected?.role_text, language) ||
-              localizedRole,
+              uiConfig.localized(selected?.role_text, language) || localizedRole,
             organization:
               uiConfig.localized(selected?.organization_name_text, language) ||
               card?.organization,
@@ -805,18 +798,14 @@ class Wrapper extends React.Component<Props, State> {
     const requiredCardAddress = this.cardAddress(appearance);
     const isInitialPresentationPending =
       this.waitingForHostConfiguration() ||
-      (isAssistantId(config.inbox) &&
-        !this.state.appearanceStarted &&
+      (isAssistantId(config.inbox) && !this.state.appearanceStarted &&
         !Number(config.appearanceInline)) ||
       this.state.isReadingProfile ||
       (!!requiredCardAddress &&
         this.state.cardFor !== requiredCardAddress &&
-        (this.readingCard !== requiredCardAddress ||
-          this.state.isReadingCard)) ||
-      (!!card?.location &&
-        !appearance.ui?.supportedLocales?.length &&
-        (this.countryReadCard !== card.url ||
-          this.state.isReadingCountryLanguages));
+        (this.readingCard !== requiredCardAddress || this.state.isReadingCard)) ||
+      (!!card?.location && !appearance.ui?.supportedLocales?.length &&
+        (this.countryReadCard !== card.url || this.state.isReadingCountryLanguages));
     const theme = getThemeConfig({
       primary: appearance.accentColor,
       ui: appearance.ui,
@@ -942,7 +931,6 @@ class Wrapper extends React.Component<Props, State> {
           position={position}
           hotelPhone={hotelPhone}
           hotelEmail={hotelEmail}
-          cardContactDetails={card?.contactDetails}
           avatarURL={avatarURL}
         />
       </ThemeProvider>
