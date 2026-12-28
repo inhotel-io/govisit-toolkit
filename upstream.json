@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "source": {
     "repository": "inhotel-io/govisit-web",
-    "revision": "81754a8f2c209c70580578b192b1b9a4a7b7a8e7"
+    "revision": "08bc258b1a2b76325fb5f954c40c7c7978d11866"
   },
-  "sourceDigest": "sha256:803f1f812d617787b740f5f83d062bfa9c9ff0381c236c3792ded2494d2c8180",
+  "sourceDigest": "sha256:577d912f2f6aaa32fe3f7296869595803a2fa4f499e0a2a7387d98fe5d636d46",
   "packages": [
     {
       "name": "govisit-get-blog-post",
@@ -14,7 +14,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:b40364417656bed5dc56a7c81a2ad6bbebd5ae539a2f5a20a25de8a5c0e162ec"
+      "digest": "sha256:ec47f955892b7a0c927133964218119c07a220a96a11896039f1de7759934867"
     },
     {
       "name": "govisit-get-category-overview",
@@ -24,7 +24,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:20913d208eb328af599a5c68b1c0f822a2fd6817a54e79751ecbdcb82c782cd9"
+      "digest": "sha256:b673488e95e42a869a33857ad018340bd6fd64a73c51d6233356ec9ce3329790"
     },
     {
       "name": "govisit-get-category-section",
@@ -34,7 +34,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:d3a7acc1df52f8115c879b0a9a46a281617413a7b40502a75d5613ab37032b42"
+      "digest": "sha256:cd8a1a914fa18e566e89381ba007a6068c2c7aa8e7dff728168106c8f05a9602"
     },
     {
       "name": "govisit-get-collection-overview",
@@ -44,7 +44,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:7b13fb4fbee5ad1e98c3fed4dd8de97fa506c40df3850f01bd235bd238c7f4fa"
+      "digest": "sha256:efa41bc9ebf5fa20f1e51f15d23810904439160f5d278ac2e33de51b9ad4448e"
     },
     {
       "name": "govisit-get-collection-section",
@@ -54,7 +54,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:6ff63896909535d5a5d7a7a1d843739298c1e21b4a42f917214ebec79f0cd044"
+      "digest": "sha256:3e8895d769eb74ac41aeae913fed04133a76791654f860e3f6765299b76789a2"
     },
     {
       "name": "govisit-get-destination-overview",
@@ -64,7 +64,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:79e525463effb2f183dc4e52618df2ef55a25e74f7836e833ec2ad1ce06ec720"
+      "digest": "sha256:567e9e0317ad78b1a12d90db1e22886001bb0c7c6685aea399c2cb79d6078408"
     },
     {
       "name": "govisit-get-destination-section",
@@ -74,7 +74,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:dda0f8b5c9ce9bd1fe4b37245723a2be23999931b25bffce59b230fd6e7cb8a0"
+      "digest": "sha256:cd7f76f48031dd9068db65fe43b0921d8d718e38e9e9ad09996f7ab184339d3b"
     },
     {
       "name": "govisit-get-discussion",
@@ -84,7 +84,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:cb20488fd08d08f6c922cf21b4daecfb8ad3144de2190d94752546c1a43b5684"
+      "digest": "sha256:eec225a24b260c045417a8b763991a6daca5383be0045699a9519e2884cc7ad2"
     },
     {
       "name": "govisit-get-documentation-page",
@@ -94,7 +94,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:e79264c8724bc2ecbb8bd2da9966664d8f1b01787379da1500d2d2f250c49d67"
+      "digest": "sha256:b21de6fa7ff0ea0f543d96d6aeeb3ed37b2b365e86b46dcc43390e303ca16e27"
     },
     {
       "name": "govisit-get-page-faq",
@@ -104,7 +104,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:6f8cf1176817d959db554d93d8f4dfcb0eab5199cd5fd7260cb8aaa7da1c31ae"
+      "digest": "sha256:8e5616a279d61c39b3f45a28e97fdadb87d207729beea155a022d27d472bde4c"
     },
     {
       "name": "govisit-get-place-overview",
@@ -114,7 +114,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:80d6f78054784c47f1a0eace2d2b6741fe18f5a51cbcb785686c61c1c60e36e0"
+      "digest": "sha256:51f931f0df3539575a4f55768c516869c95307a1d4a690b9b998abe86e1465c0"
     },
     {
       "name": "govisit-get-place-section",
@@ -124,7 +124,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:5b0fb212e40bc1507d3cfc38e049d827bde1b13198319bd911e11ffe9943348a"
+      "digest": "sha256:dc57bcc80332966f92e8034219673260918e1a7c44b94dbebc4c71e92680c4e3"
     },
     {
       "name": "govisit-get-place-visit-facts",
@@ -134,7 +134,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:e59be24b3d0fb40921af757e6e80366b580028e85a16b6cc32189b4d7ade9ce1"
+      "digest": "sha256:4ec39a07311da284adc05096bd48810973d90dfa5639ebef60ca47f20e88cf6c"
     },
     {
       "name": "govisit-get-policies",
@@ -144,7 +144,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:a3a33b42a673804e43bdcd488ce4c976658ea348d8e141d79547bce968117ec1"
+      "digest": "sha256:de026e2acb1f10aa7712787ab37be85de3da051c650b7825c97d0612da6b6cd0"
     },
     {
       "name": "govisit-get-statistics",
@@ -154,7 +154,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:ca3d66f325b7cf128929bab0a11ba22d3434657edc8c66c0658830e75e71005d"
+      "digest": "sha256:7f9181942c1627fc6723573d2695b25fac3c57bb1a9d8b6ed61f486f2898480f"
     },
     {
       "name": "govisit-list-category-places",
@@ -164,7 +164,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:19ed5f16a725f39040f64c78ef03b1facacc55bfcf45f30fe9c5d41399c58246"
+      "digest": "sha256:25f0df11d59971114c08995b953eddc005f2945b3525aa880bf5433a41d642b8"
     },
     {
       "name": "govisit-list-collection-places",
@@ -174,7 +174,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:144c4ee4032b4fea6dc951441c1a8566b3d904083a10703c637491cb9e517da2"
+      "digest": "sha256:742968aaceda706db02f06fd2c4ca26b61248f794d4b56d5a20bc6d05f0346e0"
     },
     {
       "name": "govisit-list-destination-activities",
@@ -184,7 +184,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:1649abb2fbf412dc2f1c7b55f165ca5b6c615df21154513735054f78289f91b6"
+      "digest": "sha256:e531bde383a93c512a9c02439d2e517ca5e7620bfc1a4c23b41740c9587dc936"
     },
     {
       "name": "govisit-list-destination-categories",
@@ -194,7 +194,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:7ba19db09745e752932fad8689dc2ec6023dcfde03b380a953a12bcb16ffec14"
+      "digest": "sha256:aa9697eb177d8ebb392163f556f46b1322324fb3b3bd6c079e4ad3d61d0c1111"
     },
     {
       "name": "govisit-list-destination-highlights",
@@ -204,7 +204,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:d5e32c01e9979c5cdb593b6cf6737570415279056e08a1d92aee4394f1a4df1f"
+      "digest": "sha256:0df0934d84c652efdd553c41120c840338ce5367239d98d8d236656385c4915e"
     },
     {
       "name": "govisit-list-destination-places",
@@ -214,7 +214,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:b31fdf2b903e3c3f0b48e71a97064f4e85c83ab02ca496b0240a946328ade769"
+      "digest": "sha256:95547a318335fbf0d309e2504a7e51ec9a19936cfa71b892bda32f00d546dff4"
     },
     {
       "name": "govisit-list-related-places",
@@ -224,7 +224,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:bcf2caf430b071d15e8b66a7bd257f00dd3f8cfc114a8376a50891de43f7de0b"
+      "digest": "sha256:513f7edcf652af028a4aa8affbf819761b466545ff3a88a292a3eb5695ec6619"
     },
     {
       "name": "govisit-search-availability",
@@ -234,7 +234,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:413a975a452380edf3f94160ca974b0db0337dff1260f17537e8291e36e3f40f"
+      "digest": "sha256:d82e6239bb17692ba1839420fce17ed0b99d1871009f31333630903c52143139"
     },
     {
       "name": "govisit-search-blog-posts",
@@ -244,7 +244,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:9d8ad6dd4994f7f973784901239a4014c6b4da81674a91cd923381ab8a88a1e5"
+      "digest": "sha256:729218e4c2c57262588602c501b0176ecb77cc93d84353f01baead90685fb6e8"
     },
     {
       "name": "govisit-search-destinations",
@@ -254,7 +254,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:c4fb81159c481141c7f4ae04bbb1dd77a221efc4c21a13117de2dc7111e95783"
+      "digest": "sha256:3dab6a3b3c8adc9e16e1e071d9179801691e3a3f89481455a4f91990453ae0c9"
     },
     {
       "name": "govisit-search-discussions",
@@ -264,7 +264,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:689c0854a731a001787f40bb6cec6d6068a88c9983caa0eb99905d17586496c4"
+      "digest": "sha256:0fa1f273860ceabfc034002ca7a1631ed6e710359dd6a98be2306f3054d8e35a"
     },
     {
       "name": "govisit-search-documentation",
@@ -274,7 +274,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:53e6ec6cb39b4dddb55b499db862987bcdb0b0cd60e9302bcdb30d37c1fe8dcc"
+      "digest": "sha256:6f0fbea387ae060d67f49796142976358691c15db86174e748262d1213fd2a6c"
     },
     {
       "name": "govisit-search-places",
@@ -284,7 +284,7 @@
         "SKILL.md",
         "references/contract.json"
       ],
-      "digest": "sha256:acd6356308b54b0eaec0bcaec49eca08896d0aeea4f4c6334e65d50f30fdcc96"
+      "digest": "sha256:3cb3980127ec44b6baeaf4429776aea7d34c9f644278603b65465ba09454133c"
     }
   ]
 }
