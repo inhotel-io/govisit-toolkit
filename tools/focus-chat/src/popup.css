@@ -29,7 +29,9 @@
   position: absolute;
   max-width: none;
   border-radius: 0;
-  box-shadow: none;
+  /* Keep the host page from showing through browser-owned translucent keyboard
+     controls beyond the reported visual viewport. */
+  box-shadow: 0 50vh 0 50vh var(--body-bg, #f0f0f0);
 }
 .ih-popup[data-fullscreen="true"] .ih-header {
   cursor: default;
@@ -472,6 +474,18 @@
 }
 .desc p {
   margin: 0 0 8px;
+}
+.agent-contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.agent-contact-links a {
+  color: inherit;
+  text-decoration: underline;
 }
 @media (max-width: 480px) {
   .ih-popup {

@@ -24,6 +24,8 @@ export const DEFAULTS: Settings = {
   send_button_icon_color: "white",
   branding_color: "#424242",
   greeting: "",
+  contact_phone: "",
+  contact_email: "",
   stream: true,
   source_channel: "",
   source_context: "",
