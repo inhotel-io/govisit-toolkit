@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const origin = "http://localhost:42003";
 const script =
-  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.3/focus-chat.min.js";
+  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.2/focus-chat.min.js";
 const overlay = '[data-ih-overlay="1"]';
 const popupSelector = overlay + " .ih-popup";
 const panelSelector = overlay + " .agent-panel";
@@ -18,7 +18,6 @@ async function arrange(
     organization?: string;
     openPanel?: boolean;
     answer?: string;
-    contactDetails?: unknown[];
   } = {},
 ) {
   const {
@@ -29,7 +28,6 @@ async function arrange(
     organization,
     openPanel = true,
     answer,
-    contactDetails,
   } = options;
   await page.setViewportSize({ width, height });
   await page.route(origin + "/**", async (route) => {
@@ -54,7 +52,6 @@ async function arrange(
                 params: {
                   assistant_interaction_profile_id: "preview-agent",
                   role: "Concierge",
-                  ...(contactDetails !== undefined ? { contactDetails } : {}),
                   ...(organization
                     ? { organization: { name: organization } }
                     : {}),
@@ -86,7 +83,7 @@ async function arrange(
   await page.addScriptTag({ path: script });
   expect(
     await page.evaluate(() => (window as any).InhotelFocusChat?.version),
-  ).toBe("0.3.3");
+  ).toBe("0.3.2");
   await page.locator("#trigger").click();
   const popup = page.locator(popupSelector);
   await expect(popup).toBeVisible();
@@ -746,15 +743,4 @@ test("fullscreen chat temporarily requests layout resizing and restores the host
   await expect(meta).toHaveAttribute("content", /interactive-widget=resizes-content/);
   await page.locator(popupSelector + " .ih-close").click();
   await expect(meta).toHaveAttribute("content", "width=device-width,initial-scale=1");
-});
-
-test("the information panel uses the inherited card phone and email", async ({ page }) => {
-  const { panel } = await arrange(page, {contactDetails: [
-    {phone_number: "+442079460958", owner_type: "organizational_unit"},
-    {email_address: "reservations@hotel.example", owner_type: "assistant"},
-    {phone_number: "not-a-phone"},
-  ]});
-  await expect(panel.locator('a[href="tel:+442079460958"]')).toHaveText("+442079460958");
-  await expect(panel.locator('a[href="mailto:reservations@hotel.example"]')).toHaveText("reservations@hotel.example");
-  await expect(panel.locator(".agent-contact-links a")).toHaveCount(2);
 });

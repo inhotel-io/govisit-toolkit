@@ -9,7 +9,6 @@ import SendButton from "../vendor/shared-chat/components/SendButton";
 import ChatMarkdown from "../vendor/shared-chat/components/ChatMarkdown";
 import CloseIcon from "../vendor/shared-chat/components/CloseIcon";
 import InhotelBranding from "../vendor/shared-chat/components/InhotelBranding";
-import { primaryAgentContacts } from "../vendor/shared-chat/helpers/agent-card";
 import { streamMessage } from "../vendor/shared-chat/helpers/a2a-client";
 import { stringSetting, streamSetting, type Settings } from "./config";
 import { sourceContextPart, sourceTrigger, sourceChannel } from "./context";
@@ -95,12 +94,8 @@ function ClearIcon() {
   );
 }
 
-function AgentPanel({ agent, settings }: { agent: FocusAgent; settings: Settings }) {
+function AgentPanel({ agent }: { agent: FocusAgent }) {
   const card = agent.parsed;
-  const contacts = primaryAgentContacts(card?.contactDetails, {
-    phone: settings.contact_phone,
-    email: settings.contact_email,
-  });
   const name = card?.personName || card?.name || "Agent";
   const organization = card?.organization || agent.provider?.organization;
   const description = card?.bio || card?.description || "";
@@ -165,16 +160,6 @@ function AgentPanel({ agent, settings }: { agent: FocusAgent; settings: Settings
             <div className="desc">
               <ChatMarkdown content={description} wrap={false} />
             </div>
-            {(contacts.phone || contacts.email) && (
-              <div className="agent-contact-links">
-                {contacts.phone && <a href={`tel:${contacts.phone}`}>{contacts.phone}</a>}
-                {contacts.email && (
-                  <a href={`mailto:${contacts.email.split("@").map(encodeURIComponent).join("@")}`}>
-                    {contacts.email}
-                  </a>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -441,7 +426,7 @@ export function Popup({
           </div>
         </div>
       </div>
-      {panel && <AgentPanel agent={agent} settings={settings} />}
+      {panel && <AgentPanel agent={agent} />}
     </>
   );
 }
