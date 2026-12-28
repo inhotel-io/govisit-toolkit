@@ -37,6 +37,8 @@ import {
   fetchAgentAvatar,
   AVATAR_LOAD_TIMEOUT_MS,
   webAddress,
+  primaryAgentContacts,
+  AgentContactDetail,
 } from '../helpers/agent-card';
 import {
   Appearance,
@@ -82,7 +84,11 @@ function agentCardDiscovery(ui: UISettings | undefined) {
       href="https://govisit.ai/en/places"
       target="_blank"
       rel="noopener noreferrer"
-      sx={{color: 'text', textDecoration: 'underline', '&:hover': {color: 'text', textDecoration: 'underline'}}}
+      sx={{
+        color: 'text',
+        textDecoration: 'underline',
+        '&:hover': {color: 'text', textDecoration: 'underline'},
+      }}
     >
       {label}
     </Link>
@@ -157,6 +163,7 @@ type Props = {
   shouldShowContactForm?: boolean;
   hotelPhone?: string;
   hotelEmail?: string;
+  cardContactDetails?: AgentContactDetail[];
   avatarURL?: string;
   parentOrigin?: string | null;
   assistantRemount?: boolean;
@@ -361,7 +368,11 @@ class ChatWindow extends React.Component<Props, State> {
 
   componentDidUpdate(previous: Props, previousState: State) {
     this.publishLanguage(previous);
-    if (previous.appearance !== this.props.appearance || previousState?.isMailIconClicked !== this.state.isMailIconClicked) this.publishSurface();
+    if (
+      previous.appearance !== this.props.appearance ||
+      previousState?.isMailIconClicked !== this.state.isMailIconClicked
+    )
+      this.publishSurface();
     if (previous.inboxId !== this.props.inboxId) {
       this.setState({
         agentCardAvatarURL: undefined,
@@ -399,7 +410,11 @@ class ChatWindow extends React.Component<Props, State> {
   // settle. The existing request timeouts (and the image deadline here) keep
   // an unavailable resource from trapping the guest on the loading screen.
   prepareInitialPresentation = () => {
-    const {isInitialPresentationPending, inboxId, configuredAvatar} = this.props;
+    const {
+      isInitialPresentationPending,
+      inboxId,
+      configuredAvatar,
+    } = this.props;
     if (
       isInitialPresentationPending === undefined ||
       isInitialPresentationPending ||
@@ -421,9 +436,13 @@ class ChatWindow extends React.Component<Props, State> {
         this.scrollIntoView();
         // The inert pane could not honor the composer’s autofocus while it
         // was hidden. Restore desktop focus without summoning a mobile keyboard.
-        if (document.activeElement === document.body &&
-          !window.matchMedia('(pointer: coarse), (max-width: 480px)').matches) {
-          this.pane?.querySelector<HTMLElement>('[data-component="Composer"] textarea')?.focus({preventScroll: true});
+        if (
+          document.activeElement === document.body &&
+          !window.matchMedia('(pointer: coarse), (max-width: 480px)').matches
+        ) {
+          this.pane
+            ?.querySelector<HTMLElement>('[data-component="Composer"] textarea')
+            ?.focus({preventScroll: true});
         }
       });
     };
@@ -437,8 +456,13 @@ class ChatWindow extends React.Component<Props, State> {
     // Wait until React has committed the final greeting and look before
     // collecting the images, including the avatar and body watermark.
     frame = requestAnimationFrame(() => {
-      const images = Array.from(this.pane?.querySelectorAll('img') || [])
-        .filter((image) => image.getAttribute('width') !== '0' || image.getAttribute('height') !== '0');
+      const images = Array.from(
+        this.pane?.querySelectorAll('img') || []
+      ).filter(
+        (image) =>
+          image.getAttribute('width') !== '0' ||
+          image.getAttribute('height') !== '0'
+      );
       const resources = images.map((image) => image.decode());
       if (document.fonts) resources.push(document.fonts.ready.then(() => {}));
       Promise.allSettled(resources).then(() => {
@@ -1362,7 +1386,8 @@ class ChatWindow extends React.Component<Props, State> {
     // Each block below is one component of the UI's library. The look lists
     // the blocks the chat has; one it leaves out is not drawn.
     const look = this.look();
-    const initializing = this.props.isInitialPresentationPending !== undefined &&
+    const initializing =
+      this.props.isInitialPresentationPending !== undefined &&
       !this.state.initialPresentationReady;
     const ui = look.ui;
     const values = ui?.values;
@@ -1370,10 +1395,14 @@ class ChatWindow extends React.Component<Props, State> {
     const watermarkPosition = values?.chat_body_watermark_position || 'center';
     const watermarkVertical = watermarkPosition.startsWith('top')
       ? 'top'
-      : watermarkPosition.startsWith('bottom') ? 'bottom' : 'center';
+      : watermarkPosition.startsWith('bottom')
+      ? 'bottom'
+      : 'center';
     const watermarkHorizontal = watermarkPosition.endsWith('left')
       ? 'left'
-      : watermarkPosition.endsWith('right') ? 'right' : 'center';
+      : watermarkPosition.endsWith('right')
+      ? 'right'
+      : 'center';
     const direction = /^(ar|fa|he|ur|ps|sd|ug|yi|dv|ku-Arab)(-|$)/i.test(locale)
       ? 'rtl'
       : 'ltr';
@@ -1398,14 +1427,21 @@ class ChatWindow extends React.Component<Props, State> {
       !!form &&
       form.isOffered &&
       canSendForm;
+    const nativeContacts = this.props.cardContactDetails;
+    const inherited = primaryAgentContacts(nativeContacts, {
+      phone: values?.contact_phone,
+      email: values?.contact_email,
+    });
     const contactPhone =
-      contactText(look.contact?.phone) ||
-      contactText(this.props.hotelPhone) ||
-      values?.contact_phone;
+      nativeContacts !== undefined
+        ? inherited.phone
+        : contactText(look.contact?.phone) ||
+          contactText(this.props.hotelPhone) ||
+          inherited.phone;
     const contactEmail =
-      contactText(look.contact?.email) ||
-      legacyEmail ||
-      values?.contact_email;
+      nativeContacts !== undefined
+        ? inherited.email
+        : contactText(look.contact?.email) || legacyEmail || inherited.email;
     const hasContactLine =
       (!requiresAgentCard || previewContact) &&
       !!look.contact &&
@@ -1482,7 +1518,11 @@ class ChatWindow extends React.Component<Props, State> {
           inset: 0,
           bg: 'background',
           '@media (pointer: coarse)': {
-            '& input, & textarea': {fontSize: `max(16px, ${values?.chat_input_font_size || '16px'}) !important`},
+            '& input, & textarea': {
+              fontSize: `max(16px, ${
+                values?.chat_input_font_size || '16px'
+              }) !important`,
+            },
           },
         }}
         style={
@@ -1500,14 +1540,32 @@ class ChatWindow extends React.Component<Props, State> {
         {initializing && (
           <Box
             data-component="InitialLoading"
-            sx={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'gray'}}
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              display: 'grid',
+              placeItems: 'center',
+              color: 'gray',
+            }}
           >
-            <Box role="status" aria-label="Loading chat" className="InitialChatSpinner" />
+            <Box
+              role="status"
+              aria-label="Loading chat"
+              className="InitialChatSpinner"
+            />
             {isCloseable && !this.isOnDeprecatedVersion() && (
               <Button
                 aria-label={uiText(ui, 'close_chat_text', 'Close chat')}
                 onClick={this.emitCloseWindow}
-                sx={{position: 'absolute', top: 2, right: 2, bg: 'transparent', color: 'gray', p: 1, lineHeight: 0}}
+                sx={{
+                  position: 'absolute',
+                  top: 2,
+                  right: 2,
+                  bg: 'transparent',
+                  color: 'gray',
+                  p: 1,
+                  lineHeight: 0,
+                }}
               >
                 <CloseIcon />
               </Button>
@@ -1515,14 +1573,18 @@ class ChatWindow extends React.Component<Props, State> {
           </Box>
         )}
         <Flex
-          ref={(pane) => { this.pane = pane; }}
+          ref={(pane) => {
+            this.pane = pane;
+          }}
           inert={initializing || undefined}
           aria-hidden={initializing || undefined}
           data-component="ChatPane"
           className={isMobile ? 'Mobile' : ''}
           sx={{
             bg:
-              isFormOpen && ui?.mode !== 'dark' && !values?.chat_body_background_color
+              isFormOpen &&
+              ui?.mode !== 'dark' &&
+              !values?.chat_body_background_color
                 ? 'rgb(239, 239, 239)'
                 : 'background',
             color: 'text',
@@ -1575,7 +1637,9 @@ class ChatWindow extends React.Component<Props, State> {
                 position: 'relative',
                 isolation: 'isolate',
                 overflow: 'hidden',
-                ...uiStyle(values, {chat_body_background_gradient: 'backgroundImage'}),
+                ...uiStyle(values, {
+                  chat_body_background_gradient: 'backgroundImage',
+                }),
               }}
             >
               {values?.chat_body_watermark_image_url && (
@@ -1591,8 +1655,18 @@ class ChatWindow extends React.Component<Props, State> {
                     gridTemplateRows: 'minmax(0, 1fr)',
                     gridTemplateColumns: 'minmax(0, 1fr)',
                     direction: 'ltr',
-                    alignItems: watermarkVertical === 'top' ? 'start' : watermarkVertical === 'bottom' ? 'end' : 'center',
-                    justifyItems: watermarkHorizontal === 'left' ? 'start' : watermarkHorizontal === 'right' ? 'end' : 'center',
+                    alignItems:
+                      watermarkVertical === 'top'
+                        ? 'start'
+                        : watermarkVertical === 'bottom'
+                        ? 'end'
+                        : 'center',
+                    justifyItems:
+                      watermarkHorizontal === 'left'
+                        ? 'start'
+                        : watermarkHorizontal === 'right'
+                        ? 'end'
+                        : 'center',
                     p: '16px',
                   }}
                 >
@@ -1615,7 +1689,16 @@ class ChatWindow extends React.Component<Props, State> {
                 </Box>
               )}
               {requiresAgentCard && !isFormOpen && (
-                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto', p: 3, display: 'grid', placeItems: 'center'}}>
+                <Box
+                  sx={{
+                    flex: 1,
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    p: 3,
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
                   <Box
                     role="status"
                     data-component="AgentCardSetup"
@@ -1626,9 +1709,13 @@ class ChatWindow extends React.Component<Props, State> {
                       textAlign: 'center',
                       borderRadius: 12,
                       p: 3,
-                      bg: values?.chat_agent_card_required_background_color || values?.chat_body_background_color || 'muted',
+                      bg:
+                        values?.chat_agent_card_required_background_color ||
+                        values?.chat_body_background_color ||
+                        'muted',
                       border: '1px solid',
-                      borderColor: 'color-mix(in srgb, currentColor 10%, transparent)',
+                      borderColor:
+                        'color-mix(in srgb, currentColor 10%, transparent)',
                     }}
                   >
                     <Text as="p" sx={{fontWeight: 'bold', mt: 0, mb: 2}}>
@@ -1638,7 +1725,9 @@ class ChatWindow extends React.Component<Props, State> {
                         'Provide a valid agent card URL.'
                       )}
                     </Text>
-                    <Text as="p" sx={{m: 0}}>{agentCardDiscovery(ui)}</Text>
+                    <Text as="p" sx={{m: 0}}>
+                      {agentCardDiscovery(ui)}
+                    </Text>
                   </Box>
                 </Box>
               )}
@@ -1665,7 +1754,10 @@ class ChatWindow extends React.Component<Props, State> {
               )}
 
               {isFormOpen && (
-                <Box sx={{flex: 1, minHeight: 0, overflowY: 'auto'}} px={'20px'}>
+                <Box
+                  sx={{flex: 1, minHeight: 0, overflowY: 'auto'}}
+                  px={'20px'}
+                >
                   <ContactForm
                     handleChange={this.handleChangeCF}
                     handleSubmit={this.handleSubmitCF}
@@ -1682,7 +1774,6 @@ class ChatWindow extends React.Component<Props, State> {
                   />
                 </Box>
               )}
-
             </Box>
 
             {!requiresAgentCard && values?.privacy_notice_text && (

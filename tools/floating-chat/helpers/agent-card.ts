@@ -23,6 +23,15 @@ const DESCRIPTION_MAX = 1000;
 const EXAMPLE_MAX = 200;
 const EXAMPLES_MAX = 6;
 
+export type AgentContactDetail = {
+  phoneNumber?: string;
+  emailAddress?: string;
+  ownerType?: 'assistant' | 'organizational_unit';
+  placeGersId?: string;
+  labels?: string | Record<string, string>;
+  displayRank?: number;
+};
+
 export type AgentCard = {
   // The card's own address: the agent the chat is talking to.
   url: string;
@@ -44,6 +53,8 @@ export type AgentCard = {
   streaming: boolean;
   // The questions the card gives as examples of what to ask, six at most.
   examples: string[];
+  // An authoritative empty array means the card has no published contacts.
+  contactDetails?: AgentContactDetail[];
   // The look the card publishes, as it gives it: checked when it is read.
   appearance: unknown;
 };
@@ -132,6 +143,81 @@ const examplesOf = (skills: unknown): string[] => {
   return found.slice(0, EXAMPLES_MAX);
 };
 
+const contactPhone = (value: unknown): string | undefined =>
+  typeof value === 'string' && /^\+[1-9][0-9]{1,14}$/.test(value.trim())
+    ? value.trim()
+    : undefined;
+
+const contactEmail = (value: unknown): string | undefined =>
+  typeof value === 'string' &&
+  value.trim().length <= 320 &&
+  !/^mailto:/i.test(value.trim()) &&
+  /^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(value.trim())
+    ? value.trim()
+    : undefined;
+
+function contactDetailsOf(params: unknown): AgentContactDetail[] | undefined {
+  if (
+    !isRecord(params) ||
+    !Object.prototype.hasOwnProperty.call(params, 'contactDetails')
+  )
+    return undefined;
+  if (!Array.isArray(params.contactDetails)) return [];
+  const contacts: AgentContactDetail[] = [];
+  for (const item of params.contactDetails.slice(0, 50)) {
+    if (!isRecord(item)) continue;
+    const phoneNumber = contactPhone(item.phone_number);
+    const emailAddress = contactEmail(item.email_address);
+    if (!!phoneNumber === !!emailAddress) continue;
+    const labels = uiConfig.sanitize({about_place_label: item.labels}, false)
+      .about_place_label;
+    const ownerType =
+      item.owner_type === 'assistant' ||
+      item.owner_type === 'organizational_unit'
+        ? item.owner_type
+        : undefined;
+    const placeGersId =
+      typeof item.place_gers_id === 'string' &&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item.place_gers_id)
+        ? item.place_gers_id.toLowerCase()
+        : undefined;
+    const displayRank =
+      typeof item.display_rank === 'number' &&
+      Number.isInteger(item.display_rank) &&
+      item.display_rank >= 1 &&
+      item.display_rank <= 65535
+        ? item.display_rank
+        : undefined;
+    contacts.push({
+      ...(phoneNumber ? {phoneNumber} : {}),
+      ...(emailAddress ? {emailAddress} : {}),
+      ...(labels ? {labels} : {}),
+      ...(ownerType ? {ownerType} : {}),
+      ...(placeGersId ? {placeGersId} : {}),
+      ...(displayRank ? {displayRank} : {}),
+    });
+  }
+  return contacts;
+}
+
+// The server orders each inherited channel by display rank. A deployment may
+// supply a fallback for a missing channel without overriding the card.
+export function primaryAgentContacts(
+  details: AgentContactDetail[] | undefined,
+  fallback: {phone?: unknown; email?: unknown} = {}
+) {
+  return {
+    phone:
+      details?.find((item) => item.phoneNumber)?.phoneNumber ||
+      contactPhone(fallback.phone) ||
+      '',
+    email:
+      details?.find((item) => item.emailAddress)?.emailAddress ||
+      contactEmail(fallback.email) ||
+      '',
+  };
+}
+
 const appearanceOf = (capabilities: unknown, cardUrl: string): unknown => {
   const extensions =
     isRecord(capabilities) && Array.isArray(capabilities.extensions)
@@ -171,8 +257,15 @@ export function parseAgentCard(
         'https://www.inhotel.io/agents/extensions/inhotel-metadata' &&
       isRecord(extension.params)
   );
+  const contactDetails = contactDetailsOf(metadata?.params);
+  const metadataIdentity = metadata?.params;
+  const hasMetadataIdentity =
+    isRecord(metadataIdentity) &&
+    Object.keys(metadataIdentity).some(
+      (key) => key !== 'contactDetails' && key !== 'contactDetailsUrl'
+    );
   const identity =
-    metadata?.params ||
+    (hasMetadataIdentity && metadataIdentity) ||
     extensions
       .map((extension) =>
         isRecord(extension) && isRecord(extension.params)
@@ -251,6 +344,7 @@ export function parseAgentCard(
     iconUrl: addressInCard(card.iconUrl, cardUrl),
     streaming: capabilities.streaming === true,
     examples: examplesOf(card.skills),
+    ...(contactDetails !== undefined ? {contactDetails} : {}),
     appearance: appearanceOf(card.capabilities, cardUrl),
   };
 }

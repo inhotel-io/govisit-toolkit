@@ -1719,6 +1719,19 @@ test('shared contact details are a last-resort product fallback for each field',
   assert.deepEqual(uiConfig.sanitize({contact_phone: 'abc', contact_email: 'not-an-email'}), {});
 });
 
+test('inherited card contacts outrank appearance and old settings, and an empty card is authoritative', () => {
+  const config = {contact_phone: '+3250341336', contact_email: 'fallback@hotel.example'};
+  const appearance = applySharedAppearance(settingsAppearance({}), config, 'en', 'light');
+  const old = {appearance, hotelPhone: '+420222111111', hotelEmail: 'old@hotel.example'};
+  const inherited = html(chat({...old, cardContactDetails: [{emailAddress: 'agent@hotel.example'}]}));
+  assert.match(inherited, /agent@hotel\.example/);
+  assert.match(inherited, /\+3250341336/);
+  assert.doesNotMatch(inherited, /old@hotel\.example|\+420222111111|fallback@hotel\.example/);
+  const empty = html(chat({...old, cardContactDetails: []}));
+  assert.match(empty, /fallback@hotel\.example/);
+  assert.doesNotMatch(empty, /old@hotel\.example|\+420222111111/);
+});
+
 test('without a profile the chat looks as it always has', () => {
   const plain = html(chat());
   assert.match(plain, /<h2[^>]*>Welcome!<\/h2>/);
