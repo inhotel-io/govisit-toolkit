@@ -17,6 +17,7 @@ import { loadAgent, resolveCardUrl, inboxId } from "./agent";
 import { normalizeSelector, stableContextKey } from "./context";
 import { FocusSession } from "./session";
 import css from "./popup.css";
+import { acquireKeyboardViewport } from "./keyboard-viewport";
 
 type FocusGlobal = {
   defaults?: Settings;
@@ -81,6 +82,7 @@ const clamp = (value: number, min: number, max: number) =>
 const VIEWPORT_MARGIN = 12;
 const DEFAULT_PANEL_WIDTH = 240;
 const MAX_PANEL_HEIGHT = 360;
+const FULLSCREEN_QUERY = "(max-width: 480px), (max-height: 480px) and (pointer: coarse)";
 
 class Overlay {
   readonly container = document.createElement("div");
@@ -97,6 +99,7 @@ class Overlay {
   keyboardBaseline = { width: window.innerWidth, height: window.innerHeight };
   keyboardRestoreTop: number | null = null;
   closed = false;
+  releaseKeyboardViewport: (() => void) | null = null;
 
   constructor(
     readonly host: FocusChatElement,
@@ -124,23 +127,47 @@ class Overlay {
       )
         this.close();
     };
-    const schedule = () => this.schedule();
+    let settleTimer: number | null = null;
+    let settleUntil = 0;
+    // Keyboard animations can settle their viewport measurements after the
+    // resize/scroll event has already fired. Sample through the transition.
+    const isFullscreen = () => window.matchMedia(FULLSCREEN_QUERY).matches;
+    const settle = () => {
+      settleTimer = null;
+      if (this.closed || !isFullscreen()) return;
+      this.schedule();
+      if (Date.now() < settleUntil) settleTimer = window.setTimeout(settle, 80);
+    };
+    const onViewportChange = () => {
+      this.schedule();
+      if (!isFullscreen()) return;
+      settleUntil = Date.now() + 1000;
+      if (settleTimer === null) settleTimer = window.setTimeout(settle, 80);
+    };
     document.addEventListener("click", outside);
-    window.addEventListener("resize", schedule);
-    window.addEventListener("scroll", schedule, {
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("orientationchange", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, {
       passive: true,
       capture: true,
     });
-    window.visualViewport?.addEventListener("resize", schedule);
-    window.visualViewport?.addEventListener("scroll", schedule);
-    window.visualViewport?.addEventListener("scrollend", schedule);
+    window.visualViewport?.addEventListener("resize", onViewportChange);
+    window.visualViewport?.addEventListener("scroll", onViewportChange);
+    window.visualViewport?.addEventListener("scrollend", onViewportChange);
+    this.shadow.addEventListener("focusin", onViewportChange);
+    this.shadow.addEventListener("focusout", onViewportChange);
     this.cleanup.push(() => {
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+      this.releaseKeyboardViewport?.();
       document.removeEventListener("click", outside);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule, true);
-      window.visualViewport?.removeEventListener("resize", schedule);
-      window.visualViewport?.removeEventListener("scroll", schedule);
-      window.visualViewport?.removeEventListener("scrollend", schedule);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("orientationchange", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
+      window.visualViewport?.removeEventListener("resize", onViewportChange);
+      window.visualViewport?.removeEventListener("scroll", onViewportChange);
+      window.visualViewport?.removeEventListener("scrollend", onViewportChange);
+      this.shadow.removeEventListener("focusin", onViewportChange);
+      this.shadow.removeEventListener("focusout", onViewportChange);
     });
   }
 
@@ -222,9 +249,7 @@ class Overlay {
     const height = visual?.height || window.innerHeight;
     const top = Math.max(0, visual?.offsetTop || 0);
     // Match Floating Chat’s phone and short, coarse-pointer landscape layouts.
-    const fullscreen = window.matchMedia(
-      "(max-width: 480px), (max-height: 480px) and (pointer: coarse)",
-    ).matches;
+    const fullscreen = window.matchMedia(FULLSCREEN_QUERY).matches;
     const bottom = top + height;
     if (Math.abs(width - this.keyboardBaseline.width) > 20)
       this.keyboardBaseline = { width, height: window.innerHeight };
@@ -259,6 +284,7 @@ class Overlay {
   }
 
   fitFullscreen(popup: PopupElement, viewport: ReturnType<Overlay["viewport"]>) {
+    if (!this.releaseKeyboardViewport) this.releaseKeyboardViewport = acquireKeyboardViewport(document);
     popup.dataset.fullscreen = "true";
     // Fullscreen is positioned within the fixed overlay. Account for any
     // movement of that overlay when the browser pans to the focused field.
@@ -296,6 +322,8 @@ class Overlay {
       this.alignAgentPanel();
       return;
     }
+    this.releaseKeyboardViewport?.();
+    this.releaseKeyboardViewport = null;
     const wasFullscreen = popup.dataset.fullscreen === "true";
     if (wasFullscreen) {
       delete popup.dataset.fullscreen;
@@ -967,7 +995,7 @@ function install() {
   Object.assign(globals.InhotelFocusChat, {
     getAttributeValue,
     getConfigValue,
-    version: "0.3.1",
+    version: "0.3.3",
   });
   // Optional data-config on the single loader can point to JSON in the head.
   const loader = document.currentScript;
