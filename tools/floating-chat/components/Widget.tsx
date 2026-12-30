@@ -31,6 +31,7 @@ import {
   AgentCard,
   CARD_LOAD_TIMEOUT_MS,
   inhotelCardUrl,
+  inhotelProfileOf,
   isAgentCardUrl,
   readAgentCard,
   webAddress,
@@ -103,6 +104,24 @@ const parseCustomerMetadata = (str: string): CustomerMetadata => {
     return JSON.parse(str);
   } catch (err) {
     return {} as CustomerMetadata;
+  }
+};
+
+// The GoVisit destination URL identifies the country even when its agent
+// card publishes a destination name instead of a country code or place ID.
+const destinationCountry = (metadata: string, parentOrigin: string | null) => {
+  const currentUrl = parseCustomerMetadata(metadata)?.current_url;
+  if (!parentOrigin || typeof currentUrl !== 'string') return undefined;
+  try {
+    const page = new URL(currentUrl);
+    if (page.origin !== parentOrigin || page.username || page.password)
+      return undefined;
+    if (page.origin !== 'https://govisit.ai' && !isDev({location: page}))
+      return undefined;
+    return /^\/[a-z]{2}\/destinations\/([a-z]{2})(?:\/|$)/i
+      .exec(page.pathname)?.[1].toUpperCase();
+  } catch (_) {
+    return undefined;
   }
 };
 
@@ -379,6 +398,16 @@ class Wrapper extends React.Component<Props, State> {
     this.countryTimeout = null;
   };
 
+  countryLocation = (address: string, card?: AgentCard | null) => {
+    if (card?.location) return card.location;
+    if (!inhotelProfileOf(address)) return undefined;
+    const countryCode = destinationCountry(
+      this.state.config.metadata,
+      this.parentOrigin
+    );
+    return countryCode ? {countryCode} : undefined;
+  };
+
   loadCountryLanguages = () => {
     const {card, appearance} = this.resolveLook();
     // A legacy assistant without a visible card can still discover its country.
@@ -396,7 +425,7 @@ class Wrapper extends React.Component<Props, State> {
       (!card && (this.state.isReadingProfile || this.state.cardFor === address))
     )
       return;
-    if (card && !card.location) return;
+    if (card && !this.countryLocation(address, card)) return;
 
     this.cancelCountryLanguages();
     this.countryReadCard = address;
@@ -409,9 +438,8 @@ class Wrapper extends React.Component<Props, State> {
     }, COUNTRY_LANGUAGES_TIMEOUT_MS);
     const discover = async () => {
       const source = card || (await readAgentCard(address, controller.signal));
-      return source?.location
-        ? readCountryLanguages(source.location, controller.signal)
-        : [];
+      const location = this.countryLocation(address, source);
+      return location ? readCountryLanguages(location, controller.signal) : [];
     };
     discover().then((countryLocales) => {
       if (this.countryRequest !== controller || controller.signal.aborted)
@@ -804,7 +832,8 @@ class Wrapper extends React.Component<Props, State> {
       (!!requiredCardAddress &&
         this.state.cardFor !== requiredCardAddress &&
         (this.readingCard !== requiredCardAddress || this.state.isReadingCard)) ||
-      (!!card?.location && !appearance.ui?.supportedLocales?.length &&
+      (!!card && !!this.countryLocation(card.url, card) &&
+        !appearance.ui?.supportedLocales?.length &&
         (this.countryReadCard !== card.url || this.state.isReadingCountryLanguages));
     const theme = getThemeConfig({
       primary: appearance.accentColor,

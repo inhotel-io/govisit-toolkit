@@ -4722,9 +4722,9 @@ test('automatic languages include website and prioritized country locales only w
     ['en', ['fi', 'sv'], ['en', 'fi', 'sv']],
     ['en', ['th'], ['en', 'th']],
     ['en', ['vi'], ['en', 'vi']],
-    ['en', ['en', 'cy', 'gd', 'ga', 'sco'], ['en', 'cy', 'ga']],
-    ['en', ['am', 'om', 'so', 'ti', 'aa'], ['en', 'am', 'om', 'so', 'ti']],
-    ['en', ['es', 'ca', 'eu', 'gl', 'oc'], ['en', 'es', 'ca', 'eu', 'gl']],
+    ['en', ['en', 'cy', 'gd', 'ga', 'sco'], ['en', 'cy', 'gd', 'ga']],
+    ['en', ['am', 'om', 'so', 'ti', 'aa'], ['en', 'am', 'om', 'so', 'ti', 'aa']],
+    ['en', ['es', 'ca', 'eu', 'gl', 'oc'], ['en', 'es', 'ca', 'eu', 'gl', 'oc']],
     ['en', ['en', 'mi'], ['en', 'mi']],
     ['en', ['mt', 'en'], ['en', 'mt']],
     ['mt', ['mt', 'en'], ['mt', 'en']],
@@ -4732,11 +4732,11 @@ test('automatic languages include website and prioritized country locales only w
 
   assert.deepEqual(
     uiConfig.runtimeLocales('fr-FR', undefined, ['en-GB', 'fr'], swiss),
-    ['fr', 'en', 'de', 'it']
+    ['fr', 'en', 'de', 'it', 'rm']
   );
   assert.deepEqual(
     uiConfig.runtimeLocales('rm', undefined, ['rm', 'x-default'], swiss),
-    ['en', 'de', 'fr', 'it']
+    ['rm', 'en', 'de', 'fr', 'it']
   );
   assert.deepEqual(uiConfig.runtimeLocales('fr', ['cs', 'en'], ['de'], swiss), [
     'cs',
@@ -4757,7 +4757,7 @@ test('automatic languages include website and prioritized country locales only w
         getAttribute: () => tag,
       })),
   };
-  assert.deepEqual(uiConfig.pageLocales(document), ['fr', 'en']);
+  assert.deepEqual(uiConfig.pageLocales(document), ['fr', 'en', 'rm']);
   const wrapper = widget({
     inbox: ASSISTANT,
     locale: 'fr-FR',
@@ -4769,11 +4769,12 @@ test('automatic languages include website and prioritized country locales only w
     'en',
     'de',
     'it',
+    'rm',
   ]);
   wrapper.selectLocale('it');
   assert.equal(shown(wrapper).ui.locale, 'it');
   wrapper.selectLocale('rm');
-  assert.equal(shown(wrapper).ui.locale, 'it');
+  assert.equal(shown(wrapper).ui.locale, 'rm');
 });
 
 test('legacy assistants discover country defaults without replacing their appearance or explicit languages', async () => {
@@ -4827,6 +4828,7 @@ test('legacy assistants discover country defaults without replacing their appear
         'en',
         'de',
         'it',
+        'rm',
       ]);
       assert.equal(shown(wrapper).header.title, 'Caveau Fullmoon');
       assert.equal(wrapper.state.card, null);
@@ -4847,6 +4849,154 @@ test('legacy assistants discover country defaults without replacing their appear
       configured.componentWillUnmount();
     }
   );
+});
+
+test('GoVisit destination pages discover country languages when the agent card lacks a location identifier', async () => {
+  const address = `https://${ASSISTANT}.agents.inhotel.io/.well-known/agent-card.json`;
+  const countryUrl = 'https://backend.inhotel.io/api/v2/countries/NO?locale=en';
+  const data = {
+    name: 'Norway',
+    capabilities: {
+      extensions: [{
+        uri: 'https://www.inhotel.io/agents/extensions/inhotel-metadata',
+        params: {location: {address: 'Norway', gers_id: '', timezone: 'Europe/Oslo'}},
+      }],
+    },
+  };
+  const page = 'https://govisit.ai/en/destinations/no/places/hotel/';
+  let resolveCountry;
+  await withFetch(async (url) => {
+    if (url === address) return {ok: true, json: async () => data};
+    if (url === countryUrl) return new Promise((resolve) => {resolveCountry = resolve;});
+    throw new Error(`Unexpected request ${url}`);
+  }, async (calls) => {
+    const wrapper = widget({
+      inbox: ASSISTANT,
+      locale: 'en',
+      launcherMode: 'flexible',
+      appearanceInline: '1',
+      parentOrigin: 'https://govisit.ai',
+      metadata: JSON.stringify({current_url: page}),
+    });
+    wrapper.componentDidMount();
+    await settle();
+    const card = wrapper.state.card;
+    assert.ok(card);
+    assert.equal(card.location, undefined);
+    wrapper.state.embed = {};
+    wrapper.loadCountryLanguages();
+    assert.equal(wrapper.render().props.children.props.isInitialPresentationPending, true);
+    assert.equal(calls.length, 2);
+    resolveCountry({ok: true, json: async () => ({
+      country_code: 'NO',
+      languages: ['nb', 'nn', 'se', 'sma'].map((language_tag, index) => ({
+        language_tag, priority: index + 1, usage: 'official',
+      })),
+    })});
+    await settle();
+    assert.deepEqual(wrapper.resolveLook().supportedLocales, ['en', 'nb', 'nn', 'se']);
+    assert.equal(wrapper.render().props.children.props.isInitialPresentationPending, false);
+    wrapper.selectLocale('nn');
+    assert.equal(shown(wrapper).ui.locale, 'nn');
+    wrapper.loadCountryLanguages();
+    assert.equal(calls.length, 2);
+    wrapper.componentWillUnmount();
+  });
+  const locationFor = (origin, currentUrl, cardUrl = address, cardLocation) => {
+    const wrapper = widget({parentOrigin: origin, metadata: JSON.stringify({current_url: currentUrl})});
+    return wrapper.countryLocation(cardUrl, {location: cardLocation});
+  };
+  assert.deepEqual(locationFor('https://govisit.ai', page), {countryCode: 'NO'});
+  assert.deepEqual(locationFor('https://govisit.ai', page, address, {countryCode: 'BG'}), {countryCode: 'BG'});
+  assert.deepEqual(locationFor('http://localhost:4324', 'http://localhost:4324/en/destinations/dk/'), {countryCode: 'DK'});
+  assert.equal(locationFor('https://example.com', page), undefined);
+  assert.equal(locationFor('https://example.com', 'https://example.com/en/destinations/no/'), undefined);
+  assert.equal(locationFor('https://govisit.ai', 'https://govisit.ai/en/places/no/hotel/'), undefined);
+  assert.equal(locationFor('https://govisit.ai', page, 'https://agent.example/card.json'), undefined);
+});
+
+test('new destination country languages have complete defaults and are available automatically', () => {
+  const destinations = {
+    at: ['de', 'hr', 'sl', 'hu'],
+    bg: ['bg'],
+    ca: ['en', 'fr', 'iu'],
+    ch: ['de', 'fr', 'it', 'rm'],
+    dk: ['da'],
+    ec: ['es', 'qu'],
+    ee: ['et'],
+    es: ['es', 'ca', 'eu', 'gl', 'oc'],
+    et: ['am', 'om', 'so', 'ti', 'aa'],
+    gb: ['en', 'cy', 'gd', 'ga'],
+    hr: ['hr', 'it'],
+    hu: ['hu'],
+    lk: ['si', 'ta', 'en'],
+    lt: ['lt'],
+    lv: ['lv'],
+    mv: ['dv', 'en'],
+    no: ['nb', 'nn', 'se'],
+    ro: ['ro', 'hu'],
+    si: ['sl', 'hu', 'it'],
+    sk: ['sk', 'hu'],
+  };
+  const catalog = require('../shared-ui/translations.json');
+  for (const [country, languages] of Object.entries(destinations)) {
+    const expected = [...new Set(['en', ...languages])];
+    assert.deepEqual(
+      uiConfig.runtimeLocales('en', undefined, [], languages),
+      expected,
+      country
+    );
+    for (const language of languages) {
+      const regional = `${language}-${country.toUpperCase()}`;
+      assert.ok(catalog[language], language);
+      assert.equal(uiConfig.runtimeLocales(regional)[0], language);
+      assert.equal(
+        uiConfig.defaultText('send_message_button_text', regional),
+        catalog[language].send_message_button_text
+      );
+    }
+  }
+  const added = [
+    'aa', 'bg', 'da', 'dv', 'et', 'gd', 'hr', 'hu', 'iu', 'lt',
+    'lv', 'nb', 'nn', 'oc', 'qu', 'rm', 'ro', 'se', 'si', 'sl', 'ta',
+  ];
+  for (const locale of added) {
+    const wrapper = widget({inbox: ASSISTANT, locale: 'en'});
+    wrapper.state.countryLocales = [locale];
+    wrapper.selectLocale(locale);
+    const appearance = shown(wrapper);
+    assert.equal(appearance.ui.locale, locale);
+    assert.equal(
+      uiText(appearance.ui, 'send_message_button_text', ''),
+      catalog[locale].send_message_button_text
+    );
+    assert.equal(
+      appearance.composer.placeholder,
+      catalog[locale].chat_input_message_placeholder_text
+    );
+    if (locale === 'dv')
+      assert.match(html(chat({appearance, locale})), /lang="dv" dir="rtl"/);
+  }
+});
+
+test('unsupported browser date locales use numeric timestamps alongside translated labels', () => {
+  const original = Intl.DateTimeFormat.supportedLocalesOf;
+  Intl.DateTimeFormat.supportedLocalesOf = () => [];
+  try {
+    const appearance = applySharedAppearance(whole(), {}, 'dv', 'light');
+    const instance = chat(
+      {appearance, locale: 'dv'},
+      {messages: [{
+        id: 'reply',
+        type: 'agent',
+        body: 'Hello',
+        created_at: '2020-01-15T12:00:00Z',
+      }]}
+    );
+    assert.match(html(instance), /<time[^>]*>2020-01-(?:14|15|16)<\/time>/);
+  } finally {
+    Intl.DateTimeFormat.supportedLocalesOf = original;
+  }
 });
 
 test('a supported primary language preserves regional page locale overrides', () => {
@@ -4888,7 +5038,7 @@ test('bundled language translations cover every UI label and preserve template v
       );
     }
   }
-  assert.equal(Object.keys(catalog).length, 37);
+  assert.equal(Object.keys(catalog).length, 58);
 });
 
 test('the language pull-down inherits panel colors and supports themed overrides', () => {
@@ -4999,6 +5149,11 @@ test('the language menu always shows native language names in a stable alphabeti
     cy: 'Cymraeg', is: 'Íslenska', lb: 'Lëtzebuergesch', ca: 'Català', eu: 'Euskara',
     gl: 'Galego', ga: 'Gaeilge', fy: 'Frysk', mi: 'Māori', am: 'አማርኛ',
     om: 'Afaan Oromoo', so: 'Soomaali', ti: 'ትግርኛ', mt: 'Malti',
+    aa: 'Qafar af', bg: 'Български', da: 'Dansk', dv: 'ދިވެހި',
+    et: 'Eesti', gd: 'Gàidhlig', hr: 'Hrvatski', hu: 'Magyar',
+    iu: 'ᐃᓄᒃᑎᑐᑦ', lt: 'Lietuvių', lv: 'Latviešu', nb: 'Norsk bokmål',
+    nn: 'Norsk nynorsk', oc: 'Occitan', qu: 'Runasimi', rm: 'Rumantsch',
+    ro: 'Română', se: 'Davvisámegiella', si: 'සිංහල', sl: 'Slovenščina', ta: 'தமிழ்',
   };
   const renderMenu = (locale, supportedLocales) =>
     html(chat({locale, supportedLocales, onSelectLocale() {}}, {headerPanel: 'language'}));

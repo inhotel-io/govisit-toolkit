@@ -362,6 +362,14 @@ textarea::placeholder {
   background-color: #232f52;
 }
 
+.InitialChatLoading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: gray;
+}
+
 .InitialChatSpinner {
   width: 26px;
   height: 26px;
