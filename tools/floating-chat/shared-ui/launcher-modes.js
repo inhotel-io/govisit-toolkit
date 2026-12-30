@@ -56,6 +56,19 @@ function createLauncherModes() {
     return isTrigger(link) ? link : null;
   }
 
+  // Register independently of iframe readiness so marked agents can be
+  // selected while the initial brand profile or a previous agent is loading.
+  function bindAgentLinks(doc, codes, onSelect) {
+    const click = (event) => {
+      const link = getTrigger(event);
+      const code = link?.getAttribute('data-floating-chat-agent');
+      if (code && codes.includes(code) && onSelect(code, link) !== false)
+        event.preventDefault();
+    };
+    doc.addEventListener('click', click);
+    return () => doc.removeEventListener('click', click);
+  }
+
   function cardIdentity(card, cardUrl, webAddress, isLocalHost) {
     if (!card || typeof card !== 'object') return {};
     const extensions = Array.isArray(
@@ -142,7 +155,8 @@ function createLauncherModes() {
     const sync = () => {
       const state = getState();
       for (const [link, saved] of originals) {
-        if (!link.isConnected || !state.ready || !isTrigger(link)) {
+        const agent = link.getAttribute('data-floating-chat-agent');
+        if (!link.isConnected || !state.ready || !isTrigger(link) || (agent && !state.agentCodes?.includes(agent))) {
           restore(link, saved);
           originals.delete(link);
         }
@@ -150,13 +164,21 @@ function createLauncherModes() {
       if (!state.ready) return;
       for (const link of doc.querySelectorAll(marker)) {
         if (!isTrigger(link)) continue;
+        const agent = link.getAttribute('data-floating-chat-agent');
+        if (agent && !state.agentCodes?.includes(agent)) continue;
         const saved = originals.get(link) || remember(link);
+        if (agent && agent !== state.selectedAgent) {
+          restore(link, saved);
+          link.setAttribute('aria-expanded', 'false');
+          link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
+          continue;
+        }
         const values = state.values || {};
         link.setAttribute('aria-expanded', String(state.open));
         link.setAttribute('aria-controls', 'InhotelChatWindowFrame');
         link.setAttribute(
           'aria-label',
-          (state.open ? state.closeLabel : state.openLabel) ||
+          (agent && !state.open && saved.ariaLabel) || (state.open ? state.closeLabel : state.openLabel) ||
             (state.open ? 'Close chat widget' : 'Open chat widget')
         );
         if (saved.image) {
@@ -216,7 +238,10 @@ function createLauncherModes() {
     };
     const click = (event) => {
       const link = getTrigger(event);
-      if (!link || !getState().ready) return;
+      const state = getState();
+      if (!link || !state.ready) return;
+      const agent = link.getAttribute('data-floating-chat-agent');
+      if (agent && !state.agentCodes?.includes(agent)) return;
       event.preventDefault();
       onToggle(link);
     };
@@ -243,7 +268,7 @@ function createLauncherModes() {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['href', 'data-floating-chat-trigger', 'download'],
+        attributeFilter: ['href', 'data-floating-chat-trigger', 'data-floating-chat-agent', 'download'],
       });
     return {
       sync,
@@ -256,7 +281,7 @@ function createLauncherModes() {
     };
   }
 
-  return {mode, size, basicColor, bindFlexible, getTrigger, cardIdentity};
+  return {mode, size, basicColor, bindFlexible, bindAgentLinks, getTrigger, cardIdentity};
 }
 
 module.exports = {createLauncherModes};

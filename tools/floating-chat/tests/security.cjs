@@ -522,6 +522,30 @@ test('a remounted iframe keeps an already open launcher visible', () => {
   ]);
 });
 
+test('pending visibility is applied once and never opens a dismissed chat on reload', () => {
+  for (const desired of [true, false]) {
+    const sent = [];
+    let opened = 0;
+    const bridge = {
+      state: {isLoaded: false, isOpen: desired, config: {}},
+      pendingVisibility: desired,
+      props: {},
+      setState(change) { Object.assign(this.state, change); },
+      shouldOpenByDefault: () => false,
+      emitToggleEvent: () => { opened++; },
+      send: (...args) => sent.push(args),
+    };
+    const loaded = bundledLauncherHandler('handleChatLoaded', bridge);
+    loaded();
+    assert.equal(bridge.pendingVisibility, undefined);
+    assert.equal(opened, desired ? 1 : 0);
+    if (!desired) assert.deepEqual(JSON.parse(JSON.stringify(sent[0])), ['inhotel:toggle', {isOpen: false}]);
+    loaded();
+    assert.equal(opened, desired ? 1 : 0);
+    assert.equal(bridge.state.isOpen, desired);
+  }
+});
+
 test('a remounted iframe stays closed when onChatLoaded initially opens it', () => {
   const sent = [];
   let opened = 0;

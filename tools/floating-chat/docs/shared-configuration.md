@@ -228,7 +228,22 @@ An explicit script `data-agent-card-url` takes precedence over the global
 when present. Otherwise the widget selects `default_agent`, or the first valid
 agent when there is no matching code. Only that agent's card and messaging
 endpoint are used. The selected identity can supply a message avatar and
-localized ICU variables. The interactive agent selector is a future UI feature.
+localized ICU variables. Flexible launcher links can select a configured agent
+by its code. For example:
+
+```html
+<a href="/contact" data-floating-chat-trigger data-floating-chat-agent="concierge">Ask the concierge</a>
+<a href="/reservations" data-floating-chat-trigger data-floating-chat-agent="reservations">Ask reservations</a>
+```
+
+The selected agent opens in the shared chat panel. A link for the current agent
+toggles the panel, including while its configuration is loading. Unknown agent
+codes retain normal link navigation. Unmarked Flexible triggers continue to
+toggle the currently selected agent. For a client-rendered installation, set
+`window.FloatingChatWindow.script` to the script element before appending it.
+`window.FloatingChatWindow.destroy()` disposes the installed launcher when its
+host component is removed. The chat opens fullscreen on viewports at most
+600 pixels wide, including phones with wider screens.
 See [Launcher modes](../README.md#launcher-modes) for the standard and custom
 HTML launchers. A configuration with the original single card URL
 uses the same widget behavior as before.

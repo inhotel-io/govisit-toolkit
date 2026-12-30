@@ -5306,7 +5306,7 @@ test('Escape dismisses a header panel first, then closes a closeable chat', () =
 test('the launcher wires the profile into its settings and the iframe configuration', () => {
   for (const wiring of [
     // The bootstrap hands the named profile to the launcher component,
-    /appearanceProfile: appearanceProfile,/,
+    /appearanceProfile: selection === sharedSelection \? appearanceProfile :\s*\(explicitAppearanceProfile \|\| selection\.configuration\.appearance_profile \|\| ga\.appearance_profile\),/,
     // which asks for it together with the legacy settings,
     /appearance_profile: e\.appearanceProfile/,
     /cd\.fetchAppearanceOverlay\(\s*t\.inbox_id,\s*t\.appearance_profile,\s*t\.appearance,\s*t\.agent_card\s*\)/,

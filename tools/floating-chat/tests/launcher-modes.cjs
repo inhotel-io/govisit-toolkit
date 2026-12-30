@@ -200,6 +200,114 @@ test('Flexible links retain normal navigation before readiness, and marked launc
 });
 
 
+test('agent-specific Flexible links select only configured agents and expose the active panel', () => {
+  const links = ['admin', 'reservations', 'unknown'].map(code => element({
+    href: '/contact', 'data-floating-chat-trigger': '', 'data-floating-chat-agent': code,
+  }));
+  for (const link of links) link.querySelector = () => null;
+  let listener;
+  const doc = {
+    querySelectorAll: () => links,
+    addEventListener: (_, fn) => { listener = fn; },
+    removeEventListener() {},
+  };
+  const state = {ready: true, open: true, agentCodes: ['admin', 'reservations'], selectedAgent: 'admin'};
+  const selected = [];
+  const controller = modes.bindFlexible(doc, () => state, link => selected.push(link.getAttribute('data-floating-chat-agent')));
+  controller.sync();
+  assert.equal(links[0].getAttribute('aria-expanded'), 'true');
+  assert.equal(links[1].getAttribute('aria-expanded'), 'false');
+  assert.equal(links[2].getAttribute('aria-expanded'), null);
+  for (const link of links.slice(1)) listener({target: {closest: () => link}, button: 0, preventDefault() {}});
+  assert.deepEqual(selected, ['reservations']);
+  state.selectedAgent = 'reservations';
+  controller.sync();
+  assert.equal(links[0].getAttribute('aria-expanded'), 'false');
+  assert.equal(links[1].getAttribute('aria-expanded'), 'true');
+  controller.dispose();
+});
+
+test('the public launcher preserves the last marked agent and close intent during loading', async () => {
+  const script = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
+  const bootstrap = script.slice(script.indexOf('    // shared-ui:start'), script.lastIndexOf('  })();'));
+  let finishBrand;
+  const brand = new Promise(resolve => { finishBrand = resolve; });
+  const listeners = new Map(), windowListeners = new Map(), rendered = [];
+  const codes = ['admin', 'reservations', 'concierge'];
+  const installation = {config: {
+    brand_profile: 'govisit_default', launcher_mode: 'flexible',
+    agents: codes.map(code => ({code, agent_card_url: `https://${code}.agents.inhotel.io/.well-known/agent-card.json`})),
+  }};
+  const node = {isConnected: false, remove() { this.isConnected = false; }};
+  let instance;
+  const document = {
+    currentScript: {getAttribute: name => name === 'data-appearance-profile' ? 'explicit_profile' : null},
+    createElement: () => node,
+    body: {appendChild: item => { item.isConnected = true; }},
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    removeEventListener: name => listeners.delete(name),
+  };
+  vm.runInNewContext(bootstrap, {
+    URL, AbortController, setTimeout, clearTimeout, ACCOUNT_ID: -1, ND: '', OD: '', Zq: {}, qs: {}, document,
+    window: {
+      FloatingChatWindow: installation, fetch: () => brand,
+      addEventListener: (name, handler) => windowListeners.set(name, handler),
+      removeEventListener: name => windowListeners.delete(name),
+    },
+    za: () => ({d: {render(props, target) {
+      assert.equal(target, node);
+      rendered.push(props);
+      instance = {
+        props, state: {isLoaded: false, isOpen: !!props.initialOpen, config: {}},
+        setPendingVisibility(open) { this.state.isOpen = open; },
+      };
+      props.widgetRef(instance);
+    }, unmountComponentAtNode() {}}}),
+    Q: {d: {createElement: (_, value) => value}},
+  });
+  function click(code) {
+    let prevented = false;
+    const link = element({href: '/contact', 'data-floating-chat-trigger': '', 'data-floating-chat-agent': code});
+    listeners.get('click')({target: {closest: () => link}, button: 0, preventDefault() { prevented = true; }});
+    return prevented;
+  }
+  assert.equal(click('unknown'), false);
+  assert.equal(click('reservations'), true);
+  assert.equal(click('concierge'), true);
+  windowListeners.get('inhotel:close')();
+  finishBrand({ok: true, json: async () => ({code: 'govisit_default', configuration: {}})});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(rendered.at(-1).inbox, 'concierge');
+  assert.equal(rendered.at(-1).appearanceProfile, 'explicit_profile');
+  assert.equal(rendered.at(-1).initialOpen, false);
+  assert.equal(click('admin'), true);
+  assert.equal(rendered.at(-1).inbox, 'admin');
+  assert.equal(rendered.at(-1).initialOpen, true);
+  assert.equal(click('reservations'), true);
+  assert.equal(rendered.at(-1).inbox, 'reservations');
+  assert.equal(rendered.at(-1).appearanceProfile, 'explicit_profile');
+  windowListeners.get('inhotel:close')();
+  assert.equal(instance.state.isOpen, false);
+  assert.equal(click('reservations'), true);
+  assert.equal(instance.state.isOpen, true);
+  instance.props.hideOutsideWorkingHours = true;
+  instance.state.config.isOutsideWorkingHours = true;
+  assert.equal(click('reservations'), false);
+  installation.destroy();
+  assert.equal(listeners.size, 0);
+  assert.equal(windowListeners.size, 0);
+  assert.equal(node.isConnected, false);
+});
+
+test('a detached or replaced script cannot take ownership of a new installation', () => {
+  const script = fs.readFileSync(path.join(__dirname, '../public/widget.js'), 'utf8');
+  for (const currentScript of [{isConnected: false}, {isConnected: true}]) {
+    const installation = {script: {isConnected: true}};
+    vm.runInNewContext(script, {window: {FloatingChatWindow: installation}, document: {currentScript}});
+    assert.equal(installation.destroy, undefined);
+  }
+});
+
 test('URL launch markers require a real HTTPS GoVisit place and the exact query value', () => {
   const id = '2cc8dcaa-a919-4735-9dd4-31d2a891b82b';
   const trigger = (href, attrs = {}) => {

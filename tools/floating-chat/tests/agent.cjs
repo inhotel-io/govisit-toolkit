@@ -2786,7 +2786,7 @@ test('the launcher follows the selected language only through its trusted iframe
 
 test('the launcher wires any agent’s card into its settings and the iframe configuration', () => {
   for (const wiring of [
-    /agentCard: anyCard,/,
+    /agentCard: trigger \? \(managed \? '' : address\) : anyCard,/,
     /onContactFormSubmit: ga\.onContactFormSubmit,/,
     /agent_card: e\.agentCard,/,
     /T\.agentCard = this\.props\.agentCard \|\| void 0/,
