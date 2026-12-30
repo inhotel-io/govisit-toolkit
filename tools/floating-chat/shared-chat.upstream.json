@@ -1,6 +1,6 @@
 {
   "package": "@inhotel-io/shared-chat",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "source": "inhotel-io/agent-extensions/tools/shared/chat",
   "files": [
     {
@@ -36,7 +36,7 @@
     {
       "source": "components/ChatHeader.tsx",
       "path": "components/ChatHeader.tsx",
-      "sha256": "306202d756e04b930265349be1403c5a0362f6f86a9b2afafd4452bacc3464b4"
+      "sha256": "864777be610d727c451ee84f9ddf5485223c5ade2a9cf53a043e09de5f22bd03"
     },
     {
       "source": "components/ChatInformation.tsx",
@@ -56,7 +56,7 @@
     {
       "source": "components/ChatMessage.tsx",
       "path": "components/ChatMessage.tsx",
-      "sha256": "203f6efc04fda7fc400faa7cf6804532189a9e90413dbef3fcab04d9427a333e"
+      "sha256": "68a752eecd766c7eee2ce2ed131cc6ce1407e31f393ccc94e502218a41448c93"
     },
     {
       "source": "components/ChatMessageBody.tsx",
@@ -231,7 +231,7 @@
     {
       "source": "shared-ui/translations.json",
       "path": "shared-ui/translations.json",
-      "sha256": "c24e91d70382485a61f14e3cd9bf5c9c1e85108660b8118ba5d09879d0007d99"
+      "sha256": "cb7d0f6a7a83b49c627425bbcbc3880cb7f054a65cce0fdf9472e56e08acc6d5"
     },
     {
       "source": "styles/emoji.css",

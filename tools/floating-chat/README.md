@@ -70,13 +70,9 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) for the embed code and a live
-launcher, chatting with the inHotel Solutions Specialist. Add
-`?agent_card_url=` with any A2A agent's card URL to chat with that agent instead.
-The page on the hosted service takes only inHotel agents' cards, and a card's
-chat is drawn only inside a page that frames it, so a link to the service cannot
-put someone else's agent behind its address. On a local server both take any
-card.
+The root route serves the chat iframe when given a `token` or `accountId`.
+Opening it without either returns 404. Use the embedding example below to
+preview the launcher locally.
 
 To try the chat with no backend at all, start the local echo agent, which
 repeats what you write, in a second terminal:
@@ -483,7 +479,6 @@ maintenance follow-up.
 | `pages/index.tsx` | Iframe application entry point |
 | `pages/playground.tsx` | Tries every prop of the library on the real chat; local only |
 | `appearance-library.json` | The UI's library: every component, its props, types and defaults |
-| `components/EmbedLanding.tsx` | Embed code and live launcher, shown when `/` is opened directly |
 | `components/Widget.tsx` | Configuration and theme wrapper; reads the appearance profile |
 | `components/ChatWindow.tsx` | Conversation behavior; places the blocks the look lists |
 | `components/ChatHeader.tsx`, `components/ChatMessages.tsx` | The header and the message list |
@@ -508,7 +503,8 @@ maintenance follow-up.
 GoVisit runs this tool at `https://floating-chat.govisit.ai`, following
 [the hosting decision](docs/hosting.md) for URL policy, managed TLS, caching,
 rollback, and migration from `chat.inhotel.io`. Versioned release routes are not
-implemented yet: the host serves the latest `main` at `/widget.js` and `/`.
+implemented yet: the host serves the latest release at `/widget.js` and the
+token-based iframe at `/`.
 
 The [Agent Extensions Floating Chat workflow](https://github.com/inhotel-io/agent-extensions/blob/main/.github/workflows/floating-chat.yml)
 builds, tests and builds the image for changes to the canonical source.
