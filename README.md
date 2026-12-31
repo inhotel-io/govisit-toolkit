@@ -255,6 +255,17 @@ The planned `govisit-update-destination` and `govisit-update-place` skills will
 join those packages when their secure authoring workflows are implemented. Reading
 a public profile does not establish ownership or grant permission to update it.
 
+## Authored editorial workflows
+
+The [brand-aligned blog workflow](workflows/govisit-write-brand-aligned-blog/SKILL.md)
+is an Agent Skills-compatible workflow for hotel and restaurant editorial drafts.
+It uses the public Brand Portal tools, tracks approved asset references and
+requires resolution of usage rights. To use it after the corresponding tools are
+available in the GoVisit WebMCP manifest, copy the entire
+`workflows/govisit-write-brand-aligned-blog/` directory into your host's documented
+skill directory. It is maintained separately from the generated single-tool
+skills and is not included in the existing versioned packs.
+
 ## First task
 
 After installation, start a session if your host needs to refresh discovery:
