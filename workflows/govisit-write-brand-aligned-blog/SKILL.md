@@ -56,11 +56,12 @@ article context, format, orientation, caption and alt text.
 
 Use `search_brand_assets` with the selected `portal_id` and Place ID. Search by
 query or the published collection ID, component code, variant, format, language
-or resource kind. The HTTP alternative is
+or resource kind. Set `asset_kind: image` when choosing editorial images. Use
+`asset_kind: file` for downloadable originals or brand documents. The HTTP alternative is
 `https://govisit.ai/api/tools/v1/search_brand_assets`:
 
 ~~~json
-{"gers_id":"<verified GERS UUID>","portal_id":42,"locale":"en","query":"restaurant interior"}
+{"gers_id":"<verified GERS UUID>","portal_id":42,"locale":"en","query":"restaurant interior","asset_kind":"image"}
 ~~~
 
 Use actual portal/collection IDs from discovery. Search results may contain a
