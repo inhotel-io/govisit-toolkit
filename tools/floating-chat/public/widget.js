@@ -23649,7 +23649,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                 position,
                 email,
                 phone,
-                assistantType;
+                assistantProfile;
 
               return gd(this, function (I) {
                 switch (I.label) {
@@ -23687,7 +23687,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                       (position = i.launcherMode === 'basic' ? 'right' : i.launcherMode === 'flexible' ? i.position : a.position || i.position),
                       (email = a.hotel_email || i.hotelEmail),
                       (phone = a.hotel_phone || i.hotelPhone),
-                      (assistantType = a.assistant_type || i.assistantType),
+                      // A page may still pass the earlier name, assistantType.
+                      (assistantProfile = a.assistant_profile || i.assistantProfile || i.assistantType),
                       (this.logger = new Uq(!!J)),
                       (this.subscriptions = [
                         yD(window, this.postMessageHandlers),
@@ -23723,7 +23724,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                       'Type: ',
                       typeof a.should_show_contact_form
                     );
-                    console.log('Avatar URL: ', a.assistant_type);
+                    console.log('Avatar URL: ', a.assistant_profile);
                     return (
                       (T.greeting = I.sent()),
                       (T.awayMessage = p || a.away_message),
@@ -23770,7 +23771,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                       )),
                       (T.hotelEmail = a.hotel_email),
                       (T.hotelPhone = a.hotel_phone),
-                      (T.assistantType = a.assistant_type),
+                      (T.assistantProfile = a.assistant_profile),
                       // What the iframe needs to read the appearance profile
                       // itself: the profile the embed names, the page's
                       // language, and which settings the embed set itself.

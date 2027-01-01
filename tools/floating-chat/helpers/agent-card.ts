@@ -7,7 +7,7 @@
 //
 // Everything in a card comes from whoever publishes it, so every value is
 // checked before the chat uses it.
-import {isRecord, isValidAssistantProfileId} from './embed-security';
+import {isRecord, isValidAssistantInteractionProfileId} from './embed-security';
 import {uiConfig} from '../shared-ui/configuration';
 
 export const AVATAR_LOAD_TIMEOUT_MS = 3000;
@@ -93,7 +93,9 @@ export const inhotelCardUrl = (profileId: string): string =>
 
 export function inhotelProfileOf(cardUrl: unknown): string | null {
   const match = typeof cardUrl === 'string' ? INHOTEL_CARD.exec(cardUrl) : null;
-  return match && isValidAssistantProfileId(match[1]) ? match[1] : null;
+  return match && isValidAssistantInteractionProfileId(match[1])
+    ? match[1]
+    : null;
 }
 
 const text = (value: unknown, max: number): string | null =>
@@ -277,7 +279,7 @@ export async function fetchAgentAvatar(
   profileId: string,
   signal?: AbortSignal
 ): Promise<string | null> {
-  if (!isValidAssistantProfileId(profileId)) return null;
+  if (!isValidAssistantInteractionProfileId(profileId)) return null;
   const cardUrl = inhotelCardUrl(profileId);
   try {
     const response = await fetch(cardUrl, {credentials: 'omit', signal});

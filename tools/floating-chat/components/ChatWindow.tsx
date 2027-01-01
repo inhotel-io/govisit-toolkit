@@ -46,7 +46,7 @@ import {
 import {
   agentEndpoint,
   isTrustedParentMessage,
-  isValidAssistantProfileId,
+  isValidAssistantInteractionProfileId,
 } from '../helpers/embed-security';
 import {
   isWindowHidden,
@@ -527,7 +527,8 @@ class ChatWindow extends React.Component<Props, State> {
   // agent's card. Null when the chat has no agent it may talk to.
   conversationKey = (): string | null => {
     const {inboxId, agent} = this.props;
-    if (inboxId) return isValidAssistantProfileId(inboxId) ? inboxId : null;
+    if (inboxId)
+      return isValidAssistantInteractionProfileId(inboxId) ? inboxId : null;
     return agent && webAddress(agent.cardUrl) ? `card:${agent.cardUrl}` : null;
   };
 
@@ -537,7 +538,9 @@ class ChatWindow extends React.Component<Props, State> {
   agentAddress = (): string | null => {
     const {inboxId, agent} = this.props;
     if (inboxId)
-      return isValidAssistantProfileId(inboxId) ? agentEndpoint(inboxId) : null;
+      return isValidAssistantInteractionProfileId(inboxId)
+        ? agentEndpoint(inboxId)
+        : null;
     return agent ? webAddress(agent.endpoint) : null;
   };
 

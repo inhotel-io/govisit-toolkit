@@ -89,7 +89,7 @@ the card, a look for each part, and a contact form sent to the page's own code.
 a look in its card.
 
 To exercise the local iframe UI with an existing inHotel assistant, open
-`http://localhost:3000/?token=-1&inbox=YOUR_ASSISTANT_PROFILE_ID&version=1.0.0`.
+`http://localhost:3000/?token=-1&inbox=YOUR_ASSISTANT_INTERACTION_PROFILE_ID&version=1.0.0`.
 Add `&shouldShowContactForm=true` to that preview URL to show the envelope
 control in the footer. Click it to open the contact form; opening or focusing the
 form does not submit it. Form fields reserve their border space so focus and
@@ -260,7 +260,7 @@ and [Floating Chat installation](https://govisit.ai/en/docs/products/floating-ch
 
 An assistant appearance profile describes the UI elements an assistant provides
 and their values. A part the profile leaves out is not drawn. Without an
-assistant profile, an inHotel agent's chat uses the legacy widget settings and
+appearance profile, an inHotel agent's chat uses the legacy widget settings and
 any other agent's uses its card. A selected brand profile supplies the shared
 visual styling for the resulting product interface.
 

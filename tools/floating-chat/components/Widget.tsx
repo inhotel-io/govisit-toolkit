@@ -39,7 +39,7 @@ import {
 import {
   isRecord,
   isTrustedParentMessage,
-  isValidAssistantProfileId,
+  isValidAssistantInteractionProfileId,
   resolveParentOrigin,
 } from '../helpers/embed-security';
 
@@ -73,6 +73,9 @@ type Config = {
   shouldShowContactForm?: string;
   hotelPhone?: string;
   hotelEmail?: string;
+  assistantProfile?: string;
+  // The earlier name of assistantProfile. Pages and launchers that are already
+  // out there still send it.
   assistantType?: string;
   // The page's language, for the texts of the appearance profile.
   locale?: string;
@@ -128,7 +131,8 @@ const destinationCountry = (metadata: string, parentOrigin: string | null) => {
 const sanitizeConfigPayload = (payload: any): Config => {
   if (
     !isRecord(payload) ||
-    ('inbox' in payload && !isValidAssistantProfileId(payload.inbox)) ||
+    ('inbox' in payload &&
+      !isValidAssistantInteractionProfileId(payload.inbox)) ||
     ('agentCard' in payload && !isAgentCardUrl(payload.agentCard))
   ) {
     return {};
@@ -158,6 +162,7 @@ const sanitizeConfigPayload = (payload: any): Config => {
     'shouldShowContactForm',
     'hotelPhone',
     'hotelEmail',
+    'assistantProfile',
     'assistantType',
     'locale',
     'pageLocales',
@@ -318,7 +323,7 @@ class Wrapper extends React.Component<Props, State> {
   isCardMode = (): boolean => {
     const {inbox, agentCard} = this.state.config;
     return (
-      !isValidAssistantProfileId(inbox) &&
+      !isValidAssistantInteractionProfileId(inbox) &&
       isAgentCardUrl(agentCard) &&
       typeof window !== 'undefined' &&
       (window.parent !== window || isDev(window))
@@ -336,7 +341,7 @@ class Wrapper extends React.Component<Props, State> {
   // chat needs its card only for the questions its look offers.
   cardAddress = (look: Appearance | null): string | null => {
     const {inbox, agentCard} = this.state.config;
-    if (isValidAssistantProfileId(inbox))
+    if (isValidAssistantInteractionProfileId(inbox))
       return look &&
         (this.usesNewLauncher() ||
           look.suggestions ||
@@ -363,7 +368,8 @@ class Wrapper extends React.Component<Props, State> {
   loadCard = (forDetails = false) => {
     const address =
       this.cardAddress(this.resolveLook().appearance) ||
-      (forDetails && isValidAssistantProfileId(this.state.config.inbox)
+      (forDetails &&
+        isValidAssistantInteractionProfileId(this.state.config.inbox)
         ? inhotelCardUrl(this.state.config.inbox)
         : null);
     if (
@@ -599,7 +605,7 @@ class Wrapper extends React.Component<Props, State> {
     const isCardMode = this.isCardMode();
     const address = isCardMode
       ? webAddress(config.agentCard)
-      : isValidAssistantProfileId(config.inbox)
+      : isValidAssistantInteractionProfileId(config.inbox)
       ? inhotelCardUrl(config.inbox)
       : null;
     const card =
@@ -787,7 +793,7 @@ class Wrapper extends React.Component<Props, State> {
 
     const isCardMode = this.isCardMode();
     if (Object.keys(config).length === 0) return null;
-    const hasInbox = isValidAssistantProfileId(config.inbox);
+    const hasInbox = isValidAssistantInteractionProfileId(config.inbox);
     // A hosted, standalone URL must not present an arbitrary third-party agent.
     if (!hasInbox && !isCardMode && isAgentCardUrl(config.agentCard))
       return null;
@@ -819,6 +825,7 @@ class Wrapper extends React.Component<Props, State> {
       position = 'left',
       hotelPhone,
       hotelEmail,
+      assistantProfile,
       assistantType,
     } = config;
 
@@ -842,7 +849,9 @@ class Wrapper extends React.Component<Props, State> {
     const primaryColor = theme.colors.primary;
     const customer = parseCustomerMetadata(metadata);
     document.documentElement.style.setProperty('--primary-color', primaryColor);
-    const avatarURL = loadAvatarConfig(assistantType || 'default');
+    const avatarURL = loadAvatarConfig(
+      assistantProfile || assistantType || 'default'
+    );
     const selected = this.state.sharedAgent;
     const currentAddress = isCardMode
       ? webAddress(config.agentCard)

@@ -37,10 +37,14 @@ export function setupPostMessageHandlers(w: any, handler: (msg: any) => void) {
   }
 }
 
-export const loadAvatarConfig = (assistantType: string): string => {
-  const data = configData['assistant-type-to-avatar-url']; // Access the array
-  const config = data.find((item) => item['assistant-type'] === assistantType);
+export const loadAvatarConfig = (assistantProfile: string): string => {
+  const data = configData['assistant-profile-to-avatar-url']; // Access the array
+  const config = data.find(
+    (item) => item['assistant-profile'] === assistantProfile
+  );
   return config
     ? config['avatar-url']
-    : data.find((item) => item['assistant-type'] === 'default')!['avatar-url'];
+    : data.find((item) => item['assistant-profile'] === 'default')![
+        'avatar-url'
+      ];
 };

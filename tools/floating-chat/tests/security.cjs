@@ -268,6 +268,14 @@ test('the real parent can update presentation', () => {
   f.wrapper.postMessageHandlers(f.event({title: 'Welcome to our hotel'}));
   assert.equal(f.wrapper.state.config.title, 'Welcome to our hotel');
 });
+test('the assistant profile picks the picture, also under its earlier name', () => {
+  for (const name of ['assistantProfile', 'assistantType']) {
+    const f = fixture();
+    f.wrapper.postMessageHandlers(f.event({[name]: 'REV'}));
+    const chat = f.wrapper.render().props.children;
+    assert.match(chat.props.avatarURL, /avatar-revenue/);
+  }
+});
 test('same-origin sibling frames cannot change configuration', () => {
   const f = fixture();
   f.wrapper.postMessageHandlers(f.event({inbox: secondProfile}, {source: {}}));

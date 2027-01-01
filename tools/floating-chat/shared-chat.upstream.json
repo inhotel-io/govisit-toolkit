@@ -1,6 +1,6 @@
 {
   "package": "@inhotel-io/shared-chat",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "source": "inhotel-io/agent-extensions/tools/shared/chat",
   "files": [
     {
@@ -11,7 +11,7 @@
     {
       "source": "avatar-config.json",
       "path": "avatar-config.json",
-      "sha256": "214b32cd50f6568e8a2291515430766b21fb4c46bcf669378ef8850c2052f7c1"
+      "sha256": "5310c6cdadf428005677a81743659cce21d9d6fdc1a38d3604877b2161c623f7"
     },
     {
       "source": "components/AgentAvailability.tsx",
@@ -176,7 +176,7 @@
     {
       "source": "helpers/agent-card.ts",
       "path": "helpers/agent-card.ts",
-      "sha256": "8b1701bb52047312c86488d09aa2a722ba13ed6eafe123380d2902e19c616003"
+      "sha256": "653d981955e3d89b2868f44ae0ae357839a3bb404ce1b9943676c942d9132787"
     },
     {
       "source": "helpers/appearance.ts",
@@ -196,7 +196,7 @@
     {
       "source": "helpers/embed-security.ts",
       "path": "helpers/embed-security.ts",
-      "sha256": "2c01973bd87d9fbeb848fc00e307c596bfd5e575d1c398deea509a48a6f9d3ca"
+      "sha256": "42ddb4c09c4497c5b1890c24a67b3e5e8064d895ce417218423fcde0c33e8271"
     },
     {
       "source": "helpers/shared-ui.ts",
@@ -216,7 +216,7 @@
     {
       "source": "helpers/utils.ts",
       "path": "helpers/utils.ts",
-      "sha256": "3098c09355939ee950d5dde2355ae302f93de12450509487021c6cc9c04692d9"
+      "sha256": "b849d73e1f0c9e035a593c153e16d0b22a00a934b7cc372d95f57187d7e8a3ca"
     },
     {
       "source": "shared-ui/configuration-schema.json",
