@@ -1,3 +1,4 @@
+import { addFocusChatScript } from "./asset";
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -134,14 +135,14 @@ async function arrange(page: Page, script: string) {
     return route.fulfill({ status: 404 });
   });
   await page.goto(origin + "/");
-  await page.addScriptTag({ path: script });
+  await addFocusChatScript(page, script);
   return requests;
 }
 
 for (const [suite, script] of [
   ["legacy v0.2.0", path.join(fixture, "legacy-v0.2.0.js")],
   ["legacy latest", path.join(fixture, "legacy-latest.js")],
-  ["candidate", "dist/v0.3.2/focus-chat.js"],
+  ["candidate", "dist/v0.3.4/focus-chat.js"],
 ]) {
   test(
     suite + " contextual triggers and controlled transport",
@@ -226,7 +227,7 @@ test("legacy v0.1.0 custom tag and candidate legacy alias", async ({
 }) => {
   for (const script of [
     path.join(fixture, "legacy-v0.1.0.js"),
-    "dist/v0.3.2/focus-chat.js",
+    "dist/v0.3.4/focus-chat.js",
   ]) {
     await arrange(page, script);
     await page.route(origin + "/legacy*", (route) =>
@@ -236,7 +237,7 @@ test("legacy v0.1.0 custom tag and candidate legacy alias", async ({
       }),
     );
     await page.goto(origin + "/legacy");
-    await page.addScriptTag({ path: script });
+    await addFocusChatScript(page, script);
     await expect(page.locator("#old .tip-btn").first()).toHaveCount(1);
     await page.locator("#old").evaluate((el) => (el as HTMLElement).click());
     const popup = page.locator(".ih-popup");
@@ -254,7 +255,7 @@ test("legacy v0.1.0 custom tag and candidate legacy alias", async ({
 test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explicit fallback", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.2/focus-chat.min.js");
+  const requests = await arrange(page, "dist/v0.3.4/focus-chat.min.js");
   await page.evaluate(() => {
     (window as any).InhotelFocusChat.defaults = {
       agentCardUrl: "/card/restaurant.json",
@@ -265,7 +266,7 @@ test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explic
       '<article id="flexspa" style="--link-color:#7a3421"><h2>Flexible spa</h2><a href="/spa" data-focus-chat-trigger data-focus-chat-agent-card-url="/card/spa.json" data-focus-chat-config=\'{"title":"Spa Flexible","headerBackgroundColor":"var(--link-color)"}\' data-focus-chat-source-context="h2">Private spa</a></article><article id="flexrestaurant"><h2>Flexible restaurant</h2><a id="query-trigger" href="/reserve?launch=focus-chat">Reserve</a></article><a id="unrelated" href="/unrelated">Unrelated</a>';
   });
   // Loading the script again must not attach duplicate delegates or popups.
-  await page.addScriptTag({ path: "dist/v0.3.2/focus-chat.js" });
+  await addFocusChatScript(page, "dist/v0.3.4/focus-chat.js");
   const popup = page.locator('[data-ih-overlay="1"] .ih-popup');
   await page.getByText("Private spa").click();
   await expect(popup).toHaveCount(1);
@@ -348,7 +349,7 @@ test("candidate Flexible multiple agents, URL launcher, dynamic hosts and explic
 
 for (const [label, script] of [
   ["legacy v0.2.0", path.join(fixture, "legacy-v0.2.0.js")],
-  ["candidate", "dist/v0.3.2/focus-chat.js"],
+  ["candidate", "dist/v0.3.4/focus-chat.js"],
 ]) {
   test(
     label + " historical single-agent head-only fallback",
@@ -390,7 +391,7 @@ for (const [label, script] of [
 test("candidate programmatic opens, per-context sessions, viewport and cleanup", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.2/focus-chat.js");
+  await arrange(page, "dist/v0.3.4/focus-chat.js");
   await page.evaluate(() => {
     document.body.innerHTML =
       '<div style="height:200px"></div><section><div><h2 class="scope">First room</h2><button id="one">First</button></div><div><h2 class="scope">Second room</h2><button id="two">Second</button></div><focus-chat id="dynamic" agentCardUrl="/card/spa.json" config=\'{"sourceTriggerSelector":"#one,#two","sourceContext":".scope"}\'></focus-chat></section><div style="height:2000px"></div>';
@@ -443,7 +444,7 @@ test("candidate programmatic opens, per-context sessions, viewport and cleanup",
 test("candidate dynamic placeholder and mixed-version integration", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.2/focus-chat.min.js");
+  await arrange(page, "dist/v0.3.4/focus-chat.min.js");
   await page.addScriptTag({ path: path.join(fixture, "legacy-v0.2.0.js") });
   await page.addScriptTag({ path: path.join(fixture, "legacy-v0.1.0.js") });
   await page.evaluate(() => {
@@ -507,7 +508,7 @@ test("candidate dynamic placeholder and mixed-version integration", async ({
 test("candidate card/config precedence, malformed card and bounded source context", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.2/focus-chat.js");
+  const requests = await arrange(page, "dist/v0.3.4/focus-chat.js");
   await page.evaluate(() => {
     (window as any).InhotelSettings = {
       getFlat: () => ({
@@ -551,7 +552,7 @@ test("candidate card/config precedence, malformed card and bounded source contex
 test("candidate restores anonymous single-embed legacy storage and handles recoverable RPC failure", async ({
   page,
 }) => {
-  const requests = await arrange(page, "dist/v0.3.2/focus-chat.js");
+  const requests = await arrange(page, "dist/v0.3.4/focus-chat.js");
   await page.evaluate(() => {
     document.body.innerHTML =
       '<article><h2>Anonymous legacy</h2><button id="single">Ask</button><focus-chat agent-card-url="/card/restaurant.json" config=\'{"sourceTriggerSelector":"#single","sourceContext":"h2"}\'></focus-chat></article>';
@@ -611,7 +612,7 @@ test("candidate restores anonymous single-embed legacy storage and handles recov
 test("candidate shared Send button and native Markdown rendering", async ({
   page,
 }) => {
-  await arrange(page, "dist/v0.3.2/focus-chat.js");
+  await arrange(page, "dist/v0.3.4/focus-chat.js");
   const answer = [
     "**Guest details** 👋 [Amenities](https://example.com/amenities)",
     "- [x] Breakfast available",
@@ -657,4 +658,58 @@ test("candidate shared Send button and native Markdown rendering", async ({
   expect(
     await page.evaluate(() => (window as any).focusUnsafe),
   ).toBeUndefined();
+});
+
+
+test("runtime loads only on first chat interaction and is shared across opens", async ({ page }) => {
+  const runtimeRequests: string[] = [];
+  page.on("request", request => {
+    if (request.url().includes("focus-chat-runtime-v0.3.4.min.js")) runtimeRequests.push(request.url());
+  });
+  await arrange(page, "dist/v0.3.4/focus-chat.min.js");
+  await expect(page.locator("#spa-chat .tip-btn")).toHaveCount(1);
+  expect(runtimeRequests).toHaveLength(0);
+  await page.locator("#spa-trigger").click();
+  const popup = page.locator('[data-ih-overlay="1"] .ih-popup');
+  await expect(popup).toHaveCount(1);
+  expect(runtimeRequests).toHaveLength(1);
+  await popup.locator(".ih-close").click();
+  await page.locator("#spa-trigger").click();
+  await expect(popup).toHaveCount(1);
+  expect(runtimeRequests).toHaveLength(1);
+});
+
+test("a failed lazy runtime load can be retried by the next interaction", async ({ page }) => {
+  await arrange(page, "dist/v0.3.4/focus-chat.min.js");
+  let attempts = 0;
+  await page.route("**/focus-chat-runtime-v0.3.4.min.js", route => {
+    attempts++;
+    if (attempts === 1) return route.abort();
+    return route.fallback();
+  });
+  await page.locator("#spa-trigger").click();
+  await expect.poll(async () => page.locator("#spa-chat").evaluate((element: any) => element.__ihOpening)).toBe(false);
+  await expect(page.locator('[data-ih-overlay="1"]')).toHaveCount(0);
+  await page.locator("#spa-trigger").click();
+  await expect(page.locator('[data-ih-overlay="1"] .ih-popup')).toHaveCount(1);
+  expect(attempts).toBe(2);
+});
+
+test("latest launcher requests its own immutable patch runtime", async ({ page }) => {
+  await arrange(page, path.join(fixture, "legacy-v0.1.0.js"));
+  // A clean document is needed so the historical element registration does not
+  // take ownership before the candidate launcher initializes.
+  await page.goto(origin + "/");
+  await page.route(origin + "/focus-chat/latest/focus-chat.min.js", route =>
+    route.fulfill({ path: "dist/v0.3.4/focus-chat.min.js", contentType: "application/javascript" }));
+  const runtime = origin + "/focus-chat/v0.3.4/focus-chat-runtime-v0.3.4.min.js";
+  await page.route(runtime, route =>
+    route.fulfill({ path: "dist/v0.3.4/focus-chat-runtime-v0.3.4.min.js", contentType: "application/javascript" }));
+  const requests: string[] = [];
+  page.on("request", request => { if (request.url().includes("focus-chat-runtime")) requests.push(request.url()); });
+  await page.addScriptTag({ url: origin + "/focus-chat/latest/focus-chat.min.js" });
+  expect(requests).toHaveLength(0);
+  await page.locator("#spa-trigger").click();
+  await expect(page.locator('[data-ih-overlay="1"] .ih-popup')).toHaveCount(1);
+  expect(requests).toEqual([runtime]);
 });

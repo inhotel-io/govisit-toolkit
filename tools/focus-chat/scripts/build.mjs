@@ -33,13 +33,21 @@ const common = {
   },
 };
 let bundled;
+const runtimeName = "focus-chat-runtime-v" + pkg.version + ".min.js";
+const runtime = await build({
+  ...common,
+  entryPoints: ["src/overlay.tsx"],
+  minify: true,
+  globalName: "__InhotelFocusChatRuntime_" + pkg.version.replaceAll(".", "_"),
+  outfile: resolve(outdir, runtimeName),
+});
 for (const minify of [false, true]) {
   const result = await build({
     ...common,
     minify,
     outfile: resolve(outdir, "focus-chat" + (minify ? ".min" : "") + ".js"),
   });
-  if (!minify) bundled = result.metafile;
+  if (!minify) bundled = { inputs: { ...result.metafile.inputs, ...runtime.metafile.inputs } };
 }
 for (const file of ["LICENSE", "NOTICE"])
   await copyFile(file, resolve(outdir, file));
@@ -97,6 +105,7 @@ await copyFile(
 for (const name of [
   "focus-chat.js",
   "focus-chat.min.js",
+  runtimeName,
   "LICENSE",
   "NOTICE",
   "THIRD_PARTY_NOTICES.md",

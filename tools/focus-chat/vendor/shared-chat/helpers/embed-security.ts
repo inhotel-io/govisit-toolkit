@@ -49,14 +49,17 @@ export function isTrustedParentMessage(
   );
 }
 
-// Profile IDs occupy exactly one DNS label in the existing inHotel adapter.
+// Assistant interaction profile IDs occupy exactly one DNS label in the
+// existing inHotel adapter.
 // UUIDs and existing label-shaped IDs remain supported; URL syntax is rejected.
-export const isValidAssistantProfileId = (value: unknown): value is string =>
+export const isValidAssistantInteractionProfileId = (
+  value: unknown
+): value is string =>
   typeof value === 'string' &&
   /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(value);
 
 export function agentEndpoint(profileId: unknown): string {
-  if (!isValidAssistantProfileId(profileId))
-    throw new Error('Invalid assistant profile ID');
+  if (!isValidAssistantInteractionProfileId(profileId))
+    throw new Error('Invalid assistant interaction profile ID');
   return `https://${profileId}.agents.inhotel.io/`;
 }

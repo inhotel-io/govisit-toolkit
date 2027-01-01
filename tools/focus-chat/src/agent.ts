@@ -4,6 +4,7 @@ import {
   type AgentCard,
 } from "../vendor/shared-chat/helpers/agent-card";
 import { canonicalize, resolveCss, type Settings } from "./config";
+import { inboxId, validId } from "./agent-url";
 
 export type FocusAgent = {
   id: string;
@@ -17,19 +18,6 @@ export type FocusAgent = {
 };
 
 const DEFAULT_AGENT_ID = "38573332-48c8-4fbc-b3ff-0c23ce0e84e3";
-const validId = /^[0-9a-f-]{8,}$/i;
-
-export function inboxId(cardUrl: string): string | null {
-  try {
-    const url = new URL(cardUrl);
-    const label = url.hostname.split(".")[0];
-    const last = url.pathname.split("/").filter(Boolean).pop() || "";
-    return validId.test(label) ? label : validId.test(last) ? last : null;
-  } catch {
-    return null;
-  }
-}
-
 function identityOf(url: string) {
   // Public non-inHotel cards without a profile ID still need independent
   // history, even if their chat endpoints happen to share a hostname.
@@ -37,10 +25,6 @@ function identityOf(url: string) {
   for (const letter of url)
     hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
   return "card-" + (hash >>> 0).toString(16);
-}
-
-export function resolveCardUrl(input: unknown) {
-  return webAddress(input, document.baseURI);
 }
 
 export async function loadAgent(

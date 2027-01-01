@@ -1,8 +1,9 @@
+import { addFocusChatScript } from "./asset";
 import { expect, test, type Page } from "@playwright/test";
 
 const origin = "http://localhost:42003";
 const script =
-  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.2/focus-chat.min.js";
+  process.env.FOCUS_CHAT_TEST_ASSET || "dist/v0.3.4/focus-chat.min.js";
 const overlay = '[data-ih-overlay="1"]';
 const popupSelector = overlay + " .ih-popup";
 const panelSelector = overlay + " .agent-panel";
@@ -80,10 +81,10 @@ async function arrange(
     return route.fulfill({ status: 404 });
   });
   await page.goto(origin + "/");
-  await page.addScriptTag({ path: script });
+  await addFocusChatScript(page, script);
   expect(
     await page.evaluate(() => (window as any).InhotelFocusChat?.version),
-  ).toBe("0.3.2");
+  ).toBe("0.3.4");
   await page.locator("#trigger").click();
   const popup = page.locator(popupSelector);
   await expect(popup).toBeVisible();
