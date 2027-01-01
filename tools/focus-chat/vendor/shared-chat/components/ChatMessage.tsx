@@ -20,6 +20,10 @@ const formatRelativeTime = (date: dayjs.Dayjs, locale?: string) => {
 
   if (locale) {
     try {
+      // Some catalog languages are unavailable in a browser's ICU data.
+      // Use a language-independent numeric date instead of English labels.
+      if (!Intl.DateTimeFormat.supportedLocalesOf([locale]).length)
+        return localDate.format(diff < 24 && isSameDay ? 'HH:mm' : 'YYYY-MM-DD');
       return new Intl.DateTimeFormat(
         locale,
         diff < 24 && isSameDay
